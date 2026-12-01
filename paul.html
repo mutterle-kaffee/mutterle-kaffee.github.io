@@ -52,7 +52,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 .schirm{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(238,235,227,.9);overflow-y:auto}.schirm .karte{margin:auto}
 .schirm[hidden]{display:none}
 .karte{background:var(--papier);max-width:400px;width:100%;padding:22px 20px 24px;box-shadow:7px 7px 0 var(--ink);border:2px solid var(--ink);border-radius:6px}
-.karte img{height:34px;display:block;margin-bottom:10px}
+.karte img{height:34px;display:block;margin-bottom:10px}.startkarte{position:relative;overflow:hidden;border-radius:4px;transform:rotate(-.6deg)}.startkarte>*{position:relative;z-index:1}.startkarte .deko{position:absolute;z-index:0;pointer-events:none}.startkarte .d1{width:74px;height:74px;border-radius:50%;background:var(--gelb);right:-18px;top:-20px}.startkarte .d2{width:0;height:0;border-left:30px solid transparent;border-right:30px solid transparent;border-bottom:52px solid var(--orange);right:40px;top:16px;transform:rotate(12deg)}.startkarte .d3{width:40px;height:40px;background:var(--blau);right:8px;top:62px;transform:rotate(14deg)}.startkarte .d4{width:70px;height:22px;background:var(--hell);left:-14px;bottom:56px;transform:rotate(-6deg)}.startkarte h1{font-size:30px;text-transform:uppercase;margin-right:84px}.gross-los{display:flex;width:100%;min-height:68px;font-size:24px;margin:16px 0 8px;transform:rotate(-1deg);animation:los 2.4s ease-in-out infinite}@keyframes los{0%,100%{transform:rotate(-1deg) scale(1)}50%{transform:rotate(-1deg) scale(1.03)}}@media(prefers-reduced-motion:reduce){.gross-los{animation:none}}.regeln{margin-top:10px;font-size:14px}.regeln summary{font:800 14px Archivo;cursor:pointer;color:#55534d}.regeln ul{padding-left:18px;margin:8px 0 0}.regeln li{margin:4px 0}.startkarte .fuss{margin:14px 0 0;font-size:12px;color:#8a857b}.startkarte .fuss a{color:inherit}
 .karte h1{font:800 26px/1.05 Archivo;font-stretch:120%;margin:0 0 10px}
 .karte p{margin:8px 0;font-size:15px;line-height:1.4}
 .karte ul{padding-left:18px;margin:8px 0 14px;font-size:14.5px;line-height:1.45}
@@ -78,22 +78,22 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 <button id="zoom" aria-label="Zoom">🔍 <b id="zoomtxt">nah</b></button>
 
 
-<div class="schirm" id="start"><div class="karte">
+<div class="schirm" id="start"><div class="karte startkarte">
+ <span class="deko d1"></span><span class="deko d2"></span><span class="deko d3"></span><span class="deko d4"></span>
  <img src="img/logo.png" alt="mutterle">
  <h1>Paul allein im Café</h1>
  <p>Paul schmeißt den Laden heute alleine. Schaffst du 3 Minuten, ohne dass 3 Gäste sauer gehen?</p>
  <p id="rekord" style="font-weight:800;color:#d95727" hidden></p>
  <p id="wochenbester" style="font-weight:800;color:#4a65b5" hidden></p>
- <ul>
+ <button class="knopf gross-los" id="los">▶ Schicht starten</button>
+ <details class="regeln"><summary>So geht’s</summary><ul>
   <li><b>Daumen ziehen</b> = Paul läuft. <b>Stehen bleiben</b> an einer Station = arbeiten.</li>
   <li>Kasse → Kaffee, Avocado-Brot oder Kuchen holen → am Tisch vorbeilaufen.</li>
   <li>Geschirr abräumen und in der Küche spülen, sonst gehen die Tassen aus.</li>
   <li>Kuchen im Ofen backen und rechtzeitig rausholen.</li>
   <li>❤️ gibt's fürs Helfen: Oma mit Rollator, schreiendes Kind trösten, Klavier spielen.</li>
- </ul>
- <button class="knopf" id="los">Schicht starten</button>
- <a class="knopf hell" href="./">Startseite</a>
- <p style="margin:14px 0 0;font-size:12px;opacity:.7"><a href="impressum.html" style="color:inherit">Impressum &amp; Datenschutz</a></p>
+ </ul></details>
+ <p class="fuss"><a href="./">mutterle-kaffee.de</a> · <a href="impressum.html">Impressum &amp; Datenschutz</a></p>
 </div></div>
 
 <div class="schirm" id="ende" hidden><div class="karte" id="ende-karte"></div></div>
