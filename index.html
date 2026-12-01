@@ -19,7 +19,7 @@ a{color:inherit}
 header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0 4px}
 .logo img{height:58px;width:auto;display:block}
 .flitzer{position:fixed;left:0;top:0;z-index:30;display:none;width:62px;height:62px;cursor:pointer;will-change:transform}.flitzer span{position:absolute;width:26px;height:26px}.flitzer span:nth-child(1){left:0;top:20px}.flitzer span:nth-child(2){left:20px;top:0}.flitzer span:nth-child(3){left:34px;top:30px;transform:rotate(12deg)}
-.karteknopf{display:flex;align-items:center;gap:12px;margin:18px 0 6px;padding:14px 16px;background:var(--gelb,#f3cc3b);color:var(--ink,#1d1d1b);text-decoration:none;border:2.5px solid #1d1d1b;border-radius:22px 8px 22px 8px;box-shadow:5px 5px 0 #1d1d1b;max-width:520px;transition:transform .12s}.karteknopf:active{transform:translate(4px,4px);box-shadow:1px 1px 0 #1d1d1b}.karteknopf .kk-ic{font-size:30px;flex:none}.karteknopf b{display:block;font:800 19px Archivo,sans-serif;font-stretch:118%}.karteknopf small{display:block;font-size:13px;margin-top:2px}.karteknopf i{font-style:normal;font:800 26px Archivo;margin-left:auto;color:#d95727}
+.karteknopf{position:relative;z-index:2;display:flex;align-items:center;gap:14px;margin:-62px auto 22px;padding:18px 20px;max-width:440px;background:var(--hell);color:var(--ink);text-decoration:none;box-shadow:7px 7px 0 var(--ink);transform:rotate(-3deg);transition:transform .15s,box-shadow .15s}.karteknopf:hover{transform:rotate(-3deg) translate(-3px,-3px);box-shadow:10px 10px 0 var(--ink)}.karteknopf:active{transform:rotate(-3deg) translate(6px,6px);box-shadow:1px 1px 0 var(--ink)}.karteknopf b{display:block;font:800 24px/1 Archivo,Arial,sans-serif;font-stretch:125%;text-transform:uppercase;letter-spacing:.01em}.karteknopf small{display:block;font-size:13px;margin-top:6px;max-width:220px}.karteknopf i{font-style:normal;font:800 15px/1 Archivo,sans-serif;background:var(--papier);color:var(--ink);border:2px solid var(--ink);border-radius:20px;padding:8px 14px;white-space:nowrap;margin-left:auto}@media(min-width:701px){.karteknopf{margin-top:-78px}}
 .spielklein{display:inline-block;margin:14px 0 0;font-size:13px;color:#55534d;text-decoration:underline;text-underline-offset:3px}
 .spielkachel{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:12px 16px;background:var(--papier,#f8f6f1);text-decoration:none;color:inherit;border-radius:28px 8px 28px 8px;box-shadow:5px 5px 0 #1d1d1b;max-width:440px;transform:rotate(-.6deg)}.spielkachel b{font-stretch:125%;font-weight:800}.spielkachel .m{display:flex;gap:4px;flex:none}.spielkachel .m i{width:16px;height:16px;display:block}
 .formen{position:relative;width:62px;height:62px;flex:none}
@@ -195,13 +195,13 @@ textarea.feld{max-width:660px;min-height:96px}
    <p>Café mutterle ist ein Nachbarschaftscafé im Veronika-Haus in Stuttgart. Einfach antippen:</p>
   </section>
   <nav class="knoepfe" aria-label="Was möchten Sie tun?">
-   <span class="deko" style="left:30%;top:84%;width:17%;height:7%;background:var(--hell);transform:rotate(-4deg)"></span><span class="deko" style="left:67%;top:3%;width:4.5%;height:0;padding-bottom:4.5%;border-radius:50%;background:var(--rot)"></span>
+   <span class="deko" style="left:67%;top:3%;width:4.5%;height:0;padding-bottom:4.5%;border-radius:50%;background:var(--rot)"></span>
    <button class="fb v" data-modus="v"><span class="sch"><span class="form"><b>Vor&shy;bestellen</b><em>Kaffee, Essen & Kuchen</em><i>Los →</i></span></span></button>
    <button class="fb r" data-modus="r"><span class="sch"><span class="form"><b>Raum<br>mieten</b><em></em><i>Los →</i></span></span></button>
    <button class="fb g" data-modus="g"><span class="sch"><span class="form"><b>Reservierung<br>ab 10 Pers.</b><em>Tisch & Essen für eure Gruppe</em><i>Los →</i></span></span></button>
    <button class="fb k" data-modus="k"><span class="sch"><span class="form"><b>Barista-Kurs</b><em></em><i>Los →</i></span></span></button>
   </nav>
-  <a class="karteknopf" href="#karte"><span class="kk-ic">📖</span><span><b>Speisekarte ansehen</b><small>Kaffee, Frühstück, Kuchen & Säfte – mit vegan, glutenfrei, vegetarisch</small></span><i>→</i></a>
+  <a class="karteknopf" href="#karte"><span><b>Speise&shy;karte</b><small>Kaffee, Frühstück, Kuchen & Säfte – vegan, glutenfrei, vegetarisch</small></span><i>Ansehen →</i></a>
   <p class="klein" style="margin-top:6px">Raum mieten: Mehrzweckraum mit Bewirtung, bis 40 Gäste · Barista-Kurs: Espresso, Milchschaum & Latte Art, auch als Gutschein</p>
   <p class="klein" style="margin-top:14px">Mi–So 9–17 Uhr · Gänsheidestraße 49 · 70184 Stuttgart</p>
   <div class="schnell"><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route & Bewertungen auf Google</a><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">@mutterle.kaffee auf Instagram</a><a href="#karte">Speisekarte ansehen</a></div>
