@@ -193,23 +193,22 @@ html.zu #tor{display:flex;position:fixed;inset:0;z-index:20;background:var(--cre
 #tor .psst{position:absolute;left:0;right:0;top:44%;text-align:center;font:800 clamp(18px,4.5vw,26px)/1.2 Archivo,Arial,sans-serif;font-stretch:118%;opacity:0;transition:opacity .9s ease .3s;padding:0 20px}
 #tor .psst small{display:block;font:600 14px/1.4 Archivo,Arial,sans-serif;color:#55534d;margin-top:8px;font-stretch:100%}
 #tor.weg .psst{opacity:1}
-#tor .unten{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transition:opacity .9s ease .6s}
+#tor .unten{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;transition:opacity .9s ease .6s}
 #tor.weg .unten{opacity:1}
-#tor .stamm{font:800 14px Archivo,Arial,sans-serif;background:var(--hell,#a0bccf);color:#1d1d1b;border:2px solid #1d1d1b;box-shadow:3px 3px 0 #1d1d1b;padding:8px 16px;cursor:pointer;transform:rotate(-2deg)}
+#tor .stamm{font:600 11.5px Archivo,Arial,sans-serif;background:none;color:#8a857b;border:0;padding:4px 8px;cursor:pointer}
 #tor .recht{font-size:12.5px;color:#55534d}#tor .recht a{color:inherit}
 #tor form{display:none;gap:8px;align-items:center}#tor form.an{display:flex}
 #tor input{font:600 16px Archivo,Arial,sans-serif;padding:8px 10px;border:2px solid #1d1d1b;border-radius:8px;width:170px;background:#fff}
 #tor form button{font:800 14px Archivo,Arial,sans-serif;padding:9px 14px;border:2px solid #1d1d1b;border-radius:18px;background:var(--gelb,#f3cc3b);cursor:pointer}
-#tor .falsch{font-size:13px;color:#c93327;min-height:16px}
+#tor .falsch{font-size:13px;color:#c93327}#tor .falsch:empty{display:none}
 @media(prefers-reduced-motion:reduce){#tor .gross{transition:none}}
 </style>
 </head>
 <body>
 <div id="tor" aria-label="Café mutterle">
  <img class="gross" src="img/logo.png" alt="mutterle">
- <p class="psst">Psst … hier summt was 🐝<small>Fang das fliegende Logo – dahinter wartet ein Spiel.</small></p>
  <div class="unten">
-  <button class="stamm" type="button" id="stammknopf">Stammgäste</button>
+  <button class="stamm" type="button" id="stammknopf" aria-label="Zugang für Stammgäste">🔒 Stammgäste</button>
   <form id="stammform" autocomplete="off"><input id="stammcode" type="password" placeholder="Stammgast-Code" aria-label="Stammgast-Code"><button type="submit">Rein</button></form>
   <span class="falsch" id="stammfalsch"></span>
   <span class="recht"><a href="impressum.html#impressum">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></span>
@@ -681,20 +680,21 @@ function fertig(vorschau){
   let x = innerWidth * .7, y = 220, vx = 0, vy = 0, zielX = x, zielY = y, wechsel = 0, flucht = 0, versuche = 0, letzt = performance.now(), tz = 0;
   const neuesZiel = () => { zielX = 30 + Math.random() * (innerWidth - 100); zielY = 90 + Math.random() * (innerHeight - 200); wechsel = 0.6 + Math.random() * 1.6; };
   function abhauen(px, py){ const dx = x + 31 - px, dy = y + 31 - py, d = Math.hypot(dx, dy) || 1; zielX = Math.max(10, Math.min(innerWidth - 72, x + dx / d * 220 + (Math.random() - .5) * 120)); zielY = Math.max(70, Math.min(innerHeight - 90, y + dy / d * 220 + (Math.random() - .5) * 120)); flucht = .7; wechsel = 1.2; }
+  const torModus = () => document.documentElement.classList.contains('zu'), GR = () => torModus() ? 1.45 : 1;
   const sichtbar = () => !ruhig && !document.hidden && (document.documentElement.classList.contains('zu') ? !!window.__torBereit : $('start').style.display !== 'none');
   function schritt(t){ const dt = Math.min(.05, (t - letzt) / 1000); letzt = t;
     if (!sichtbar()) { fl.style.display = 'none'; requestAnimationFrame(schritt); return; }
     fl.style.display = 'block'; wechsel -= dt; flucht -= dt; tz += dt; if (wechsel <= 0) neuesZiel();
-    const k = flucht > 0 ? 9 : 2.2, max = flucht > 0 ? 900 : 160;
+    const t2 = torModus(), k = flucht > 0 ? (t2 ? 12 : 9) : (t2 ? 3.4 : 2.2), max = flucht > 0 ? (t2 ? 1400 : 900) : (t2 ? 320 : 160); if (t2 && wechsel > 0.9) wechsel = 0.4 + Math.random() * 0.5;
     vx += ((zielX - x) * k - vx * 2.4) * dt + Math.sin(tz * 17) * 30 * dt * 10; vy += ((zielY - y) * k - vy * 2.4) * dt + Math.cos(tz * 13) * 30 * dt * 10;
     const v = Math.hypot(vx, vy); if (v > max) { vx *= max / v; vy *= max / v; }
     x += vx * dt; y += vy * dt; x = Math.max(4, Math.min(innerWidth - 66, x)); y = Math.max(60, Math.min(innerHeight - 70, y));
-    fl.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + (vx * .05) + 'deg)'; requestAnimationFrame(schritt); }
+    fl.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + (vx * .05) + 'deg) scale(' + GR() + ')'; requestAnimationFrame(schritt); }
   fl.style.top = '0px';
   // Maus in der Nähe: wegfliegen
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && sichtbar() && Math.hypot(e.clientX - x - 31, e.clientY - y - 31) < 90 && versuche < 2 && flucht <= 0) { abhauen(e.clientX, e.clientY); versuche++; setTimeout(() => versuche = Math.max(0, versuche - 1), 6000); } });
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && sichtbar() && Math.hypot(e.clientX - x - 31, e.clientY - y - 31) < 90 * GR() && versuche < (torModus() ? 3 : 2) && flucht <= 0) { abhauen(e.clientX, e.clientY); versuche++; setTimeout(() => versuche = Math.max(0, versuche - 1), 6000); } });
   // Finger: erste Versuche entwischt sie, dann darf man sie fangen
-  addEventListener('pointerdown', e => { if (!sichtbar()) return; const d = Math.hypot(e.clientX - x - 31, e.clientY - y - 31); if (d < 110 && versuche < 2) { versuche++; abhauen(e.clientX, e.clientY); if (d < 45) { e.preventDefault(); fl.dataset.weg = '1'; setTimeout(() => delete fl.dataset.weg, 400); } } }, true);
+  addEventListener('pointerdown', e => { if (!sichtbar()) return; const d = Math.hypot(e.clientX - x - 31, e.clientY - y - 31); if (d < 110 * GR() && versuche < (torModus() ? 3 : 2)) { versuche++; abhauen(e.clientX, e.clientY); if (d < 45) { e.preventDefault(); fl.dataset.weg = '1'; setTimeout(() => delete fl.dataset.weg, 400); } } }, true);
   fl.addEventListener('click', e => { if (fl.dataset.weg) { e.preventDefault(); } });
   requestAnimationFrame(schritt);
 }
