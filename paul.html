@@ -43,6 +43,10 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 #hand .slot2.voll{border:1.5px solid var(--ink);background:#fff7dc}
 #hand .slot2.dreck{background:#efe6dc}
 #hand.voll6{border-color:#d9352b}
+#intro{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;background:var(--ink);color:#fff;border:3px solid var(--gelb);border-radius:16px;padding:12px 18px;text-align:center;width:max-content;max-width:90vw;box-shadow:4px 4px 0 rgba(0,0,0,.3)}
+#intro b{display:block;font:800 19px/1.25 Archivo;font-stretch:108%}
+#intro small{display:block;margin-top:6px;font:600 11px Archivo;opacity:.6}
+#intro[hidden]{display:none}
 #joy{position:fixed;z-index:4;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:rgba(29,29,27,.12);border:2px solid rgba(29,29,27,.28);display:none;pointer-events:none}
 #joy i{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:var(--papier);border:2.5px solid var(--ink)}
 .schirm{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(238,235,227,.9)}
@@ -68,7 +72,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
  </div>
 </div>
 <canvas id="c"></canvas>
-<div id="tipp"></div><div id="auf"></div>
+<div id="tipp"></div><div id="intro" hidden><b id="introtxt"></b><small>Tippen zum Überspringen</small></div><div id="auf"></div>
 <div id="joy"><i></i></div>
 <button id="zoom" aria-label="Zoom">🔍 <b id="zoomtxt">nah</b></button>
 
@@ -105,7 +109,9 @@ const sc=new THREE.Scene();sc.background=new THREE.Color('#eeebe3');
 const cam=new THREE.OrthographicCamera(-1,1,1,-1,1,4000);
 const ANG=50*Math.PI/180;
 let BASIS={vw:352,vh:600,zz:300},zoomWert=1.55,camX=170,camZ=300;
-function kameraSetzen(sofort,dt){const z=zoomWert,vw=BASIS.vw/z,vh=BASIS.vh/z;
+let INTRO=null;
+function kameraSetzen(sofort,dt){let z=zoomWert;if(INTRO){const t=INTRO.t,e=x=>x<0?0:x>1?1:x*x*(3-2*x);const a=e((t-2.2)/1.6),b=e((t-4)/1.4);z=3.4+(1-3.4)*a+(1.55-1)*b;const bx=Math.min(330,Math.max(10,-150+t*150));const tx0=bx,tz0=640,tx1=170,tz1=BASIS.zz,tx2=Math.max(110,Math.min(230,S.px)),tz2=S.pz+12;const X=tx0+(tx1-tx0)*a+(tx2-tx1)*b,Z=tz0+(tz1-tz0)*a+(tz2-tz1)*b;const vw=BASIS.vw/z,vh=BASIS.vh/z;cam.left=-vw/2;cam.right=vw/2;cam.top=vh/2;cam.bottom=-vh/2;cam.updateProjectionMatrix();camX=X;camZ=Z;cam.position.set(camX,Math.sin(ANG)*1200,camZ+Math.cos(ANG)*1200);cam.lookAt(camX,0,camZ);return}
+ const vw=BASIS.vw/z,vh=BASIS.vh/z;
  cam.left=-vw/2;cam.right=vw/2;cam.top=vh/2;cam.bottom=-vh/2;cam.updateProjectionMatrix();
  let tx=170,tz=BASIS.zz;if(S&&z<=1.05){tx=170+(S.px-170)*.18;tz=BASIS.zz+(S.pz-300)*.12}if(z>1.05&&S){tx=S.px;tz=S.pz+12;const hx=vw/2,hz=vh/2/Math.sin(ANG);tx=Math.max(-10+hx,Math.min(350-hx,tx));tz=Math.max(-20+hz,Math.min(640-hz,tz))}
  if(sofort){camX=tx;camZ=tz}else{const k=Math.min(1,(dt||.016)*6);camX+=(tx-camX)*k;camZ+=(tz-camZ)*k}
@@ -528,14 +534,14 @@ function npcUpdate(dt){
 }
 // U15
 const bahn=new THREE.Group();sc.add(bahn);bahn.position.set(-400,0,645);
-{const gelb=M('#f2c318',{roughness:.45}),schw=M('#1d1d1b',{roughness:.3});box(150,22,24,gelb,0,3,0,bahn);box(146,8,24.4,schw,0,13,0,bahn);box(150,3,22,M('#d8d8d8'),0,25,0,bahn);
+{const gelb=M('#f2c318',{roughness:.45}),schw=M('#1d1d1b',{roughness:.3});box(150,22,24,gelb,0,3,0,bahn);box(146,8,24.4,schw,0,13,0,bahn);box(150,3,22,M('#f2c318',{roughness:.5}),0,25,0,bahn);box(30,3,12,M('#9aa0a4'),-40,28,0,bahn);box(30,3,12,M('#9aa0a4'),30,28,0,bahn);{const dach=new THREE.Mesh(new THREE.PlaneGeometry(34,16),new THREE.MeshBasicMaterial({map:spriteTex(40,20,g=>{g.fillStyle='#005AAB';g.beginPath();g.roundRect(0,0,40,20,4);g.fill();g.fillStyle='#fff';g.font='900 14px Archivo';g.textAlign='center';g.fillText('U15',20,15)}).t}));dach.rotation.x=-Math.PI/2;dach.position.set(58,28.2,0);bahn.add(dach)}
  box(14,22,22,gelb,80,3,0,bahn);box(6,11,22.4,schw,85,12,0,bahn);for(let i=0;i<5;i++)box(1.5,8,24.6,gelb,-60+i*28,13,0,bahn);[-55,0,55].forEach(a=>box(10,9,24.6,M('#2a2a2a'),a,3,0,bahn));box(30,2,2,M('#444'),10,28,0,bahn);
  const sch=new THREE.Mesh(new THREE.PlaneGeometry(22,12),new THREE.MeshBasicMaterial({map:spriteTex(40,22,g=>{g.fillStyle='#005AAB';g.beginPath();g.roundRect(0,0,40,22,4);g.fill();g.fillStyle='#fff';g.font='800 14px Archivo';g.textAlign='center';g.fillText('U15',20,16)}).t}));sch.position.set(70,20,12.4);bahn.add(sch)}
 
 /* =================================================================== Paul: Steuerung & Arbeit */
 const joy={an:false,x0:0,y0:0,dx:0,dy:0,id:null};
 const finger=new Map();let pinch=null;
-canvas.addEventListener('pointerdown',e=>{finger.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+canvas.addEventListener('pointerdown',e=>{if(INTRO){introEnde();return}finger.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch(_){}
  if(AC&&AC.state==='suspended')AC.resume();
  if(finger.size===2){joy.an=false;joy.dx=joy.dy=0;$('joy').style.display='none';const [p1,p2]=[...finger.values()];pinch={d:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,z:zoomWert};return}
  if(finger.size>2||!S||!S.laeuft)return;
@@ -607,7 +613,14 @@ function ende(geschafft){S.laeuft=false;joy.an=false;$('joy').style.display='non
   '<button class="knopf" id="nochmal">Nochmal</button><a class="knopf hell" href="spiel.html">Spielecke</a>'+
   '<p style="font-size:13px;color:#55534d;margin-top:14px">Lust aufs Original? Mi–So 9–17 Uhr im Café mutterle, Gänsheidestraße 49.</p>';
  $('ende').hidden=false;$('nochmal').onclick=starten;ton(geschafft?784:330,.4,'triangle',.07)}
-function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();S.laeuft=true;S.spawn=3;S.spawn=999;neu('start','Schichtbeginn! Die Vitrine ist leer – im Ofen backt der erste Kuchen. Lauf in die Küche (gelber Ring)',true);try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}}
+function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();S.laeuft=false;S.ofenT=99;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+ S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;INTRO={t:0,txt:''};$('intro').hidden=false;ton(523,.25,'triangle',.05);setTimeout(()=>ton(659,.35,'triangle',.05),220)}
+function introTick(dt){INTRO.t+=dt;const t=INTRO.t;bahn.position.x=-150+t*150;animiere(paul,false,dt);
+ const txt=t<2.4?'7 Uhr, Gänsheide. Die U15 rattert vorbei …':t<4.6?'Paul schließt das mutterle auf. Heute ist er allein.':'Im Ofen backt frischer Käsekuchen – die Schicht geht los!';
+ if(txt!==INTRO.txt){INTRO.txt=txt;$('introtxt').textContent=txt}
+ if(t>=7.2)introEnde()}
+function introEnde(){if(!INTRO)return;INTRO=null;$('intro').hidden=true;bahn.position.x=-400;S.bahnX=null;S.ofen='backt';S.ofenT=6;ofenUpdate();S.laeuft=true;S.spawn=999;kameraSetzen(true);neu('start','Lauf in die Küche zum Ofen (gelber Ring) – der Käsekuchen ist gleich fertig',true)}
+$('intro').addEventListener('pointerdown',introEnde);
 $('los').onclick=starten;
 $('zoom').onclick=()=>{zoomWert=zoomWert<1.3?1.55:zoomWert<1.9?2.2:1;zoomText()};
 function zoomText(){$('zoomtxt').textContent=zoomWert<1.3?'ganz':zoomWert<1.9?'nah':'näher'}
@@ -616,7 +629,7 @@ $('pause').onclick=()=>{if(!S||(!S.laeuft&&!S.pause))return;S.pause=!S.pause;S.l
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.laeuft){S.pause=true;S.laeuft=false;$('pause').textContent='▶'}});
 
 let letzt=performance.now();
-let testTempo=1;function loop(t){const dt=Math.min(.05,(t-letzt)/1000)*testTempo;letzt=t;
+let testTempo=1;function loop(t){const dt=Math.min(.05,(t-letzt)/1000)*testTempo;letzt=t;if(INTRO&&S)introTick(dt);
  if(S&&S.laeuft){S.zeit-=dt;if(S.zeit<=0){S.zeit=0;hud();ende(true)}else{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);neuTick(dt);tischKreiseUpdate();SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
   effekteUpdate(S&&S.laeuft?dt:0);
  for(let i=INFOS.length-1;i>=0;i--){INFOS[i].t-=Math.min(.05,dt||.016);if(INFOS[i].t<=0)INFOS.splice(i,1)}
@@ -676,7 +689,7 @@ function aufgabenZeigen(){const box=$('auf');if(!S||!S.laeuft){box.innerHTML='';
   h+='<div class="rand" style="left:'+px+'px;top:'+(py+rc.top)+'px;border-color:'+f+'"><span>'+a.ic+'</span><i style="transform:rotate('+ang+'rad) translateX(26px);border-left-color:'+f+'"></i></div>'}
  box.innerHTML=h}
 addEventListener('resize',layout);layout();neuesSpiel();schilder(0);requestAnimationFrame(loop);
-window.__spiel={get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu()};
+window.__spiel={get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu()};
 })();
 </script>
 </body>
