@@ -74,6 +74,14 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 .gastbanner{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:7;background:var(--blau);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:9px 16px;font:900 16px Archivo;box-shadow:3px 3px 0 var(--ink);animation:zielpop .45s cubic-bezier(.3,1.6,.5,1);pointer-events:none;white-space:nowrap}
 #intropass{display:block;margin:12px auto 0;color:#fff;font:800 14px Archivo;text-decoration:underline;text-underline-offset:3px}
 #introtb{display:block;margin:6px auto 0;color:#cfcac0;font:600 11.5px Archivo;text-decoration:underline}
+#intropass{display:flex!important;align-items:center;justify-content:center;gap:6px;margin:12px auto 0;background:var(--papier);color:var(--ink);border:2.5px solid var(--gelb);border-radius:16px;padding:9px 16px;font:900 16px Archivo;text-decoration:none;width:max-content;max-width:100%}#intropass[hidden]{display:none!important}#intropass small{font:700 12.5px Archivo;color:#4a65b5}
+.zieldlg{position:fixed;inset:0;z-index:8;background:rgba(29,29,27,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+.zieldlg .k{background:var(--papier);border:3px solid var(--ink);border-radius:20px 8px 18px 10px;box-shadow:6px 6px 0 var(--ink);padding:18px;max-width:360px;text-align:center;animation:zielpop .45s cubic-bezier(.3,1.6,.5,1)}
+.zieldlg h2{font:900 24px Archivo;margin:0 0 6px}.zieldlg p{margin:6px 0;font:600 14.5px/1.4 Archivo}.zieldlg .st{background:var(--gelb);border-radius:12px;padding:8px 10px;font:800 15px/1.35 Archivo;margin:10px 0}
+.zieldlg .knopf{width:100%;margin:8px 0 0}.zieldlg .knopf.hell{background:#fff}
+.stbox{background:var(--gelb);border:2.5px solid var(--ink);border-radius:16px 8px 14px 10px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;margin:6px 0 14px;text-align:center}
+.stbox b{display:block;font:900 17px Archivo}.stbox .mini{display:flex;justify-content:center;gap:4px;margin:8px 0}.stbox .mini i{width:20px;height:20px;border-radius:50%;border:1.5px dashed #8a7a3a;background:#fff8d8;font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center}.stbox .mini i.v{border:2px solid var(--blau);background:#e8edfa}.stbox .mini i.s{border-color:var(--orange);background:#fdebe3}
+.stbox p{margin:4px 0;font:700 13.5px/1.35 Archivo}.stbox a{display:inline-block;margin-top:6px;background:var(--ink);color:#fff;border-radius:14px;padding:8px 16px;font:800 14px Archivo;text-decoration:none}
 </style>
 </head>
 <body>
@@ -87,7 +95,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 </div>
 <div id="zettel" aria-label="Bestellungen"></div>
 <canvas id="c"></canvas>
-<div id="tipp"></div><div id="intro" hidden><b id="introtxt"></b><small id="introhint">Tippen zum Überspringen</small><span id="introziel" hidden></span><button id="introknopf" class="knopf" hidden>▶ Schicht starten</button><a id="intropass" href="pass.html" hidden>🎫 Mein Stempelpass</a><a id="introtb" href="teilnahme.html" hidden>Extra-Stempel zu gewinnen · Teilnahmebedingungen</a></div><div id="auf"></div>
+<div id="tipp"></div><div id="intro" hidden><b id="introtxt"></b><small id="introhint">Tippen zum Überspringen</small><span id="introziel" hidden></span><button id="introknopf" class="knopf" hidden>▶ Schicht starten</button><a id="intropass" href="pass.html" hidden>🎫 Mein Stempelpass <small id="intropassst"></small></a><a id="introtb" href="teilnahme.html" hidden>Extra-Stempel zu gewinnen · Teilnahmebedingungen</a></div><div id="auf"></div>
 <div id="joy"><i></i></div>
 <button id="zoom" aria-label="Zoom">🔍 <b id="zoomtxt">nah</b></button>
 
@@ -550,12 +558,23 @@ function herz(text){S.herzen++;if(S.sauer>0){S.sauer--;S.herzen--;if(S.gruende)S
 
 // Tagesziel: für alle gleich, aus dem Datum (11–15)
 // Stempelpass: Tagesziel melden (legt bei Bedarf einen Pass an)
+let PASS_ST=null;
+async function passStatusHolen(){const id=passIdLesen();if(!id)return null;try{const r=await fetch(API+'?format=json&a=pass&id='+encodeURIComponent(id),{credentials:'omit'});const s=await r.json();if(s.ok){PASS_ST=s;if(s.id&&s.id!==id)try{localStorage.setItem('mut_pass_id',s.id)}catch(e){}}return s.ok?s:null}catch(e){return null}}
+function passStandText(s){return s?s.stempel.length+'/'+s.felder+' ☕'+(s.offen.length?' · '+s.offen.length+' wartet':''):'Extra-Stempel erspielen'}
 function passIdLesen(){try{return localStorage.getItem('mut_pass_id')||''}catch(e){return ''}}
 function heuteStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 async function passZiel(){try{let id=passIdLesen();if(!id){const r=await apiPost({aktion:'pass_neu'});if(!r.ok)return;id=r.id;try{localStorage.setItem('mut_pass_id',id)}catch(e){}}
  const r=await apiPost({aktion:'ziel',pass:id,gaeste:S.gluecklich,dauer:Math.round(180-S.zeit),datum:heuteStr()});S.passZiel=r&&r.ok?(r.neu?'neu':r.grund||'schon'):'fehler'}catch(e){S.passZiel='fehler'}}
+async function stboxZeigen(){const el=$('stbox');if(!el)return;if(S.zielOk)await new Promise(r=>setTimeout(r,1200));const s=await passStatusHolen();if(!$('stbox'))return;
+ if(!s){el.innerHTML='<b>🎫 Jeder 10. Kaffee geht aufs Haus</b><p>Mit dem Stempelpass sammelst du im Café – und hier im Spiel gibt’s Extra-Stempel.</p><a href="pass.html">Stempelpass holen →</a>';return}
+ let m='';for(let i=0;i<s.felder;i++){const a=s.stempel[i];m+='<i class="'+(a?'v'+(a!=='kaffee'?' s':''):'')+'">'+(a?(a==='kaffee'?'☕':a==='ziel'?'🎯':'🏆'):i===s.felder-1?'🎁':'')+'</i>'}
+ const neu=S.passZiel==='neu';el.innerHTML='<b>'+(neu?'🎯 Neuer Extra-Stempel!':'🎫 Dein Stempelpass')+'</b><div class="mini">'+m+'</div>'+(s.offen.length?'<p>'+s.offen.length+' Extra-Stempel '+(s.offen.length>1?'warten':'wartet')+' – an der Bar aktivieren lassen (gültig bis '+s.offen[0].bis+')</p>':'')+(s.voll?'<p>🎁 Volle Karte – dein nächster Kaffee ist gratis!</p>':'<p>Noch '+(s.felder-s.stempel.length)+' bis zum Gratis-Kaffee</p>')+'<a href="pass.html">Zum Stempelpass →</a>'}
+function zielDialog(){if(!S.laeuft)return;S.laeuft=false;S.dialog=true;const d=document.createElement('div');d.className='zieldlg';
+ d.innerHTML='<div class="k"><h2>🎯 Tagesziel geschafft!</h2><div class="st">🎫 Dein Extra-Stempel liegt im Stempelpass.<br>An der Bar aktivieren lassen – 7 Tage gültig.</div><p id="topinfo">🏆 Schaffst du die Top 10 der Woche, gibt’s am Dienstag noch einen Stempel.</p><button class="knopf" id="weiter">▶ Weiterspielen</button><button class="knopf hell" id="aufh">🎫 Aufhören & Stempel ansehen</button></div>';
+ document.body.appendChild(d);apiTop('').then(r=>{const w=r&&r.ok?r.woche:[];const el=$('topinfo');if(!el)return;el.textContent=w.length<10?'🏆 In den Top 10 der Woche ist noch Platz – wer drin ist, bekommt am Dienstag noch einen Stempel!':'🏆 Top 10 = noch ein Stempel am Dienstag. Platz 10 hat gerade '+w[9].p+' glückliche Gäste – du hast '+S.gluecklich+'.'}).catch(()=>{});
+ $('weiter').onclick=()=>{d.remove();S.dialog=false;S.laeuft=true};$('aufh').onclick=()=>{d.remove();S.dialog=false;ende('stop')}}
 function tagesziel(){const d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();let h=k;h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return 11+((h>>>0)%5)}
-function zielCheck(){if(S.zielOk||S.gluecklich<tagesziel())return;S.zielOk=true;passZiel();const b=document.createElement('div');b.className='zielbanner';b.innerHTML='🎯 Tagesziel geschafft!<small>🎫 Extra-Stempel verdient – an der Bar aktivieren</small>';document.body.appendChild(b);setTimeout(()=>b.remove(),3200);
+function zielCheck(){if(S.zielOk||S.gluecklich<tagesziel())return;S.zielOk=true;passZiel();spaeter(700,zielDialog);
  [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>ton(f,.18,'triangle',.07),i*110));vib([60,40,60,40,120]);
  for(let i=0;i<14;i++){const h=sprite(20,18,c=>herzMalen(c,['#e5484d','#f3cc3b','#4a65b5','#3fae4f'][i%4]),.6);h.renderOrder=13;h.position.set(S.px+zufall(-30,30),40+zufall(0,20),S.pz+zufall(-10,10));effekte.push({sp:h,t:-i*.05,dauer:1.6,dy:26,sway:5,x0:h.position.x,ph:Math.random()*6})}}
 function sauerText(){const c={};(S.gruende||[]).forEach(g=>c[g]=(c[g]||0)+1);const t=[];if(c.gast)t.push(c.gast===1?'1 Gast sauer gegangen':c.gast+' Gäste sauer gegangen');if(c.tuer)t.push(c.tuer===1?'1 Gast kam nicht durch die Tür':c.tuer+' Gäste kamen nicht durch die Tür');if(c.kind)t.push(c.kind===1?'Kind zu lange geschrien':c.kind+'× Kind zu lange geschrien');if(c.paket)t.push('Paketbote musste warten');return t.length?t.join(', '):'drei Mal Ärger'}
@@ -906,7 +925,7 @@ function ende(grund){const laden=grund==='laden';let geschafft=true;S.laeuft=fal
  const k=$('ende-karte');
  const L=bestenlisteEintragen(geschafft),plat=L.findIndex(e=>e.neu);
  k.classList.toggle('verloren',!geschafft);
- k.innerHTML='<img src="img/logo.png" alt="mutterle">'+(geschafft?(laden?'<h1>🔒 Ladenschluss!</h1><p>17 Uhr – du hast den ganzen Tag geschafft. Paul dreht das Schild auf „Geschlossen“.</p>':'<h1>Feierabend! 🎉</h1><p>Schicht vorbei: '+sauerText()+'.</p>'):'<div class="verl">😣 Verloren</div><h1>Drei Gäste sind sauer gegangen</h1><p>Die Schicht ist vorbei – das zählt nicht für die Bestenliste. Nochmal?</p>')+
+ k.innerHTML='<img src="img/logo.png" alt="mutterle"><div class="stbox" id="stbox"><b>🎫 Stempelpass</b><p>Lade …</p></div>'+(geschafft?(grund==='stop'?'<h1>Feierabend! 🎉</h1><p>Du hast nach dem Tagesziel Schluss gemacht – stark!</p>':laden?'<h1>🔒 Ladenschluss!</h1><p>17 Uhr – du hast den ganzen Tag geschafft. Paul dreht das Schild auf „Geschlossen“.</p>':'<h1>Feierabend! 🎉</h1><p>Schicht vorbei: '+sauerText()+'.</p>'):'<div class="verl">😣 Verloren</div><h1>Drei Gäste sind sauer gegangen</h1><p>Die Schicht ist vorbei – das zählt nicht für die Bestenliste. Nochmal?</p>')+
   '<div class="gross">'+S.gluecklich+' 😊</div><p>glückliche Gäste'+(S.herzen?' · '+S.herzen+' ❤️':'')+' · durchgehalten bis '+cafeZeit()+' Uhr'+(plat===0&&L.length>1?' · <b style="color:#d95727">neue Bestleistung!</b>':'')+'</p>'+(S.stammDa?'<p class="zielzeile">⭐ Der Stammgast war da'+(S.duettOk?' – vierhändig gespielt! 🎹':'')+(S.stammOk?' – wie immer perfekt bedient':'')+'</p>':'')+(S.kritik?'<p class="zielzeile">🕵️ Kritik: '+'★'.repeat(S.kritik.sterne)+'☆'.repeat(5-S.kritik.sterne)+' „'+S.kritik.text+'“</p>':'')+'<p class="zielzeile">'+(S.zielOk?'🎯 Tagesziel geschafft! ✅'+(S.passZiel==='neu'?' <a href="pass.html">🎫 Stempel ansehen</a>':S.passZiel==='heute'?' (heute schon einen Stempel verdient)':S.passZiel==='offen'?' (du hast noch einen offenen Spiel-Stempel – erst an der Bar aktivieren)':''):'🎯 Tagesziel '+tagesziel()+' – noch '+(tagesziel()-S.gluecklich)+' gefehlt')+'</p>'+
   '<div class="original"><b>'+(geschafft?'Lust aufs Original?':'In echt klappt’s besser 😉')+'</b>'+(geschafft?'':'<span>Komm vorbei und schau zu, wie Paul das im echten Café macht – bei einem richtig guten Kaffee.</span>')+'<span>Café mutterle · Gänsheidestraße 49 · 70184 Stuttgart</span><span>Mi–So 9–17 Uhr</span><span class="links"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a> · <a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route</a></span></div>'+
   '<details class="extra" id="news" open><summary>📬 Neuigkeiten vom mutterle bekommen</summary><p>Neue Kuchen, Aktionen, Events – selten und ohne Spam.</p><input id="nmail" type="email" placeholder="deine@email.de" autocomplete="email"><label class="einw"><input type="checkbox" id="nok"><span>Ja, Café mutterle darf mir per E-Mail Neuigkeiten schicken (neue Kuchen, Aktionen, Events). Abmelden geht jederzeit mit einem Klick.</span></label><p class="klein2">Du bekommst zuerst eine Bestätigungs-Mail. Mehr in der <a href="impressum.html#datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p><button class="mini" id="nsenden">Eintragen</button><small id="ninfo"></small></details>'+
@@ -915,13 +934,13 @@ function ende(grund){const laden=grund==='laden';let geschafft=true;S.laeuft=fal
   '<div class="beste" id="online"><div class="reiter"><button class="an" data-l="woche">Diese Woche</button><button data-l="allzeit">Allzeit</button></div><ol id="olist"><li class="lade">Lade Bestenliste …</li></ol><small class="hinweis" id="oplatz"></small></div>'+
   '<details class="extra" id="idee"><summary>💡 Idee, was wir im Spiel verbessern könnten?</summary><textarea id="itext" maxlength="500" placeholder="Was würdest du ändern oder dazubauen?"></textarea><button class="mini" id="isenden">Abschicken</button><small id="iinfo"></small></details>'+
   '<p class="fuss2"><a href="pass.html">Stempelpass</a> · <a href="teilnahme.html">Teilnahmebedingungen</a> · <a href="impressum.html#impressum">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>';
- $('ende').hidden=false;$('ende').scrollTop=0;$('nochmal').onclick=starten;endeOnline(geschafft);ton(geschafft?784:330,.4,'triangle',.07)}
+ $('ende').hidden=false;$('ende').scrollTop=0;stboxZeigen();$('nochmal').onclick=starten;endeOnline(geschafft);ton(geschafft?784:330,.4,'triangle',.07)}
 function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();S.laeuft=false;S.ofenT=99;try{audio();AC.resume()}catch(e){}
  S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;INTRO={t:0,txt:''};$('intro').hidden=false;$('introknopf').hidden=true;$('introziel').hidden=true;$('introhint').hidden=false;musikStart();ton(523,.25,'triangle',.05);setTimeout(()=>ton(659,.35,'triangle',.05),220)}
 function introTick(dt){INTRO.t+=dt;const t=INTRO.t;bahn.position.x=-150+t*150;animiere(paul,false,dt);
  const txt=t<2.4?'7 Uhr, Gänsheide. Die U15 rattert vorbei …':t<4.6?'Paul schließt das mutterle auf. Heute ist er allein.':'Es duftet nach frischem Käsekuchen …';
  if(txt!==INTRO.txt){INTRO.txt=txt;$('introtxt').textContent=txt}
- if(t>=5.6&&!INTRO.knopf){INTRO.knopf=true;$('introknopf').hidden=false;$('intropass').hidden=false;$('introtb').hidden=false;$('introziel').innerHTML='🎯 Tagesziel heute: '+tagesziel()+' glückliche Gäste<br><small style="font-size:12px;color:#fff">Die Schicht läuft, bis 3 Gäste sauer gehen.</small>';$('introziel').hidden=false;$('introhint').hidden=true}}
+ if(t>=5.6&&!INTRO.knopf){INTRO.knopf=true;$('introknopf').hidden=false;$('intropass').hidden=false;$('intropassst').textContent=passStandText(PASS_ST);$('introtb').hidden=false;$('introziel').innerHTML='🎯 Tagesziel heute: '+tagesziel()+' glückliche Gäste<br><small style="font-size:12.5px;color:#fff">Schaffst du’s, gibt’s einen Extra-Stempel 🎫 · Schicht läuft, bis 3 Gäste sauer gehen</small>';$('introziel').hidden=false;$('introhint').hidden=true}}
 function hudTour(){const hb={bottom:$('hud').getBoundingClientRect().bottom+64},vw=innerWidth;const dim=document.createElement('div');dim.className='tourdim';const box=document.createElement('div');box.className='tourin';
  const rect=ids=>{const rs=ids.map(i=>$(i).getBoundingClientRect());return {l:Math.min(...rs.map(r=>r.left)),r:Math.max(...rs.map(r=>r.right)),b:Math.max(...rs.map(r=>r.bottom))}};
  const L=[[['uhr'],'🕖 Uhrzeit im Café'],[['s0','s1','s2'],'😠 Sauer gegangen – bei 3 ist Schluss'],[['herzen'],'♥ Glückliche Gäste'],[['zettel'],'🧾 Offene Bestellungen']];
@@ -1012,9 +1031,10 @@ function aufgabenZeigen(){const box=$('auf');if(!S||!S.laeuft){box.innerHTML='';
   h+='<div class="rand" style="left:'+px+'px;top:'+(py+rc.top)+'px;border-color:'+f+'"><span>'+a.ic+'</span><i style="transform:rotate('+ang+'rad) translateX(26px);border-left-color:'+f+'"></i></div>'}
  box.innerHTML=h}
 try{const L=JSON.parse(localStorage.getItem('mut_paul_beste')||'[]');if(L.length){$('rekord').textContent='🏆 Deine Bestleistung: '+L[0].p+' glückliche Gäste';$('rekord').hidden=false}}catch(e){}
+passStatusHolen();
 apiTop('').then(r=>{if(r&&r.ok&&r.woche&&r.woche.length){const w=r.woche[0];const el=$('wochenbester');el.textContent='👑 Wochenbeste(r): '+w.name+' – '+w.p+' 😊. Schaffst du mehr?';el.hidden=false}}).catch(()=>{});
 addEventListener('resize',layout);layout();neuesSpiel();schilder(0);requestAnimationFrame(loop);
-window.__spiel={FLECK,stamm:()=>stammgastKommt(),kritiker:()=>kritikerKommt(),get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g),tuer:()=>tuerMama(),windel:()=>windelMama(),kind:()=>rennKind(),chaos:()=>kinderChaos(),schrei:()=>schreiKind()};
+window.__spiel={FLECK,ziel:()=>{S.gluecklich=Math.max(S.gluecklich,tagesziel());zielCheck()},stamm:()=>stammgastKommt(),kritiker:()=>kritikerKommt(),get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g),tuer:()=>tuerMama(),windel:()=>windelMama(),kind:()=>rennKind(),chaos:()=>kinderChaos(),schrei:()=>schreiKind()};
 })();
 </script>
 </body>

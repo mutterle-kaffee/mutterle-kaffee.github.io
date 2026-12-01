@@ -46,8 +46,17 @@ input{font:700 16px Archivo;padding:9px 12px;border:2px solid var(--ink);border-
 .leer{text-align:center;padding:10px 0}
 .fuss{margin-top:26px;font-size:13px;text-align:center}
 .fuss a{color:var(--blau)}
+.anreiz{margin-top:18px;background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
+.anreiz h2{font:900 18px/1.2 Archivo;margin:0 0 8px}
+.anreiz ol{margin:0;padding:0;list-style:none}.anreiz li{display:flex;gap:10px;align-items:flex-start;margin:7px 0;font:600 14.5px/1.35 Archivo}.anreiz li b{font-weight:900}
+.anreiz li span{flex:none;width:30px;height:30px;border-radius:50%;background:var(--creme);display:flex;align-items:center;justify-content:center;font-size:16px}
+.anreiz .satz{margin:10px 0 0;background:var(--gelb);border-radius:10px;padding:8px 12px;font:800 14.5px/1.35 Archivo}
+.knopf.spiel{width:100%;background:var(--orange);color:#fff}
+.aktiviert{background:var(--gruen);color:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:14px;font:800 16px/1.35 Archivo;box-shadow:3px 3px 0 var(--ink);animation:stempel .5s cubic-bezier(.3,1.7,.5,1)}
+.aktiviert a{color:#fff}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.zwei button{min-height:86px;border:2.5px solid var(--ink);border-radius:16px;font:900 16px/1.2 Archivo;box-shadow:3px 3px 0 var(--ink);cursor:pointer;color:var(--ink)}.zwei button small{display:block;font:600 12px Archivo;margin-top:4px}
 </style></head><body><div class="wrap">
-<nav><a href="./"><img src="img/logo.png" alt="mutterle"></a><a class="zur" href="paul.html">🎮 Zum Spiel</a></nav>
+<nav><a href="./"><img src="img/logo.png" alt="mutterle"></a><a class="zur" href="paul.html">🎮 Extra-Stempel holen</a></nav>
 <h1>Mein Stempelpass</h1>
 <p class="sub">10 Stempel = 1 Kaffee geschenkt ☕</p>
 <div id="inhalt"><p class="leer">Lade …</p></div>
@@ -67,24 +76,30 @@ const lese=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},schre
 function geraetId(){let g=lese('mut_geraet');if(!g){g=Math.random().toString(36).slice(2,12)+Date.now().toString(36);schreibe('mut_geraet',g)}return g}
 async function post(d){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({geraet:geraetId()},d)),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow'});return r.json()}
 async function holen(id){const r=await fetch(API+'?format=json&a=pass&id='+encodeURIComponent(id),{credentials:'omit',redirect:'follow'});return r.json()}
-let ID=lese('mut_pass_id'),ALT=null,pollBis=0,pollT=null;
+let ID=lese('mut_pass_id'),ALT=null,AKT=0,pollBis=0,pollT=null;
 function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}
 function ton(f,d){try{const A=window.__ac||(window.__ac=new (window.AudioContext||window.webkitAudioContext)()),o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,A.currentTime);g.gain.exponentialRampToValueAtTime(.08,A.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+d);o.connect(g);g.connect(A.destination);o.start();o.stop(A.currentTime+d+.05)}catch(e){}}
 function zeigen(s){
+ if(s.id&&s.id!==ID){ID=s.id;schreibe('mut_pass_id',ID)}
+ const aktiviert=ALT&&s.offen.length<ALT.offen.length&&s.stempel.length>ALT.stempel.length;if(aktiviert)AKT=Date.now();
  const neu=ALT&&s.stempel.length>ALT.stempel.length&&s.karte===ALT.karte,neueKarte=ALT&&s.karte>ALT.karte;
  let f='';for(let i=0;i<s.felder;i++){const a=s.stempel[i];const ist=i===s.felder-1&&!a;f+='<div class="feld'+(a?' voll'+(a!=='kaffee'?' spiel':''):'')+(ist?' gratis':'')+(neu&&i===s.stempel.length-1?' neu':'')+'">'+(a?(a==='kaffee'?'☕':a==='ziel'?'🎯':'🏆'):ist?'🎁':'')+'</div>'}
  const art={ziel:'🎯 Tagesziel-Stempel',top10:'🏆 Top-10-Stempel'};
  const offen=s.offen.length?'<div class="offen">'+s.offen.map(o=>'<div>'+(art[o.art]||'🎮 Spiel-Stempel')+' – an der Bar aktivieren lassen<small>gültig bis '+o.bis+'</small></div>').join('')+'</div>':'';
- $('inhalt').innerHTML='<div class="karte"><div class="kopf"><span>Karte '+s.karte+'</span><span>'+s.stempel.length+' / '+s.felder+'</span></div><div class="felder">'+f+'</div>'+
-  (s.voll?'<div class="gratisbox">🎁 Dein Kaffee ist geschenkt!<br><small style="font:700 13px Archivo">QR-Code an der Bar zeigen</small></div>':'<p class="hinweis">'+(s.felder-s.stempel.length)+' bis zum geschenkten Kaffee'+(s.kaffeeHeute?' · heute schon gestempelt ✓':'')+'</p>')+offen+'</div>'+
+ const spielFrei=Math.max(0,s.spielMax-s.spielAufKarte-s.offen.length),rest=s.felder-s.stempel.length,nurKaffee=Math.max(0,rest-spielFrei-s.offen.length);
+ const satz=s.voll?'🎁 Volle Karte – hol dir deinen Gratis-Kaffee!':(spielFrei+s.offen.length>0?'Mit '+(spielFrei+s.offen.length)+' Extra-Stempel'+(spielFrei+s.offen.length>1?'n':'')+' aus dem Spiel brauchst du nur noch '+nurKaffee+' Kaffee'+(nurKaffee===1?'':'s')+' bis zum Gratis-Kaffee!':'Auf dieser Karte hast du alle Extra-Stempel geholt – noch '+rest+' Kaffee'+(rest===1?'':'s')+'.');
+ const akt=AKT&&Date.now()-AKT<10*60000?'<div class="aktiviert">✅ Aktiviert! '+(spielFrei>0?'Dein nächster Extra-Stempel wartet schon – heutiges Ziel: '+s.zielHeute+' glückliche Gäste. <a href="paul.html">Jetzt spielen →</a>':'Diese Karte hat jetzt alle Extra-Stempel.')+'</div>':'';
+ const anreiz='<div class="anreiz"><h2>So kommst du schneller zum Gratis-Kaffee</h2><ol><li><span>☕</span><div><b>Jeder Kaffee</b> = 1 Stempel (1 pro Tag)</div></li><li><span>🎯</span><div><b>Tagesziel im Spiel</b> schaffen = +1 Extra-Stempel · heute: '+s.zielHeute+' glückliche Gäste</div></li><li><span>🏆</span><div><b>Top 10 der Woche</b> = +1 Extra-Stempel</div></li><li><span>🔁</span><div>Extra-Stempel an der Bar aktivieren – <b>danach direkt den nächsten erspielen</b> (bis zu 2 pro Karte)</div></li></ol><p class="satz">'+satz+'</p>'+(spielFrei>0&&!s.voll?'<a class="knopf spiel" href="paul.html">🎮 Jetzt Extra-Stempel erspielen</a>':'')+'</div>';
+ $('inhalt').innerHTML=akt+'<div class="karte"><div class="kopf"><span>Karte '+s.karte+'</span><span>'+s.stempel.length+' / '+s.felder+'</span></div><div class="felder">'+f+'</div>'+
+  (s.voll?'<div class="gratisbox">🎁 Dein Kaffee ist geschenkt!<br><small style="font:700 13px Archivo">QR-Code an der Bar zeigen</small></div>':'<p class="hinweis">'+(s.felder-s.stempel.length)+' bis zum geschenkten Kaffee'+(s.kaffeeHeute?' · heute schon gestempelt ✓':'')+'</p>')+offen+'</div>'+anreiz+
   '<div class="qr"><div class="rahmen">'+qrSvg('https://www.mutterle-kaffee.de/bar.html?pass='+ID)+'</div><p>An der Bar zeigen zum Stempeln</p></div>'+
   '<div class="code">Dein Notfall-Code: <b>'+s.code+'</b><br>📝 Notier ihn dir – damit holen wir deinen Pass jederzeit zurück, auch an der Bar.<br>🧭 Öffne deinen Pass immer im selben Browser (z. B. Safari).</div>'+
   '<details><summary>Pass auf diesem Handy ersetzen?</summary><p class="klein">Hast du schon einen Pass auf einem anderen Handy? Gib seinen Notfall-Code ein.</p><input id="cin" placeholder="MUT-XXXX" maxlength="8"><button class="knopf hell" id="cok">Pass holen</button><div class="fehler" id="cf"></div></details>';
  $('cok').onclick=wiederherstellen;
  if(neu||neueKarte){ton(660,.15);setTimeout(()=>ton(880,.2),120);setTimeout(()=>ton(1175,.3),240);try{navigator.vibrate&&navigator.vibrate([40,40,80])}catch(e){}}
  ALT=s}
-function ohnePass(){$('inhalt').innerHTML='<div class="karte" style="text-align:center"><p style="margin:0 0 6px;font:800 17px Archivo">Noch kein Stempelpass auf diesem Handy</p><p class="klein" style="font-size:14px;color:#55534d;margin:0">Kein Konto, keine E-Mail – nur ein Code auf deinem Handy.</p><button class="knopf" id="neu">🎫 Stempelpass anlegen</button><div class="fehler" id="nf"></div></div>'+
- '<details><summary>Ich habe schon einen Pass (Notfall-Code)</summary><input id="cin" placeholder="MUT-XXXX" maxlength="8"><button class="knopf hell" id="cok">Pass holen</button><div class="fehler" id="cf"></div></details>';
+function ohnePass(){$('inhalt').innerHTML='<div class="karte" style="text-align:center"><p style="margin:0 0 6px;font:800 17px Archivo">Noch kein Stempelpass auf diesem Handy</p><p style="font-size:14px;color:#55534d;margin:0">Kein Konto, keine E-Mail – nur ein Code auf deinem Handy.</p><div class="zwei"><button id="neu" style="background:var(--gelb)">🆕 Neu hier<small>Pass anlegen</small></button><button id="habe" style="background:var(--papier)">🔑 Hab schon einen<small>Notfall-Code eingeben</small></button></div><div class="fehler" id="nf"></div><div id="codebox" hidden><input id="cin" placeholder="MUT-XXXX" maxlength="8"><button class="knopf hell" id="cok">Pass holen</button><div class="fehler" id="cf"></div></div></div>';
+ $('habe').onclick=()=>{$('codebox').hidden=false;$('cin').focus()};
  $('neu').onclick=async()=>{$('neu').disabled=true;try{const r=await post({aktion:'pass_neu'});if(!r.ok)throw 0;ID=r.id;schreibe('mut_pass_id',ID);laden(true)}catch(e){$('nf').textContent='Keine Verbindung – bitte nochmal.';$('neu').disabled=false}};
  $('cok').onclick=wiederherstellen}
 async function wiederherstellen(){const c=$('cin').value.trim();$('cf').textContent='';try{const r=await post({aktion:'pass_code',code:c});if(!r.ok){$('cf').textContent=r.fehler||'Hat nicht geklappt.';return}ID=r.id;schreibe('mut_pass_id',ID);ALT=null;laden(true)}catch(e){$('cf').textContent='Keine Verbindung – bitte nochmal.'}}

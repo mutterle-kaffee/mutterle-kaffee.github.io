@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aufsteller Stempelpass (A6 zum Drucken)</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin-standard-normal.woff2) format('woff2-variations')}
+@page{size:A6 portrait;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#ccc}
+.blatt{width:105mm;height:148mm;margin:10mm auto;background:#eeebe3;color:#1d1d1b;font-family:Archivo,Arial,sans-serif;padding:9mm 8mm 7mm;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;overflow:hidden}
+.blatt img.logo{height:13mm}
+h1{font:900 27pt/0.98 Archivo;font-stretch:120%;text-transform:uppercase;margin:5mm 0 2mm}
+h1 span{background:#f3cc3b;padding:0 1.5mm}
+.sub{font:700 11pt/1.3 Archivo;margin:0 0 4mm}
+.qr{background:#fff;border:0.7mm solid #1d1d1b;border-radius:4mm;padding:3mm;box-shadow:1.5mm 1.5mm 0 #1d1d1b}
+.qr svg{display:block;width:40mm;height:40mm}
+.scan{font:900 12pt Archivo;margin:4mm 0 2mm}
+ul{list-style:none;padding:0;margin:1mm 0 0;font:700 9pt/1.45 Archivo}
+.fuss{position:absolute;bottom:5mm;left:0;right:0;font:600 7.5pt Archivo;color:#55534d}
+.deko{position:absolute;border-radius:50%}
+.knopf{display:block;margin:14px auto;font:800 16px Archivo;padding:10px 20px;border:2px solid #1d1d1b;border-radius:14px;background:#f3cc3b;cursor:pointer}
+@media print{html,body{background:none}.blatt{margin:0}.knopf{display:none}}
+</style></head><body>
+<button class="knopf" onclick="print()">🖨️ Drucken (A6)</button>
+<div class="blatt">
+ <span class="deko" style="width:22mm;height:22mm;background:#4a65b5;top:-8mm;right:-7mm"></span>
+ <span class="deko" style="width:14mm;height:14mm;background:#d95727;bottom:16mm;left:-6mm"></span>
+ <img class="logo" src="img/logo.png" alt="mutterle">
+ <h1>Jeder <span>10.</span><br>Kaffee geht<br>aufs Haus</h1>
+ <p class="sub">Dein digitaler Stempelpass –<br>ohne App, ohne Anmeldung</p>
+ <div class="qr" id="qr"></div>
+ <p class="scan">📷 Scannen &amp; Pass holen</p>
+ <ul><li>☕ 1 Stempel pro Kaffee</li><li>🎮 Extra-Stempel im Spiel „Paul allein im Café“</li></ul>
+ <p class="fuss">mutterle-kaffee.de/pass · Teilnahmebedingungen: mutterle-kaffee.de/teilnahme</p>
+</div>
+<script src="js/qrcode.js"></script>
+<script>const q=qrcode(0,'M');q.addData('https://www.mutterle-kaffee.de/pass.html');q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:4,margin:1,scalable:true})</script>
+</body></html>
