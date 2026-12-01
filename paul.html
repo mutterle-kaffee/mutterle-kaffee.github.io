@@ -352,18 +352,27 @@ function hud(){const m=Math.max(0,Math.ceil(S.zeit)),u=$('uhr');u.textContent=Ma
 let AC=null,SFX=null,MUS=null;let musikAn=(()=>{try{return localStorage.getItem('mut_paul_musik')!=='0'}catch(e){return true}})();
 function audio(){if(AC)return AC;AC=new (window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=4;comp.connect(AC.destination);SFX=AC.createGain();SFX.gain.value=.45;SFX.connect(comp);MUS=AC.createGain();MUS.gain.value=musikAn?.32:0;MUS.connect(comp);return AC}
 function ton(f,d,typ,vol){try{audio();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=(typ==='sawtooth'||typ==='square')?'triangle':(typ||'sine');o.frequency.value=f;const v=Math.min(.06,(vol||.07)*.75);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+(d||.15)+.05);o.connect(g);g.connect(SFX);o.start(t);o.stop(t+(d||.15)+.08)}catch(e){}}
-/* Musik: ruhiger Café-Groove (eigene Komposition, live erzeugt) */
-const AKK=[[48,[60,64,67,71]],[45,[57,60,64,67]],[50,[62,65,69,72]],[43,[59,62,65,69]],[48,[60,64,67,71]],[53,[57,60,65,69]],[50,[62,65,69,72]],[43,[59,62,67,71]]];
-const PENTA=[72,74,76,79,81,84];const hz=n=>440*Math.pow(2,(n-69)/12);let musikT=0,musikTakt=0,musikTimer=null,rauschen=null;
-function note(n,t,d,vol,typ,ziel){const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=typ==='bass'?700:2200;o.type=typ==='bass'?'triangle':'sine';o.frequency.value=hz(n);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+(typ==='bass'?.02:.03));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(f);f.connect(g);g.connect(ziel||MUS);o.start(t);o.stop(t+d+.05);
- if(typ==='keys'){const o2=AC.createOscillator(),g2=AC.createGain();o2.type='sine';o2.frequency.value=hz(n)*2.001;g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(vol*.18,t+.02);g2.gain.exponentialRampToValueAtTime(.0001,t+d*.5);o2.connect(g2);g2.connect(MUS);o2.start(t);o2.stop(t+d)}}
-function hihat(t,vol){if(!rauschen){const b=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;rauschen=b}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rauschen;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.06);s.connect(f);f.connect(g);g.connect(MUS);s.start(t);s.stop(t+.08)}
-function musikPlanen(){if(!AC)return;const bpm=S&&S.laeuft&&(180-S.zeit)>60?104:92,b=60/bpm;while(musikT<AC.currentTime+.4){const [bass,ak]=AKK[musikTakt%AKK.length],t=musikT;
-  ak.forEach((n,i)=>note(n,t+i*.012,b*1.6,.05,'keys'));ak.forEach((n,i)=>note(n,t+b*2.5+i*.012,b*1.2,.035,'keys'));
-  [0,1,2,3].forEach(k=>note(k===2?bass+7:k===3?bass+(musikTakt%2?5:10):bass,t+k*b,b*.9,.09,'bass'));
-  for(let k=0;k<8;k++)hihat(t+k*b/2+(k%2?b*.08:0),k%2?.018:.01);
-  if(musikTakt%2===1)for(let k=0;k<3;k++)if(Math.random()<.55)note(PENTA[Math.floor(Math.random()*PENTA.length)],t+b*(1+k*1.2)+(Math.random()<.5?b*.33:0),b*.9,.028,'keys');
+/* Musik: Bossa-Nova-Groove (eigene Komposition, live erzeugt) */
+const AKK=[[38,[53,57,60,64]],[43,[53,59,64,65]],[36,[55,59,62,64]],[45,[55,61,64,70]],[40,[50,55,59,62]],[45,[55,61,64,67]],[38,[53,57,60,64]],[43,[53,56,59,65]]];
+const SKALA=[67,69,71,72,74,76,77,79,81];const hz=n=>440*Math.pow(2,(n-69)/12);let musikT=0,musikTakt=0,musikTimer=null,rauschen=null,melLetzte=74;
+function note(n,t,d,vol,typ){const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';
+ if(typ==='bass'){o.type='sine';f.frequency.value=600}else if(typ==='gitarre'){o.type='triangle';f.frequency.value=1800}else{o.type='sine';f.frequency.value=3000}
+ o.frequency.value=hz(n);
+ if(typ==='floete'){const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=5.2;lg.gain.value=hz(n)*.006;lfo.connect(lg);lg.connect(o.frequency);lfo.start(t);lfo.stop(t+d+.1)}
+ const att=typ==='floete'?.06:typ==='bass'?.015:.004;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(f);f.connect(g);g.connect(MUS);o.start(t);o.stop(t+d+.05)}
+function rausch(t,vol,frq,d){if(!rauschen){const b=AC.createBuffer(1,AC.sampleRate*.25,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;rauschen=b}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rauschen;f.type='bandpass';f.frequency.value=frq;f.Q.value=frq>5000?.7:3;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(MUS);s.start(t);s.stop(t+d+.02)}
+function musikPlanen(){if(!AC)return;const bpm=S&&S.laeuft&&(180-S.zeit)>60?132:120,b=60/bpm;
+ while(musikT<AC.currentTime+.5){const [bass,ak]=AKK[musikTakt%AKK.length],t=musikT,B=musikTakt%2===1;
+  // Bass: Grundton auf 1 und Quinte auf 3, jeweils mit Auftakt
+  note(bass,t,b*1.3,.11,'bass');note(bass+7,t+b*1.5,b*.45,.07,'bass');note(bass+7,t+b*2,b*1.3,.1,'bass');note(bass,t+b*3.5,b*.45,.07,'bass');
+  // Gitarre: synkopierte Akkord-Anschläge
+  (B?[.5,2,3.5]:[0,1.5,3]).forEach(p=>ak.forEach((n,i)=>note(n,t+p*b+i*.006,b*.42,.035,'gitarre')));
+  // Rim-Click (Bossa-Clave) + Shaker
+  (B?[1,2.5]:[0,1.5,3]).forEach(p=>rausch(t+p*b,.05,1800,.05));
+  for(let k=0;k<16;k++)rausch(t+k*b/4,k%2?.008:.014,8000,.04);
+  // Flöte: kleine Melodie, schrittweise
+  if(musikTakt%4>=2){let p=0;while(p<4){if(Math.random()<.6){let i=SKALA.indexOf(melLetzte);if(i<0)i=4;i=Math.max(0,Math.min(SKALA.length-1,i+(Math.floor(Math.random()*5)-2)));melLetzte=SKALA[i];const d=Math.random()<.4?1:.5;note(melLetzte,t+p*b,b*d*1.1,.03,'floete');p+=d}else p+=.5}}
   musikT+=b*4;musikTakt++}}
 function musikStart(){try{audio();AC.resume();if(musikTimer)return;musikT=AC.currentTime+.1;musikTimer=setInterval(musikPlanen,120)}catch(e){}}
 function musikStop(){if(musikTimer){clearInterval(musikTimer);musikTimer=null}}
