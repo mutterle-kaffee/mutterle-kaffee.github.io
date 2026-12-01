@@ -56,7 +56,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 .karte h1{font:800 26px/1.05 Archivo;font-stretch:120%;margin:0 0 10px}
 .karte p{margin:8px 0;font-size:15px;line-height:1.4}
 .karte ul{padding-left:18px;margin:8px 0 14px;font-size:14.5px;line-height:1.45}
-.gross{font:800 46px/1 Archivo;font-stretch:120%;margin:6px 0}
+.gross{font:800 46px/1 Archivo;font-stretch:120%;margin:6px 0}.beste{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;margin:12px 0 14px;text-align:left}.beste>b{font:800 14px Archivo}.beste ol{margin:6px 0 2px;padding-left:22px}.beste li{font:700 14px Archivo;padding:2px 0}.beste li span{display:inline-block;min-width:110px}.beste li small{color:#8a857b;font-size:12px}.beste li.neu{color:#d95727}.beste .hinweis{font-size:11px;color:#8a857b}.karte.verloren{border-color:#d9352b;box-shadow:7px 7px 0 #d9352b}.verl{display:inline-block;background:#d9352b;color:#fff;font:800 22px Archivo;font-stretch:118%;padding:6px 14px;border-radius:10px;transform:rotate(-2deg);margin:4px 0 10px;border:2px solid var(--ink)}.karte.verloren h1{font-size:21px}.karte.verloren .gross{opacity:.55}.original{margin-top:16px;background:var(--hell);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transform:rotate(-1.5deg);padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:13px;text-align:left}.original b{font:800 15px Archivo}.original .links a{color:var(--ink);font-weight:800}
 .knopf{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 24px;border:2.5px solid var(--ink);border-radius:26px 8px 22px 10px;background:var(--gelb);font:800 18px Archivo;font-stretch:112%;color:var(--ink);box-shadow:4px 4px 0 var(--ink);text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
 .knopf.hell{background:#a0bccf;font-size:15px;min-height:44px}
 </style>
@@ -82,12 +82,13 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
  <img src="img/logo.png" alt="mutterle">
  <h1>Paul allein im Café</h1>
  <p>Paul schmeißt den Laden heute alleine. Schaffst du 3 Minuten, ohne dass 3 Gäste sauer gehen?</p>
+ <p id="rekord" style="font-weight:800;color:#d95727" hidden></p>
  <ul>
   <li><b>Daumen ziehen</b> = Paul läuft. <b>Stehen bleiben</b> an einer Station = arbeiten.</li>
   <li>Kasse → Kaffee, Avocado-Brot oder Kuchen holen → am Tisch vorbeilaufen.</li>
   <li>Geschirr abräumen und in der Küche spülen, sonst gehen die Tassen aus.</li>
   <li>Kuchen im Ofen backen und rechtzeitig rausholen.</li>
-  <li>❤️ gibt's fürs Helfen: Oma mit Rollator, Keks fürs schreiende Kind, Klavier spielen.</li>
+  <li>❤️ gibt's fürs Helfen: Oma mit Rollator, schreiendes Kind trösten, Klavier spielen.</li>
  </ul>
  <button class="knopf" id="los">Schicht starten</button>
  <a class="knopf hell" href="./">Startseite</a>
@@ -234,6 +235,10 @@ function smileyMalen(g,gut){g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=4;g.shad
 function textMalen(g,w,t,bg,fg){g.fillStyle=bg||'#fff';g.beginPath();g.roundRect(1,1,w-2,18,9);g.fill();g.fillStyle=fg||'#1d1d1b';g.font='800 10.5px Archivo,sans-serif';g.textAlign='center';g.fillText(t,w/2,14)}
 const effekte=[];
 function ploppen(x,y,z,gut){const sp=sprite(32,32,g=>smileyMalen(g,gut),.62);sp.position.set(x,y,z);effekte.push({sp,t:0,dauer:1.6,dy:14})}
+function klavierLied(){S.klavierN=(S.klavierN||0)+1;const N=[523,659,784,880,784,659,587,523,659,784,1047];N.forEach((f,i)=>setTimeout(()=>{ton(f,.28,'triangle',.06);if(i%3===0)sprechen(272+zufall(-14,14),63+zufall(-20,20),i%2?'♫':'♪','#4a65b5',1.2,'#fff')},i*150));
+ if(S.klavierN>=3&&!S.klavierEgg){S.klavierEgg=1;setTimeout(()=>{sprechen(250,100,'👏 Bravo, Paul! Zugabe!','#f3cc3b',2.6);herz('Applaus fürs Klavierkonzert');[0,1,2,3].forEach(i=>setTimeout(()=>ton(1400+zufall(-200,200),.05,'square',.02),i*90))},N.length*150+150)}}
+function ersterSatzTick(){if(S.ersterSatz!==1)return;const g=S.ersterGast;if(!g||g.zustand!=='schlange'||!g.mesh){if(g&&g.zustand!=='schlange'&&g.zustand!=='kommt')S.ersterSatz=2;return}if(tippSp&&tippSp.visible)return;S.ersterSatz=2;const sp=sprechen2(Math.max(138,g.mesh.position.x),g.mesh.position.z,'Ich hab gehört, hier gibt’s','richtig guten Kaffee! ☕',4.5);sp.position.y=72;ton(660,.08,'sine',.04);setTimeout(()=>ton(880,.1,'sine',.04),110)}
+function sprechen2(x,z,a,b,dauer){const w=Math.max(a.length,b.length)*5.9+20;const sp=sprite(w,34,g=>{g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=4;g.fillStyle='#fff';g.beginPath();g.roundRect(2,2,w-4,28,9);g.fill();g.shadowColor='transparent';g.strokeStyle='#1d1d1b';g.lineWidth=1.6;g.stroke();g.fillStyle='#1d1d1b';g.font='800 10px Archivo';g.textAlign='center';g.fillText(a,w/2,14);g.fillText(b,w/2,26)},.62);sp.position.set(x,58,z);effekte.push({sp,t:0,dauer:dauer||3,dy:3});return sp}
 function sprechen(x,z,t,farbe,dauer,fg){const w=Math.max(46,t.length*6.3+14);const sp=sprite(w,20,g=>textMalen(g,w,t,farbe,fg),.62);sp.position.set(x,46,z);effekte.push({sp,t:0,dauer:dauer||1.4,dy:4});return sp}
 
 /* =================================================================== Figuren */
@@ -331,7 +336,7 @@ function neuesSpiel(){
   px:216,pz:300,vx:0,vz:0,stopp:0,stapel:[],stapelMeshes:[],aktiv:null,prog:0,
   gaeste:[],spawn:3,tassen:6,spuel:[],spuelProg:0,ablage:[],
   ofen:'backt',ofenT:6,stuecke:0,klavierCD:0,
-  welle:0,gastStart:null,evNext:999,paketT:999,rush:false,letztesEv:'',neu:(()=>{try{return JSON.parse(localStorage.getItem('mut_paul_neu')||'{}')}catch(e){return {}}})(),paketZahl:0,npc:[],evKinderwagen:80,evKind:95,evSpielzeug:68,evSchrei:105,evOma:56,evBahn:8,evPaket:42,evFrage:999,evWickel:999,evKlavier:105,bahnX:null,langsam:false,
+  welle:0,gastStart:null,evNext:999,paketT:999,rush:false,letztesEv:'',neu:(()=>{try{return JSON.parse(localStorage.getItem('mut_paul_neu2')||'{}')}catch(e){return {}}})(),paketZahl:0,npc:[],evKinderwagen:80,evKind:95,evSpielzeug:68,evSchrei:105,evOma:56,evBahn:8,evPaket:42,evFrage:999,evWickel:999,evKlavier:105,bahnX:null,langsam:false,
   mamaCD:0};
  paul.position.set(S.px,0,S.pz);
  vitrineUpdate();spuelUpdate();ablageUpdate();ofenUpdate();hud();
@@ -345,7 +350,7 @@ let tippT=0;const INFOS=[];let tippSp=null,tippText='';function tipp(t,dauer){if
  const neu=t.startsWith('NEU:'),w=Math.min(230,Math.max(...zeilen.map(l=>l.length))*6.2+20),h=zeilen.length*14+8;if(tippSp)sc.remove(tippSp);
  tippSp=sprite(w,h,g=>{g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=4;g.fillStyle=neu?'#4a65b5':'#1d1d1b';g.beginPath();g.roundRect(1,1,w-2,h-2,9);g.fill();g.shadowColor='transparent';g.strokeStyle='#f3cc3b';g.lineWidth=1.5;g.stroke();g.fillStyle='#fff';g.font='800 10.5px Archivo,sans-serif';g.textAlign='center';zeilen.forEach((l,i)=>g.fillText(l,w/2,15+i*14))},.66);
  tippSp.userData.bis=performance.now()+(dauer||(neu?5.5:2.6))*1000}
-const NEUQ=[];let neuPause=0;function neu(k,text,sofort){if(!S||S.neu[k])return;S.neu[k]=1;try{localStorage.setItem('mut_paul_neu',JSON.stringify(S.neu))}catch(e){}if(sofort)NEUQ.unshift(text);else NEUQ.push(text)}
+const NEUQ=[];let neuPause=0;function neu(k,text,sofort){if(!S||S.neu[k])return;S.neu[k]=1;try{localStorage.setItem('mut_paul_neu2',JSON.stringify(S.neu))}catch(e){}if(sofort)NEUQ.unshift(text);else NEUQ.push(text)}
 function neuTick(dt){neuPause-=dt;if(neuPause>0||!NEUQ.length)return;tipp('NEU: '+NEUQ.shift(),5.5);neuPause=8;ton(880,.12,'triangle',.05);setTimeout(()=>ton(1175,.16,'triangle',.05),120)}
 const ORTNAME=i=>i<4?'Tisch oben':i<7?'Lila Couch':i<11?'Tisch unten':'Lange Bank';let zettelSig='';
 function zettelUpdate(){const el=$('zettel');if(!el||!S)return;const L=S.gaeste.filter(g=>g.nr&&(g.zustand==='zumPlatz'||g.zustand==='sitzt'));
@@ -464,7 +469,7 @@ function gaesteUpdate(dt){
   else{S.welle=ph===1?(Math.random()<.22?2:1):ph===2?wahl([1,2,2,3]):wahl([2,3,3,4]);S.spawn=.1}}
  S.gaeste.forEach(g=>{
   if(g.zustand==='kommt'){const qi=S.gaeste.filter(x=>x.zustand==='schlange'||x.zustand==='zahlt').length;
-   if(gehen(g,dt)){g.zustand='schlange';g.geduld=1;g.blase=sprite(72,40,()=>{},.62);g._bt=0;g.weg=[]}}
+   if(gehen(g,dt)){if(!S.ersterSatz){S.ersterSatz=1;S.ersterGast=g}g.zustand='schlange';g.geduld=1;g.blase=sprite(72,40,()=>{},.62);g._bt=0;g.weg=[]}}
   else if(g.zustand==='schlange'||g.zustand==='zahlt'){
    const i=Math.min(schlangenPlatz(g),SCHLANGE.length-1),z=SCHLANGE[i];g.weg=[z];
    if(!gehen(g,dt,38)){}else{g.mesh.rotation.y=i===0?Math.PI/2:Math.atan2(SCHLANGE[Math.max(0,i-1)][0]-z[0],SCHLANGE[Math.max(0,i-1)][1]-z[1]);animiere(g.mesh,false,dt)}
@@ -495,7 +500,7 @@ function kinderwagen(){const moegl=KW_ORTE.filter(o=>Math.hypot(S.px-o[0],S.pz-o
  const sp=[o[0]-14,o[1]-10,o[0]+14,o[1]+10];extraSperr.push(sp);
  S.npc.push({typ:'kw',mesh:mama,extra:[g],sperr:sp,t:24,x:o[0]+18,z:o[1]+4});neu('kw','Kinderwagen im Weg! Und die Mama hält Paul mit Fragen auf – lieber Abstand halten')}
 function rennKind(){const m=person({kleid:wahl(['#e06b4f','#3fae4f','#f3cc3b','#5b9bd5']),haar:wahl(['#e0b45a','#4a3527','#8b5a2b']),s:.62});m.position.set(120,0,220);
- S.npc.push({typ:'kind',mesh:m,t:16,ziel:null});neu('kind','Ein Kind rennt herum! Ausweichen – wenn es Paul anrempelt, fällt Geschirr runter')}
+ S.npc.push({typ:'kind',mesh:m,t:16,ziel:null});neu('kind','Ein Kind rennt herum! Ausweichen – wenn es Paul anrempelt, fällt Geschirr runter',true)}
 const SPIELZEUG_ORTE=[[110,230],[140,360],[200,160],[255,90],[120,140],[110,460]];
 function spielzeug(){const o=wahl(SPIELZEUG_ORTE.filter(p=>Math.hypot(p[0]-S.px,p[1]-S.pz)>30));if(!o)return;const g=new THREE.Group();g.position.set(o[0],0,o[1]);sc.add(g);
  const art=wahl(['teddy','ball','auto']);
@@ -504,12 +509,12 @@ function spielzeug(){const o=wahl(SPIELZEUG_ORTE.filter(p=>Math.hypot(p[0]-S.px,
  else{g.rotation.y=Math.random()*6;box(18,6,10,M('#2f7fd6',{roughness:.3}),0,2,0,g);box(9,5,9,M('#9dd0ff'),-1,8,0,g);[[-6,-5],[6,-5],[-6,5],[6,5]].forEach(([a,b])=>{const w=zyl(2.6,2.6,1.6,M('#222'),a,0,b,g,12);w.rotation.x=Math.PI/2;w.position.y=2.6})}
  const ring=new THREE.Mesh(new THREE.RingGeometry(10,13,32),new THREE.MeshBasicMaterial({color:'#d95727',transparent:true,opacity:.75}));ring.rotation.x=-Math.PI/2;ring.position.set(o[0],.7,o[1]);sc.add(ring);
  const warn=sprite(24,24,c=>{c.fillStyle='#f3cc3b';c.beginPath();c.moveTo(12,2);c.lineTo(23,22);c.lineTo(1,22);c.closePath();c.fill();c.strokeStyle='#1d1d1b';c.lineWidth=1.6;c.stroke();c.fillStyle='#1d1d1b';c.font='900 13px Archivo';c.textAlign='center';c.fillText('!',12,20)},.6);warn.position.set(o[0],28,o[1]);
- S.npc.push({typ:'toy',mesh:g,extra:[ring,warn],x:o[0],z:o[1],t:30});neu('toy','Spielzeug auf dem Boden! Mit leeren Händen drüberlaufen = aufräumen. Mit vollen Händen stolpert Paul')}
+ S.npc.push({typ:'toy',mesh:g,extra:[ring,warn],x:o[0],z:o[1],t:30});neu('toy','Spielzeug auf dem Boden! Mit leeren Händen drüberlaufen = aufräumen. Mit vollen Händen stolpert Paul',true)}
 function schreiKind(){const besetzt=S.gaeste.filter(g=>g.zustand==='sitzt'||g.zustand==='isst');if(!besetzt.length)return false;const g=wahl(besetzt);
  const x=g.mesh.position.x+10,z=g.mesh.position.z+8;const m=person({kleid:wahl(['#3fae4f','#f3cc3b','#e06b4f']),haar:wahl(['#4a3527','#e0b45a']),s:.6});m.position.set(x,0,z);
  const wl=sprite(60,60,c=>{c.strokeStyle='rgba(217,53,43,.75)';c.lineWidth=2.5;c.lineCap='round';[10,17,24].forEach(r=>{c.beginPath();c.arc(30,30,r,-.6,.6);c.stroke();c.beginPath();c.arc(30,30,r,Math.PI-.6,Math.PI+.6);c.stroke()})},.75);wl.position.set(x,16,z);
  const tx=sprite(52,22,c=>{c.fillStyle='#d9352b';c.beginPath();c.roundRect(0,0,52,22,10);c.fill();c.fillStyle='#fff';c.font='900 13px Archivo';c.textAlign='center';c.fillText('WÄÄÄH!',26,16)},.62);tx.position.set(x,42,z);
- S.npc.push({typ:'schrei',mesh:m,extra:[wl,tx],x,z,t:28});if(!S.neu.schrei)neu('schrei','Kind schreit – die Gäste werden ungeduldig! Kurz hingehen und trösten gibt ❤️');ton(880,.3,'sawtooth',.03);return true}
+ S.npc.push({typ:'schrei',mesh:m,extra:[wl,tx],x,z,t:28});if(!S.neu.schrei)neu('schrei','Kind schreit – die Gäste werden ungeduldig! Kurz hingehen und trösten gibt ❤️',true);ton(880,.3,'sawtooth',.03);return true}
 function herzSprite(x,z){const hz=sprite(26,24,c=>{c.fillStyle='#c93327';c.font='22px sans-serif';c.fillText('♥',4,20)},.7);hz.position.set(x,50,z);return hz}
 function hilfeOma(){let p;for(let k=0;k<40;k++){p=[zufall(80,280),zufall(60,400)];if(frei(p[0],p[1])&&frei(p[0]+14,p[1])&&Math.hypot(p[0]-S.px,p[1]-S.pz)>60)break}const x=p[0],z=p[1];
  const g=new THREE.Group();g.position.set(x+13,0,z);sc.add(g);const rm=M('#8b8b8b',{metalness:.6});const rr=new THREE.Group();rr.position.y=0;g.add(rr);
@@ -549,8 +554,8 @@ function npcUpdate(dt){
   if(n.typ==='kw'){animiere(n.mesh,false,dt);if(S.mamaCD<=0&&S.stopp<=0&&Math.hypot(S.px-n.x,S.pz-n.z)<20){S.stopp=1.6;S.mamaCD=6;sprechen(n.x,n.z,wahl(['Habt ihr Hafermilch?','Habt ihr Babybrei?','Ist das glutenfrei?','Darf der Wagen hier stehen?','Kann ich das Fläschchen warm machen?']),'#fff',1.8);ton(500,.1)}}
   else if(n.typ==='kind'){if(!n.ziel||Math.hypot(n.ziel[0]-n.mesh.position.x,n.ziel[1]-n.mesh.position.z)<4){let z;for(let k=0;k<30;k++){const a=Math.random()*6.28,l=zufall(30,90);z=[n.mesh.position.x+Math.cos(a)*l,n.mesh.position.z+Math.sin(a)*l];if(frei(z[0],z[1])&&!(z[0]>170&&z[0]<256&&z[1]>176&&z[1]<380)){let ok=true;for(let t=.1;t<1;t+=.1){const px=n.mesh.position.x+(z[0]-n.mesh.position.x)*t,pz=n.mesh.position.z+(z[1]-n.mesh.position.z)*t;if(!frei(px,pz)||(px>170&&px<256&&pz>176&&pz<380)){ok=false;break}}if(ok)break}z=null}n.ziel=z||[n.mesh.position.x,n.mesh.position.z]}
    const dx=n.ziel[0]-n.mesh.position.x,dz=n.ziel[1]-n.mesh.position.z,d=Math.hypot(dx,dz)||1;const nx=n.mesh.position.x+dx/d*70*dt,nz=n.mesh.position.z+dz/d*70*dt;if(frei(nx,nz)&&!(nx>170&&nx<256&&nz>176&&nz<380)){n.mesh.position.x=nx;n.mesh.position.z=nz}else{n.ziel=null}n.mesh.rotation.y=Math.atan2(dx,dz);animiere(n.mesh,true,dt*1.4);
-   if(S.stopp<=0&&Math.hypot(S.px-n.mesh.position.x,S.pz-n.mesh.position.z)<13){if(S.stapel.length){const t=fallenLassen(Math.min(2,S.stapel.length));tipp('Rums! Kind angerempelt – '+t)}S.stopp=.7;n.ziel=null}}
-  else if(n.typ==='toy'){const p=1+Math.sin(performance.now()/180)*.12;n.extra[0].scale.set(p,p,1);if(S.stopp<=0&&Math.hypot(S.px-n.x,S.pz-n.z)<10){if(!S.stapel.length){n.t=0;plopp();ploppen(n.x,30,n.z,true);tipp('Spielzeug aufgeräumt 🧸')}else{const t=fallenLassen(Math.min(2,S.stapel.length));tipp('Über Spielzeug gestolpert – '+t);S.stopp=.8;n.t=0}}}
+   if(S.stopp<=0&&Math.hypot(S.px-n.mesh.position.x,S.pz-n.mesh.position.z)<13){if(S.stapel.length){const t=fallenLassen(Math.min(2,S.stapel.length));tipp('Rums! Kind angerempelt – '+t);neu('kindrums','Autsch! Das rennende Kind hat Paul angerempelt – dabei fällt Geschirr runter. Lieber ausweichen!',true)}S.stopp=.7;n.ziel=null}}
+  else if(n.typ==='toy'){const p=1+Math.sin(performance.now()/180)*.12;n.extra[0].scale.set(p,p,1);if(S.stopp<=0&&Math.hypot(S.px-n.x,S.pz-n.z)<10){if(!S.stapel.length){n.t=0;plopp();ploppen(n.x,30,n.z,true);tipp('Spielzeug aufgeräumt 🧸');neu('toyok','Genau so: Mit leeren Händen räumt Paul Spielzeug einfach im Vorbeigehen auf 🧸',true)}else{const t=fallenLassen(Math.min(2,S.stapel.length));tipp('Über Spielzeug gestolpert – '+t);neu('toyrums','Gestolpert – mit vollen Händen fällt alles runter! Spielzeug lieber mit leeren Händen aufräumen 🧸',true);S.stopp=.8;n.t=0}}}
   else if(n.typ==='schrei'){animiere(n.mesh,false,dt*3);if(!n.ruhig){n.extra[0].material.rotation=Math.sin(performance.now()/90)*.1;const sc_=1+Math.sin(performance.now()/120)*.08;n.extra[0].scale.set(42*sc_,42*sc_,1);
     if(Math.hypot(S.px-n.x,S.pz-n.z)<22){n.prog=(n.prog||0)+dt;ring.visible=true;ring.position.set(n.x,34,n.z);ringMalen(n.prog/1,'#3fae4f')}else n.prog=0;if(n.prog>=1){n.ruhig=true;n.t=2;n.extra.forEach(e=>e.visible=false);ploppen(n.x,30,n.z,true);herz('Kind getröstet')}}}
   else if(n.typ==='oma'){animiere(n.mesh,false,dt);if(!n.drin&&Math.hypot(S.px-n.x,S.pz-n.z)<24){n.prog+=dt;ring.visible=true;ring.position.set(n.x,30,n.z);ringMalen(n.prog/1,'#c93327');if(n.prog>=1){n.drin=true;n.t=2.2;n.rollator.rotation.z=0;n.rollator.position.set(0,0,0);herz('Rollator steht wieder – danke!');n.extra[1].visible=false;ploppen(n.mesh.position.x,44,n.mesh.position.z,true)}}
@@ -628,8 +633,8 @@ function paulUpdate(dt){
  else if(st==='ablage'){if(S.ablage.length){if(S.stapel.some(t=>['kaffee','avo','kuchen','keks','blech'].includes(t))){if(!S._ha||S._ha<performance.now()){S._ha=performance.now()+3000;tipp('Erst liefern – sauberes und schmutziges Geschirr nicht mischen')}return}if(S.stapel.length<6)arbeit(.18,()=>{S.stapel.push(S.ablage.pop());stapelNeu();ablageUpdate();plopp()},'#9a7a55')}}
  else if(st==='spuele'){const d=S.stapel.filter(t=>t==='dreck'||t==='dtasse');if(d.length){arbeit(.25,()=>{const i=S.stapel.findIndex(t=>t==='dreck'||t==='dtasse');S.spuel.push(S.stapel.splice(i,1)[0]);stapelNeu();spuelUpdate();plopp()},'#6e8a99')}
   else if(S.spuel.length){if(Math.random()<dt*5)dampfPuff();arbeit(.45,()=>{const t=S.spuel.pop();{S.tassen++;const m=itemMesh('kaffee');m.getObjectByName('fuell').visible=false;m.position.set(331,16,300);sc.add(m);effekte.push({mesh:m,t:0,dauer:.9,flug:[331,16,300,216,32,187]});const sp=sprite(40,20,g=>textMalen(g,40,'+1 ☕','#3fae4f','#fff'),.6);sp.position.set(331,40,300);effekte.push({sp,t:0,dauer:1.1,dy:12})}spuelUpdate();klimper()},'#5aa0c8')}}
- else if(st==='klavier'){if(S.klavierCD<=0)arbeit(2.2,()=>{S.klavierCD=40;S.gaeste.forEach(g=>g.geduld=Math.min(1,g.geduld+.35));herz('Klavier – alle sind entspannter');['♪','♫','♪'].forEach((n,i)=>setTimeout(()=>{sprechen(272,63+zufall(-20,20),n,'#4a65b5',1.2,'#fff');ton(523*[1,1.25,1.5][i],.3,'triangle',.06)},i*180))},'#4a65b5');
-  else if(!S._hkl||S._hkl<performance.now()){S._hkl=performance.now()+3000;tipp('Klavier geht wieder in '+Math.ceil(S.klavierCD)+' s')}}
+ else if(st==='klavier'){if(S.klavierCD<=0)arbeit(2.2,()=>{S.klavierCD=40;S.gaeste.forEach(g=>g.geduld=Math.min(1,g.geduld+.35));herz('Klavier – alle sind entspannter');S.klavierN=(S.klavierN||0)+1;['♪','♫','♪'].forEach((n,i)=>setTimeout(()=>{sprechen(272,63+zufall(-20,20),n,'#4a65b5',1.2,'#fff');ton(523*[1,1.25,1.5][i],.3,'triangle',.06)},i*180))},'#4a65b5');
+  else if((S.liedT||0)<performance.now())arbeit(1.4,()=>{S.liedT=performance.now()+4000;klavierLied()},'#4a65b5')}
 }
 // Geld-Effekte an der Kasse
 const muenzen=[];function muenze(){if(muenzen.length>14)return;const m=zyl(1.6,1.6,.6,M('#9a5b2e',{metalness:.7,roughness:.35}),176+zufall(-2,3),17.6+muenzen.length*.25,316+zufall(-2,4));muenzen.push(m)}
@@ -652,13 +657,18 @@ function effekteUpdate(dt){for(let i=effekte.length-1;i>=0;i--){const e=effekte[
  if(p>=1){if(e.sp)sc.remove(e.sp);if(e.mesh)sc.remove(e.mesh);effekte.splice(i,1)}}}
 
 /* =================================================================== Ablauf */
+function bestenlisteEintragen(ok){let L=[];try{L=JSON.parse(localStorage.getItem('mut_paul_beste')||'[]')}catch(e){}L.forEach(e=>delete e.neu);if(!ok)return L;
+ const d=new Date(),e={p:S.gluecklich,h:S.herzen,d:d.getDate()+'.'+(d.getMonth()+1)+'.',neu:true};L.push(e);L.sort((a,b)=>b.p-a.p||b.h-a.h);L=L.slice(0,5);
+ try{localStorage.setItem('mut_paul_beste',JSON.stringify(L.map(x=>({p:x.p,h:x.h,d:x.d}))))}catch(err){}return L}
 function ende(geschafft){S.laeuft=false;setTimeout(musikStop,1500);joy.an=false;$('joy').style.display='none';
  const k=$('ende-karte');
- k.innerHTML='<img src="img/logo.png" alt="mutterle"><h1>'+(geschafft?'Feierabend! 🎉':'Schicht vorbei')+'</h1>'+
-  '<p>'+(geschafft?'Paul hat die Schicht alleine gerockt.':'Drei Gäste sind sauer gegangen. Das passiert den Besten.')+'</p>'+
-  '<div class="gross">'+S.gluecklich+' 😊</div><p>glückliche Gäste'+(S.herzen?' · '+S.herzen+' ❤️ übrig':'')+'</p>'+
+ const L=bestenlisteEintragen(geschafft),plat=L.findIndex(e=>e.neu);
+ k.classList.toggle('verloren',!geschafft);
+ k.innerHTML='<img src="img/logo.png" alt="mutterle">'+(geschafft?'<h1>Feierabend! 🎉</h1><p>Paul hat die Schicht alleine gerockt.</p>':'<div class="verl">😣 Verloren</div><h1>Drei Gäste sind sauer gegangen</h1><p>Die Schicht ist vorbei – das zählt nicht für die Bestenliste. Nochmal?</p>')+
+  '<div class="gross">'+S.gluecklich+' 😊</div><p>glückliche Gäste'+(S.herzen?' · '+S.herzen+' ❤️':'')+(geschafft&&plat===0&&L.length>1?' · <b style="color:#d95727">neue Bestleistung!</b>':'')+'</p>'+
+  (L.length?'<div class="beste"><b>🏆 Deine Bestenliste</b><ol>'+L.map(e=>'<li'+(e.neu?' class="neu"':'')+'><span>'+e.p+' 😊'+(e.h?' · '+e.h+' ❤️':'')+'</span><small>'+e.d+(e.neu?' · jetzt':'')+'</small></li>').join('')+'</ol><small class="hinweis">nur geschaffte Schichten · nur auf diesem Gerät gespeichert</small></div>':'')+
   '<button class="knopf" id="nochmal">Nochmal</button><a class="knopf hell" href="./">Startseite</a>'+
-  '<p style="font-size:13px;color:#55534d;margin-top:14px">Lust aufs Original? Mi–So 9–17 Uhr im Café mutterle, Gänsheidestraße 49.</p>';
+  '<div class="original"><b>'+(geschafft?'Lust aufs Original?':'In echt klappt’s besser 😉')+'</b>'+(geschafft?'':'<span>Komm vorbei und schau zu, wie Paul das im echten Café macht – bei einem richtig guten Kaffee.</span>')+'<span>Café mutterle · Gänsheidestraße 49 · 70184 Stuttgart</span><span>Mi–So 9–17 Uhr</span><span class="links"><a href="./#karte">Speisekarte</a> · <a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route</a></span></div>';
  $('ende').hidden=false;$('nochmal').onclick=starten;ton(geschafft?784:330,.4,'triangle',.07)}
 function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();S.laeuft=false;S.ofenT=99;try{audio();AC.resume()}catch(e){}
  S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;INTRO={t:0,txt:''};$('intro').hidden=false;musikStart();ton(523,.25,'triangle',.05);setTimeout(()=>ton(659,.35,'triangle',.05),220)}
@@ -679,7 +689,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){musikStop(
 
 let letzt=performance.now();
 let testTempo=1;function loop(t){const dt=Math.min(.05,(t-letzt)/1000)*testTempo;letzt=t;if(INTRO&&S)introTick(dt);
- if(S&&S.laeuft){S.zeit-=dt;if(S.zeit<=0){S.zeit=0;hud();ende(true)}else{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);neuTick(dt);tischKreiseUpdate();SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
+ if(S&&S.laeuft){S.zeit-=dt;if(S.zeit<=0){S.zeit=0;hud();ende(true)}else{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);neuTick(dt);ersterSatzTick();tischKreiseUpdate();SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
   effekteUpdate(S&&S.laeuft?dt:0);
  for(let i=INFOS.length-1;i>=0;i--){INFOS[i].t-=Math.min(.05,dt||.016);if(INFOS[i].t<=0)INFOS.splice(i,1)}
  if((aufT-=dt||.016)<=0){aufT=.2;aufgabenZeigen()}
@@ -737,8 +747,9 @@ function aufgabenZeigen(){const box=$('auf');if(!S||!S.laeuft){box.innerHTML='';
   const f=a.rest>.5?'#3fae4f':a.rest>.25?'#f3cc3b':'#d9352b';
   h+='<div class="rand" style="left:'+px+'px;top:'+(py+rc.top)+'px;border-color:'+f+'"><span>'+a.ic+'</span><i style="transform:rotate('+ang+'rad) translateX(26px);border-left-color:'+f+'"></i></div>'}
  box.innerHTML=h}
+try{const L=JSON.parse(localStorage.getItem('mut_paul_beste')||'[]');if(L.length){$('rekord').textContent='🏆 Deine Bestleistung: '+L[0].p+' glückliche Gäste';$('rekord').hidden=false}}catch(e){}
 addEventListener('resize',layout);layout();neuesSpiel();schilder(0);requestAnimationFrame(loop);
-window.__spiel={get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu()};
+window.__spiel={get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g)};
 })();
 </script>
 </body>
