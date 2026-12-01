@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 .slot i{width:22px;height:22px;border-radius:50%;border:2px dashed #c9c2b5;display:block}
 .slot.an i{border:0;background:#d9352b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='7.5' cy='8.5' r='1.7' fill='%23fff'/%3E%3Ccircle cx='14.5' cy='8.5' r='1.7' fill='%23fff'/%3E%3Cpath d='M6.5 16.5q4.5-4.5 9 0' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
 .slot.an{animation:wackel .5s}
-.herz{flex:none;height:38px;min-width:50px;padding:0 8px;border-radius:10px;border:2px solid var(--ink);background:var(--rot);color:#fff;font:800 15px Archivo;display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 var(--ink)}
+.tg{flex:none;height:38px;padding:0 5px;border-radius:10px;border:2px solid var(--ink);background:#fff7dc;color:var(--ink);font:800 12px Archivo;display:flex;align-items:center;box-shadow:2px 2px 0 var(--ink);white-space:nowrap}.tg.hupf{animation:hupf .35s ease}@keyframes hupf{40%{transform:scale(1.25)}}.flugmuenze{position:fixed;z-index:9;font-size:20px;pointer-events:none;transition:transform .6s cubic-bezier(.3,-.3,.6,1),opacity .6s}.herz{flex:none;height:38px;min-width:42px;padding:0 6px;border-radius:10px;border:2px solid var(--ink);background:var(--rot);color:#fff;font:800 15px Archivo;display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 var(--ink)}
 .stapel{flex:1;min-width:0;height:38px;border-radius:10px;border:2px solid var(--ink);background:var(--blau);color:#fff;display:flex;align-items:center;justify-content:center;gap:4px;font:800 14px Archivo;box-shadow:2px 2px 0 var(--ink);white-space:nowrap;overflow:hidden}
 @keyframes wackel{0%,100%{transform:none}25%{transform:rotate(-12deg) scale(1.15)}75%{transform:rotate(12deg) scale(1.15)}}
 #tipp{display:none!important;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:4;background:var(--ink);color:#fff;font:800 17px/1.25 Archivo;font-stretch:105%;padding:11px 16px;border-radius:14px;border:3px solid var(--gelb);box-shadow:4px 4px 0 rgba(0,0,0,.25);opacity:0;transition:opacity .25s;pointer-events:none;width:max-content;max-width:92vw;text-align:center}
@@ -67,7 +67,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
  <div class="reihe">
   <div class="uhr" id="uhr">3:00</div>
   <div class="slot" id="s0"><i></i></div><div class="slot" id="s1"><i></i></div><div class="slot" id="s2"><i></i></div>
-  <div class="herz" id="herzen">♥ 0</div>
+  <div class="herz" id="herzen">♥ 0</div><div class="tg" id="tg">💶 0,00</div>
   <div id="hand"><div class="slots" id="slots"></div></div>
  </div>
  <div id="zettel" aria-label="Bestellungen"></div>
@@ -237,6 +237,23 @@ function klavierLied(){S.klavierN=(S.klavierN||0)+1;const N=[523,659,784,880,784
  if(S.klavierN>=3&&!S.klavierEgg){S.klavierEgg=1;setTimeout(()=>{sprechen(250,100,'👏 Bravo, Paul! Zugabe!','#f3cc3b',2.6);herz('Applaus fürs Klavierkonzert');[0,1,2,3].forEach(i=>setTimeout(()=>ton(1400+zufall(-200,200),.05,'square',.02),i*90))},N.length*150+150)}}
 function ersterSatzTick(){if(S.ersterSatz!==1)return;const g=S.ersterGast;if(!g||g.zustand!=='schlange'||!g.mesh){if(g&&g.zustand!=='schlange'&&g.zustand!=='kommt')S.ersterSatz=2;return}S.ersterSatz=2;const sp=sprechen2(Math.max(138,g.mesh.position.x),g.mesh.position.z,'Ich hab gehört, hier gibt’s','richtig guten Kaffee! ☕',4.5);sp.position.y=72;ton(660,.08,'sine',.04);setTimeout(()=>ton(880,.1,'sine',.04),110)}
 function sprechen2(x,z,a,b,dauer){const w=Math.max(a.length,b.length)*5.9+20;const sp=sprite(w,34,g=>{g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=4;g.fillStyle='#fff';g.beginPath();g.roundRect(2,2,w-4,28,9);g.fill();g.shadowColor='transparent';g.strokeStyle='#1d1d1b';g.lineWidth=1.6;g.stroke();g.fillStyle='#1d1d1b';g.font='800 10px Archivo';g.textAlign='center';g.fillText(a,w/2,14);g.fillText(b,w/2,26)},.62);sp.position.set(x,58,z);effekte.push({sp,t:0,dauer:dauer||3,dy:3});return sp}
+function smileyGross(g){g.fillStyle='#f3cc3b';g.strokeStyle='#1d1d1b';g.lineWidth=2.6;g.beginPath();g.arc(20,20,17,0,7);g.fill();g.stroke();g.fillStyle='#1d1d1b';g.beginPath();g.ellipse(14,16,2.2,3.2,0,0,7);g.ellipse(26,16,2.2,3.2,0,0,7);g.fill();g.beginPath();g.arc(20,21,9.5,.15,Math.PI-.15);g.closePath();g.fill();g.fillStyle='#d9352b';g.beginPath();g.arc(20,27,4,0,Math.PI);g.fill();g.fillStyle='rgba(217,87,39,.35)';g.beginPath();g.arc(9,23,3,0,7);g.arc(31,23,3,0,7);g.fill()}
+function herzMalen(g,f){g.fillStyle=f;g.beginPath();g.moveTo(10,17);g.bezierCurveTo(-2,8,4,-1,10,5);g.bezierCurveTo(16,-1,22,8,10,17);g.fill()}
+function lob(x,z,text,gross){const w=text.length*(gross?8.2:6.8)+22,h=gross?26:20;const sp=sprite(w,h,g=>{g.fillStyle=gross?'#f3cc3b':'#fff';g.strokeStyle='#1d1d1b';g.lineWidth=2;g.beginPath();g.roundRect(1.5,1.5,w-3,h-3,10);g.fill();g.stroke();g.fillStyle='#1d1d1b';g.font='900 '+(gross?14:11.5)+'px Archivo';g.textAlign='center';g.fillText(text,w/2,h/2+(gross?5:4))},.62);sp.position.set(x,66,z);effekte.push({sp,t:0,dauer:1.6,dy:6,pop:true,bw:sp.scale.x,bh:sp.scale.y})}
+const OMA_SPRUCH={kaffee:['Der beste Cappuccino der Stadt!','Diese Latte Art! 😍','Danke, Paul! 💛','So einen Kaffee krieg ich nirgends!'],kuchen:['Wie früher bei Mama! 🍰','Der Käsekuchen ist ein Traum!','Danke, Paul! 💛'],avo:['Avocado – was es alles gibt! 😄','Schmeckt ja wie im Urlaub! 🥑']};
+let tgEl=null;function trinkgeldText(kurz){return (S.trinkgeld/100).toFixed(2).replace('.',',')+(kurz?'':' €')}
+function muenzFlug(x,z,anzahl,cent){const v=new THREE.Vector3(x,40,z).project(cam),r=canvas.getBoundingClientRect();const sx=r.left+(v.x+1)/2*r.width,sy=r.top+(-v.y+1)/2*r.height;const ziel=$('tg').getBoundingClientRect();
+ for(let i=0;i<anzahl;i++){const c=document.createElement('span');c.className='flugmuenze';c.textContent='🪙';c.style.left=(sx-10)+'px';c.style.top=(sy-10)+'px';document.body.appendChild(c);
+  setTimeout(()=>{c.style.transform='translate('+(ziel.left+ziel.width/2-sx+zufall(-4,4))+'px,'+(ziel.top+ziel.height/2-sy)+'px) scale(.7)';c.style.opacity='.9'},30+i*90);
+  setTimeout(()=>{c.remove();klimper();if(i===anzahl-1){S.trinkgeld+=cent;$('tg').textContent='💶 '+trinkgeldText(1);$('tg').classList.remove('hupf');void $('tg').offsetWidth;$('tg').classList.add('hupf');setTimeout(()=>$('tg').classList.remove('hupf'),400)}},650+i*90)}}
+function freude(g){const x=g.mesh.position.x,z=g.mesh.position.z,dauer=Math.max(0,(g.sitzZ!=null?g.sitzZ-S.zeit:20)),oma=g.art==='oma';vib(30);
+ const sm=sprite(40,40,smileyGross,.62);sm.position.set(x,46,z);effekte.push({sp:sm,t:0,dauer:1.5,dy:10,pop:true,bw:sm.scale.x,bh:sm.scale.y});
+ ['#e5484d','#ff7aa8','#e5484d','#ff9fc0'].forEach((f,i)=>{const h=sprite(20,18,c=>herzMalen(c,f),.55);h.position.set(x+zufall(-8,8),40,z);effekte.push({sp:h,t:-i*.12,dauer:1.7,dy:22+i*3,sway:3,x0:h.position.x,ph:Math.random()*6})});
+ [988,1175,1319].forEach((f,i)=>setTimeout(()=>ton(f,.16,'sine',.05),i*70));
+ if(oma){g.tanz=2.1;const k=g.bestellung.includes('kuchen')?'kuchen':g.bestellung.includes('avo')&&Math.random()<.6?'avo':'kaffee';setTimeout(()=>sprechen(x,z-10,wahl(OMA_SPRUCH[k]),'#fff',2.4),250);[523,659,784].forEach((f,i)=>setTimeout(()=>ton(f,.14,'triangle',.05),300+i*140))}
+ if(dauer<8)lob(x+14,z+6,'Blitzschnell! ⚡',true);else if(dauer<15)lob(x+14,z+6,'Super schnell!',false);
+ let ct=dauer<8?zufall(100,200):dauer<15?zufall(50,100):(Math.random()<.4?zufall(20,50):0);if(oma&&ct)ct*=1.3;ct=Math.round(ct/10)*10;
+ if(ct>0)setTimeout(()=>muenzFlug(x,z,Math.min(5,Math.max(1,Math.round(ct/40))),ct),350)}
 function sprechen(x,z,t,farbe,dauer,fg){const w=Math.max(46,t.length*6.3+14);const sp=sprite(w,20,g=>textMalen(g,w,t,farbe,fg),.62);sp.position.set(x,46,z);effekte.push({sp,t:0,dauer:dauer||1.4,dy:4});return sp}
 
 /* =================================================================== Figuren */
@@ -330,7 +347,7 @@ function neuesSpiel(){
  if(S){S.gaeste.forEach(g=>{sc.remove(g.mesh);if(g.blase)sc.remove(g.blase);(g.teller||[]).forEach(m=>sc.remove(m))});S.stapelMeshes.forEach(m=>paul.remove(m));S.npc.forEach(n=>{sc.remove(n.mesh);if(n.extra)n.extra.forEach(e=>sc.remove(e))});muenzenWeg();effekte.forEach(e=>{if(e.sp)sc.remove(e.sp);if(e.mesh)sc.remove(e.mesh)});effekte.length=0;bahn.position.x=-400}
  PLAETZE.forEach(p=>{p.frei=true;p.dreck=[];if(p.dreckMesh){sc.remove(p.dreckMesh);p.dreckMesh=null}});
  extraSperr=[];
- S={zeit:180,laeuft:false,pause:false,sauer:0,herzen:0,gluecklich:0,
+ S={zeit:180,laeuft:false,pause:false,sauer:0,herzen:0,gluecklich:0,trinkgeld:0,
   px:216,pz:300,vx:0,vz:0,stopp:0,stapel:[],stapelMeshes:[],aktiv:null,prog:0,
   gaeste:[],spawn:3,tassen:6,spuel:[],spuelProg:0,ablage:[],
   ofen:'backt',ofenT:6,stuecke:0,klavierCD:0,
@@ -357,7 +374,7 @@ function zettelUpdate(){const el=$('zettel');if(!el||!S)return;const L=S.gaeste.
  const sig=zeilen.map(z=>z.g.nr+z.g.zustand+z.its.map(x=>x[0]+x[1]).join('')+(z.g.geduld<.3?'!':'')).join('|');
  if(sig!==zettelSig){zettelSig=sig;el.innerHTML=zeilen.map(({g,its})=>{const weg=g.zustand!=='sitzt';return '<div class="zt'+(weg?' weg':'')+(!weg&&g.geduld<.3?' eilig':'')+'" data-nr="'+g.nr+'"><b class="nr">'+g.nr+'</b><div class="it">'+its.map(x=>'<span'+(x[1]?' class="ok"':'')+'>'+ICON[x[0]]+'</span>').join('')+'</div><div class="bar"><i></i></div><div class="wo">'+(weg?'geht zum Platz':ORTNAME(PLAETZE.indexOf(g.platz)))+'</div></div>'}).join('')}
  zeilen.forEach(({g})=>{const b=el.querySelector('[data-nr="'+g.nr+'"] .bar i');if(!b)return;const p=g.zustand==='sitzt'?Math.max(0,g.geduld):1;b.style.width=(p*100)+'%';b.style.background=p>.5?'#3fae4f':p>.25?'#f3cc3b':'#d9352b'})}
-function hud(){zettelUpdate();const m=Math.max(0,Math.ceil(S.zeit)),u=$('uhr');u.textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');u.classList.toggle('knapp',m<=30);
+function hud(){zettelUpdate();if($('tg')&&!$('tg').classList.contains('hupf'))$('tg').textContent='💶 '+trinkgeldText(1);const m=Math.max(0,Math.ceil(S.zeit)),u=$('uhr');u.textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');u.classList.toggle('knapp',m<=30);
  for(let i=0;i<3;i++)$('s'+i).classList.toggle('an',i<S.sauer);
  $('herzen').textContent='♥ '+S.herzen;
  let h='';for(let i=0;i<6;i++){const t=S.stapel[i];h+='<div class="slot2'+(t?(t==='dreck'||t==='dtasse'?' voll dreck':' voll'):'')+'">'+(t?HANDICON[t]:'')+'</div>'}$('slots').innerHTML=h;$('hand').classList.toggle('voll6',S.stapel.length>=6)}
@@ -474,14 +491,14 @@ function gaesteUpdate(dt){
    if(g.zustand==='schlange'){g.geduld-=dt/(g.art==='oma'?55:40)*(i>3?1.4:1)*schreiFaktor(g)}
    if(g.geduld<=0&&g.zustand==='schlange'){sauerRaus(g);return}
    g.blase.position.set(g.mesh.position.x,54,g.mesh.position.z);if((g._bt-=dt)<=0){g._bt=.15;blaseMalen(g)}}
-  else if(g.zustand==='zumPlatz'){if(g.blase){g.blase.position.set(g.mesh.position.x,50,g.mesh.position.z);if((g._bt-=dt)<=0){g._bt=.2;blaseMalen(g)}}if(gehen(g,dt,44)){if(!S.neu.bestellung)setTimeout(()=>neu('bestellung','Bestellung! ☕ an der Maschine, 🥑 an der Bar, 🍰 aus der Vitrine – dann am Gast vorbeilaufen'),300);g.zustand='sitzt';g.mesh.position.set(g.platz.x,0,g.platz.z);g.mesh.rotation.y=Math.atan2(g.platz.t[0]-g.platz.x,g.platz.t[1]-g.platz.z);g.geduld=1;g.offen=g.bestellung.slice();g.blase.visible=true;g._bt=0;g.mesh.userData.koerper.position.y=-3}}
+  else if(g.zustand==='zumPlatz'){if(g.blase){g.blase.position.set(g.mesh.position.x,50,g.mesh.position.z);if((g._bt-=dt)<=0){g._bt=.2;blaseMalen(g)}}if(gehen(g,dt,44)){if(!S.neu.bestellung)setTimeout(()=>neu('bestellung','Bestellung! ☕ an der Maschine, 🥑 an der Bar, 🍰 aus der Vitrine – dann am Gast vorbeilaufen'),300);g.zustand='sitzt';g.sitzZ=S.zeit;g.mesh.position.set(g.platz.x,0,g.platz.z);g.mesh.rotation.y=Math.atan2(g.platz.t[0]-g.platz.x,g.platz.t[1]-g.platz.z);g.geduld=1;g.offen=g.bestellung.slice();g.blase.visible=true;g._bt=0;g.mesh.userData.koerper.position.y=-3}}
   else if(g.zustand==='sitzt'){g.geduld-=dt/(34+g.bestellung.length*10)*schreiFaktor(g);animiere(g.mesh,false,dt);g.mesh.userData.koerper.position.y=-3;
    g.blase.position.set(g.mesh.position.x,50,g.mesh.position.z);if((g._bt-=dt)<=0){g._bt=.2;blaseMalen(g)}
    if(g.geduld<=0){sauerRaus(g);return}
    // Lieferung
    if(Math.hypot(S.px-g.mesh.position.x,S.pz-g.mesh.position.z)<30||Math.hypot(S.px-g.platz.t[0],S.pz-g.platz.t[1])<36){for(let k=g.offen.length-1;k>=0;k--){const t=g.offen[k],j=S.stapel.lastIndexOf(t);if(j>=0){S.stapel.splice(j,1);g.offen.splice(k,1);stapelNeu();plopp();const m=itemMesh(t);m.position.set((g.platz.t[0]*2+g.platz.x)/3+zufall(-3,3),12,(g.platz.t[1]*2+g.platz.z)/3+zufall(-3,3));sc.add(m);(g.teller=g.teller||[]).push(m)}}
-    if(!g.offen.length){g.zustand='isst';g.essT=5;sc.remove(g.blase);g.blase=null;ploppen(g.mesh.position.x,44,g.mesh.position.z,true);pling();S.gluecklich++}}}
-  else if(g.zustand==='isst'){g.essT-=dt;animiere(g.mesh,false,dt);g.mesh.userData.koerper.position.y=-3;if(g.essT<=0){const p=g.platz;(g.teller||[]).forEach(m=>sc.remove(m));S.ablage.push(...g.bestellung.map(()=>'dreck'));ablageUpdate();neu('geschirr','Schmutziges Geschirr auf der Ablage! Abholen und in der Küche spülen – sonst gehen die Tassen aus');p.frei=true;g.zustand='geht';g.weg=rueckweg(g);g.mesh.userData.koerper.position.y=0}}
+    if(!g.offen.length){g.zustand='isst';g.essT=5;sc.remove(g.blase);g.blase=null;S.gluecklich++;freude(g)}}}
+  else if(g.zustand==='isst'){g.essT-=dt;animiere(g.mesh,false,dt);g.mesh.userData.koerper.position.y=-3;if(g.tanz>0){g.tanz-=dt;const u=g.mesh.userData,tt=performance.now()/1000;u.koerper.rotation.z=Math.sin(tt*9)*.22;u.koerper.position.y=-3+Math.abs(Math.sin(tt*9))*2.4;u.arme[0].rotation.x=-2.6+Math.sin(tt*9)*.5;u.arme[1].rotation.x=-2.6-Math.sin(tt*9)*.5;if(g.tanz<=0){u.koerper.rotation.z=0}}if(g.essT<=0){const p=g.platz;(g.teller||[]).forEach(m=>sc.remove(m));S.ablage.push(...g.bestellung.map(()=>'dreck'));ablageUpdate();neu('geschirr','Schmutziges Geschirr auf der Ablage! Abholen und in der Küche spülen – sonst gehen die Tassen aus');p.frei=true;g.zustand='geht';g.weg=rueckweg(g);g.mesh.userData.koerper.position.y=0}}
   else if(g.zustand==='geht'){if(gehen(g,dt,48)){g.weg_=true;sc.remove(g.mesh)}}
  });
  S.gaeste=S.gaeste.filter(g=>!g.weg_);
@@ -691,7 +708,7 @@ function rauch(){for(let i=0;i<6;i++){const k=kug(4+Math.random()*3,M('#555',{tr
 
 /* =================================================================== Effekte */
 function effekteUpdate(dt){for(let i=effekte.length-1;i>=0;i--){const e=effekte[i];e.t+=dt;const p=Math.max(0,e.t)/e.dauer;
- if(e.sp){e.sp.position.y+=e.dy*dt;e.sp.material.opacity=p<.7?1:1-(p-.7)/.3}
+ if(e.sp){e.sp.position.y+=e.dy*dt;e.sp.material.opacity=p<.7?1:1-(p-.7)/.3;if(e.sway)e.sp.position.x=e.x0+Math.sin(e.t*5+e.ph)*e.sway;if(e.pop){const k=e.t<.18?.4+e.t/.18*.9:e.t<.32?1.3-(e.t-.18)/.14*.3:1;e.sp.scale.set(e.bw*k,e.bh*k,1)}}
  if(e.fall){e.mesh.position.x+=e.vx*dt;e.mesh.position.z+=e.vz*dt;e.mesh.position.y=Math.max(0,e.mesh.position.y-dt*60);e.mesh.rotation.z+=dt*8}
  if(e.flug){const f=e.flug;e.mesh.position.set(f[0]+(f[3]-f[0])*p,f[1]+(f[4]-f[1])*p+Math.sin(p*Math.PI)*8,f[2]+(f[5]-f[2])*p)}
  if(e.rauch&&e.t>0){e.mesh.position.y+=dt*14;e.mesh.scale.setScalar(1+p*1.5);e.mesh.material.opacity=.6*(1-p)}
@@ -706,16 +723,16 @@ const escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let ONL=null,ONLtab='woche',ONLname='';
 function onlineZeigen(){const ol=$('olist');if(!ol)return;if(!ONL){ol.innerHTML='<li class="lade">Bestenliste gerade nicht erreichbar</li>';return}
  const L=ONL[ONLtab]||[];const me=ONLname.toLowerCase();
- ol.innerHTML=L.length?L.map(e=>'<li'+(e.name.toLowerCase()===me?' class="neu"':'')+'><span>'+escH(e.name)+'</span><b>'+e.p+' 😊'+(e.h?' · '+e.h+' ❤️':'')+'</b></li>').join(''):'<li class="lade">Noch leer – sei die/der Erste!</li>';
+ ol.innerHTML=L.length?L.map(e=>'<li'+(e.name.toLowerCase()===me?' class="neu"':'')+'><span>'+escH(e.name)+'</span><b>'+e.p+' 😊'+(e.t?' · 💶 '+(e.t/100).toFixed(2).replace('.',','):'')+'</b></li>').join(''):'<li class="lade">Noch leer – sei die/der Erste!</li>';
  const pl=ONLtab==='woche'?ONL.platzWoche:ONL.platzAllzeit;$('oplatz').textContent=pl?(pl>10?'Du bist auf Platz '+pl+'. ':'')+(ONLtab==='woche'?'Die Wochenliste startet jeden Mittwoch neu.':''):(ONLtab==='woche'?'Die Wochenliste startet jeden Mittwoch neu.':'Beste Ergebnisse aller Zeiten');
  document.querySelectorAll('#online .reiter button').forEach(b=>b.classList.toggle('an',b.dataset.l===ONLtab))}
-function endeOnline(geschafft){const gesch=S.gluecklich,herz=S.herzen,dauer=Math.round(180-Math.max(0,S.zeit));
+function endeOnline(geschafft){const gesch=S.gluecklich,herz=S.herzen,tg=S.trinkgeld,dauer=Math.round(180-Math.max(0,S.zeit));
  document.querySelectorAll('#online .reiter button').forEach(b=>b.onclick=()=>{ONLtab=b.dataset.l;onlineZeigen()});
  let name='';try{name=localStorage.getItem('mut_paul_name')||''}catch(e){}
  ONLname='';apiTop('').then(r=>{ONL=r.ok?r:null;onlineZeigen()}).catch(()=>{ONL=null;onlineZeigen()});
  if(geschafft){const inp=$('spname');inp.value=name;$('spsenden').onclick=async()=>{const n=inp.value.trim();if(n.length<2){$('spinfo').textContent='Bitte mindestens 2 Zeichen.';return}
   $('spsenden').disabled=true;$('spinfo').textContent='Wird eingetragen …';
-  try{const r=await apiPost({aktion:'paul',name:n,gaeste:gesch,herzen:herz,dauer});if(!r.ok){$('spinfo').textContent=r.fehler||'Hat nicht geklappt.';$('spsenden').disabled=false;return}
+  try{const r=await apiPost({aktion:'paul',name:n,gaeste:gesch,herzen:herz,dauer,trinkgeld:tg});if(!r.ok){$('spinfo').textContent=r.fehler||'Hat nicht geklappt.';$('spsenden').disabled=false;return}
    try{localStorage.setItem('mut_paul_name',n)}catch(e){}ONL=r;ONLname=n;onlineZeigen();$('eintrag').innerHTML='<b>✅ Eingetragen als „'+escH(n)+'“</b><small>'+(r.platzWoche?'Platz '+r.platzWoche+' diese Woche':'')+(r.platzAllzeit?' · Platz '+r.platzAllzeit+' insgesamt':'')+'</small>'}
   catch(e){$('spinfo').textContent='Keine Verbindung – nochmal versuchen?';$('spsenden').disabled=false}}}
  $('nsenden').onclick=async()=>{const m=$('nmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(m)){$('ninfo').textContent='Bitte eine gültige E-Mail-Adresse.';return}if(!$('nok').checked){$('ninfo').textContent='Bitte das Häkchen setzen.';return}
@@ -736,7 +753,7 @@ function ende(geschafft){S.laeuft=false;setTimeout(musikStop,1500);joy.an=false;
  const L=bestenlisteEintragen(geschafft),plat=L.findIndex(e=>e.neu);
  k.classList.toggle('verloren',!geschafft);
  k.innerHTML='<img src="img/logo.png" alt="mutterle">'+(geschafft?'<h1>Feierabend! 🎉</h1><p>Paul hat die Schicht alleine gerockt.</p>':'<div class="verl">😣 Verloren</div><h1>Drei Gäste sind sauer gegangen</h1><p>Die Schicht ist vorbei – das zählt nicht für die Bestenliste. Nochmal?</p>')+
-  '<div class="gross">'+S.gluecklich+' 😊</div><p>glückliche Gäste'+(S.herzen?' · '+S.herzen+' ❤️':'')+(geschafft&&plat===0&&L.length>1?' · <b style="color:#d95727">neue Bestleistung!</b>':'')+'</p>'+
+  '<div class="gross">'+S.gluecklich+' 😊</div><p>glückliche Gäste'+(S.herzen?' · '+S.herzen+' ❤️':'')+' · 💶 '+trinkgeldText()+' Trinkgeld'+(geschafft&&plat===0&&L.length>1?' · <b style="color:#d95727">neue Bestleistung!</b>':'')+'</p>'+
   '<div class="original"><b>'+(geschafft?'Lust aufs Original?':'In echt klappt’s besser 😉')+'</b>'+(geschafft?'':'<span>Komm vorbei und schau zu, wie Paul das im echten Café macht – bei einem richtig guten Kaffee.</span>')+'<span>Café mutterle · Gänsheidestraße 49 · 70184 Stuttgart</span><span>Mi–So 9–17 Uhr</span><span class="links"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a> · <a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route</a></span></div>'+
   '<details class="extra" id="news" open><summary>📬 Neuigkeiten vom mutterle bekommen</summary><p>Neue Kuchen, Aktionen, Events – selten und ohne Spam.</p><input id="nmail" type="email" placeholder="deine@email.de" autocomplete="email"><label class="einw"><input type="checkbox" id="nok"><span>Ja, Café mutterle darf mir per E-Mail Neuigkeiten schicken (neue Kuchen, Aktionen, Events). Abmelden geht jederzeit mit einem Klick.</span></label><p class="klein2">Du bekommst zuerst eine Bestätigungs-Mail. Mehr in der <a href="impressum.html#datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p><button class="mini" id="nsenden">Eintragen</button><small id="ninfo"></small></details>'+
   '<button class="knopf" id="nochmal">Nochmal</button><a class="knopf hell" href="./">Startseite</a>'+
