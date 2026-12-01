@@ -492,7 +492,7 @@ function wagenBauen(farbe){farbe=farbe||wahl(['#a33a5a','#3c4f61','#4f6b3a','#6b
 function tuerMama(){if(S.npc.some(n=>n.typ==='tuer'))return;const w=wagenBauen();w.position.set(44,0,330);w.rotation.y=0;sc.add(w);
  const m=person({kleid:wahl(['#d98bb0','#8bb0d9','#d9b38b','#9ad0a8']),haar:wahl(HAAR)});m.position.set(24,0,330);m.rotation.y=Math.PI/2;
  S.npc.push({typ:'tuer',mesh:m,extra:[w],x:30,z:330,t:24,warn:false});S.tuerZu=true;ton(440,.12);
- if(!S.neu.tuer)neu('tuer','Eine Mama steht mit Kinderwagen in der Eingangstür – so kommt niemand rein! Hinlaufen, dann geht sie weiter',true);else tipp('🚪 Eingang blockiert – Kinderwagen in der Tür!')}
+ if(!S.neu.tuer)neu('tuer','Fluchtweg blockiert! Eine Mama steht mit Kinderwagen in der Eingangstür – so kommt niemand rein und niemand raus. Hinlaufen, dann geht sie weiter',true);else tipp('🚪 Fluchtweg blockiert – Kinderwagen in der Tür!')}
 const KW_ORTE=[[118,392,-.5],[132,205,.4],[255,118,.3],[150,445,0],[100,170,1.2]];
 function kinderwagen(nervig){let moegl=KW_ORTE.filter(o=>Math.hypot(S.px-o[0],S.pz-o[1])>40);if(nervig){const nah=moegl.filter(o=>o[1]>180&&o[1]<420);if(nah.length)moegl=nah}if(!moegl.length)return;const o=wahl(moegl);const g=new THREE.Group();g.position.set(o[0],0,o[1]);g.rotation.y=o[2];sc.add(g);
  const farbe=wahl(['#a33a5a','#3c4f61','#4f6b3a','#6b4e8a']);box(20,10,13,M(farbe),0,6,0,g);const v=new THREE.Mesh(new THREE.SphereGeometry(8,16,10,0,Math.PI*2,0,Math.PI/2),M('#'+new THREE.Color(farbe).offsetHSL(0,0,.12).getHexString()));v.position.set(-4,14,0);v.scale.set(1,.9,.9);v.castShadow=true;g.add(v);[[-8,-6],[8,-6],[-8,6],[8,6]].forEach(([a,b])=>{const w=zyl(3,3,1.5,M('#222'),a,0,b,g,14);w.rotation.x=Math.PI/2;w.position.y=3});box(1.2,1.2,14,M('#999'),12,18,0,g);
@@ -771,7 +771,7 @@ function aufgaben(){const L=[];if(!S)return L;
   if(n.typ==='paket'&&n.phase==='wartet')add('📦','Paketbote: unterschreiben',n.warte/n.warteMax,true,[216,398]);
   if(n.typ==='paketstapel')add('📦','Paket blockiert Bar-Eingang!',.02,true,[216,388]);
   if(n.typ==='schrei'&&!n.ruhig)add('😭','Kind schreit – trösten',n.t/28,false,[n.x,n.z]);
-  if(n.typ==='oma'&&!n.drin)add('🦯','Rollator aufstellen ❤️',n.t/26,false,[n.x,n.z]);if(n.typ==='tuer'&&!n.frei)add('🚪','Eingang frei machen',Math.max(0,n.t)/24,n.t<8,[n.x,n.z])});
+  if(n.typ==='oma'&&!n.drin)add('🦯','Rollator aufstellen ❤️',n.t/26,false,[n.x,n.z]);if(n.typ==='tuer'&&!n.frei)add('🚪','Fluchtweg frei machen',Math.max(0,n.t)/24,n.t<8,[n.x,n.z])});
  const q=S.gaeste.filter(g=>g.zustand==='schlange');if(q.length)add('💶','Kasse: '+q.length+(q.length>1?' Gäste warten':' Gast wartet'),Math.min(...q.map(g=>g.geduld)),q.length>3,[164,322]);
  const sitz=S.gaeste.filter(g=>g.zustand==='sitzt'&&g.offen.length);if(sitz.length){const z={};sitz.forEach(g=>g.offen.forEach(t=>z[t]=(z[t]||0)+1));add('🧾','Servieren: '+Object.keys(z).map(t=>ICON[t]+'×'+z[t]).join(' '),Math.min(...sitz.map(g=>g.geduld)),false,(()=>{const g=sitz.slice().sort((a,b)=>a.geduld-b.geduld)[0];return [g.mesh.position.x,g.mesh.position.z]})())}
  if(S.tassen<=0)add('🫧','Keine Tassen – spülen!',.05,true,st('spuele'));else if(S.ablage.length>=4)add('🍽','Geschirr zur Spüle ('+S.ablage.length+')',1-S.ablage.length/10,false,st('ablage'));
