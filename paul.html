@@ -433,7 +433,7 @@ const SCHILDER=[];function schild(t,x,y,z){const w=t.length*7+16;const sp=sprite
 const kuchenSchild=sprite(100,20,()=>{},.62);kuchenSchild.position.set(186,66,258);SCHILDER.push(kuchenSchild);schild('Avocado',258,34,286);schild('Ofen',311,48,246);schild('Spüle',331,32,316);schild('Klavier',284,44,40);
 const tassenMaschine=new THREE.Group();sc.add(tassenMaschine);let tassenAnzeige=-1;
 function tassenZeigen(){if(tassenAnzeige===S.tassen)return;tassenAnzeige=S.tassen;tassenMaschine.clear();for(let i=0;i<Math.min(S.tassen,10);i++){const m=itemMesh('kaffee');m.getObjectByName('fuell').visible=false;m.scale.setScalar(1.15);m.position.set(201+(i%5)*7.5,29.8+Math.floor(i/5)*4.4,185);tassenMaschine.add(m)}}
-const ofenSchild=sprite(70,30,()=>{},.75);ofenSchild.position.set(298,62,252);
+const ofenSchild=sprite(70,30,()=>{},.75);const ofenGlow=sprite(64,64,g=>{const r=g.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'rgba(255,214,74,.95)');r.addColorStop(.5,'rgba(255,170,40,.45)');r.addColorStop(1,'rgba(255,170,40,0)');g.fillStyle=r;g.fillRect(0,0,64,64)},.9);ofenGlow.position.set(309,22,262);ofenGlow.renderOrder=5;ofenGlow.visible=false;ofenSchild.position.set(298,62,252);
 const spuelSchild=sprite(30,20,()=>{},.6);spuelSchild.position.set(342,34,290);
 
 /* =================================================================== Sitzplätze */
@@ -555,6 +555,11 @@ function bedarf(t){let n=0;S.gaeste.forEach(g=>{if(g.zustand==='sitzt')n+=g.offe
 
 /* =================================================================== Vitrine, Ofen, Spüle */
 function vitrineUpdate(){vitrineStuecke.forEach((m,i)=>m.visible=i<S.stuecke)}
+// Kuchen fertig: Ofen leuchtet, Schild pulsiert, es bimmelt – immer schneller, kurz bevor er anbrennt
+function ofenAlarm(dt){if(S.ofen==='fertig'){const t=performance.now();S._ofA=(S._ofA||0)-dt;if(S._ofA<=0){S._ofA=S.ofenT<6?.9:3;ton(1047,.18,'triangle',.08);setTimeout(()=>ton(1319,.26,'triangle',.08),140);vib(35)}
+  const k=1+.14*Math.sin(t/110);ofenSchild.scale.set(52.5*k,22.5*k,1);ofenGlow.visible=true;ofenGlow.material.opacity=.5+.4*Math.sin(t/140);const gk=1+.25*Math.sin(t/140);ofenGlow.scale.set(57.6*gk,57.6*gk,1);if(Math.random()<dt*4)dampfAm(309,26,258)}
+ else{if(ofenGlow.visible){ofenGlow.visible=false;ofenSchild.scale.set(52.5,22.5,1)}S._ofA=0}}
+function dampfAm(x,y,z){const sp=sprite(16,16,c=>{c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(8,8,7,0,7);c.fill()},.6);sp.position.set(x+zufall(-5,5),y,z);effekte.push({sp,t:0,dauer:1,dy:14})}
 function ofenUpdate(){const z=S.ofen;ofenFenster.emissive.set(z==='backt'?'#ff8a2a':z==='fertig'?'#ffd24a':z==='verbrannt'?'#222':'#000');ofenFenster.emissiveIntensity=z==='fertig'?1.6:1.1;ofenFenster.color.set(z==='verbrannt'?'#111':'#444')}
 function ablageUpdate(){ablageBerg.clear();S.ablage.forEach((t,i)=>{const m=itemMesh(t);m.scale.setScalar(1.25);m.position.set(181+(i%2)*10,18.6+Math.floor(i/4)*(t==='dtasse'?5:1.8),354+Math.floor(i/2)%2*12);ablageBerg.add(m)})}
 function spuelUpdate(){spuelBerg.clear();S.spuel.forEach((t,i)=>{const m=itemMesh('dreck');m.position.set(331,12+i*1.3,312+(i%2)*2);spuelBerg.add(m)})}
@@ -747,7 +752,7 @@ function npcGehen(n,dt,v){const z=n.weg[0];if(!z)return true;const dx=z[0]-n.mes
 function npcUpdate(dt){
  const ev=(k,f,neu)=>{S[k]-=dt;if(S[k]<=0){f();S[k]=neu}};
  if(S.gastStart!=null){const ph=phase();
-  S.paketT-=dt;if(S.paketT<=0){S.paketT=zufall(45,65);if(!S.npc.some(n=>n.typ==='paket'||n.typ==='paketstapel'))paketbote()}
+  S.paketT-=dt;if(S.paketT<=0){S.paketT=zufall(80,110);if(!S.npc.some(n=>n.typ==='paket'||n.typ==='paketstapel'))paketbote()}
   S.evNext-=dt;if(S.evNext<=0){const aktiv=S.npc.filter(n=>['kw','kind','toy','schrei','oma','tuer'].includes(n.typ)).length,cap=ph===1?1:ph===2?2:3+Math.min(2,Math.floor(druck()));
    if(aktiv<cap){const pool=ph===1?['toy','oma','toy','kw']:ph===2?['toy','oma','kw','kind','schrei','tuer','windel','chaos']:['kw','kind','schrei','toy','oma','kind','tuer','windel','chaos'];
     let wahlEv;for(let k=0;k<6;k++){wahlEv=wahl(pool);if(wahlEv!==S.letztesEv&&!(wahlEv==='schrei'&&S.npc.some(n=>n.typ==='schrei'))&&!(wahlEv==='oma'&&S.npc.some(n=>n.typ==='oma')))break}
@@ -866,7 +871,7 @@ function paulUpdate(dt){
   if(anzahl('kaffee')<bedarf('kaffee')&&S.stapel.length<6)arbeit(.45,()=>{S.tassen--;nimm('kaffee')},'#6b4226')}
  else if(st==='avo'){if(sauber&&anzahl('avo')<bedarf('avo')&&S.stapel.length<6)arbeit(1,()=>nimm('avo'),'#7fb34a')}
  else if(st==='vitrine'){
-  if(S.stapel.includes('blech')){arbeit(.6,()=>{S.stapel.splice(S.stapel.indexOf('blech'),1);S.stuecke=6;vitrineUpdate();stapelNeu();pling();if(S.spawn>100){S.spawn=3;S.welle=0;S.gastStart=180-S.zeit;S.windelT=zufall(35,75);S.muell='ok';S.nervT=Math.random()<.55?zufall(6,12):999;S.evNext=zufall(14,20);S.paketT=zufall(22,45);neu('gaeste','Vitrine voll! Jetzt kommen die ersten Gäste – an der Kasse kassieren',true)}},'#d95727');return}
+  if(S.stapel.includes('blech')){arbeit(.6,()=>{S.stapel.splice(S.stapel.indexOf('blech'),1);S.stuecke=6;vitrineUpdate();stapelNeu();pling();if(S.spawn>100){S.spawn=3;S.welle=0;S.gastStart=180-S.zeit;S.windelT=zufall(35,75);S.muell='ok';S.nervT=Math.random()<.55?zufall(6,12):999;S.evNext=zufall(14,20);S.paketT=zufall(50,80);neu('gaeste','Vitrine voll! Jetzt kommen die ersten Gäste – an der Kasse kassieren',true)}},'#d95727');return}
   if(!sauber)return;
   if(anzahl('kuchen')<bedarf('kuchen')&&S.stapel.length<6){if(S.stuecke<=0){if(!S._hk||S._hk<performance.now()){S._hk=performance.now()+3500;tipp('Vitrine leer – Kuchen im Ofen backen!')}return}arbeit(.5,()=>{S.stuecke--;vitrineUpdate();nimm('kuchen')},'#a03a4a')}}
  else if(st==='ofen'){if(S.ofen==='fertig'&&!sauber){if(!S._ho||S._ho<performance.now()){S._ho=performance.now()+3000;tipp('Hände voll Geschirr – erst zur Spüle')}}
@@ -890,7 +895,7 @@ function muenzenWeg(){muenzen.forEach(m=>sc.remove(m));muenzen.length=0}
 function geldflug(art){const m=art==='jung'?box(6,.6,4,M('#d9d6d0',{metalness:.3}),168,24,322):box(7,.4,4,M('#6fb36a'),168,24,322);effekte.push({mesh:m,t:0,dauer:.45,flug:[168,24,322,184,19,322]});ton(art==='jung'?1500:900,.06,'square',.03)}
 
 /* =================================================================== Ofen-Zeit */
-function ofenTick(dt){if(S.ofen==='leer'){S.ofenT-=dt;if(S.ofenT<=0&&S.stuecke<=2&&!S.stapel.includes('blech')){S.ofen='backt';S.ofenT=18;ofenUpdate()}}else if(S.ofen==='backt'){S.ofenT-=dt;if(S.ofenT<=0){S.ofen='fertig';S.ofenT=S.neu.ofen?22:40;ofenUpdate();if(!S.neu.ofen)neu('ofen','Erster Kuchen ist fertig! Aus dem Ofen holen und in die Vitrine stellen',true);else tipp('🔔 Kuchen fertig – ab zum Ofen, bevor er anbrennt!',3);ton(988,.2);setTimeout(()=>ton(1319,.3),150)}}
+function ofenTick(dt){ofenAlarm(dt);if(S.ofen==='leer'){S.ofenT-=dt;if(S.ofenT<=0&&S.stuecke<=2&&!S.stapel.includes('blech')){S.ofen='backt';S.ofenT=18;ofenUpdate()}}else if(S.ofen==='backt'){S.ofenT-=dt;if(S.ofenT<=0){S.ofen='fertig';S.ofenT=S.neu.ofen?22:40;ofenUpdate();if(!S.neu.ofen)neu('ofen','Erster Kuchen ist fertig! Aus dem Ofen holen und in die Vitrine stellen',true);else tipp('🔔 Kuchen fertig – ab zum Ofen, bevor er anbrennt!',3);ton(988,.2);setTimeout(()=>ton(1319,.3),150)}}
  else if(S.ofen==='fertig'){S.ofenT-=dt;if(S.ofenT<=0){S.ofen='verbrannt';ofenUpdate();tipp('Kuchen verbrannt 💨 – Ofen ausräumen');bumm();rauch()}}
  S.klavierCD-=dt}
 function dampfPuff(){const k=kug(3+Math.random()*2,M('#ffffff',{transparent:true,opacity:.6}),331+zufall(-3,3),22,298+zufall(-6,6));effekte.push({mesh:k,t:0,dauer:1.4,rauch:true})}
