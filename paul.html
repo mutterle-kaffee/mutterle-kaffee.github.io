@@ -527,7 +527,7 @@ function schreiKind(){const besetzt=S.gaeste.filter(g=>g.zustand==='sitzt'||g.zu
  const x=g.mesh.position.x+10,z=g.mesh.position.z+8;const m=person({kleid:wahl(['#3fae4f','#f3cc3b','#e06b4f']),haar:wahl(['#4a3527','#e0b45a']),s:.6});m.position.set(x,0,z);
  const wl=sprite(60,60,c=>{c.strokeStyle='rgba(217,53,43,.75)';c.lineWidth=2.5;c.lineCap='round';[10,17,24].forEach(r=>{c.beginPath();c.arc(30,30,r,-.6,.6);c.stroke();c.beginPath();c.arc(30,30,r,Math.PI-.6,Math.PI+.6);c.stroke()})},.75);wl.position.set(x,16,z);
  const tx=sprite(52,22,c=>{c.fillStyle='#d9352b';c.beginPath();c.roundRect(0,0,52,22,10);c.fill();c.fillStyle='#fff';c.font='900 13px Archivo';c.textAlign='center';c.fillText('WÄÄÄH!',26,16)},.62);tx.position.set(x,42,z);
- S.npc.push({typ:'schrei',mesh:m,extra:[wl,tx],x,z,t:28});if(!S.neu.schrei)neu('schrei','Kind schreit – die Gäste werden ungeduldig! Kurz hingehen und trösten gibt ❤️',true);ton(880,.3,'sawtooth',.03);return true}
+ const uhr=sprite(40,40,()=>{},.62);uhr.position.set(x+20,52,z);S.npc.push({typ:'schrei',mesh:m,extra:[wl,tx,uhr],uhr,x,z,t:40,frist:32,fristMax:32});if(!S.neu.schrei)neu('schrei','Kind schreit – die Gäste fühlen sich gestört! Hingehen und trösten, bevor die Uhr abläuft – sonst gehen Gäste. Trösten gibt ❤️',true);ton(880,.3,'sawtooth',.03);return true}
 function herzSprite(x,z){const hz=sprite(26,24,c=>{c.fillStyle='#c93327';c.font='22px sans-serif';c.fillText('♥',4,20)},.7);hz.position.set(x,50,z);return hz}
 function hilfeOma(){let p;for(let k=0;k<40;k++){p=[zufall(80,280),zufall(60,400)];if(frei(p[0],p[1])&&frei(p[0]+14,p[1])&&Math.hypot(p[0]-S.px,p[1]-S.pz)>60)break}const x=p[0],z=p[1];
  const g=new THREE.Group();g.position.set(x+13,0,z);sc.add(g);const rm=M('#8b8b8b',{metalness:.6});const rr=new THREE.Group();rr.position.y=0;g.add(rr);
@@ -586,7 +586,10 @@ function npcUpdate(dt){
    const dx=n.ziel[0]-n.mesh.position.x,dz=n.ziel[1]-n.mesh.position.z,d=Math.hypot(dx,dz)||1;const nx=n.mesh.position.x+dx/d*70*dt,nz=n.mesh.position.z+dz/d*70*dt;if(frei(nx,nz)&&!(nx>170&&nx<256&&nz>176&&nz<380)){n.mesh.position.x=nx;n.mesh.position.z=nz}else{n.ziel=null}n.mesh.rotation.y=Math.atan2(dx,dz);animiere(n.mesh,true,dt*1.4);
    if(S.stopp<=0&&Math.hypot(S.px-n.mesh.position.x,S.pz-n.mesh.position.z)<13){if(S.stapel.length){const t=fallenLassen(Math.min(2,S.stapel.length));tipp('Rums! Kind angerempelt – '+t);neu('kindrums','Autsch! Das rennende Kind hat Paul angerempelt – dabei fällt Geschirr runter. Lieber ausweichen!',true)}S.stopp=.7;n.ziel=null}}
   else if(n.typ==='toy'){const p=1+Math.sin(performance.now()/180)*.12;n.extra[0].scale.set(p,p,1);if(S.stopp<=0&&Math.hypot(S.px-n.x,S.pz-n.z)<10){if(!S.stapel.length){n.t=0;plopp();ploppen(n.x,30,n.z,true);tipp('Spielzeug aufgeräumt 🧸');neu('toyok','Genau so: Mit leeren Händen räumt Paul Spielzeug einfach im Vorbeigehen auf 🧸',true)}else{const t=fallenLassen(Math.min(2,S.stapel.length));tipp('Über Spielzeug gestolpert – '+t);neu('toyrums','Gestolpert – mit vollen Händen fällt alles runter! Spielzeug lieber mit leeren Händen aufräumen 🧸',true);S.stopp=.8;n.t=0}}}
-  else if(n.typ==='schrei'){animiere(n.mesh,false,dt*3);if(!n.ruhig){n.extra[0].material.rotation=Math.sin(performance.now()/90)*.1;const sc_=1+Math.sin(performance.now()/120)*.08;n.extra[0].scale.set(42*sc_,42*sc_,1);
+  else if(n.typ==='schrei'){animiere(n.mesh,false,dt*3);if(!n.ruhig&&n.uhr){n.frist-=dt;const p=Math.max(0,n.frist/n.fristMax);if((n._u=(n._u||0)-dt)<=0){n._u=.2;neuMalen(n.uhr,g=>{g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=4;g.fillStyle='#fff';g.beginPath();g.arc(20,20,16,0,7);g.fill();g.shadowColor='transparent';g.lineWidth=5;g.strokeStyle=p>.5?'#3fae4f':p>.25?'#f3cc3b':'#d9352b';g.beginPath();g.arc(20,20,11,-Math.PI/2,-Math.PI/2+Math.PI*2*p);g.stroke();g.font='12px sans-serif';g.textAlign='center';g.fillText('😭',20,24)})}
+    if(n.frist<=0){const nah=S.gaeste.filter(g=>['sitzt','schlange','zahlt'].includes(g.zustand)&&g.mesh).sort((a,b)=>Math.hypot(a.mesh.position.x-n.x,a.mesh.position.z-n.z)-Math.hypot(b.mesh.position.x-n.x,b.mesh.position.z-n.z));
+     if(nah[0]){sprechen(nah[0].mesh.position.x,nah[0].mesh.position.z-8,'Zu laut hier! 😤','#fff',2);sauerRaus(nah[0])}tipp('Das Kind war zu laut – ein Gast ist gegangen 😤');n.ruhig=true;n.t=.01;return}}
+   if(!n.ruhig){n.extra[0].material.rotation=Math.sin(performance.now()/90)*.1;const sc_=1+Math.sin(performance.now()/120)*.08;n.extra[0].scale.set(42*sc_,42*sc_,1);
     if(Math.hypot(S.px-n.x,S.pz-n.z)<22){n.prog=(n.prog||0)+dt;ring.visible=true;ring.position.set(n.x,34,n.z);ringMalen(n.prog/1,'#3fae4f')}else n.prog=0;if(n.prog>=1){n.ruhig=true;n.t=2;n.extra.forEach(e=>e.visible=false);ploppen(n.x,30,n.z,true);herz('Kind getröstet')}}}
   else if(n.typ==='oma'){animiere(n.mesh,false,dt);if(!n.drin&&Math.hypot(S.px-n.x,S.pz-n.z)<24){n.prog+=dt;ring.visible=true;ring.position.set(n.x,30,n.z);ringMalen(n.prog/1,'#c93327');if(n.prog>=1){n.drin=true;n.t=2.2;n.rollator.rotation.z=0;n.rollator.position.set(0,0,0);herz('Rollator steht wieder – danke!');{const z=wahl([['Danke, mein Junge!','Du bist ein Schatz ❤️'],['Ach, wie lieb!','Ihr Kaffee ist eh der beste ☕'],['Danke dir!','So einen Enkel hätt ich gern 😊'],['Vergelt’s Gott!','Und jetzt ein Stück Kuchen 🍰']]);sprechen2(n.x,n.z,z[0],z[1],3)}n.extra[1].visible=false;ploppen(n.mesh.position.x,44,n.mesh.position.z,true)}}
    if(n.drin&&n.t<1.6){n.mesh.position.x+=dt*22;n.extra[0].position.x+=dt*22;animiere(n.mesh,true,dt*.6)}}
@@ -796,7 +799,7 @@ function aufgaben(){const L=[];if(!S)return L;
  S.npc.forEach(n=>{
   if(n.typ==='paket'&&n.phase==='wartet')add('📦','Paketbote: unterschreiben',n.warte/n.warteMax,true,[216,398]);
   if(n.typ==='paketstapel')add('📦','Paket blockiert Bar-Eingang!',.02,true,[216,388]);
-  if(n.typ==='schrei'&&!n.ruhig)add('😭','Kind schreit – trösten',n.t/28,false,[n.x,n.z]);
+  if(n.typ==='schrei'&&!n.ruhig)add('😭','Kind schreit – trösten',Math.max(0,n.frist||0)/(n.fristMax||32),(n.frist||0)<10,[n.x,n.z]);
   if(n.typ==='oma'&&!n.drin)add('🦯','Rollator aufstellen ❤️',n.t/26,false,[n.x,n.z]);if(n.typ==='tuer'&&!n.frei)add('🚪','Fluchtweg frei machen',Math.max(0,n.t)/24,n.t<8,[n.x,n.z])});
   if(S.muell==='stinkt')add('🗑️','Mülleimer leeren 🤢',.5,true,MUELL);{const kk=S.npc.find(n=>n.typ==='kind'&&n.phase==='keks');if(kk)add('🍪','Keks fürs Kind',.5,true,[kk.mesh.position.x,kk.mesh.position.z])}
  const q=S.gaeste.filter(g=>g.zustand==='schlange');if(q.length)add('💶','Kasse: '+q.length+(q.length>1?' Gäste warten':' Gast wartet'),Math.min(...q.map(g=>g.geduld)),q.length>3,[164,322]);
@@ -821,7 +824,7 @@ function aufgabenZeigen(){const box=$('auf');if(!S||!S.laeuft){box.innerHTML='';
 try{const L=JSON.parse(localStorage.getItem('mut_paul_beste')||'[]');if(L.length){$('rekord').textContent='🏆 Deine Bestleistung: '+L[0].p+' glückliche Gäste';$('rekord').hidden=false}}catch(e){}
 apiTop('').then(r=>{if(r&&r.ok&&r.woche&&r.woche.length){const w=r.woche[0];const el=$('wochenbester');el.textContent='👑 Wochenbeste(r): '+w.name+' – '+w.p+' 😊. Schaffst du mehr?';el.hidden=false}}).catch(()=>{});
 addEventListener('resize',layout);layout();neuesSpiel();schilder(0);requestAnimationFrame(loop);
-window.__spiel={get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g),tuer:()=>tuerMama(),windel:()=>windelMama(),kind:()=>rennKind()};
+window.__spiel={get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g),tuer:()=>tuerMama(),windel:()=>windelMama(),kind:()=>rennKind(),schrei:()=>schreiKind()};
 })();
 </script>
 </body>
