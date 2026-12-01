@@ -49,14 +49,14 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 #intro[hidden]{display:none}
 #joy{position:fixed;z-index:4;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:rgba(29,29,27,.12);border:2px solid rgba(29,29,27,.28);display:none;pointer-events:none}
 #joy i{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:var(--papier);border:2.5px solid var(--ink)}
-.schirm{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(238,235,227,.9)}
+.schirm{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(238,235,227,.9);overflow-y:auto}.schirm .karte{margin:auto}
 .schirm[hidden]{display:none}
 .karte{background:var(--papier);max-width:400px;width:100%;padding:22px 20px 24px;box-shadow:7px 7px 0 var(--ink);border:2px solid var(--ink);border-radius:6px}
 .karte img{height:34px;display:block;margin-bottom:10px}
 .karte h1{font:800 26px/1.05 Archivo;font-stretch:120%;margin:0 0 10px}
 .karte p{margin:8px 0;font-size:15px;line-height:1.4}
 .karte ul{padding-left:18px;margin:8px 0 14px;font-size:14.5px;line-height:1.45}
-.gross{font:800 46px/1 Archivo;font-stretch:120%;margin:6px 0}.beste{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;margin:12px 0 14px;text-align:left}.beste>b{font:800 14px Archivo}.beste ol{margin:6px 0 2px;padding-left:22px}.beste li{font:700 14px Archivo;padding:2px 0}.beste li span{display:inline-block;min-width:110px}.beste li small{color:#8a857b;font-size:12px}.beste li.neu{color:#d95727}.beste .hinweis{font-size:11px;color:#8a857b}.karte.verloren{border-color:#d9352b;box-shadow:7px 7px 0 #d9352b}.verl{display:inline-block;background:#d9352b;color:#fff;font:800 22px Archivo;font-stretch:118%;padding:6px 14px;border-radius:10px;transform:rotate(-2deg);margin:4px 0 10px;border:2px solid var(--ink)}.karte.verloren h1{font-size:21px}.karte.verloren .gross{opacity:.55}.original{margin-top:16px;background:var(--hell);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transform:rotate(-1.5deg);padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:13px;text-align:left}.original b{font:800 15px Archivo}.original .links a{color:var(--ink);font-weight:800}
+.gross{font:800 46px/1 Archivo;font-stretch:120%;margin:6px 0}.beste{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;margin:12px 0 14px;text-align:left}.beste>b{font:800 14px Archivo}.beste ol{margin:6px 0 2px;padding-left:22px}.beste li{font:700 14px Archivo;padding:2px 0}.beste li span{display:inline-block;min-width:110px}.beste li small{color:#8a857b;font-size:12px}.beste li.neu{color:#d95727}.beste .hinweis{font-size:11px;color:#8a857b}.karte.verloren{border-color:#d9352b;box-shadow:7px 7px 0 #d9352b}.verl{display:inline-block;background:#d9352b;color:#fff;font:800 22px Archivo;font-stretch:118%;padding:6px 14px;border-radius:10px;transform:rotate(-2deg);margin:4px 0 10px;border:2px solid var(--ink)}.karte.verloren h1{font-size:21px}.karte.verloren .gross{opacity:.55}.eintrag{background:var(--gelb);border:2px solid var(--ink);border-radius:10px;padding:9px 12px;margin:12px 0 4px;text-align:left;display:flex;flex-direction:column;gap:6px}.eintrag b{font:800 15px Archivo}.eintrag small{font-size:11.5px;color:#4a463f}.eintrag .zeile{display:flex;gap:8px}.eintrag input,.extra input[type=email],.extra textarea{flex:1;min-width:0;font:600 16px Archivo;padding:8px 10px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);width:100%}.mini{font:800 14px Archivo;padding:8px 14px;border:2px solid var(--ink);border-radius:18px;background:var(--papier);box-shadow:2px 2px 0 var(--ink);color:var(--ink);cursor:pointer;white-space:nowrap}.mini:disabled{opacity:.5}.beste .reiter{display:flex;gap:6px;margin-bottom:4px}.beste .reiter button{font:800 12.5px Archivo;padding:4px 10px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}.beste .reiter button.an{background:var(--blau);color:#fff}.beste li{display:flex;justify-content:space-between;gap:8px}.beste li.lade{display:block;color:#8a857b;font-weight:600}.beste li b{font:800 13.5px Archivo;white-space:nowrap}.extra{margin-top:12px;text-align:left;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 12px}.extra summary{font:800 14px Archivo;cursor:pointer}.extra p{font-size:13px;margin:6px 0}.extra textarea{height:80px;resize:vertical;margin:6px 0}.extra input[type=email]{margin:6px 0}.extra small{display:block;font-size:12px;color:#d9352b;margin-top:4px}.einw{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;line-height:1.35;color:#4a463f;margin:4px 0 8px}.einw input{margin-top:2px;flex:none;width:18px;height:18px}.original{margin-top:16px;background:var(--hell);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transform:rotate(-1.5deg);padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:13px;text-align:left}.original b{font:800 15px Archivo}.original .links a{color:var(--ink);font-weight:800}
 .knopf{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 24px;border:2.5px solid var(--ink);border-radius:26px 8px 22px 10px;background:var(--gelb);font:800 18px Archivo;font-stretch:112%;color:var(--ink);box-shadow:4px 4px 0 var(--ink);text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
 .knopf.hell{background:#a0bccf;font-size:15px;min-height:44px}
 </style>
@@ -83,6 +83,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
  <h1>Paul allein im Café</h1>
  <p>Paul schmeißt den Laden heute alleine. Schaffst du 3 Minuten, ohne dass 3 Gäste sauer gehen?</p>
  <p id="rekord" style="font-weight:800;color:#d95727" hidden></p>
+ <p id="wochenbester" style="font-weight:800;color:#4a65b5" hidden></p>
  <ul>
   <li><b>Daumen ziehen</b> = Paul läuft. <b>Stehen bleiben</b> an einer Station = arbeiten.</li>
   <li>Kasse → Kaffee, Avocado-Brot oder Kuchen holen → am Tisch vorbeilaufen.</li>
@@ -657,6 +658,36 @@ function effekteUpdate(dt){for(let i=effekte.length-1;i>=0;i--){const e=effekte[
  if(p>=1){if(e.sp)sc.remove(e.sp);if(e.mesh)sc.remove(e.mesh);effekte.splice(i,1)}}}
 
 /* =================================================================== Ablauf */
+const API='https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
+function geraetId(){try{let g=localStorage.getItem('mut_geraet');if(!g){g=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('mut_geraet',g)}return g}catch(e){return ''}}
+async function apiPost(d){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({geraet:geraetId()},d)),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow'});return r.json()}
+async function apiTop(name){const r=await fetch(API+'?format=json&a=paul&name='+encodeURIComponent(name||''),{credentials:'omit'});return r.json()}
+const escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ONL=null,ONLtab='woche',ONLname='';
+function onlineZeigen(){const ol=$('olist');if(!ol)return;if(!ONL){ol.innerHTML='<li class="lade">Bestenliste gerade nicht erreichbar</li>';return}
+ const L=ONL[ONLtab]||[];const me=ONLname.toLowerCase();
+ ol.innerHTML=L.length?L.map(e=>'<li'+(e.name.toLowerCase()===me?' class="neu"':'')+'><span>'+escH(e.name)+'</span><b>'+e.p+' 😊'+(e.h?' · '+e.h+' ❤️':'')+'</b></li>').join(''):'<li class="lade">Noch leer – sei die/der Erste!</li>';
+ const pl=ONLtab==='woche'?ONL.platzWoche:ONL.platzAllzeit;$('oplatz').textContent=pl?(pl>10?'Du bist auf Platz '+pl+'. ':'')+(ONLtab==='woche'?'Die Wochenliste startet jeden Mittwoch neu.':''):(ONLtab==='woche'?'Die Wochenliste startet jeden Mittwoch neu.':'Beste Ergebnisse aller Zeiten');
+ document.querySelectorAll('#online .reiter button').forEach(b=>b.classList.toggle('an',b.dataset.l===ONLtab))}
+function endeOnline(geschafft){const gesch=S.gluecklich,herz=S.herzen,dauer=Math.round(180-Math.max(0,S.zeit));
+ document.querySelectorAll('#online .reiter button').forEach(b=>b.onclick=()=>{ONLtab=b.dataset.l;onlineZeigen()});
+ let name='';try{name=localStorage.getItem('mut_paul_name')||''}catch(e){}
+ ONLname='';apiTop('').then(r=>{ONL=r.ok?r:null;onlineZeigen()}).catch(()=>{ONL=null;onlineZeigen()});
+ if(geschafft){const inp=$('spname');inp.value=name;$('spsenden').onclick=async()=>{const n=inp.value.trim();if(n.length<2){$('spinfo').textContent='Bitte mindestens 2 Zeichen.';return}
+  $('spsenden').disabled=true;$('spinfo').textContent='Wird eingetragen …';
+  try{const r=await apiPost({aktion:'paul',name:n,gaeste:gesch,herzen:herz,dauer});if(!r.ok){$('spinfo').textContent=r.fehler||'Hat nicht geklappt.';$('spsenden').disabled=false;return}
+   try{localStorage.setItem('mut_paul_name',n)}catch(e){}ONL=r;ONLname=n;onlineZeigen();$('eintrag').innerHTML='<b>✅ Eingetragen als „'+escH(n)+'“</b><small>'+(r.platzWoche?'Platz '+r.platzWoche+' diese Woche':'')+(r.platzAllzeit?' · Platz '+r.platzAllzeit+' insgesamt':'')+'</small>'}
+  catch(e){$('spinfo').textContent='Keine Verbindung – nochmal versuchen?';$('spsenden').disabled=false}}}
+ $('nsenden').onclick=async()=>{const m=$('nmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(m)){$('ninfo').textContent='Bitte eine gültige E-Mail-Adresse.';return}if(!$('nok').checked){$('ninfo').textContent='Bitte das Häkchen setzen.';return}
+  $('nsenden').disabled=true;$('ninfo').textContent='Wird gesendet …';
+  try{const r=await apiPost({aktion:'news',mail:m,einwilligung:true,name:(()=>{try{return localStorage.getItem('mut_paul_name')||''}catch(e){return ''}})()});if(!r.ok){$('ninfo').textContent=r.fehler||'Hat nicht geklappt.';$('nsenden').disabled=false;return}
+   $('news').innerHTML='<summary>📬 Neuigkeiten vom mutterle</summary><p><b>Fast geschafft!</b> '+(r.schon?'Du bist schon eingetragen.':'Wir haben dir eine Mail geschickt – bitte klick dort auf „Bestätigen“. Erst dann bist du eingetragen.')+'</p>';$('news').open=true}
+  catch(e){$('ninfo').textContent='Keine Verbindung – nochmal versuchen?';$('nsenden').disabled=false}};
+ $('isenden').onclick=async()=>{const t=$('itext').value.trim();if(t.length<3){$('iinfo').textContent='Bitte ein paar Worte schreiben.';return}
+  $('isenden').disabled=true;$('iinfo').textContent='Wird gesendet …';
+  try{const r=await apiPost({aktion:'idee',text:t,name:(()=>{try{return localStorage.getItem('mut_paul_name')||''}catch(e){return ''}})()});if(!r.ok){$('iinfo').textContent=r.fehler||'Hat nicht geklappt.';$('isenden').disabled=false;return}
+   $('idee').innerHTML='<summary>💡 Idee fürs Spiel</summary><p><b>Danke!</b> Paul liest jede Idee. 🙌</p>';$('idee').open=true}
+  catch(e){$('iinfo').textContent='Keine Verbindung – nochmal versuchen?';$('isenden').disabled=false}}}
 function bestenlisteEintragen(ok){let L=[];try{L=JSON.parse(localStorage.getItem('mut_paul_beste')||'[]')}catch(e){}L.forEach(e=>delete e.neu);if(!ok)return L;
  const d=new Date(),e={p:S.gluecklich,h:S.herzen,d:d.getDate()+'.'+(d.getMonth()+1)+'.',neu:true};L.push(e);L.sort((a,b)=>b.p-a.p||b.h-a.h);L=L.slice(0,5);
  try{localStorage.setItem('mut_paul_beste',JSON.stringify(L.map(x=>({p:x.p,h:x.h,d:x.d}))))}catch(err){}return L}
@@ -666,10 +697,13 @@ function ende(geschafft){S.laeuft=false;setTimeout(musikStop,1500);joy.an=false;
  k.classList.toggle('verloren',!geschafft);
  k.innerHTML='<img src="img/logo.png" alt="mutterle">'+(geschafft?'<h1>Feierabend! 🎉</h1><p>Paul hat die Schicht alleine gerockt.</p>':'<div class="verl">😣 Verloren</div><h1>Drei Gäste sind sauer gegangen</h1><p>Die Schicht ist vorbei – das zählt nicht für die Bestenliste. Nochmal?</p>')+
   '<div class="gross">'+S.gluecklich+' 😊</div><p>glückliche Gäste'+(S.herzen?' · '+S.herzen+' ❤️':'')+(geschafft&&plat===0&&L.length>1?' · <b style="color:#d95727">neue Bestleistung!</b>':'')+'</p>'+
-  (L.length?'<div class="beste"><b>🏆 Deine Bestenliste</b><ol>'+L.map(e=>'<li'+(e.neu?' class="neu"':'')+'><span>'+e.p+' 😊'+(e.h?' · '+e.h+' ❤️':'')+'</span><small>'+e.d+(e.neu?' · jetzt':'')+'</small></li>').join('')+'</ol><small class="hinweis">nur geschaffte Schichten · nur auf diesem Gerät gespeichert</small></div>':'')+
+  (geschafft?'<div class="eintrag" id="eintrag"><b>🏆 Ab in die Bestenliste!</b><div class="zeile"><input id="spname" maxlength="12" placeholder="Dein Spielername" autocomplete="nickname"><button class="mini" id="spsenden">Eintragen</button></div><small id="spinfo">2–12 Zeichen. Der Name ist öffentlich sichtbar – nimm lieber einen Spitznamen.</small></div>':'')+
+  '<div class="beste" id="online"><div class="reiter"><button class="an" data-l="woche">Diese Woche</button><button data-l="allzeit">Allzeit</button></div><ol id="olist"><li class="lade">Lade Bestenliste …</li></ol><small class="hinweis" id="oplatz"></small></div>'+
   '<button class="knopf" id="nochmal">Nochmal</button><a class="knopf hell" href="./">Startseite</a>'+
-  '<div class="original"><b>'+(geschafft?'Lust aufs Original?':'In echt klappt’s besser 😉')+'</b>'+(geschafft?'':'<span>Komm vorbei und schau zu, wie Paul das im echten Café macht – bei einem richtig guten Kaffee.</span>')+'<span>Café mutterle · Gänsheidestraße 49 · 70184 Stuttgart</span><span>Mi–So 9–17 Uhr</span><span class="links"><a href="./#karte">Speisekarte</a> · <a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route</a></span></div>';
- $('ende').hidden=false;$('nochmal').onclick=starten;ton(geschafft?784:330,.4,'triangle',.07)}
+  '<div class="original"><b>'+(geschafft?'Lust aufs Original?':'In echt klappt’s besser 😉')+'</b>'+(geschafft?'':'<span>Komm vorbei und schau zu, wie Paul das im echten Café macht – bei einem richtig guten Kaffee.</span>')+'<span>Café mutterle · Gänsheidestraße 49 · 70184 Stuttgart</span><span>Mi–So 9–17 Uhr</span><span class="links"><a href="./#karte">Speisekarte</a> · <a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route</a></span></div>'+
+  '<details class="extra" id="news"><summary>📬 Neuigkeiten vom mutterle bekommen</summary><p>Neue Kuchen, Aktionen, Events – selten und ohne Spam.</p><input id="nmail" type="email" placeholder="deine@email.de" autocomplete="email"><label class="einw"><input type="checkbox" id="nok"><span>Ja, Café mutterle darf mir per E-Mail Neuigkeiten schicken. Ich bekomme zuerst eine Bestätigungs-Mail; abmelden geht jederzeit mit einem Klick. Mehr in der <a href="impressum.html#datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label><button class="mini" id="nsenden">Eintragen</button><small id="ninfo"></small></details>'+
+  '<details class="extra" id="idee"><summary>💡 Idee, was wir im Spiel verbessern könnten?</summary><textarea id="itext" maxlength="500" placeholder="Was würdest du ändern oder dazubauen?"></textarea><button class="mini" id="isenden">Abschicken</button><small id="iinfo"></small></details>';
+ $('ende').hidden=false;$('ende').scrollTop=0;$('nochmal').onclick=starten;endeOnline(geschafft);ton(geschafft?784:330,.4,'triangle',.07)}
 function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();S.laeuft=false;S.ofenT=99;try{audio();AC.resume()}catch(e){}
  S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;INTRO={t:0,txt:''};$('intro').hidden=false;musikStart();ton(523,.25,'triangle',.05);setTimeout(()=>ton(659,.35,'triangle',.05),220)}
 function introTick(dt){INTRO.t+=dt;const t=INTRO.t;bahn.position.x=-150+t*150;animiere(paul,false,dt);
@@ -748,6 +782,7 @@ function aufgabenZeigen(){const box=$('auf');if(!S||!S.laeuft){box.innerHTML='';
   h+='<div class="rand" style="left:'+px+'px;top:'+(py+rc.top)+'px;border-color:'+f+'"><span>'+a.ic+'</span><i style="transform:rotate('+ang+'rad) translateX(26px);border-left-color:'+f+'"></i></div>'}
  box.innerHTML=h}
 try{const L=JSON.parse(localStorage.getItem('mut_paul_beste')||'[]');if(L.length){$('rekord').textContent='🏆 Deine Bestleistung: '+L[0].p+' glückliche Gäste';$('rekord').hidden=false}}catch(e){}
+apiTop('').then(r=>{if(r&&r.ok&&r.woche&&r.woche.length){const w=r.woche[0];const el=$('wochenbester');el.textContent='👑 Wochenbeste(r): '+w.name+' – '+w.p+' 😊. Schaffst du mehr?';el.hidden=false}}).catch(()=>{});
 addEventListener('resize',layout);layout();neuesSpiel();schilder(0);requestAnimationFrame(loop);
 window.__spiel={get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g)};
 })();
