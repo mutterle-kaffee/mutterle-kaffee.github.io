@@ -82,6 +82,28 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 .stbox{background:var(--gelb);border:2.5px solid var(--ink);border-radius:16px 8px 14px 10px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;margin:6px 0 14px;text-align:center}
 .stbox b{display:block;font:900 17px Archivo}.stbox .mini{display:flex;justify-content:center;gap:4px;margin:8px 0}.stbox .mini i{width:20px;height:20px;border-radius:50%;border:1.5px dashed #8a7a3a;background:#fff8d8;font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center}.stbox .mini i.v{border:2px solid var(--blau);background:#e8edfa}.stbox .mini i.s{border-color:var(--orange);background:#fdebe3}
 .stbox p{margin:4px 0;font:700 13.5px/1.35 Archivo}.stbox a{display:inline-block;margin-top:6px;background:var(--ink);color:#fff;border-radius:14px;padding:8px 16px;font:800 14px Archivo;text-decoration:none}
+.grau{filter:grayscale(1) brightness(.7);transition:filter .6s}
+.gomoment{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.gomoment b{font:900 46px/.95 Archivo;font-stretch:120%;text-transform:uppercase;color:#fff;text-align:center;text-shadow:3px 3px 0 var(--ink);animation:zielpop .5s cubic-bezier(.3,1.6,.5,1)}.gomoment b span{background:var(--gelb);color:var(--ink);padding:0 8px;text-shadow:none}
+.karte.ek{background:var(--creme);border:0;box-shadow:none;border-radius:6px;position:relative;overflow:hidden;padding:20px 18px 16px;max-width:390px}
+.ek-fo{position:absolute;display:block;pointer-events:none}.ek-fo.a{right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:var(--blau)}.ek-fo.b{left:-12px;top:150px;width:24px;height:48px;border-radius:0 24px 24px 0;background:var(--rot)}.ek-fo.c{right:18px;top:170px;border-left:12px solid transparent;border-right:12px solid transparent;border-top:16px solid var(--orange)}
+.karte.ek img.ek-logo{height:30px;margin:0}
+.ek-h{font:900 36px/.92 Archivo!important;font-stretch:120%!important;text-transform:uppercase;margin:14px 0 6px!important}.ek-h span{background:var(--gelb);padding:0 5px}
+.ek .ek-unter{margin:0;font:700 14px Archivo;color:#55534d}
+.ek-zahl{display:flex;align-items:baseline;gap:10px;margin-top:10px}.ek-zahl b{font:900 62px/1 Archivo;font-stretch:110%}.ek-zahl span{font:700 15px/1.25 Archivo}.ek-zahl small{font:600 12.5px Archivo;color:#55534d}
+.ek .ek-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.ek-chips span{background:var(--papier);border:1.5px solid var(--ink);border-radius:12px;padding:2px 8px;font:700 12px Archivo}
+.ek-ziel{margin-top:12px;background:var(--hell);padding:10px 12px;font:800 15.5px/1.3 Archivo;transform:rotate(-1.5deg);box-shadow:4px 4px 0 var(--ink)}
+.ek-nochmal{display:block;width:100%;margin-top:18px;min-height:62px;background:var(--gelb);border:2.5px solid var(--ink);border-radius:24px 8px 22px 10px;box-shadow:5px 5px 0 var(--ink);font:900 24px Archivo;font-stretch:115%;text-transform:uppercase;color:var(--ink);transform:rotate(1deg);cursor:pointer;animation:los 2.4s ease-in-out infinite}
+.ek .ek-mini{text-align:center;font:600 12px Archivo;color:#55534d;margin:8px 0 0}
+.ek-pass{margin-top:16px;display:flex;align-items:center;gap:10px;background:var(--papier);border:2px solid var(--ink);border-radius:12px 6px 12px 6px;padding:10px;text-decoration:none;color:var(--ink)}
+.ek-dots{display:grid;grid-template-columns:repeat(5,13px);gap:3px;flex:none}.ek-dots i{width:13px;height:13px;border-radius:50%;border:1.5px dashed #bbb}.ek-dots i.v{border:0;background:var(--blau)}.ek-dots i.s{border:0;background:var(--orange)}.ek-dots i.g{border:0;background:var(--gelb)}
+.ek-pt{font:600 12.5px/1.3 Archivo}.ek-pt b{display:block;font:800 14px Archivo}.ek-pt small{color:#55534d;font:600 12.5px Archivo}.ek-pass i{margin-left:auto;font:800 13px Archivo;font-style:normal;color:var(--blau)}
+.ek-liste{margin-top:10px;background:var(--papier);border:2px solid var(--ink);border-radius:6px 12px 6px 12px;padding:10px;font:700 13.5px Archivo}.ek-liste .zeile{display:flex;gap:6px;margin-top:8px}.ek-liste input{flex:1;min-width:0;height:38px;border:1.5px solid var(--ink);border-radius:8px;font:700 14px Archivo;padding:0 9px}.ek-liste button{height:38px;background:var(--blau);color:#fff;border:0;border-radius:8px;font:800 13.5px Archivo;padding:0 12px}.ek-liste small{display:block;margin-top:5px;font:600 11.5px Archivo;color:#6b665c}
+.ek-mehr{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:14px}.ek-mehr details{font:600 13px Archivo}.ek-mehr details[open]{flex-basis:100%}.ek-mehr summary{color:var(--blau);font:800 13px Archivo;cursor:pointer;list-style:none;text-align:center}.ek-mehr summary::after{content:" ▾"}.ek-mehr details[open] summary::after{content:" ▴"}
+.ek-mehr input,.ek-mehr textarea{width:100%;margin-top:6px}
+.ek-fuss{margin-top:14px;background:var(--ink);color:var(--creme);padding:10px 12px;font:600 12.5px/1.45 Archivo;border-radius:4px}.ek-fuss a{color:var(--gelb)}
+.ek .fuss2{text-align:center;font-size:11.5px;margin:8px 0 0}
+.zieldlg .k{background:var(--creme)!important;position:relative;overflow:hidden;text-align:left!important}.zieldlg h2{font:900 32px/.95 Archivo!important;font-stretch:120%;text-transform:uppercase;margin:12px 0 10px!important}.zieldlg h2 span{background:var(--gelb);padding:0 5px}.zieldlg .st{background:var(--hell)!important;transform:rotate(-1.5deg);box-shadow:4px 4px 0 var(--ink);border-radius:0!important}.zieldlg #weiter{text-transform:uppercase;font-stretch:115%}
 </style>
 </head>
 <body>
@@ -133,7 +155,7 @@ let INTRO=null;
 function kameraSetzen(sofort,dt){let z=zoomWert;if(INTRO){const t=INTRO.t,e=x=>x<0?0:x>1?1:x*x*(3-2*x);const a=e((t-2.2)/1.6),b=e((t-4)/1.4);z=3.4+(1-3.4)*a+(1.55-1)*b;const bx=Math.min(330,Math.max(10,-150+t*150));const tx0=bx,tz0=640,tx1=170,tz1=BASIS.zz,tx2=Math.max(110,Math.min(230,S.px)),tz2=S.pz+12;const X=tx0+(tx1-tx0)*a+(tx2-tx1)*b,Z=tz0+(tz1-tz0)*a+(tz2-tz1)*b;const vw=BASIS.vw/z,vh=BASIS.vh/z;cam.left=-vw/2;cam.right=vw/2;cam.top=vh/2;cam.bottom=-vh/2;cam.updateProjectionMatrix();camX=X;camZ=Z;cam.position.set(camX,Math.sin(ANG)*1200,camZ+Math.cos(ANG)*1200);cam.lookAt(camX,0,camZ);return}
  const vw=BASIS.vw/z,vh=BASIS.vh/z;
  cam.left=-vw/2;cam.right=vw/2;cam.top=vh/2;cam.bottom=-vh/2;cam.updateProjectionMatrix();
- let tx=170,tz=BASIS.zz;if(S&&z<=1.05){tx=170+(S.px-170)*.18;tz=BASIS.zz+(S.pz-300)*.12}if(z>1.05&&S){tx=S.px;tz=S.pz+12;const hx=vw/2,hz=vh/2/Math.sin(ANG);tx=Math.max(-10+hx,Math.min(350-hx,tx));tz=Math.max(-20+hz,Math.min(640-hz,tz))}
+ let tx=170,tz=BASIS.zz;if(S&&z<=1.05){tx=170+(S.px-170)*.18;tz=BASIS.zz+(S.pz-300)*.12}if(z>1.05&&S){tx=S.px;tz=S.pz-16;const hx=vw/2,hz=vh/2/Math.sin(ANG);tx=Math.max(-10+hx,Math.min(350-hx,tx));tz=Math.max(-80+hz,Math.min(640-hz,tz))}
  if(sofort){camX=tx;camZ=tz}else{const k=Math.min(1,(dt||.016)*6);camX+=(tx-camX)*k;camZ+=(tz-camZ)*k}
  cam.position.set(camX,Math.sin(ANG)*1200,camZ+Math.cos(ANG)*1200);cam.lookAt(camX,0,camZ)}
 function layout(){
@@ -379,7 +401,7 @@ function ringMalen(p,farbe){neuMalen(ring,g=>{g.lineWidth=4;g.strokeStyle='rgba(
 // Info-Schilder an Stationen
 const tassenSchild=sprite(100,20,()=>{},.62);tassenSchild.position.set(216,54,176);
 const SCHILDER=[];function schild(t,x,y,z){const w=t.length*7+16;const sp=sprite(w,20,g=>textMalen(g,w,t,'#1d1d1b','#fff'),.6);sp.position.set(x,y,z);SCHILDER.push(sp);return sp}
-schild('Kuchen',186,66,258);schild('Avocado',258,34,286);schild('Ofen',311,48,246);schild('Spüle',331,32,316);schild('Klavier',284,44,40);
+const kuchenSchild=sprite(100,20,()=>{},.62);kuchenSchild.position.set(186,66,258);SCHILDER.push(kuchenSchild);schild('Avocado',258,34,286);schild('Ofen',311,48,246);schild('Spüle',331,32,316);schild('Klavier',284,44,40);
 const tassenMaschine=new THREE.Group();sc.add(tassenMaschine);let tassenAnzeige=-1;
 function tassenZeigen(){if(tassenAnzeige===S.tassen)return;tassenAnzeige=S.tassen;tassenMaschine.clear();for(let i=0;i<Math.min(S.tassen,10);i++){const m=itemMesh('kaffee');m.getObjectByName('fuell').visible=false;m.scale.setScalar(1.15);m.position.set(201+(i%5)*7.5,29.8+Math.floor(i/5)*4.4,185);tassenMaschine.add(m)}}
 const ofenSchild=sprite(70,30,()=>{},.75);ofenSchild.position.set(298,62,252);
@@ -492,7 +514,7 @@ function nutzbar(k){const voll=S.stapel.length>=6;switch(k){
  case 'avo':return sauberH()&&!voll&&anzahl('avo')<bedarf('avo');
  case 'vitrine':return S.stapel.includes('blech')||sauberH()&&!voll&&S.stuecke>0&&anzahl('kuchen')<bedarf('kuchen');
  case 'ofen':return S.ofen==='fertig'&&sauberH()&&!voll||S.ofen==='verbrannt';
- case 'ablage':return S.ablage.length>0&&!sauberesDa()&&!voll;
+ case 'ablage':return S.ablage.length>0&&!sauberesDa();
  case 'spuele':return !sauberH()||S.spuel.length>0;
  case 'klavier':return S.klavierCD<=0}return false}
 let fleckT=0;function fleckenUpdate(dt){fleckT-=dt;const zz=marker.visible&&marker.userData.ziel;const tt=performance.now()/1000;
@@ -507,6 +529,7 @@ function ofenUpdate(){const z=S.ofen;ofenFenster.emissive.set(z==='backt'?'#ff8a
 function ablageUpdate(){ablageBerg.clear();S.ablage.forEach((t,i)=>{const m=itemMesh(t);m.scale.setScalar(1.25);m.position.set(181+(i%2)*10,18.6+Math.floor(i/4)*(t==='dtasse'?5:1.8),354+Math.floor(i/2)%2*12);ablageBerg.add(m)})}
 function spuelUpdate(){spuelBerg.clear();S.spuel.forEach((t,i)=>{const m=itemMesh('dreck');m.position.set(331,12+i*1.3,312+(i%2)*2);spuelBerg.add(m)})}
 function schilder(dt){
+ neuMalen(kuchenSchild,g=>textMalen(g,100,'🍰 Kuchen · '+S.stuecke+(S.stuecke===1?' Stück':' Stück'),S.stuecke===0?'#d9352b':S.stuecke<=2?'#e8782a':'#1d1d1b','#fff'));
  neuMalen(tassenSchild,g=>textMalen(g,100,'Kaffee · '+S.tassen+' Tassen',S.tassen===0?'#d9352b':S.tassen<=2?'#e8782a':'#1d1d1b','#fff'));
  tassenZeigen();
  const z=S.ofen;neuMalen(ofenSchild,g=>{const bg=z==='fertig'?'#f3cc3b':z==='verbrannt'?'#555':'#fff',fg=z==='verbrannt'?'#fff':'#1d1d1b';
@@ -566,11 +589,11 @@ function heuteStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 async function passZiel(){try{let id=passIdLesen();if(!id){const r=await apiPost({aktion:'pass_neu'});if(!r.ok)return;id=r.id;try{localStorage.setItem('mut_pass_id',id)}catch(e){}}
  const r=await apiPost({aktion:'ziel',pass:id,gaeste:S.gluecklich,dauer:Math.round(180-S.zeit),datum:heuteStr()});S.passZiel=r&&r.ok?(r.neu?'neu':r.grund||'schon'):'fehler'}catch(e){S.passZiel='fehler'}}
 async function stboxZeigen(){const el=$('stbox');if(!el)return;if(S.zielOk)await new Promise(r=>setTimeout(r,1200));const s=await passStatusHolen();if(!$('stbox'))return;
- if(!s){el.innerHTML='<b>🎫 Jeder 10. Kaffee geht aufs Haus</b><p>Mit dem Stempelpass sammelst du im Café – und hier im Spiel gibt’s Extra-Stempel.</p><a href="pass.html">Stempelpass holen →</a>';return}
- let m='';for(let i=0;i<s.felder;i++){const a=s.stempel[i];m+='<i class="'+(a?'v'+(a!=='kaffee'?' s':''):'')+'">'+(a?(a==='kaffee'?'☕':a==='ziel'?'🎯':'🏆'):i===s.felder-1?'🎁':'')+'</i>'}
- const neu=S.passZiel==='neu';el.innerHTML='<b>'+(neu?'🎯 Neuer Extra-Stempel!':'🎫 Dein Stempelpass')+'</b><div class="mini">'+m+'</div>'+(s.offen.length?'<p>'+s.offen.length+' Extra-Stempel '+(s.offen.length>1?'warten':'wartet')+' – an der Bar aktivieren lassen (gültig bis '+s.offen[0].bis+')</p>':'')+(s.voll?'<p>🎁 Volle Karte – dein nächster Kaffee ist gratis!</p>':'<p>Noch '+(s.felder-s.stempel.length)+' bis zum Gratis-Kaffee</p>')+'<a href="pass.html">Zum Stempelpass →</a>'}
+ if(!s){el.innerHTML='<span class="ek-pt"><b>🎫 Jeder 10. Kaffee geht aufs Haus</b><small>Stempelpass holen – im Spiel gibt’s Extra-Stempel</small></span><i>Holen →</i>';return}
+ let m='';for(let i=0;i<s.felder;i++){const a=s.stempel[i];m+='<i class="'+(a?(a==='kaffee'?'v':'s'):i===s.felder-1?'g':'')+'"></i>'}
+ const neu=S.passZiel==='neu';el.innerHTML='<span class="ek-dots">'+m+'</span><span class="ek-pt"><b>'+(neu?'🎯 Neuer Extra-Stempel!':'🎫 Stempelpass '+s.stempel.length+'/'+s.felder)+'</b><small>'+(s.offen.length?s.offen.length+' an der Bar aktivieren':s.voll?'🎁 Gratis-Kaffee wartet!':'noch '+(s.felder-s.stempel.length)+' bis Gratis-Kaffee')+'</small></span><i>Öffnen →</i>'}
 function zielDialog(){if(!S.laeuft)return;S.laeuft=false;S.dialog=true;const d=document.createElement('div');d.className='zieldlg';
- d.innerHTML='<div class="k"><h2>🎯 Tagesziel geschafft!</h2><div class="st">🎫 Dein Extra-Stempel liegt im Stempelpass.<br>An der Bar aktivieren lassen – 7 Tage gültig.</div><p id="topinfo">🏆 Schaffst du die Top 10 der Woche, gibt’s am Dienstag noch einen Stempel.</p><button class="knopf" id="weiter">▶ Weiterspielen</button><button class="knopf hell" id="aufh">🎫 Aufhören & Stempel ansehen</button></div>';
+ d.innerHTML='<div class="k"><span class="ek-fo a"></span><span class="ek-fo c" style="top:auto;bottom:18px;left:14px;right:auto"></span><img src="img/logo.png" alt="mutterle" style="height:26px;display:block"><h2>Tagesziel<br><span>geschafft!</span></h2><div class="st">🎫 Dein Extra-Stempel liegt im Stempelpass.<br>An der Bar aktivieren lassen – 7 Tage gültig.</div><p id="topinfo">🏆 Schaffst du die Top 10 der Woche, gibt’s am Dienstag noch einen Stempel.</p><button class="knopf" id="weiter">▶ Weiterspielen</button><button class="knopf hell" id="aufh">🎫 Aufhören & Stempel ansehen</button></div>';
  document.body.appendChild(d);apiTop('').then(r=>{const w=r&&r.ok?r.woche:[];const el=$('topinfo');if(!el)return;el.textContent=w.length<10?'🏆 In den Top 10 der Woche ist noch Platz – wer drin ist, bekommt am Dienstag noch einen Stempel!':'🏆 Top 10 = noch ein Stempel am Dienstag. Platz 10 hat gerade '+w[9].p+' glückliche Gäste – du hast '+S.gluecklich+'.'}).catch(()=>{});
  $('weiter').onclick=()=>{d.remove();S.dialog=false;S.laeuft=true};$('aufh').onclick=()=>{d.remove();S.dialog=false;ende('stop')}}
 function tagesziel(){const d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();let h=k;h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return 11+((h>>>0)%5)}
@@ -797,7 +820,7 @@ function paulUpdate(dt){
  if(laufen){for(let k=0;k<4;k++){const nx=S.px+ix*V*dt/4,nz=S.pz+iz*V*dt/4;if(frei(nx,S.pz))S.px=nx;if(frei(S.px,nz))S.pz=nz}paul.rotation.y=Math.atan2(ix,iz)}
  paul.position.set(S.px,0,S.pz);animiere(paul,laufen,dt*(laufen?1.35:1),S.stapel.length>0);
  if(S.sprungT>0){const k=1-S.sprungT;paul.position.y=Math.max(0,Math.sin(Math.min(1,k/.6)*Math.PI))*9;paul.userData.arme[0].rotation.x=-2.9;paul.userData.arme[0].rotation.z=.2}else paul.userData.arme[0].rotation.z=0;
- paulZiel.position.set(S.px,.6,S.pz);
+ paulZiel.position.set(S.px,.6,S.pz);if(S.stapel.length>6){const tt=performance.now()/180;S.stapelMeshes.forEach((m,i)=>{m.rotation.z=Math.sin(tt+i*.35)*.01*i;m.position.x=Math.sin(tt+i*.35)*.08*i})}
  if(laufen&&S.schwungT>0&&(S._trT=(S._trT||0)-dt)<=0){S._trT=.06;const sp=sprite(12,12,c=>{c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(6,6,5,0,7);c.fill()},.6);sp.position.set(S.px-ix*8+zufall(-2,2),5,S.pz-iz*8+zufall(-2,2));effekte.push({sp,t:0,dauer:.4,dy:5})}
  paulInfo.visible=false;
  paulInfo.position.set(S.px,74,S.pz);
@@ -819,7 +842,7 @@ function paulUpdate(dt){
  else if(st==='ofen'){if(S.ofen==='fertig'&&!sauber){if(!S._ho||S._ho<performance.now()){S._ho=performance.now()+3000;tipp('Hände voll Geschirr – erst zur Spüle')}}
   if(S.ofen==='fertig'&&S.stapel.length<6&&sauber)arbeit(.4,()=>{S.ofen='leer';S.ofenT=4;ofenUpdate();nimm('blech')},'#f3cc3b');
   else if(S.ofen==='verbrannt')arbeit(1,()=>{S.ofen='leer';S.ofenT=3;ofenUpdate()},'#555')}
- else if(st==='ablage'){if(S.stillT<.45||S.ablageModus==='ablegen'&&sauberH())return;if(S.ablageModus!=='nehmen'&&!sauberH()&&!sauberesDa()){arbeit(.22,()=>{S.ablageModus='ablegen';const i=S.stapel.findIndex(t=>t==='dreck'||t==='dtasse');S.ablage.push(S.stapel.splice(i,1)[0]);stapelNeu();ablageUpdate();plopp()},'#9a7a55');return}if(S.ablage.length){if(S.stapel.some(t=>['kaffee','avo','kuchen','keks','blech'].includes(t))){if(!S._ha||S._ha<performance.now()){S._ha=performance.now()+3000;tipp('Erst liefern – sauberes und schmutziges Geschirr nicht mischen')}return}if(S.stapel.length<6)arbeit(.18,()=>{S.ablageModus='nehmen';S.stapel.push(S.ablage.pop());stapelNeu();ablageUpdate();plopp()},'#9a7a55')}}
+ else if(st==='ablage'){if(S.stillT<.45||S.ablageModus==='ablegen'&&sauberH())return;if(S.ablageModus!=='nehmen'&&!sauberH()&&!sauberesDa()){arbeit(.22,()=>{S.ablageModus='ablegen';const i=S.stapel.findIndex(t=>t==='dreck'||t==='dtasse');S.ablage.push(S.stapel.splice(i,1)[0]);stapelNeu();ablageUpdate();plopp()},'#9a7a55');return}if(S.ablage.length){if(S.stapel.some(t=>['kaffee','avo','kuchen','keks','blech'].includes(t))){if(!S._ha||S._ha<performance.now()){S._ha=performance.now()+3000;tipp('Erst liefern – sauberes und schmutziges Geschirr nicht mischen')}return}arbeit(.18,()=>{S.ablageModus='nehmen';S.stapel.push(S.ablage.pop());stapelNeu();ablageUpdate();plopp()},'#9a7a55')}}
  else if(st==='spuele'){const d=S.stapel.filter(t=>t==='dreck'||t==='dtasse');if(d.length){arbeit(.12,()=>{const i=S.stapel.findIndex(t=>t==='dreck'||t==='dtasse');S.spuel.push(S.stapel.splice(i,1)[0]);stapelNeu();spuelUpdate();plopp()},'#6e8a99')}
   else if(S.spuel.length){if(Math.random()<dt*5)dampfPuff();arbeit(.2,()=>{const t=S.spuel.pop();{S.tassen++;const m=itemMesh('kaffee');m.getObjectByName('fuell').visible=false;m.position.set(331,16,300);sc.add(m);effekte.push({mesh:m,t:0,dauer:.9,flug:[331,16,300,216,32,187]});const sp=sprite(40,20,g=>textMalen(g,40,'+1 ☕','#3fae4f','#fff'),.6);sp.position.set(331,40,300);effekte.push({sp,t:0,dauer:1.1,dy:12})}spuelUpdate();klimper()},'#5aa0c8')}}
  else if(st==='klavier'){if(S.stamm&&(S.stamm.zustand==='spielt'||S.stamm.zustand==='duett')){S.stamm.zustand='duett';arbeit(5,duettFertig,'#f3cc3b');return}if(S.klavierCD<=0)arbeit(2.2,()=>{S.klavierCD=40;S.gaeste.forEach(g=>g.geduld=Math.min(1,g.geduld+.35));schwung(5,1.35);herz('Klavier – alle sind entspannter');S.klavierN=(S.klavierN||0)+1;['♪','♫','♪'].forEach((n,i)=>setTimeout(()=>{sprechen(272,63+zufall(-20,20),n,'#4a65b5',1.2,'#fff');ton(523*[1,1.25,1.5][i],.3,'triangle',.06)},i*180))},'#4a65b5');
@@ -837,7 +860,7 @@ function muenzenWeg(){muenzen.forEach(m=>sc.remove(m));muenzen.length=0}
 function geldflug(art){const m=art==='jung'?box(6,.6,4,M('#d9d6d0',{metalness:.3}),168,24,322):box(7,.4,4,M('#6fb36a'),168,24,322);effekte.push({mesh:m,t:0,dauer:.45,flug:[168,24,322,184,19,322]});ton(art==='jung'?1500:900,.06,'square',.03)}
 
 /* =================================================================== Ofen-Zeit */
-function ofenTick(dt){if(S.ofen==='leer'){S.ofenT-=dt;if(S.ofenT<=0&&S.stuecke<=2&&!S.stapel.includes('blech')){S.ofen='backt';S.ofenT=18;ofenUpdate()}}else if(S.ofen==='backt'){S.ofenT-=dt;if(S.ofenT<=0){S.ofen='fertig';S.ofenT=S.neu.ofen?22:40;ofenUpdate();if(!S.neu.ofen)neu('ofen','Erster Kuchen ist fertig! Aus dem Ofen holen und in die Vitrine stellen',true);ton(988,.2)}}
+function ofenTick(dt){if(S.ofen==='leer'){S.ofenT-=dt;if(S.ofenT<=0&&S.stuecke<=2&&!S.stapel.includes('blech')){S.ofen='backt';S.ofenT=18;ofenUpdate()}}else if(S.ofen==='backt'){S.ofenT-=dt;if(S.ofenT<=0){S.ofen='fertig';S.ofenT=S.neu.ofen?22:40;ofenUpdate();if(!S.neu.ofen)neu('ofen','Erster Kuchen ist fertig! Aus dem Ofen holen und in die Vitrine stellen',true);else tipp('🔔 Kuchen fertig – ab zum Ofen, bevor er anbrennt!',3);ton(988,.2);setTimeout(()=>ton(1319,.3),150)}}
  else if(S.ofen==='fertig'){S.ofenT-=dt;if(S.ofenT<=0){S.ofen='verbrannt';ofenUpdate();tipp('Kuchen verbrannt 💨 – Ofen ausräumen');bumm();rauch()}}
  S.klavierCD-=dt}
 function dampfPuff(){const k=kug(3+Math.random()*2,M('#ffffff',{transparent:true,opacity:.6}),331+zufall(-3,3),22,298+zufall(-6,6));effekte.push({mesh:k,t:0,dauer:1.4,rauch:true})}
@@ -921,20 +944,36 @@ function endeOnline(geschafft){const gesch=S.gluecklich,herz=S.herzen,dauer=Math
 function bestenlisteEintragen(ok){let L=[];try{L=JSON.parse(localStorage.getItem('mut_paul_beste')||'[]')}catch(e){}L.forEach(e=>delete e.neu);if(!ok)return L;
  const d=new Date(),e={p:S.gluecklich,h:S.herzen,d:d.getDate()+'.'+(d.getMonth()+1)+'.',neu:true};L.push(e);L.sort((a,b)=>b.p-a.p||b.h-a.h);L=L.slice(0,5);
  try{localStorage.setItem('mut_paul_beste',JSON.stringify(L.map(x=>({p:x.p,h:x.h,d:x.d}))))}catch(err){}return L}
-function ende(grund){const laden=grund==='laden';let geschafft=true;S.laeuft=false;setTimeout(musikStop,1500);joy.an=false;$('joy').style.display='none';
- const k=$('ende-karte');
- const L=bestenlisteEintragen(geschafft),plat=L.findIndex(e=>e.neu);
- k.classList.toggle('verloren',!geschafft);
- k.innerHTML='<img src="img/logo.png" alt="mutterle"><div class="stbox" id="stbox"><b>🎫 Stempelpass</b><p>Lade …</p></div>'+(geschafft?(grund==='stop'?'<h1>Feierabend! 🎉</h1><p>Du hast nach dem Tagesziel Schluss gemacht – stark!</p>':laden?'<h1>🔒 Ladenschluss!</h1><p>17 Uhr – du hast den ganzen Tag geschafft. Paul dreht das Schild auf „Geschlossen“.</p>':'<h1>Feierabend! 🎉</h1><p>Schicht vorbei: '+sauerText()+'.</p>'):'<div class="verl">😣 Verloren</div><h1>Drei Gäste sind sauer gegangen</h1><p>Die Schicht ist vorbei – das zählt nicht für die Bestenliste. Nochmal?</p>')+
-  '<div class="gross">'+S.gluecklich+' 😊</div><p>glückliche Gäste'+(S.herzen?' · '+S.herzen+' ❤️':'')+' · durchgehalten bis '+cafeZeit()+' Uhr'+(plat===0&&L.length>1?' · <b style="color:#d95727">neue Bestleistung!</b>':'')+'</p>'+(S.stammDa?'<p class="zielzeile">⭐ Der Stammgast war da'+(S.duettOk?' – vierhändig gespielt! 🎹':'')+(S.stammOk?' – wie immer perfekt bedient':'')+'</p>':'')+(S.kritik?'<p class="zielzeile">🕵️ Kritik: '+'★'.repeat(S.kritik.sterne)+'☆'.repeat(5-S.kritik.sterne)+' „'+S.kritik.text+'“</p>':'')+'<p class="zielzeile">'+(S.zielOk?'🎯 Tagesziel geschafft! ✅'+(S.passZiel==='neu'?' <a href="pass.html">🎫 Stempel ansehen</a>':S.passZiel==='heute'?' (heute schon einen Stempel verdient)':S.passZiel==='offen'?' (du hast noch einen offenen Spiel-Stempel – erst an der Bar aktivieren)':''):'🎯 Tagesziel '+tagesziel()+' – noch '+(tagesziel()-S.gluecklich)+' gefehlt')+'</p>'+
-  '<div class="original"><b>'+(geschafft?'Lust aufs Original?':'In echt klappt’s besser 😉')+'</b>'+(geschafft?'':'<span>Komm vorbei und schau zu, wie Paul das im echten Café macht – bei einem richtig guten Kaffee.</span>')+'<span>Café mutterle · Gänsheidestraße 49 · 70184 Stuttgart</span><span>Mi–So 9–17 Uhr</span><span class="links"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a> · <a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route</a></span></div>'+
-  '<details class="extra" id="news" open><summary>📬 Neuigkeiten vom mutterle bekommen</summary><p>Neue Kuchen, Aktionen, Events – selten und ohne Spam.</p><input id="nmail" type="email" placeholder="deine@email.de" autocomplete="email"><label class="einw"><input type="checkbox" id="nok"><span>Ja, Café mutterle darf mir per E-Mail Neuigkeiten schicken (neue Kuchen, Aktionen, Events). Abmelden geht jederzeit mit einem Klick.</span></label><p class="klein2">Du bekommst zuerst eine Bestätigungs-Mail. Mehr in der <a href="impressum.html#datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p><button class="mini" id="nsenden">Eintragen</button><small id="ninfo"></small></details>'+
-  '<button class="knopf" id="nochmal">Nochmal</button><a class="knopf hell" href="./">Startseite</a>'+
-  (geschafft?'<div class="eintrag" id="eintrag"><b>🏆 Ab in die Bestenliste!</b><div class="zeile"><input id="spname" maxlength="12" placeholder="Dein Spielername" autocomplete="nickname"><button class="mini" id="spsenden">Eintragen</button></div><small id="spinfo">2–12 Zeichen. Der Name ist öffentlich sichtbar – nimm lieber einen Spitznamen.</small></div>':'')+
-  '<div class="beste" id="online"><div class="reiter"><button class="an" data-l="woche">Diese Woche</button><button data-l="allzeit">Allzeit</button></div><ol id="olist"><li class="lade">Lade Bestenliste …</li></ol><small class="hinweis" id="oplatz"></small></div>'+
-  '<details class="extra" id="idee"><summary>💡 Idee, was wir im Spiel verbessern könnten?</summary><textarea id="itext" maxlength="500" placeholder="Was würdest du ändern oder dazubauen?"></textarea><button class="mini" id="isenden">Abschicken</button><small id="iinfo"></small></details>'+
-  '<p class="fuss2"><a href="pass.html">Stempelpass</a> · <a href="teilnahme.html">Teilnahmebedingungen</a> · <a href="impressum.html#impressum">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>';
- $('ende').hidden=false;$('ende').scrollTop=0;stboxZeigen();$('nochmal').onclick=starten;endeOnline(geschafft);ton(geschafft?784:330,.4,'triangle',.07)}
+function ende(grund){const laden=grund==='laden',stop=grund==='stop';S.laeuft=false;setTimeout(musikStop,400);joy.an=false;$('joy').style.display='none';
+ if(!laden&&!stop&&!S.endeAnim){S.endeAnim=1;gameOverMoment(()=>ende(grund));return}
+ const k=$('ende-karte');k.className='karte ek';
+ const L=bestenlisteEintragen(true),plat=L.findIndex(e=>e.neu),beste=L.length?Math.max(...L.map(e=>e.p||e.gaeste||0)):0,g=S.gluecklich;
+ const icons=(S.gruende||[]).map(x=>GRUND[x][0]).join(' ');
+ const kopf=stop?['Feier','abend!','🎯 Tagesziel geschafft – stark, dass du Schluss gemacht hast.']:laden?['Laden','schluss!','🔒 17 Uhr – du hast den ganzen Tag geschafft!']:['Schicht','vorbei!','😣 3× Ärger'+(icons?': '+icons:'')];
+ let ziel;if(!S.zielOk)ziel='🎯 Nur noch <b>'+(tagesziel()-g)+' '+(tagesziel()-g===1?'Gast':'Gäste')+'</b> bis zum Extra-Stempel!';else if(plat===0&&L.length>1)ziel='🏆 Neue Bestleistung!';else ziel='🏆 Schaffst du die Top 10 der Woche?';
+ const extra=[S.stammDa?'⭐ Stammgast'+(S.duettOk?' · vierhändig 🎹':''):'',S.kritik?'🕵️ '+'★'.repeat(S.kritik.sterne)+'☆'.repeat(5-S.kritik.sterne)+' „'+S.kritik.text+'“':''].filter(Boolean);
+ k.innerHTML='<span class="ek-fo a"></span><span class="ek-fo b"></span><span class="ek-fo c"></span>'+
+  '<img class="ek-logo" src="img/logo.png" alt="mutterle">'+
+  '<h1 class="ek-h">'+kopf[0]+'<br><span>'+kopf[1]+'</span></h1><p class="ek-unter">'+kopf[2]+'</p>'+
+  '<div class="ek-zahl"><b>'+g+'</b><span>glückliche Gäste<br><small>bis '+cafeZeit()+' Uhr'+(beste&&!(plat===0&&L.length>1)?' · Bestleistung '+beste:'')+'</small></span></div>'+
+  (extra.length?'<p class="ek-chips">'+extra.map(x=>'<span>'+x+'</span>').join('')+'</p>':'')+
+  '<div class="ek-ziel" id="ekziel">'+ziel+'</div>'+
+  '<button class="ek-nochmal" id="nochmal">🔁 Nochmal</button><p class="ek-mini">dauert 3 Minuten · Tagesziel heute: '+tagesziel()+'</p>'+
+  '<a class="ek-pass" id="stbox" href="pass.html"><span class="ek-dots"></span><span class="ek-pt"><b>🎫 Stempelpass</b><small>Lade …</small></span><i>Öffnen →</i></a>'+
+  '<div class="ek-liste" id="eintrag"><b id="ekplatz">🏆 Bestenliste der Woche</b><div class="zeile"><input id="spname" maxlength="12" placeholder="Dein Spielername" autocomplete="nickname"><button id="spsenden">Eintragen</button></div><small id="spinfo">Spitzname reicht – er ist öffentlich sichtbar.</small></div>'+
+  '<div class="ek-mehr"><details id="ekbl"><summary>Bestenliste</summary><div class="beste" id="online"><div class="reiter"><button class="an" data-l="woche">Woche</button><button data-l="allzeit">Allzeit</button></div><ol id="olist"><li class="lade">Lade …</li></ol><small class="hinweis" id="oplatz"></small></div></details>'+
+  '<details id="news"><summary>Neuigkeiten</summary><p>Neue Kuchen, Aktionen, Events – selten, ohne Spam.</p><input id="nmail" type="email" placeholder="deine@email.de" autocomplete="email"><label class="einw"><input type="checkbox" id="nok"><span>Ja, Café mutterle darf mir per E-Mail Neuigkeiten schicken (neue Kuchen, Aktionen, Events). Abmelden geht jederzeit mit einem Klick.</span></label><p class="klein2">Erst nach Klick auf den Link in der Bestätigungs-Mail bist du eingetragen. <a href="impressum.html#datenschutz" target="_blank" rel="noopener">Datenschutz</a></p><button class="mini" id="nsenden">Eintragen</button><small id="ninfo"></small></details>'+
+  '<details id="idee"><summary>Idee?</summary><textarea id="itext" maxlength="500" placeholder="Was würdest du ändern oder dazubauen?"></textarea><button class="mini" id="isenden">Abschicken</button><small id="iinfo"></small></details></div>'+
+  '<div class="ek-fuss">☕ <b>In echt schmeckt’s besser.</b> Mi–So 9–17 · Gänsheidestr. 49 · <a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route →</a> · <a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a></div>'+
+  '<p class="fuss2"><a href="./">Startseite</a> · <a href="teilnahme.html">Teilnahmebedingungen</a> · <a href="impressum.html#impressum">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>';
+ $('ende').hidden=false;$('ende').scrollTop=0;stboxZeigen();$('nochmal').onclick=starten;endeOnline(true);
+ apiTop('').then(r=>{const w=r&&r.ok?r.woche:[];const el=$('ekplatz');if(!el)return;let t;if(w.length<10)t='🏆 Top 10 der Woche: noch Platz frei – trag dich ein!';else if(g>w[9].p)t='🏆 Du bist in den Top 10 – jetzt eintragen!';else t='🏆 Platz 10 hat '+w[9].p+' – dir fehlen '+(w[9].p-g+1)+' Gäste';el.textContent=t;if(S.zielOk&&!(plat===0&&L.length>1)&&$('ekziel'))$('ekziel').innerHTML=t.replace('🏆 ','🏆 ')}).catch(()=>{});
+ ton(stop||laden?784:330,.4,'triangle',.07)}
+// Enttäuschung: kurz einfrieren, grau, wah-wah, Paul lässt den Kopf hängen
+function gameOverMoment(weiter){const ov=document.createElement('div');ov.className='gomoment';ov.innerHTML='<b>Schicht<br><span>vorbei!</span></b>';document.body.appendChild(ov);canvas.classList.add('grau');musikStop();
+ [[392,.35],[370,.35],[349,.35],[330,1]].forEach(([f,d],i)=>setTimeout(()=>{try{audio();const t=AC.currentTime,o=AC.createOscillator(),gg=AC.createGain(),lf=AC.createOscillator(),lg=AC.createGain();o.type='triangle';o.frequency.value=f;if(i===3){lf.frequency.value=6;lg.gain.value=8;lf.connect(lg);lg.connect(o.frequency);lf.start(t);lf.stop(t+d)}gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(.09,t+.03);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(SFX);o.start(t);o.stop(t+d+.05)}catch(e){}},i*380));
+ const u=paul.userData;u.arme.forEach(a=>{a.rotation.x=.25;a.rotation.z=0});u.koerper.rotation.x=.25;if(u.kopf)u.kopf.rotation.x=.45;sprechen(S.px,S.pz,'Mist … 😣','#fff',2.2);vib([80,60,200]);
+ setTimeout(()=>{u.koerper.rotation.x=0;if(u.kopf)u.kopf.rotation.x=0;canvas.classList.remove('grau');ov.remove();weiter()},2300)}
 function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();S.laeuft=false;S.ofenT=99;try{audio();AC.resume()}catch(e){}
  S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;INTRO={t:0,txt:''};$('intro').hidden=false;$('introknopf').hidden=true;$('introziel').hidden=true;$('introhint').hidden=false;musikStart();ton(523,.25,'triangle',.05);setTimeout(()=>ton(659,.35,'triangle',.05),220)}
 function introTick(dt){INTRO.t+=dt;const t=INTRO.t;bahn.position.x=-150+t*150;animiere(paul,false,dt);
@@ -981,7 +1020,7 @@ const markerText=sprite(130,20,()=>{},.6);let markerTextAlt='';
 function zielFinden(){const st=k=>[STATION[k].x,STATION[k].z];const t=S.stapel;
  if(S.npc.some(n=>n.typ==='paketstapel'))return [216,386,'Paket wegräumen'];
  if(t.includes('blech'))return [...st('vitrine'),'Kuchen hier rein'];
- if(S.stuecke===0&&(S.ofen==='backt'||S.ofen==='fertig'))return [...st('ofen'),S.ofen==='fertig'?'Kuchen holen':'Kuchen backt …'];
+ if(S.ofen==='fertig'&&S.stuecke<=2||S.stuecke===0&&S.ofen==='backt')return [...st('ofen'),S.ofen==='fertig'?'Kuchen holen':'Kuchen backt …'];
  if(t.some(x=>x==='dreck'||x==='dtasse')&&!t.some(x=>['kaffee','avo','kuchen','keks'].includes(x)))return [...st('spuele'),'hier spülen'];
  
  const lief=S.gaeste.filter(g=>g.zustand==='sitzt'&&g.offen.some(x=>t.includes(x)));if(lief.length){lief.sort((a,b)=>a.geduld-b.geduld);const g=lief[0];return [g.mesh.position.x,g.mesh.position.z,'servieren']}
