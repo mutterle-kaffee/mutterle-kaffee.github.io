@@ -348,7 +348,7 @@ function ringMalen(p,farbe){neuMalen(ring,g=>{g.lineWidth=4;g.strokeStyle='rgba(
 // Info-Schilder an Stationen
 const tassenSchild=sprite(100,20,()=>{},.62);tassenSchild.position.set(216,54,176);
 const SCHILDER=[];function schild(t,x,y,z){const w=t.length*7+16;const sp=sprite(w,20,g=>textMalen(g,w,t,'#1d1d1b','#fff'),.6);sp.position.set(x,y,z);SCHILDER.push(sp);return sp}
-schild('Kuchen',160,62,258);schild('Avocado',258,34,286);schild('Ofen',311,48,246);schild('Spüle',331,32,316);schild('Klavier',284,44,40);
+schild('Kuchen',186,66,258);schild('Avocado',258,34,286);schild('Ofen',311,48,246);schild('Spüle',331,32,316);schild('Klavier',284,44,40);
 const tassenMaschine=new THREE.Group();sc.add(tassenMaschine);let tassenAnzeige=-1;
 function tassenZeigen(){if(tassenAnzeige===S.tassen)return;tassenAnzeige=S.tassen;tassenMaschine.clear();for(let i=0;i<Math.min(S.tassen,10);i++){const m=itemMesh('kaffee');m.getObjectByName('fuell').visible=false;m.scale.setScalar(1.15);m.position.set(201+(i%5)*7.5,29.8+Math.floor(i/5)*4.4,185);tassenMaschine.add(m)}}
 const ofenSchild=sprite(70,30,()=>{},.75);ofenSchild.position.set(298,62,252);
