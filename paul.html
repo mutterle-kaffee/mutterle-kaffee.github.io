@@ -71,6 +71,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 .slot b{font-size:17px;line-height:1}.slot.an{background:#ffe3dc}
 #hud .uhr{width:auto;border-radius:12px;padding:0 9px;height:34px;font-size:14px;white-space:nowrap}#hud .uhr.spaet{background:var(--orange);color:#fff}
 #hud .reihe{gap:5px}#hud .uhr{padding:0 6px;font-size:13px;height:32px}#hud .slot{width:26px}#hud .herz{min-width:40px;padding:0 5px}.knoepfe{gap:4px}.knoepfe button{padding:5px 7px}
+.gastbanner{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:7;background:var(--blau);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:9px 16px;font:900 16px Archivo;box-shadow:3px 3px 0 var(--ink);animation:zielpop .45s cubic-bezier(.3,1.6,.5,1);pointer-events:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -278,6 +279,8 @@ function kombo(n){const x=S.px,z=S.pz;S.sprungT=1;S.frostT=5+(n-3);S.kombT=6+(n-
  const sp=sprite(110,30,c=>{c.fillStyle='#4a65b5';c.strokeStyle='#1d1d1b';c.lineWidth=2;c.beginPath();c.roundRect(2,2,106,26,12);c.fill();c.stroke();c.fillStyle='#fff';c.font='900 15px Archivo';c.textAlign='center';c.fillText('Kombo ×'+n+'! 🧊',55,20)},.62);sp.renderOrder=13;sp.position.set(x,80,z);effekte.push({sp,t:0,dauer:1.3,dy:6,pop:true,bw:sp.scale.x,bh:sp.scale.y});
  [784,988,1175,1568].forEach((f,i)=>setTimeout(()=>ton(f,.14,'square',.04),i*80));vib([30,40,60])}
 function freude(g){const x=g.mesh.position.x,z=g.mesh.position.z,oma=g.art==='oma';vib(30);
+ if(g.art==='stamm'){S.stammOk=true;spaeter(1300,()=>sprechen(x,z,'Wie immer perfekt, Paul! ⭐','#f3cc3b',2.6))}
+ if(g.kritiker)kritikFertig(g,g.sitzZ!=null?g.sitzZ-S.zeit:20,false);
  if(S.letzterServ!=null&&S.spielT-S.letzterServ<=8)S.kombN=(S.kombN||1)+1;else S.kombN=1;S.letzterServ=S.spielT;if(S.kombN>=3)spaeter(400,()=>kombo(S.kombN));
  if(oma){// 1. Diskokugel + Tanz, 2. Sprechblase, 3. Lob – kein Smiley/Herzen
   g.tanz=3;g.tanz0=3;g.rotY0=g.mesh.rotation.y;g._pose=0;disko(g);schwung(1.5,1.2);const k=g.bestellung.includes('kuchen')?'kuchen':g.bestellung.includes('avo')&&Math.random()<.6?'avo':'kaffee';
@@ -387,7 +390,7 @@ const EIN=[[-90,612],[20,606],[20,330],[52,328]];
 let S;
 function neuesSpiel(){
  // alte Figuren weg
- if(S){S.gaeste.forEach(g=>{sc.remove(g.mesh);if(g.blase)sc.remove(g.blase);(g.teller||[]).forEach(m=>sc.remove(m))});S.stapelMeshes.forEach(m=>paul.remove(m));S.npc.forEach(n=>{sc.remove(n.mesh);if(n.extra)n.extra.forEach(e=>sc.remove(e))});if(muellSp)muellSp.visible=false;muellDeckel.rotation.z=0;muenzenWeg();effekte.forEach(e=>{if(e.sp)sc.remove(e.sp);if(e.mesh)sc.remove(e.mesh);if(e.extra)e.extra.forEach(m=>sc.remove(m))});effekte.length=0;bahn.position.x=-400}
+ if(S){S.gaeste.forEach(g=>{sc.remove(g.mesh);if(g.blase)sc.remove(g.blase);(g.teller||[]).forEach(m=>sc.remove(m))});S.stapelMeshes.forEach(m=>paul.remove(m));S.npc.forEach(n=>{sc.remove(n.mesh);if(n.extra)n.extra.forEach(e=>sc.remove(e))});if(S.stamm&&S.stamm.zustand!=='gast')sc.remove(S.stamm.mesh);musikLeise(false);if(muellSp)muellSp.visible=false;muellDeckel.rotation.z=0;muenzenWeg();effekte.forEach(e=>{if(e.sp)sc.remove(e.sp);if(e.mesh)sc.remove(e.mesh);if(e.extra)e.extra.forEach(m=>sc.remove(m))});effekte.length=0;bahn.position.x=-400}
  PLAETZE.forEach(p=>{p.frei=true;p.dreck=[];if(p.dreckMesh){sc.remove(p.dreckMesh);p.dreckMesh=null}});
  extraSperr=[];
  S={zeit:180,laeuft:false,pause:false,sauer:0,herzen:0,gluecklich:0,
@@ -515,7 +518,7 @@ function neuerGast(){
  if(art!=='oma'&&Math.random()<.12){const w=wagenBauen();w.scale.set(1/1.3,1/1.3,1/1.3);w.rotation.y=Math.PI/2;w.position.set(0,0,15);g.mesh.add(w);g.wagen=true}
  g.mesh.position.set(EIN[0][0],0,EIN[0][1]);S.gaeste.push(g)}
 function schlangenPlatz(g){const q=S.gaeste.filter(x=>x.zustand==='schlange'||x.zustand==='zahlt');return q.indexOf(g)}
-function restSek(g){const i=schlangenPlatz(g);return g.geduld*(g.art==='oma'?55:40)/((i>3?1.4:1)*schreiFaktor(g))}
+function restSek(g){const i=schlangenPlatz(g);return g.geduld*(g.art==='oma'?62:48)/((i>3?1.4:1)*schreiFaktor(g)*(g.kritiker?1.25:1)*Math.min(2.2,1+.22*druck()))}
 function blaseMalen(g){const W=g.blase.userData.w;
  if(g.zustand==='schlange'){const p=Math.max(0,g.geduld),f=p>.5?'#3fae4f':p>.25?'#f3cc3b':'#d9352b',vorn=schlangenPlatz(g)===0&&Math.hypot(g.mesh.position.x-SCHLANGE[0][0],g.mesh.position.z-SCHLANGE[0][1])<4;
   neuMalen(g.blase,c=>{c.clearRect(0,0,W,40);const cx=W/2,cy=19;c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=4;c.fillStyle='#fff';c.beginPath();c.arc(cx,cy,15,0,7);c.fill();c.shadowColor='transparent';
@@ -533,12 +536,13 @@ function gehen(g,dt,tempo){const z=g.weg[0];if(!z)return true;const dx=z[0]-g.me
  if(d<=v){g.mesh.position.x=z[0];g.mesh.position.z=z[1];g.weg.shift();return !g.weg.length}
  g.mesh.position.x+=dx/d*v;g.mesh.position.z+=dz/d*v;g.mesh.rotation.y=Math.atan2(dx,dz);animiere(g.mesh,true,dt);return false}
 const GRUND={gast:['😠','Gast sauer gegangen'],tuer:['🚪','Gast kam nicht durch die Tür'],kind:['😭','Kind zu lange geschrien'],paket:['📦','Paketbote musste warten']};
-function sauerRaus(g,grund){S.sauer++;(S.gruende=S.gruende||[]).push(grund||'gast');vib([120,60,120]);ton(196,.3,'triangle',.05);ploppen(g.mesh.position.x,44,g.mesh.position.z,false);
+function sauerRaus(g,grund){if(g.art==='stamm'){sprechen(g.mesh.position.x,g.mesh.position.z,'Schade, Paul … 😔','#fff',2.2);const p=g.platz;if(p)p.frei=!p.dreck.length;(g.teller||[]).forEach(m=>sc.remove(m));g.teller=[];g.zustand='geht';g.weg=rueckweg(g);if(g.blase){sc.remove(g.blase);g.blase=null}S.stammOk=false;return}
+ if(g.kritiker)kritikFertig(g,99,true);else kritikSauer(g);S.sauer++;(S.gruende=S.gruende||[]).push(grund||'gast');vib([120,60,120]);ton(196,.3,'triangle',.05);ploppen(g.mesh.position.x,44,g.mesh.position.z,false);
  if(S.herzen>0){S.herzen--;S.sauer--;S.gruende.pop();tipp('❤️ hat einen verärgerten Gast ausgeglichen')}else if(S.sauer<3)tipp(GRUND[grund||'gast'][0]+' '+S.sauer+' von 3 sauer – '+(S.sauer===2?'noch einer, dann ist Schluss!':'pass auf!'),2.6)
  const p=g.platz;if(p){p.frei=!p.dreck.length}(g.teller||[]).forEach(m=>sc.remove(m));g.teller=[];
  g.zustand='geht';g.weg=rueckweg(g);if(g.blase){sc.remove(g.blase);g.blase=null};hud();if(S.sauer>=3)ende(false)}
 function rueckweg(g){const w=[];if(g.platz)w.push(g.platz.via);w.push([120,330],[52,328],[20,330],[20,606],[-90,612]);return w}
-function strafe(x,z,text,grund){S.sauer++;(S.gruende=S.gruende||[]).push(grund||'paket');vib([120,60,120]);ton(196,.3,'triangle',.05);ploppen(x,44,z,false);if(text)tipp(text,3);if(S.herzen>0){S.herzen--;S.sauer--;S.gruende.pop()}hud();if(S.sauer>=3)ende(false)}
+function strafe(x,z,text,grund){kritikSauer(null);S.sauer++;(S.gruende=S.gruende||[]).push(grund||'paket');vib([120,60,120]);ton(196,.3,'triangle',.05);ploppen(x,44,z,false);if(text)tipp(text,3);if(S.herzen>0){S.herzen--;S.sauer--;S.gruende.pop()}hud();if(S.sauer>=3)ende(false)}
 function paketAbstellen(){const g=new THREE.Group();g.position.set(216,0,388);sc.add(g);box(22,16,20,M('#c79a5e'),0,0,0,g);box(22.3,2,20.3,M('#e9dcc2'),0,8,0,g);box(14,11,13,M('#b98a50'),3,16,2,g);const sp=[196,374,240,406];extraSperr.push(sp);S.npc.push({typ:'paketstapel',mesh:g,sperr:sp,t:999})}
 function herz(text){S.herzen++;if(S.sauer>0){S.sauer--;S.herzen--;if(S.gruende)S.gruende.pop()}pling();tipp('❤️ '+text);hud()}
 
@@ -570,11 +574,11 @@ function gaesteUpdate(dt){
   else if(g.zustand==='schlange'||g.zustand==='zahlt'){
    const i=Math.min(schlangenPlatz(g),SCHLANGE.length-1),z=SCHLANGE[i];g.weg=[z];
    if(!gehen(g,dt,38)){}else{g.mesh.rotation.y=i===0?Math.PI/2:Math.atan2(SCHLANGE[Math.max(0,i-1)][0]-z[0],SCHLANGE[Math.max(0,i-1)][1]-z[1]);animiere(g.mesh,false,dt)}
-   if(g.zustand==='schlange'){if(!(S.frostT>0))g.geduld-=dt/(g.art==='oma'?62:48)*(i>3?1.4:1)*schreiFaktor(g)*Math.min(2.2,1+.22*druck())}
+   if(g.zustand==='schlange'){if(!(S.frostT>0))g.geduld-=dt/(g.art==='oma'?62:48)*(g.kritiker?1.25:1)*(i>3?1.4:1)*schreiFaktor(g)*Math.min(2.2,1+.22*druck())}
    if(g.geduld<=0&&g.zustand==='schlange'){sauerRaus(g);return}
    g.blase.position.set(g.mesh.position.x,54,g.mesh.position.z);if((g._bt-=dt)<=0){g._bt=.15;blaseMalen(g)}}
   else if(g.zustand==='zumPlatz'){if(g.blase){g.blase.position.set(g.mesh.position.x,50,g.mesh.position.z);if((g._bt-=dt)<=0){g._bt=.2;blaseMalen(g)}}if(gehen(g,dt,44)){if(!S.neu.bestellung)setTimeout(()=>neu('bestellung','Bestellung! Stell dich auf die runden Flecken: ☕ Maschine, 🥑 Bar, 🍰 Vitrine. Grün = hier geht was, orange = wird gebraucht. Dann am Gast vorbeilaufen'),300);g.zustand='sitzt';g.sitzZ=S.zeit;g.mesh.position.set(g.platz.x,0,g.platz.z);g.mesh.rotation.y=Math.atan2(g.platz.t[0]-g.platz.x,g.platz.t[1]-g.platz.z);g.geduld=1;g.offen=g.bestellung.slice();g.blase.visible=true;g._bt=0;g.mesh.userData.koerper.position.y=-3}}
-  else if(g.zustand==='sitzt'){if(!(S.frostT>0))g.geduld-=dt/(42+g.bestellung.length*10)*schreiFaktor(g)*Math.min(2.2,1+.22*druck());animiere(g.mesh,false,dt);g.mesh.userData.koerper.position.y=-3;
+  else if(g.zustand==='sitzt'){if(!(S.frostT>0))g.geduld-=dt/(42+g.bestellung.length*10)*(g.kritiker?1.25:1)*schreiFaktor(g)*Math.min(2.2,1+.22*druck());animiere(g.mesh,false,dt);g.mesh.userData.koerper.position.y=-3;
    g.blase.position.set(g.mesh.position.x,50,g.mesh.position.z);if((g._bt-=dt)<=0){g._bt=.2;blaseMalen(g)}
    if(g.geduld<=0){sauerRaus(g);return}
    // Lieferung
@@ -792,7 +796,7 @@ function paulUpdate(dt){
  else if(st==='ablage'){if(S.stillT<.45||S.ablageModus==='ablegen'&&sauberH())return;if(S.ablageModus!=='nehmen'&&!sauberH()&&!sauberesDa()){arbeit(.22,()=>{S.ablageModus='ablegen';const i=S.stapel.findIndex(t=>t==='dreck'||t==='dtasse');S.ablage.push(S.stapel.splice(i,1)[0]);stapelNeu();ablageUpdate();plopp()},'#9a7a55');return}if(S.ablage.length){if(S.stapel.some(t=>['kaffee','avo','kuchen','keks','blech'].includes(t))){if(!S._ha||S._ha<performance.now()){S._ha=performance.now()+3000;tipp('Erst liefern – sauberes und schmutziges Geschirr nicht mischen')}return}if(S.stapel.length<6)arbeit(.18,()=>{S.ablageModus='nehmen';S.stapel.push(S.ablage.pop());stapelNeu();ablageUpdate();plopp()},'#9a7a55')}}
  else if(st==='spuele'){const d=S.stapel.filter(t=>t==='dreck'||t==='dtasse');if(d.length){arbeit(.25,()=>{const i=S.stapel.findIndex(t=>t==='dreck'||t==='dtasse');S.spuel.push(S.stapel.splice(i,1)[0]);stapelNeu();spuelUpdate();plopp()},'#6e8a99')}
   else if(S.spuel.length){if(Math.random()<dt*5)dampfPuff();arbeit(.45,()=>{const t=S.spuel.pop();{S.tassen++;const m=itemMesh('kaffee');m.getObjectByName('fuell').visible=false;m.position.set(331,16,300);sc.add(m);effekte.push({mesh:m,t:0,dauer:.9,flug:[331,16,300,216,32,187]});const sp=sprite(40,20,g=>textMalen(g,40,'+1 ☕','#3fae4f','#fff'),.6);sp.position.set(331,40,300);effekte.push({sp,t:0,dauer:1.1,dy:12})}spuelUpdate();klimper()},'#5aa0c8')}}
- else if(st==='klavier'){if(S.klavierCD<=0)arbeit(2.2,()=>{S.klavierCD=40;S.gaeste.forEach(g=>g.geduld=Math.min(1,g.geduld+.35));schwung(5,1.35);herz('Klavier – alle sind entspannter');S.klavierN=(S.klavierN||0)+1;['♪','♫','♪'].forEach((n,i)=>setTimeout(()=>{sprechen(272,63+zufall(-20,20),n,'#4a65b5',1.2,'#fff');ton(523*[1,1.25,1.5][i],.3,'triangle',.06)},i*180))},'#4a65b5');
+ else if(st==='klavier'){if(S.stamm&&(S.stamm.zustand==='spielt'||S.stamm.zustand==='duett')){S.stamm.zustand='duett';arbeit(5,duettFertig,'#f3cc3b');return}if(S.klavierCD<=0)arbeit(2.2,()=>{S.klavierCD=40;S.gaeste.forEach(g=>g.geduld=Math.min(1,g.geduld+.35));schwung(5,1.35);herz('Klavier – alle sind entspannter');S.klavierN=(S.klavierN||0)+1;['♪','♫','♪'].forEach((n,i)=>setTimeout(()=>{sprechen(272,63+zufall(-20,20),n,'#4a65b5',1.2,'#fff');ton(523*[1,1.25,1.5][i],.3,'triangle',.06)},i*180))},'#4a65b5');
   else if((S.liedT||0)<performance.now())arbeit(1.4,()=>{S.liedT=performance.now()+4000;klavierLied()},'#4a65b5')}
 }
 // Oma zahlt: Geldbeutel + Münzen einzeln gezählt; Spruch selten und nie zweimal hintereinander
@@ -812,6 +816,41 @@ function ofenTick(dt){if(S.ofen==='leer'){S.ofenT-=dt;if(S.ofenT<=0&&S.stuecke<=
  S.klavierCD-=dt}
 function dampfPuff(){const k=kug(3+Math.random()*2,M('#ffffff',{transparent:true,opacity:.6}),331+zufall(-3,3),22,298+zufall(-6,6));effekte.push({mesh:k,t:0,dauer:1.4,rauch:true})}
 function rauch(){for(let i=0;i<6;i++){const k=kug(4+Math.random()*3,M('#555',{transparent:true,opacity:.6}),311+zufall(-6,6),34,256+zufall(-4,4));effekte.push({mesh:k,t:-i*.15,dauer:2,rauch:true})}}
+
+
+/* =================================================================== Geheime Tagesgäste */
+function tagesgastTyp(){const d=new Date();return (d.getFullYear()*372+d.getMonth()*31+d.getDate())%2?'stamm':'kritiker'}
+function gastBanner(html){const b=document.createElement('div');b.className='gastbanner';b.innerHTML=html;document.body.appendChild(b);setTimeout(()=>b.remove(),3600)}
+const ELISE=[76,75,76,75,76,71,74,72,69,0,60,64,69,71,0,64,68,71,72,0,64,76,75,76,75,76,71,74,72,69,0,60,64,69,71,0,64,72,71,69,0,0];
+function musikLeise(an){if(!MUS||!AC)return;MUS.gain.setTargetAtTime(an?.07:(musikAn?.32:0),AC.currentTime,.3)}
+function geheimTick(dt){
+ if(S.geheimT!=null&&S.geheimT<900&&S.gastStart!=null&&(S.geheimT-=dt)<=0){S.geheimT=999;if(S.geheimTyp==='stamm')stammgastKommt();else kritikerKommt()}
+ const st=S.stamm;if(st&&st.zustand!=='gast'){const m=st.mesh;
+  if(st.zustand==='kommt'){animiere(m,true,dt);if(npcGehen(st,dt,70)){st.zustand='spielt';st.t=25;st.i=0;st.nt=0;st.sprT=0;m.rotation.y=Math.PI/2;musikLeise(true);gastBanner('🎹 Der Stammgast ist da!');ton(523,.2,'triangle',.07)}}
+  else if(st.zustand==='spielt'||st.zustand==='duett'){animiere(m,false,dt);const u=m.userData;u.arme[0].rotation.x=-1.3+Math.sin(performance.now()/90)*.15;u.arme[1].rotation.x=-1.3-Math.sin(performance.now()/110)*.15;
+   if((st.nt-=dt)<=0){st.nt=.22;const n=ELISE[st.i%ELISE.length];st.i++;if(n){ton(hz(n),.35,'triangle',.09);if(st.zustand==='duett'){ton(hz(n-12),.35,'sine',.07);ton(hz(n+4),.3,'triangle',.04)}if(st.i%3===0)sprechen(m.position.x+zufall(-10,10),m.position.z+zufall(-6,6),st.i%2?'♫':'♪','#4a65b5',1.1,'#fff')}}
+   if(st.zustand==='spielt'){st.t-=dt;if((st.sprT-=dt)<=0){st.sprT=8;sprechen2(m.position.x,m.position.z,'Komm, Paul,','wir spielen vierhändig! 🎹',3.5)}
+    if(st.t<=0){sprechen(m.position.x,m.position.z,'Na gut, dann allein 😊','#fff',2.2);stammSetzen()}}}}
+ const k=S.gaeste.find(g=>g.kritiker&&['kommt','schlange','zumPlatz','sitzt'].includes(g.zustand));
+ if(k){if(S.npc.some(n=>n.typ==='toy'||n.typ==='schrei')||S.muell==='stinkt')k.stoer=(k.stoer||0)+dt;if((k._sch=(k._sch??3)-dt)<=0&&k.mesh){k._sch=6;sprechen(k.mesh.position.x,k.mesh.position.z,'✍️','#fff',1.2)}}}
+function stammgastKommt(){if(S.stamm)return;const m=person({kleid:'#2f5d50',hose:'#3a3330',haar:'#d9d5ce',s:1.05});const u=m.userData;
+ const b=kug(6.4,M('#b8323a'),0,4.6,-.4,u.kopf);b.scale.set(1.05,.42,1.05);kug(1.2,M('#b8323a'),0,7.4,-.4,u.kopf);zyl(5.4,5.6,2.6,M('#f3cc3b'),0,17.5,0,u.koerper);
+ m.position.set(EIN[0][0],0,EIN[0][1]);S.stamm={mesh:m,zustand:'kommt',weg:EIN.map(p=>p.slice()).concat([[120,170],[200,110],[256,40]])};S.stammDa=true}
+function stammSetzen(){const st=S.stamm;musikLeise(false);const frei_=PLAETZE.filter(p=>p.frei);if(!frei_.length){st.t=6;return}const p=wahl(frei_);
+ const g={art:'stamm',zustand:'zumPlatz',mesh:st.mesh,geduld:1,bestellung:['kaffee','kuchen'],weg:[[200,110],p.via,[p.x,p.z]]};S.nrZ=(S.nrZ||0)%99+1;g.nr=S.nrZ;g.blase=sprite(72,40,()=>{},.62);g._bt=0;p.frei=false;g.platz=p;S.gaeste.push(g);st.zustand='gast';
+ sprechen2(st.mesh.position.x,st.mesh.position.z,'Wie immer, Paul! 😊','Cappuccino & Käsekuchen',3)}
+function duettFertig(){const st=S.stamm;if(!st)return;['♪','♫','♪','♫','♪'].forEach((n,i)=>setTimeout(()=>sprechen(262+zufall(-18,18),50+zufall(-14,14),n,'#f3cc3b',1.3,'#1d1d1b'),i*120));
+ schwung(5,1.35);herz('Vierhändig! Bravo, ihr zwei 👏');sprechen(250,90,'👏 Bravo, ihr zwei!','#f3cc3b',2.4);S.duettOk=true;stammSetzen()}
+function kritikerKommt(){const m=person({kleid:'#8a7350',hose:'#3a3330',haar:'#2b2220'});const u=m.userData;
+ zyl(8.5,8.5,.8,M('#2d2a28'),0,4,0,u.kopf);zyl(5.2,5.8,5,M('#2d2a28'),0,4.6,0,u.kopf);zyl(5.85,5.85,1.2,M('#8b2b2b'),0,5,0,u.kopf);
+ box(4.2,1.8,1,M('#111'),-2.3,-.4,5.7,u.kopf);box(4.2,1.8,1,M('#111'),2.3,-.4,5.7,u.kopf);box(3.5,4.5,1,M('#f4f1ea'),0,-9,2.2,u.arme[1]);
+ const g={art:'normal',kritiker:true,zustand:'kommt',weg:EIN.map(p=>p.slice()),geduld:1,mesh:m,bestellung:Math.random()<.5?['kaffee']:['kaffee','kuchen'],stoer:0,kritikSauer:0};
+ m.position.set(EIN[0][0],0,EIN[0][1]);S.gaeste.push(g);gastBanner('🕵️ Ein Restaurantkritiker ist da – gib dir Mühe!');ton(392,.3,'triangle',.06);setTimeout(()=>ton(330,.4,'triangle',.06),250)}
+function kritikSauer(g){const k=S.gaeste.find(x=>x.kritiker&&x!==g&&['schlange','zumPlatz','sitzt'].includes(x.zustand));if(k)k.kritikSauer++}
+const KRITIK=['Leider enttäuschend.','Lange gewartet, viel Trubel.','Solide, aber etwas chaotisch.','Sehr gut – ich komme wieder.','Bester Cappuccino der Halbhöhe!'];
+function kritikFertig(g,wartezeit,sauer){let st=sauer?1:5-(wartezeit>15?1:0)-(wartezeit>30?1:0)-Math.min(2,Math.floor((g.stoer||0)/8))-(g.kritikSauer||0);st=Math.max(1,Math.min(5,st));
+ S.kritik={sterne:st,text:KRITIK[st-1]};const x=g.mesh.position.x,z=g.mesh.position.z;const txt='★'.repeat(st)+'☆'.repeat(5-st);
+ spaeter(sauer?0:1300,()=>{const sp=sprite(90,26,c=>{c.fillStyle='#1d1d1b';c.beginPath();c.roundRect(2,2,86,22,10);c.fill();c.fillStyle='#f3cc3b';c.font='900 15px sans-serif';c.textAlign='center';c.fillText(txt,45,19)},.7);sp.renderOrder=13;sp.position.set(x,70,z);effekte.push({sp,t:0,dauer:3,dy:3,pop:true,bw:sp.scale.x,bh:sp.scale.y});sprechen(x,z,KRITIK[st-1],'#fff',3)})}
 
 /* =================================================================== Effekte */
 function effekteUpdate(dt){for(let i=effekte.length-1;i>=0;i--){const e=effekte[i];e.t+=dt;const p=Math.max(0,e.t)/e.dauer;
@@ -861,7 +900,7 @@ function ende(grund){const laden=grund==='laden';let geschafft=true;S.laeuft=fal
  const L=bestenlisteEintragen(geschafft),plat=L.findIndex(e=>e.neu);
  k.classList.toggle('verloren',!geschafft);
  k.innerHTML='<img src="img/logo.png" alt="mutterle">'+(geschafft?(laden?'<h1>🔒 Ladenschluss!</h1><p>17 Uhr – du hast den ganzen Tag geschafft. Paul dreht das Schild auf „Geschlossen“.</p>':'<h1>Feierabend! 🎉</h1><p>Schicht vorbei: '+sauerText()+'.</p>'):'<div class="verl">😣 Verloren</div><h1>Drei Gäste sind sauer gegangen</h1><p>Die Schicht ist vorbei – das zählt nicht für die Bestenliste. Nochmal?</p>')+
-  '<div class="gross">'+S.gluecklich+' 😊</div><p>glückliche Gäste'+(S.herzen?' · '+S.herzen+' ❤️':'')+' · durchgehalten bis '+cafeZeit()+' Uhr'+(plat===0&&L.length>1?' · <b style="color:#d95727">neue Bestleistung!</b>':'')+'</p><p class="zielzeile">'+(S.zielOk?'🎯 Tagesziel geschafft! ✅':'🎯 Tagesziel '+tagesziel()+' – noch '+(tagesziel()-S.gluecklich)+' gefehlt')+'</p>'+
+  '<div class="gross">'+S.gluecklich+' 😊</div><p>glückliche Gäste'+(S.herzen?' · '+S.herzen+' ❤️':'')+' · durchgehalten bis '+cafeZeit()+' Uhr'+(plat===0&&L.length>1?' · <b style="color:#d95727">neue Bestleistung!</b>':'')+'</p>'+(S.stammDa?'<p class="zielzeile">⭐ Der Stammgast war da'+(S.duettOk?' – vierhändig gespielt! 🎹':'')+(S.stammOk?' – wie immer perfekt bedient':'')+'</p>':'')+(S.kritik?'<p class="zielzeile">🕵️ Kritik: '+'★'.repeat(S.kritik.sterne)+'☆'.repeat(5-S.kritik.sterne)+' „'+S.kritik.text+'“</p>':'')+'<p class="zielzeile">'+(S.zielOk?'🎯 Tagesziel geschafft! ✅':'🎯 Tagesziel '+tagesziel()+' – noch '+(tagesziel()-S.gluecklich)+' gefehlt')+'</p>'+
   '<div class="original"><b>'+(geschafft?'Lust aufs Original?':'In echt klappt’s besser 😉')+'</b>'+(geschafft?'':'<span>Komm vorbei und schau zu, wie Paul das im echten Café macht – bei einem richtig guten Kaffee.</span>')+'<span>Café mutterle · Gänsheidestraße 49 · 70184 Stuttgart</span><span>Mi–So 9–17 Uhr</span><span class="links"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a> · <a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route</a></span></div>'+
   '<details class="extra" id="news" open><summary>📬 Neuigkeiten vom mutterle bekommen</summary><p>Neue Kuchen, Aktionen, Events – selten und ohne Spam.</p><input id="nmail" type="email" placeholder="deine@email.de" autocomplete="email"><label class="einw"><input type="checkbox" id="nok"><span>Ja, Café mutterle darf mir per E-Mail Neuigkeiten schicken (neue Kuchen, Aktionen, Events). Abmelden geht jederzeit mit einem Klick.</span></label><p class="klein2">Du bekommst zuerst eine Bestätigungs-Mail. Mehr in der <a href="impressum.html#datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p><button class="mini" id="nsenden">Eintragen</button><small id="ninfo"></small></details>'+
   '<button class="knopf" id="nochmal">Nochmal</button><a class="knopf hell" href="./">Startseite</a>'+
@@ -884,6 +923,7 @@ function hudTour(){const hb={bottom:$('hud').getBoundingClientRect().bottom+64},
  S.laeuft=false;S.tour=true;const weg=()=>{dim.remove();box.remove();S.tour=false;S.laeuft=true;try{localStorage.setItem('mut_paul_tour','1')}catch(e){}};$('tourlos').onclick=weg;dim.onclick=weg}
 function introEnde(){if(!INTRO)return;INTRO=null;$('intro').hidden=true;bahn.position.x=-400;S.bahnX=null;S.ofen='fertig';S.ofenT=45;ofenUpdate();S.laeuft=true;S.spawn=999;kameraSetzen(true);
  try{audio();AC.resume()}catch(e){}[988,1319,988,1319].forEach((f,i)=>setTimeout(()=>ton(f,.22,'triangle',.07),120+i*170));
+ S.geheimTyp=tagesgastTyp();S.geheimT=Math.random()<.35?zufall(70,240):999;
  S.neu.ofen=0;neu('ofen','Ding! Der Käsekuchen ist fertig – lauf in die Küche zum Ofen (gelber Ring) und hol ihn raus',true);S.neu.start=1;
  let gesehen=false;try{gesehen=localStorage.getItem('mut_paul_tour')==='1'}catch(e){}if(!gesehen)hudTour()}
 $('intro').addEventListener('pointerdown',e=>{if(!INTRO)return;if(INTRO.knopf)introEnde();else{INTRO.t=Math.max(INTRO.t,5.6);bahn.position.x=400}});
@@ -903,7 +943,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){musikStop(
 
 let letzt=performance.now();
 let testTempo=1;function loop(t){const dt=Math.min(.05,(t-letzt)/1000)*testTempo;letzt=t;if(INTRO&&S)introTick(dt);
- if(S&&S.laeuft){S.zeit-=dt;S.spielT=(S.spielT||0)+dt;if(S.frostT>0)S.frostT-=dt;if(S.kombT>0)S.kombT-=dt;if(S.sprungT>0)S.sprungT-=dt;ladenTick();erinnerungTick();{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);fleckenUpdate(dt);neuTick(dt);ersterSatzTick();muellTick(dt);tischKreiseUpdate();SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
+ if(S&&S.laeuft){S.zeit-=dt;S.spielT=(S.spielT||0)+dt;if(S.frostT>0)S.frostT-=dt;if(S.kombT>0)S.kombT-=dt;if(S.sprungT>0)S.sprungT-=dt;ladenTick();erinnerungTick();geheimTick(dt);{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);fleckenUpdate(dt);neuTick(dt);ersterSatzTick();muellTick(dt);tischKreiseUpdate();SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
   effekteUpdate(S&&S.laeuft?dt:0);
  for(let i=INFOS.length-1;i>=0;i--){INFOS[i].t-=Math.min(.05,dt||.016);if(INFOS[i].t<=0)INFOS.splice(i,1)}
  if((aufT-=dt||.016)<=0){aufT=.2;aufgabenZeigen()}
@@ -923,6 +963,7 @@ function zielFinden(){const st=k=>[STATION[k].x,STATION[k].z];const t=S.stapel;
   if(a.ic==='💨')return [...st('ofen'),'ausräumen'];
   if(a.ic==='📦'){const n=S.npc.find(n=>n.typ==='paket'&&n.phase==='wartet');if(n)return [216,378,'unterschreiben']}
   if(a.ic==='🦯'){const n=S.npc.find(n=>n.typ==='oma'&&!n.drin);if(n)return [n.x,n.z,'aufstellen']}if(a.ic==='🗑️')return [MUELL[0]-14,MUELL[1],'leeren'];if(a.ic==='🍪'){const kk=S.npc.find(n=>n.typ==='kind'&&n.phase==='keks');if(kk)return [209,248,'Keks geben']}if(a.ic==='🚪'){const n=S.npc.find(n=>n.typ==='tuer'&&!n.frei);if(n)return [n.x+20,n.z,'hingehen']}
+  if(a.ic==='🎹')return [264,63,'vierhändig spielen'];
   if(a.ic==='😭'){const k=S.npc.find(n=>n.typ==='schrei'&&!n.ruhig);if(k)return [k.x,k.z,'trösten']}
   if(a.ic==='🍽'||a.ic==='🫧'){return S.ablage.length?[...st('ablage'),'Geschirr abholen']:[...st('spuele'),'spülen']}
   if(a.ic==='💶')return [...st('kasse'),'kassieren'];
@@ -941,7 +982,7 @@ function aufgaben(){const L=[];if(!S)return L;
   if(n.typ==='paket'&&n.phase==='wartet')add('📦','Paketbote: unterschreiben',n.warte/n.warteMax,true,[216,398]);
   if(n.typ==='paketstapel')add('📦','Paket blockiert Bar-Eingang!',.02,true,[216,388]);
   if(n.typ==='schrei'&&!n.ruhig)add('😭','Kind schreit – trösten',Math.max(0,n.frist||0)/(n.fristMax||32),(n.frist||0)<10,[n.x,n.z]);
-  if(n.typ==='oma'&&!n.drin)add('🦯','Rollator aufstellen ❤️',n.t/26,false,[n.x,n.z]);if(n.typ==='tuer'&&!n.frei)add('🚪','Fluchtweg frei machen',Math.max(0,n.t)/24,n.t<8,[n.x,n.z])});
+  if(n.typ==='oma'&&!n.drin)add('🦯','Rollator aufstellen ❤️',n.t/26,false,[n.x,n.z]);if(n.typ==='tuer'&&!n.frei)add('🚪','Fluchtweg frei machen',Math.max(0,n.t)/24,n.t<8,[n.x,n.z])});if(S.stamm&&S.stamm.zustand==='spielt')add('🎹','Vierhändig mit dem Stammgast',S.stamm.t/25,true,[264,63]);
   if(S.muell==='stinkt')add('🗑️','Mülleimer leeren 🤢',.5,true,MUELL);{const kk=S.npc.find(n=>n.typ==='kind'&&n.phase==='keks');if(kk)add('🍪','Keks fürs Kind',.5,true,[kk.mesh.position.x,kk.mesh.position.z])}
  const q=S.gaeste.filter(g=>g.zustand==='schlange');if(q.length)add('💶','Kasse: '+q.length+(q.length>1?' Gäste warten':' Gast wartet'),Math.min(...q.map(g=>g.geduld)),q.length>3,[164,322]);
  const sitz=S.gaeste.filter(g=>g.zustand==='sitzt'&&g.offen.length);if(sitz.length){const z={};sitz.forEach(g=>g.offen.forEach(t=>z[t]=(z[t]||0)+1));add('🧾','Servieren: '+Object.keys(z).map(t=>ICON[t]+'×'+z[t]).join(' '),Math.min(...sitz.map(g=>g.geduld)),false,(()=>{const g=sitz.slice().sort((a,b)=>a.geduld-b.geduld)[0];return [g.mesh.position.x,g.mesh.position.z]})())}
@@ -965,7 +1006,7 @@ function aufgabenZeigen(){const box=$('auf');if(!S||!S.laeuft){box.innerHTML='';
 try{const L=JSON.parse(localStorage.getItem('mut_paul_beste')||'[]');if(L.length){$('rekord').textContent='🏆 Deine Bestleistung: '+L[0].p+' glückliche Gäste';$('rekord').hidden=false}}catch(e){}
 apiTop('').then(r=>{if(r&&r.ok&&r.woche&&r.woche.length){const w=r.woche[0];const el=$('wochenbester');el.textContent='👑 Wochenbeste(r): '+w.name+' – '+w.p+' 😊. Schaffst du mehr?';el.hidden=false}}).catch(()=>{});
 addEventListener('resize',layout);layout();neuesSpiel();schilder(0);requestAnimationFrame(loop);
-window.__spiel={FLECK,get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g),tuer:()=>tuerMama(),windel:()=>windelMama(),kind:()=>rennKind(),chaos:()=>kinderChaos(),schrei:()=>schreiKind()};
+window.__spiel={FLECK,stamm:()=>stammgastKommt(),kritiker:()=>kritikerKommt(),get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g),tuer:()=>tuerMama(),windel:()=>windelMama(),kind:()=>rennKind(),chaos:()=>kinderChaos(),schrei:()=>schreiKind()};
 })();
 </script>
 </body>
