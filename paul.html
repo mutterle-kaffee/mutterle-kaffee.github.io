@@ -126,7 +126,7 @@ function layout(){
 }
 sc.add(new THREE.HemisphereLight('#fff6e8','#b9a58a',1.25));
 const sun=new THREE.DirectionalLight('#fff1d6',1.9);sun.position.set(-260,520,420);sun.target.position.set(170,0,290);sun.castShadow=true;
-Object.assign(sun.shadow.camera,{left:-360,right:360,top:360,bottom:-360,near:10,far:1600});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0008;sc.add(sun,sun.target);
+Object.assign(sun.shadow.camera,{left:-360,right:360,top:360,bottom:-360,near:10,far:1600});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.6;sc.add(sun,sun.target);
 
 const matCache={};
 const M=(c,o)=>{const k=c+JSON.stringify(o||{});return matCache[k]||(matCache[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:0},o||{})))};
@@ -206,7 +206,7 @@ box(14,14,150,theke,243,0,255);box(16,1.5,152,M('#45423e',{roughness:.3}),243,14
  [205,227].forEach(x=>{box(6,3,4,M('#2a2a2a'),x,19,193);const h=zyl(1.1,1.1,7,M('#1a1a1a'),x,20,197);h.rotation.x=Math.PI/2});
  kug(2.2,M('#ffffff',{metalness:.4}),216,26,191.4)}
 sperr(192,180,240,197);
-[214,228].forEach(z=>{zyl(4,4,12,M('#2d2d2d'),243,15.5,z);zyl(5,2.5,7,M('#9b8a76',{transparent:true,opacity:.8}),243,27.5,z)});
+
 box(10,1.5,22,M('#c9a06a'),243,15.5,285);{const a=kug(3.2,M('#3f6b28'),243,19,280);a.scale.set(1,.6,1.3);const b=kug(2.2,M('#c3db86'),243,19.5,290);b.scale.set(1,.5,1.3)}
 box(16,5,16,M('#3a3e44',{roughness:.4}),186,17.5,322);box(14,2,13,M('#e8e5df'),186,22.5,322);{const sch=box(3,10,14,M('#2b2f35'),180,24.5,322);sch.rotation.z=-.35;const bs=box(.6,8,12,M('#3a8fd6',{emissive:'#3a8fd6',emissiveIntensity:.9}),178.6,25.5,322);bs.rotation.z=-.35}box(5,1.5,7,M('#1d1d1b'),178,17.5,334);box(4,.4,5,M('#7fd17f',{emissive:'#7fd17f',emissiveIntensity:.6}),178,19,334);box(4,2,12,M('#c9a64a',{metalness:.5}),186,18,312);
 box(22,3,50,M('#7a5a3e'),186,17.5,258);box(20,.6,48,M('#ffffff',{emissive:'#fff2d0',emissiveIntensity:.5}),186,20.5,258);{const gl=new THREE.MeshPhysicalMaterial({color:'#e6f3f6',transparent:true,opacity:.16,roughness:.05,depthWrite:false});const v=box(22,22,50,gl,186,17.5,258);v.castShadow=false;[[176,233],[196,233],[176,283],[196,283]].forEach(([x,z])=>box(1.2,22,1.2,M('#c79a63'),x,17.5,z))}
@@ -463,7 +463,7 @@ function spielzeug(){const o=wahl(SPIELZEUG_ORTE.filter(p=>Math.hypot(p[0]-S.px,
  else{g.rotation.y=Math.random()*6;box(18,6,10,M('#2f7fd6',{roughness:.3}),0,2,0,g);box(9,5,9,M('#9dd0ff'),-1,8,0,g);[[-6,-5],[6,-5],[-6,5],[6,5]].forEach(([a,b])=>{const w=zyl(2.6,2.6,1.6,M('#222'),a,0,b,g,12);w.rotation.x=Math.PI/2;w.position.y=2.6})}
  const ring=new THREE.Mesh(new THREE.RingGeometry(10,13,32),new THREE.MeshBasicMaterial({color:'#d95727',transparent:true,opacity:.75}));ring.rotation.x=-Math.PI/2;ring.position.set(o[0],.7,o[1]);sc.add(ring);
  const warn=sprite(24,24,c=>{c.fillStyle='#f3cc3b';c.beginPath();c.moveTo(12,2);c.lineTo(23,22);c.lineTo(1,22);c.closePath();c.fill();c.strokeStyle='#1d1d1b';c.lineWidth=1.6;c.stroke();c.fillStyle='#1d1d1b';c.font='900 13px Archivo';c.textAlign='center';c.fillText('!',12,20)},.6);warn.position.set(o[0],28,o[1]);
- S.npc.push({typ:'toy',mesh:g,extra:[ring,warn],x:o[0],z:o[1],t:30});neu('toy','Spielzeug auf dem Boden! Drumherum laufen – sonst stolpert Paul und Geschirr geht kaputt')}
+ S.npc.push({typ:'toy',mesh:g,extra:[ring,warn],x:o[0],z:o[1],t:30});neu('toy','Spielzeug auf dem Boden! Mit leeren Händen drüberlaufen = aufräumen. Mit vollen Händen stolpert Paul')}
 function schreiKind(){const besetzt=S.gaeste.filter(g=>g.zustand==='sitzt'||g.zustand==='isst');if(!besetzt.length)return false;const g=wahl(besetzt);
  const x=g.mesh.position.x+10,z=g.mesh.position.z+8;const m=person({kleid:wahl(['#3fae4f','#f3cc3b','#e06b4f']),haar:wahl(['#4a3527','#e0b45a']),s:.6});m.position.set(x,0,z);
  const wl=sprite(60,60,c=>{c.strokeStyle='rgba(217,53,43,.75)';c.lineWidth=2.5;c.lineCap='round';[10,17,24].forEach(r=>{c.beginPath();c.arc(30,30,r,-.6,.6);c.stroke();c.beginPath();c.arc(30,30,r,Math.PI-.6,Math.PI+.6);c.stroke()})},.75);wl.position.set(x,16,z);
@@ -503,7 +503,7 @@ function npcUpdate(dt){
   else if(n.typ==='kind'){if(!n.ziel||Math.hypot(n.ziel[0]-n.mesh.position.x,n.ziel[1]-n.mesh.position.z)<4){let z;for(let k=0;k<30;k++){const a=Math.random()*6.28,l=zufall(30,90);z=[n.mesh.position.x+Math.cos(a)*l,n.mesh.position.z+Math.sin(a)*l];if(frei(z[0],z[1])&&!(z[0]>170&&z[0]<256&&z[1]>176&&z[1]<380)){let ok=true;for(let t=.1;t<1;t+=.1){const px=n.mesh.position.x+(z[0]-n.mesh.position.x)*t,pz=n.mesh.position.z+(z[1]-n.mesh.position.z)*t;if(!frei(px,pz)||(px>170&&px<256&&pz>176&&pz<380)){ok=false;break}}if(ok)break}z=null}n.ziel=z||[n.mesh.position.x,n.mesh.position.z]}
    const dx=n.ziel[0]-n.mesh.position.x,dz=n.ziel[1]-n.mesh.position.z,d=Math.hypot(dx,dz)||1;const nx=n.mesh.position.x+dx/d*70*dt,nz=n.mesh.position.z+dz/d*70*dt;if(frei(nx,nz)&&!(nx>170&&nx<256&&nz>176&&nz<380)){n.mesh.position.x=nx;n.mesh.position.z=nz}else{n.ziel=null}n.mesh.rotation.y=Math.atan2(dx,dz);animiere(n.mesh,true,dt*1.4);
    if(S.stopp<=0&&Math.hypot(S.px-n.mesh.position.x,S.pz-n.mesh.position.z)<13){if(S.stapel.length){const t=fallenLassen(Math.min(2,S.stapel.length));tipp('Rums! Kind angerempelt – '+t)}S.stopp=.7;n.ziel=null}}
-  else if(n.typ==='toy'){const p=1+Math.sin(performance.now()/180)*.12;n.extra[0].scale.set(p,p,1);if(S.stopp<=0&&Math.hypot(S.px-n.x,S.pz-n.z)<10){const t=S.stapel.length?fallenLassen(Math.min(2,S.stapel.length)):'';tipp(t?'Über Spielzeug gestolpert – '+t:'Über Spielzeug gestolpert!');S.stopp=.8;n.t=0}}
+  else if(n.typ==='toy'){const p=1+Math.sin(performance.now()/180)*.12;n.extra[0].scale.set(p,p,1);if(S.stopp<=0&&Math.hypot(S.px-n.x,S.pz-n.z)<10){if(!S.stapel.length){n.t=0;plopp();ploppen(n.x,30,n.z,true);tipp('Spielzeug aufgeräumt 🧸')}else{const t=fallenLassen(Math.min(2,S.stapel.length));tipp('Über Spielzeug gestolpert – '+t);S.stopp=.8;n.t=0}}}
   else if(n.typ==='schrei'){animiere(n.mesh,false,dt*3);if(!n.ruhig){n.extra[0].material.rotation=Math.sin(performance.now()/90)*.1;const sc_=1+Math.sin(performance.now()/120)*.08;n.extra[0].scale.set(42*sc_,42*sc_,1);
     if(Math.hypot(S.px-n.x,S.pz-n.z)<22){n.prog=(n.prog||0)+dt;ring.visible=true;ring.position.set(n.x,34,n.z);ringMalen(n.prog/1,'#3fae4f')}else n.prog=0;if(n.prog>=1){n.ruhig=true;n.t=2;n.extra.forEach(e=>e.visible=false);ploppen(n.x,30,n.z,true);herz('Kind getröstet')}}}
   else if(n.typ==='oma'){animiere(n.mesh,false,dt);if(!n.drin&&Math.hypot(S.px-n.x,S.pz-n.z)<24){n.prog+=dt;ring.visible=true;ring.position.set(n.x,30,n.z);ringMalen(n.prog/1,'#c93327');if(n.prog>=1){n.drin=true;n.t=2.2;n.rollator.rotation.z=0;n.rollator.position.set(0,0,0);herz('Rollator steht wieder – danke!');n.extra[1].visible=false;ploppen(n.mesh.position.x,44,n.mesh.position.z,true)}}
