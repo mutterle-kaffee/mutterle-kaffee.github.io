@@ -18,6 +18,8 @@ a{color:inherit}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0 4px}
 .logo img{height:58px;width:auto;display:block}
+.flitzer{position:fixed;left:0;z-index:30;display:none;width:62px;height:62px}.flitzer span{position:absolute;width:26px;height:26px}.flitzer span:nth-child(1){left:0;top:20px}.flitzer span:nth-child(2){left:20px;top:0}.flitzer span:nth-child(3){left:34px;top:30px;transform:rotate(12deg)}
+.spielkachel{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:12px 16px;background:var(--papier,#f8f6f1);text-decoration:none;color:inherit;border-radius:28px 8px 28px 8px;box-shadow:5px 5px 0 #1d1d1b;max-width:440px;transform:rotate(-.6deg)}.spielkachel b{font-stretch:125%;font-weight:800}.spielkachel .m{display:flex;gap:4px;flex:none}.spielkachel .m i{width:16px;height:16px;display:block}
 .formen{position:relative;width:62px;height:62px;flex:none}
 .formen span{position:absolute;display:block}
 .f1{left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:var(--gelb)}
@@ -112,8 +114,6 @@ footer .zeilen{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
 .chip.an::after{content:'';position:absolute;right:-7px;top:-8px;width:15px;height:15px;border-radius:50%;background:var(--gelb)}
 .chip.an.s2::after{border-radius:0;background:var(--orange);clip-path:polygon(50% 0,100% 100%,0 100%);width:17px}
 .chip.an.s3::after{background:var(--rot);border-radius:15px 0 0 15px;width:8px}
-#spiel{position:fixed;inset:0;z-index:50;background:var(--creme)}#spiel[hidden]{display:none}#sp-c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#sp-info{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:16px;padding:16px 24px;justify-content:space-between}#sp-info b{font:800 34px Archivo,sans-serif;font-stretch:125%}#sp-info span{font-weight:700;font-size:14px;flex:1}
 /* Ablauf */
 #ablauf{display:none;padding-bottom:150px}
 #titel{text-transform:none}
@@ -202,6 +202,8 @@ textarea.feld{max-width:660px;min-height:96px}
   <p class="klein" style="margin-top:6px">Raum mieten: Mehrzweckraum mit Bewirtung, bis 40 Gäste · Barista-Kurs: Espresso, Milchschaum & Latte Art, auch als Gutschein</p>
   <p class="klein" style="margin-top:14px">Mi–So 9–17 Uhr · Gänsheidestraße 49 · 70184 Stuttgart</p>
   <div class="schnell"><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route & Bewertungen auf Google</a><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">@mutterle.kaffee auf Instagram</a><a href="#karte">Speisekarte ansehen</a></div>
+
+  <a class="spielkachel" href="spiel.html"><span class="m"><i style="background:#f3cc3b;border-radius:50%"></i><i style="background:#d95727;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><i style="background:#4a65b5"></i></span><span><b>Spielecke</b><br><span class="klein">Tassen fangen, Latte Art, Mutterles Weg · 30 Tassen = ein warmes Getränk</span></span></a>
 
   <section class="raum" id="raum">
    <div class="grid">
@@ -301,7 +303,6 @@ textarea.feld{max-width:660px;min-height:96px}
  <p style="margin-top:26px"><button class="btn hell f-links" id="neu">Zur Startseite</button></p>
 </main>
 
-<div id="spiel" hidden><canvas id="sp-c"></canvas><div id="sp-info"><b id="sp-punkte">0</b><span>Fang die Formen mit der Tasse!</span><button class="btn hell f-links" id="sp-zu">Zurück</button></div></div>
 <div class="leiste" id="leiste"><div class="in"><div class="info" id="l-info"></div><button class="btn" id="weiter">Weiter</button></div></div>
 
 <script>
@@ -627,38 +628,19 @@ function fertig(vorschau){
   const v = V[Math.floor(Math.random()*V.length)];
   Object.keys(v).forEach(k => { const e = document.querySelector('.formen .'+k); if (e) { e.style.left = v[k][0]+'px'; e.style.top = v[k][1]+'px'; e.style.transform = 'rotate('+v[k][2]+'deg)'; } });
 }
-/* Geheimes Spiel: 5x auf die Logo-Formen tippen */
-{ let klicks = 0, t0 = 0; const fm = document.querySelector('.formen'); fm.style.cursor = 'pointer';
-  fm.addEventListener('click', () => { const t = Date.now(); klicks = (t - t0 < 1500) ? klicks + 1 : 1; t0 = t; if (klicks >= 5) { klicks = 0; spielStart(); } });
-  const sp = $('spiel'), c = $('sp-c'), x = c.getContext('2d'); let lauf = false, formen = [], tasse = 0, punkte = 0, leben = 3, tempo = 1, letzt = 0, raf;
-  const F = ['#f3cc3b','#4a65b5','#d95727','#a0bccf','#c93327'];
-  function groesse(){ c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; x.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
-  function form(f){ x.save(); x.translate(f.x, f.y); x.rotate(f.r); x.fillStyle = F[f.t];
-    if (f.t === 0) { x.beginPath(); x.arc(0,0,16,0,7); x.fill(); }
-    else if (f.t === 1) x.fillRect(-15,-15,30,30);
-    else if (f.t === 2) { x.beginPath(); x.moveTo(-17,-12); x.lineTo(17,-12); x.lineTo(0,16); x.fill(); }
-    else if (f.t === 3) x.fillRect(-20,-8,40,16);
-    else { x.beginPath(); x.arc(8,0,16,Math.PI/2,Math.PI*1.5); x.fill(); }
-    x.restore(); }
-  function tasseMalen(){ const y = innerHeight - 70; x.fillStyle = '#4a65b5'; x.beginPath(); x.moveTo(tasse-36,y); x.lineTo(tasse+36,y); x.lineTo(tasse+28,y+46); x.lineTo(tasse-28,y+46); x.fill();
-    x.strokeStyle = '#4a65b5'; x.lineWidth = 7; x.beginPath(); x.arc(tasse+40,y+18,12,-1.2,1.2); x.stroke(); x.fillStyle = '#f8f6f1'; x.fillRect(tasse-30,y+6,60,5); }
-  function schritt(t){ if (!lauf) return; const dt = Math.min(40, t - (letzt || t)); letzt = t; x.clearRect(0,0,innerWidth,innerHeight);
-    if (Math.random() < 0.025 * tempo) formen.push({x: 30 + Math.random()*(innerWidth-60), y: -20, v: (1.6 + Math.random()*1.6) * tempo, r: Math.random()*6, dr: (Math.random()-.5)*.08, t: Math.floor(Math.random()*5)});
-    const yT = innerHeight - 70;
-    formen = formen.filter(f => { f.y += f.v * dt / 16; f.r += f.dr; form(f);
-      if (f.y > yT - 6 && f.y < yT + 30 && Math.abs(f.x - tasse) < 42) { punkte++; tempo = 1 + punkte / 25; $('sp-punkte').textContent = punkte; return false; }
-      if (f.y > innerHeight + 20) { leben--; if (leben <= 0) ende(); return false; } return true; });
-    tasseMalen(); x.fillStyle = '#c93327'; for (let i = 0; i < leben; i++) { x.beginPath(); x.arc(innerWidth - 30 - i*22, 86, 7, 0, 7); x.fill(); }
-    raf = requestAnimationFrame(schritt); }
-  function ende(){ lauf = false; $('sp-punkte').textContent = punkte + ' Formen'; x.fillStyle = '#1d1d1b'; x.font = '800 26px Archivo, sans-serif'; x.textAlign = 'center';
-    x.fillText('Fertig! Nochmal? Tippen.', innerWidth/2, innerHeight/2); c.onclick = () => { c.onclick = null; neu(); }; }
-  function neu(){ formen = []; punkte = 0; leben = 3; tempo = 1; letzt = 0; $('sp-punkte').textContent = 0; lauf = true; raf = requestAnimationFrame(schritt); }
-  function spielStart(){ sp.hidden = false; groesse(); tasse = innerWidth/2; neu(); }
-  function bewegen(e){ const p = e.touches ? e.touches[0] : e; tasse = Math.max(40, Math.min(innerWidth-40, p.clientX)); }
-  c.addEventListener('pointermove', bewegen); c.addEventListener('touchmove', e => { bewegen(e); e.preventDefault(); }, {passive:false});
-  addEventListener('keydown', e => { if (sp.hidden) return; if (e.key === 'ArrowLeft') tasse -= 30; if (e.key === 'ArrowRight') tasse += 30; if (e.key === 'Escape') $('sp-zu').click(); });
-  addEventListener('resize', () => { if (!sp.hidden) groesse(); });
-  $('sp-zu').onclick = () => { lauf = false; cancelAnimationFrame(raf); sp.hidden = true; };
+/* Spielecke: Logo-Formen flitzen ab und zu über die Startseite; Antippen öffnet die Spielecke */
+{ const fm = document.querySelector('.formen'); fm.style.cursor = 'pointer'; fm.title = 'Spielecke'; fm.addEventListener('click', () => location.href = 'spiel.html');
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const flug = document.createElement('a'); flug.href = 'spiel.html'; flug.className = 'flitzer'; flug.setAttribute('aria-label', 'Spielecke öffnen');
+  flug.innerHTML = '<span style="background:#f3cc3b;border-radius:50%"></span><span style="background:#d95727;clip-path:polygon(50% 0,100% 100%,0 100%)"></span><span style="background:#4a65b5"></span>';
+  document.body.appendChild(flug);
+  function flitzen(){ if (ruhig || document.hidden || $('start').style.display === 'none') return planen();
+    const vonLinks = Math.random() < .5, y = 140 + Math.random() * Math.max(100, innerHeight - 320), d = 5200;
+    flug.style.top = y + 'px'; flug.style.display = 'block';
+    const a = flug.animate([{transform:'translateX(' + (vonLinks ? -90 : innerWidth + 20) + 'px) rotate(0deg)'},{transform:'translateX(' + (innerWidth*.5) + 'px) translateY(-30px) rotate(' + (vonLinks?200:-200) + 'deg)', offset:.5},{transform:'translateX(' + (vonLinks ? innerWidth + 20 : -90) + 'px) rotate(' + (vonLinks?400:-400) + 'deg)'}], {duration:d, easing:'ease-in-out'});
+    a.onfinish = () => { flug.style.display = 'none'; planen(); }; }
+  function planen(){ setTimeout(flitzen, 9000 + Math.random() * 14000); }
+  setTimeout(flitzen, 3500);
 }
 karteBauen();
 route();
