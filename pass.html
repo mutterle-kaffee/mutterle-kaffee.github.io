@@ -56,6 +56,7 @@ input{font:700 16px Archivo;padding:9px 12px;border:2px solid var(--ink);border-
  <li>🎮 Extra-Stempel im Spiel: Tagesziel schaffen oder in die Wochen-Top-10 kommen. Spiel-Stempel bitte innerhalb von 7 Tagen an der Bar aktivieren lassen – höchstens 2 pro Karte.</li>
  <li>🎁 Bei 10 Stempeln gibt’s einen Kaffee geschenkt.</li>
 </ul>
+<p class="fuss" style="margin-top:10px"><a href="teilnahme.html">Alle Teilnahmebedingungen</a></p>
 <p class="fuss"><a href="impressum.html#datenschutz">Datenschutz</a> · <a href="impressum.html#impressum">Impressum</a></p>
 </div>
 <script src="js/qrcode.js"></script>
@@ -77,7 +78,7 @@ function zeigen(s){
  $('inhalt').innerHTML='<div class="karte"><div class="kopf"><span>Karte '+s.karte+'</span><span>'+s.stempel.length+' / '+s.felder+'</span></div><div class="felder">'+f+'</div>'+
   (s.voll?'<div class="gratisbox">🎁 Dein Kaffee ist geschenkt!<br><small style="font:700 13px Archivo">QR-Code an der Bar zeigen</small></div>':'<p class="hinweis">'+(s.felder-s.stempel.length)+' bis zum geschenkten Kaffee'+(s.kaffeeHeute?' · heute schon gestempelt ✓':'')+'</p>')+offen+'</div>'+
   '<div class="qr"><div class="rahmen">'+qrSvg('https://www.mutterle-kaffee.de/bar.html?pass='+ID)+'</div><p>An der Bar zeigen zum Stempeln</p></div>'+
-  '<div class="code">Dein Notfall-Code: <b>'+s.code+'</b><br>Notier ihn dir – damit holst du deinen Pass auf ein neues Handy.</div>'+
+  '<div class="code">Dein Notfall-Code: <b>'+s.code+'</b><br>📝 Notier ihn dir – damit holen wir deinen Pass jederzeit zurück, auch an der Bar.<br>🧭 Öffne deinen Pass immer im selben Browser (z. B. Safari).</div>'+
   '<details><summary>Pass auf diesem Handy ersetzen?</summary><p class="klein">Hast du schon einen Pass auf einem anderen Handy? Gib seinen Notfall-Code ein.</p><input id="cin" placeholder="MUT-XXXX" maxlength="8"><button class="knopf hell" id="cok">Pass holen</button><div class="fehler" id="cf"></div></details>';
  $('cok').onclick=wiederherstellen;
  if(neu||neueKarte){ton(660,.15);setTimeout(()=>ton(880,.2),120);setTimeout(()=>ton(1175,.3),240);try{navigator.vibrate&&navigator.vibrate([40,40,80])}catch(e){}}

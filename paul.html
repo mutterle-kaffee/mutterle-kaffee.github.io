@@ -73,6 +73,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 #hud .reihe{gap:5px}#hud .uhr{padding:0 6px;font-size:13px;height:32px}#hud .slot{width:26px}#hud .herz{min-width:40px;padding:0 5px}.knoepfe{gap:4px}.knoepfe button{padding:5px 7px}
 .gastbanner{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:7;background:var(--blau);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:9px 16px;font:900 16px Archivo;box-shadow:3px 3px 0 var(--ink);animation:zielpop .45s cubic-bezier(.3,1.6,.5,1);pointer-events:none;white-space:nowrap}
 #intropass{display:block;margin:12px auto 0;color:#fff;font:800 14px Archivo;text-decoration:underline;text-underline-offset:3px}
+#introtb{display:block;margin:6px auto 0;color:#cfcac0;font:600 11.5px Archivo;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -86,7 +87,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 </div>
 <div id="zettel" aria-label="Bestellungen"></div>
 <canvas id="c"></canvas>
-<div id="tipp"></div><div id="intro" hidden><b id="introtxt"></b><small id="introhint">Tippen zum Überspringen</small><span id="introziel" hidden></span><button id="introknopf" class="knopf" hidden>▶ Schicht starten</button><a id="intropass" href="pass.html" hidden>🎫 Mein Stempelpass</a></div><div id="auf"></div>
+<div id="tipp"></div><div id="intro" hidden><b id="introtxt"></b><small id="introhint">Tippen zum Überspringen</small><span id="introziel" hidden></span><button id="introknopf" class="knopf" hidden>▶ Schicht starten</button><a id="intropass" href="pass.html" hidden>🎫 Mein Stempelpass</a><a id="introtb" href="teilnahme.html" hidden>Extra-Stempel zu gewinnen · Teilnahmebedingungen</a></div><div id="auf"></div>
 <div id="joy"><i></i></div>
 <button id="zoom" aria-label="Zoom">🔍 <b id="zoomtxt">nah</b></button>
 
@@ -913,14 +914,14 @@ function ende(grund){const laden=grund==='laden';let geschafft=true;S.laeuft=fal
   (geschafft?'<div class="eintrag" id="eintrag"><b>🏆 Ab in die Bestenliste!</b><div class="zeile"><input id="spname" maxlength="12" placeholder="Dein Spielername" autocomplete="nickname"><button class="mini" id="spsenden">Eintragen</button></div><small id="spinfo">2–12 Zeichen. Der Name ist öffentlich sichtbar – nimm lieber einen Spitznamen.</small></div>':'')+
   '<div class="beste" id="online"><div class="reiter"><button class="an" data-l="woche">Diese Woche</button><button data-l="allzeit">Allzeit</button></div><ol id="olist"><li class="lade">Lade Bestenliste …</li></ol><small class="hinweis" id="oplatz"></small></div>'+
   '<details class="extra" id="idee"><summary>💡 Idee, was wir im Spiel verbessern könnten?</summary><textarea id="itext" maxlength="500" placeholder="Was würdest du ändern oder dazubauen?"></textarea><button class="mini" id="isenden">Abschicken</button><small id="iinfo"></small></details>'+
-  '<p class="fuss2"><a href="impressum.html#impressum">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>';
+  '<p class="fuss2"><a href="pass.html">Stempelpass</a> · <a href="teilnahme.html">Teilnahmebedingungen</a> · <a href="impressum.html#impressum">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>';
  $('ende').hidden=false;$('ende').scrollTop=0;$('nochmal').onclick=starten;endeOnline(geschafft);ton(geschafft?784:330,.4,'triangle',.07)}
 function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();S.laeuft=false;S.ofenT=99;try{audio();AC.resume()}catch(e){}
  S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;INTRO={t:0,txt:''};$('intro').hidden=false;$('introknopf').hidden=true;$('introziel').hidden=true;$('introhint').hidden=false;musikStart();ton(523,.25,'triangle',.05);setTimeout(()=>ton(659,.35,'triangle',.05),220)}
 function introTick(dt){INTRO.t+=dt;const t=INTRO.t;bahn.position.x=-150+t*150;animiere(paul,false,dt);
  const txt=t<2.4?'7 Uhr, Gänsheide. Die U15 rattert vorbei …':t<4.6?'Paul schließt das mutterle auf. Heute ist er allein.':'Es duftet nach frischem Käsekuchen …';
  if(txt!==INTRO.txt){INTRO.txt=txt;$('introtxt').textContent=txt}
- if(t>=5.6&&!INTRO.knopf){INTRO.knopf=true;$('introknopf').hidden=false;$('intropass').hidden=false;$('introziel').innerHTML='🎯 Tagesziel heute: '+tagesziel()+' glückliche Gäste<br><small style="font-size:12px;color:#fff">Die Schicht läuft, bis 3 Gäste sauer gehen.</small>';$('introziel').hidden=false;$('introhint').hidden=true}}
+ if(t>=5.6&&!INTRO.knopf){INTRO.knopf=true;$('introknopf').hidden=false;$('intropass').hidden=false;$('introtb').hidden=false;$('introziel').innerHTML='🎯 Tagesziel heute: '+tagesziel()+' glückliche Gäste<br><small style="font-size:12px;color:#fff">Die Schicht läuft, bis 3 Gäste sauer gehen.</small>';$('introziel').hidden=false;$('introhint').hidden=true}}
 function hudTour(){const hb={bottom:$('hud').getBoundingClientRect().bottom+64},vw=innerWidth;const dim=document.createElement('div');dim.className='tourdim';const box=document.createElement('div');box.className='tourin';
  const rect=ids=>{const rs=ids.map(i=>$(i).getBoundingClientRect());return {l:Math.min(...rs.map(r=>r.left)),r:Math.max(...rs.map(r=>r.right)),b:Math.max(...rs.map(r=>r.bottom))}};
  const L=[[['uhr'],'🕖 Uhrzeit im Café'],[['s0','s1','s2'],'😠 Sauer gegangen – bei 3 ist Schluss'],[['herzen'],'♥ Glückliche Gäste'],[['zettel'],'🧾 Offene Bestellungen']];
@@ -932,7 +933,7 @@ function introEnde(){if(!INTRO)return;INTRO=null;$('intro').hidden=true;bahn.pos
  S.geheimTyp=tagesgastTyp();S.geheimT=Math.random()<.35?zufall(70,240):999;
  S.neu.ofen=0;neu('ofen','Ding! Der Käsekuchen ist fertig – lauf in die Küche zum Ofen (gelber Ring) und hol ihn raus',true);S.neu.start=1;
  let gesehen=false;try{gesehen=localStorage.getItem('mut_paul_tour')==='1'}catch(e){}if(!gesehen)hudTour()}
-$('intropass').addEventListener('pointerdown',e=>e.stopPropagation());
+$('intropass').addEventListener('pointerdown',e=>e.stopPropagation());$('introtb').addEventListener('pointerdown',e=>e.stopPropagation());
 $('intro').addEventListener('pointerdown',e=>{if(!INTRO)return;if(INTRO.knopf)introEnde();else{INTRO.t=Math.max(INTRO.t,5.6);bahn.position.x=400}});
 $('los').onclick=starten;
 // Titelkarte: kurz zeigen, dann direkt ins Intro (Tippen überspringt)
