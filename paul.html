@@ -355,7 +355,7 @@ function fleckTex(k,art){const cv=document.createElement('canvas');cv.width=cv.h
  c.lineWidth=art===0?5:9;c.strokeStyle=art===0?'rgba(29,29,27,.55)':art===1?'#3fae4f':'#d95727';c.setLineDash(art===0?[10,8]:[]);c.beginPath();c.arc(64,64,56,0,7);c.stroke();c.setLineDash([]);
  c.globalAlpha=art===0?.75:1;c.textAlign='center';c.textBaseline='middle';c.font='64px sans-serif';c.fillText(ic,64,68);
  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t}
-const FLECK={};for(const k in STATION){const s=STATION[k],tex=[0,1,2].map(a=>fleckTex(k,a));const m=new THREE.Mesh(new THREE.PlaneGeometry(s.r*2,s.r*2),new THREE.MeshBasicMaterial({map:tex[0],transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(s.x,.45,s.z);m.renderOrder=1;sc.add(m);FLECK[k]={m,tex,art:0}}
+const FLECK={};for(const k in STATION){const s=STATION[k],tex=[0,1,2].map(a=>fleckTex(k,a)),rr=k==='spuele'?10:s.r;const m=new THREE.Mesh(new THREE.PlaneGeometry(rr*2,rr*2),new THREE.MeshBasicMaterial({map:tex[0],transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));m.rotation.x=-Math.PI/2;m.position.set(s.x-(k==='spuele'?3:0),1.1,s.z);m.renderOrder=1;sc.add(m);FLECK[k]={m,tex,art:0}}
 function ringMalen(p,farbe){neuMalen(ring,g=>{g.lineWidth=4;g.strokeStyle='rgba(29,29,27,.25)';g.beginPath();g.arc(15,15,11,0,7);g.stroke();g.strokeStyle=farbe||'#3fae4f';g.lineCap='round';g.beginPath();g.arc(15,15,11,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,p));g.stroke()})}
 // Info-Schilder an Stationen
 const tassenSchild=sprite(100,20,()=>{},.62);tassenSchild.position.set(216,54,176);
@@ -381,7 +381,7 @@ const EIN=[[-90,612],[20,606],[20,330],[52,328]];
 let S;
 function neuesSpiel(){
  // alte Figuren weg
- if(S){S.gaeste.forEach(g=>{sc.remove(g.mesh);if(g.blase)sc.remove(g.blase);(g.teller||[]).forEach(m=>sc.remove(m))});S.stapelMeshes.forEach(m=>paul.remove(m));S.npc.forEach(n=>{sc.remove(n.mesh);if(n.extra)n.extra.forEach(e=>sc.remove(e))});muenzenWeg();effekte.forEach(e=>{if(e.sp)sc.remove(e.sp);if(e.mesh)sc.remove(e.mesh);if(e.extra)e.extra.forEach(m=>sc.remove(m))});effekte.length=0;bahn.position.x=-400}
+ if(S){S.gaeste.forEach(g=>{sc.remove(g.mesh);if(g.blase)sc.remove(g.blase);(g.teller||[]).forEach(m=>sc.remove(m))});S.stapelMeshes.forEach(m=>paul.remove(m));S.npc.forEach(n=>{sc.remove(n.mesh);if(n.extra)n.extra.forEach(e=>sc.remove(e))});if(muellSp)muellSp.visible=false;muellDeckel.rotation.z=0;muenzenWeg();effekte.forEach(e=>{if(e.sp)sc.remove(e.sp);if(e.mesh)sc.remove(e.mesh);if(e.extra)e.extra.forEach(m=>sc.remove(m))});effekte.length=0;bahn.position.x=-400}
  PLAETZE.forEach(p=>{p.frei=true;p.dreck=[];if(p.dreckMesh){sc.remove(p.dreckMesh);p.dreckMesh=null}});
  extraSperr=[];
  S={zeit:180,laeuft:false,pause:false,sauer:0,herzen:0,gluecklich:0,
@@ -419,25 +419,27 @@ function hud(){zettelUpdate();const m=7*60+Math.floor(Math.max(0,180-S.zeit)),u=
 let AC=null,SFX=null,MUS=null;let musikAn=(()=>{try{return localStorage.getItem('mut_paul_musik')!=='0'}catch(e){return true}})();
 function audio(){if(AC)return AC;AC=new (window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=4;comp.connect(AC.destination);SFX=AC.createGain();SFX.gain.value=.45;SFX.connect(comp);MUS=AC.createGain();MUS.gain.value=musikAn?.32:0;MUS.connect(comp);return AC}
 function ton(f,d,typ,vol){try{audio();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=(typ==='sawtooth'||typ==='square')?'triangle':(typ||'sine');o.frequency.value=f;const v=Math.min(.06,(vol||.07)*.75);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+(d||.15)+.05);o.connect(g);g.connect(SFX);o.start(t);o.stop(t+(d||.15)+.08)}catch(e){}}
-/* Musik: Bossa-Nova-Groove (eigene Komposition, live erzeugt) */
-const AKK=[[38,[53,57,60,64]],[43,[53,59,64,65]],[36,[55,59,62,64]],[45,[55,61,64,70]],[40,[50,55,59,62]],[45,[55,61,64,67]],[38,[53,57,60,64]],[43,[53,56,59,65]]];
-const SKALA=[67,69,71,72,74,76,77,79,81];const hz=n=>440*Math.pow(2,(n-69)/12);let musikT=0,musikTakt=0,musikTimer=null,rauschen=null,melLetzte=74;
+/* Musik: fröhlicher Café-Song in C-Dur (eigene Komposition, live erzeugt) */
+const hz=n=>440*Math.pow(2,(n-69)/12);let musikT=0,musikTakt=0,musikTimer=null;
+const AKK=[[48,[60,64,67]],[43,[59,62,67]],[45,[60,64,69]],[41,[60,65,69]],[48,[60,64,67]],[43,[59,62,67]],[41,[60,65,69]],[48,[60,64,67]]];
+const MEL=[[76,0,79,0,81,79,76,0],[74,0,79,0,77,76,74,0],[72,0,76,0,81,0,79,76],[77,0,76,0,74,0,72,0],[76,79,81,79,76,0,72,0],[74,0,76,77,79,0,74,0],[77,76,74,0,72,0,74,0],[72,0,0,0,79,0,84,0]];
 function note(n,t,d,vol,typ){const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';
- if(typ==='bass'){o.type='sine';f.frequency.value=600}else if(typ==='gitarre'){o.type='triangle';f.frequency.value=1800}else{o.type='sine';f.frequency.value=3000}
+ if(typ==='bass'){o.type='triangle';f.frequency.value=700}else if(typ==='marimba'){o.type='sine';f.frequency.value=4000}else{o.type='triangle';f.frequency.value=3200}
  o.frequency.value=hz(n);
- if(typ==='floete'){const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=5.2;lg.gain.value=hz(n)*.006;lfo.connect(lg);lg.connect(o.frequency);lfo.start(t);lfo.stop(t+d+.1)}
- const att=typ==='floete'?.06:typ==='bass'?.02:.015;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);
- o.connect(f);f.connect(g);g.connect(MUS);o.start(t);o.stop(t+d+.05)}
-function rausch(t,vol,frq,d){if(!rauschen){const b=AC.createBuffer(1,AC.sampleRate*.25,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;rauschen=b}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rauschen;f.type='bandpass';f.frequency.value=frq;f.Q.value=frq>5000?.7:3;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(MUS);s.start(t);s.stop(t+d+.02)}
-function musikPlanen(){if(!AC)return;const bpm=S&&S.rush?132:120,b=60/bpm;
+ if(typ==='pfeife'){const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=5.5;lg.gain.value=hz(n)*.004;lfo.connect(lg);lg.connect(o.frequency);lfo.start(t);lfo.stop(t+d+.1)}
+ const att=typ==='pfeife'?.03:.012;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(f);f.connect(g);g.connect(MUS);o.start(t);o.stop(t+d+.05);
+ if(typ==='marimba'){const o2=AC.createOscillator(),g2=AC.createGain();o2.type='sine';o2.frequency.value=hz(n)*4;g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(vol*.35,t+.005);g2.gain.exponentialRampToValueAtTime(.0001,t+.09);o2.connect(g2);g2.connect(MUS);o2.start(t);o2.stop(t+.12)}}
+function musikPlanen(){if(!AC)return;const bpm=S&&S.rush?136:124,b=60/bpm;
  if(musikT<AC.currentTime+.05){musikT=AC.currentTime+.1}// hing der Browser? Nicht nachholen, sonst knackst es
- while(musikT<AC.currentTime+1.2){const [bass,ak]=AKK[musikTakt%AKK.length],t=musikT,B=musikTakt%2===1;
-  // Bass: Grundton auf 1 und Quinte auf 3, jeweils mit Auftakt
-  note(bass,t,b*1.3,.11,'bass');note(bass+7,t+b*1.5,b*.45,.07,'bass');note(bass+7,t+b*2,b*1.3,.1,'bass');note(bass,t+b*3.5,b*.45,.07,'bass');
-  // Gitarre: synkopierte Akkord-Anschläge
-  (B?[.5,2,3.5]:[0,1.5,3]).forEach(p=>ak.forEach((n,i)=>note(n,t+p*b+i*.006,b*.42,.035,'gitarre')));
-  // Flöte: kleine Melodie, schrittweise
-  if(musikTakt%4>=2){let p=0;while(p<4){if(Math.random()<.6){let i=SKALA.indexOf(melLetzte);if(i<0)i=4;i=Math.max(0,Math.min(SKALA.length-1,i+(Math.floor(Math.random()*5)-2)));melLetzte=SKALA[i];const d=Math.random()<.4?1:.5;note(melLetzte,t+p*b,b*d*1.1,.03,'floete');p+=d}else p+=.5}}
+ while(musikT<AC.currentTime+1.2){const k=musikTakt%8,[bass,ak]=AKK[k],t=musikT,runde=Math.floor(musikTakt/8)%2;
+  // Hüpfender Bass: Grundton – Oktave – Quinte
+  [[0,bass],[1,bass+12],[2,bass+7],[3,bass+12]].forEach(([p,n])=>note(n,t+p*b,b*.55,.09,'bass'));
+  // Marimba: Nachschlag-Akkorde + kleines Arpeggio
+  [.5,1.5,2.5,3.5].forEach(p=>ak.forEach((n,i)=>note(n,t+p*b+i*.004,b*.35,.03,'marimba')));
+  // Melodie: in jeder zweiten Runde die Pfeif-Melodie, sonst ein Marimba-Arpeggio als Antwort
+  if(runde===0)MEL[k].forEach((n,i)=>{if(n)note(n,t+i*b/2,b*.48,.045,'pfeife')});
+  else [0,1,2,3,4,5,6,7].forEach(i=>note(ak[i%3]+12,t+i*b/2,b*.3,.025,'marimba'));
   musikT+=b*4;musikTakt++}}
 function musikStart(){try{audio();AC.resume();if(musikTimer)return;musikT=AC.currentTime+.1;musikTimer=setInterval(musikPlanen,250)}catch(e){}}
 function musikStop(){if(musikTimer){clearInterval(musikTimer);musikTimer=null}}
@@ -578,6 +580,12 @@ function schreiFaktor(g){let f=1;const kk=S.npc.find(n=>n.typ==='kind'&&n.phase=
 function wagenBauen(farbe){farbe=farbe||wahl(['#a33a5a','#3c4f61','#4f6b3a','#6b4e8a']);const g=new THREE.Group();box(20,10,13,M(farbe),0,6,0,g);const v=new THREE.Mesh(new THREE.SphereGeometry(8,16,10,0,Math.PI*2,0,Math.PI/2),M('#'+new THREE.Color(farbe).offsetHSL(0,0,.12).getHexString()));v.position.set(-4,14,0);v.scale.set(1,.9,.9);v.castShadow=true;g.add(v);[[-8,-6],[8,-6],[-8,6],[8,6]].forEach(([a,b])=>{const w=zyl(3,3,1.5,M('#222'),a,0,b,g,14);w.rotation.x=Math.PI/2;w.position.y=3});box(1.2,1.2,14,M('#999'),12,18,0,g);return g}
 function windelMama(){if(S.muell==='stinkt'||S.npc.some(n=>n.typ==='windel'))return;const m=person({kleid:wahl(['#d98bb0','#8bb0d9','#d9b38b','#9ad0a8']),haar:wahl(HAAR)});m.position.set(20,0,330);
  S.npc.push({typ:'windel',mesh:m,extra:[],t:60,weg:[[52,328],[120,210],[200,152],[266,106]],zurueck:false})}
+function windelMalen(c){c.fillStyle='#fff';c.strokeStyle='#1d1d1b';c.lineWidth=1.6;c.beginPath();c.moveTo(3,6);c.lineTo(25,6);c.lineTo(20,22);c.quadraticCurveTo(14,26,8,22);c.closePath();c.fill();c.stroke();c.fillStyle='#7cc6f0';c.fillRect(2,5,6,4);c.fillRect(20,5,6,4);c.fillStyle='#e0c36a';c.beginPath();c.arc(14,15,3,0,7);c.fill()}
+const PFUI=['Pfui, schon wieder eine Windel! 🤢','Boah, was ist DAS für ein Duft? 😵','Paul, dein Mülleimer lebt! 🤢','Igitt – das riecht nach Arbeit, Paul!','Wer hat da die Bombe gezündet? 💣'];
+function windelWurf(x,z){const w=sprite(28,28,windelMalen,1);w.renderOrder=13;muellDeckel.rotation.z=.5;
+ effekte.push({sp:w,t:0,dauer:1.45,dy:0,tick:(e,p)=>{const t=e.t;if(t<.8){w.position.set(x,52+Math.sin(t*12)*1.5,z);w.material.rotation=Math.sin(t*10)*.2}else{const k=Math.min(1,(t-.8)/.55);w.position.set(x+(MUELL[0]-x)*k,52+Math.sin(k*Math.PI)*26-30*k,z+(MUELL[1]-z)*k);w.material.rotation=k*6;if(k>=1&&!e.drin){e.drin=1;w.visible=false;ton(140,.18,'sine',.07);muellStinkt();
+  spaeter(900,()=>{let wer=null,d=1e9;S.gaeste.forEach(g=>{if(g.mesh&&(g.zustand==='sitzt'||g.zustand==='isst')){const q=Math.hypot(g.mesh.position.x-MUELL[0],g.mesh.position.z-MUELL[1]);if(q<d){d=q;wer=g}}});const px=wer&&d<160?wer.mesh.position.x:S.px,pz=wer&&d<160?wer.mesh.position.z:S.pz;sprechen(px,pz,wahl(PFUI),'#c9efc9',2.4)})}}}});
+ for(let i=0;i<5;i++)spaeter(1150+i*140,()=>{const sp=sprite(16,16,c=>{c.fillStyle='rgba(106,168,79,.75)';c.beginPath();c.arc(8,8,7,0,7);c.fill()},.6);sp.position.set(MUELL[0]+zufall(-6,6),26,MUELL[1]+zufall(-4,4));effekte.push({sp,t:0,dauer:1.1,dy:16})})}
 function muellStinkt(){S.muell='stinkt';S.muellProg=0;if(!muellSp){muellSp=sprite(70,20,g=>textMalen(g,70,'🤢 Es stinkt!','#6aa84f','#fff'),.62)}muellSp.visible=true;muellSp.position.set(MUELL[0]-6,44,MUELL[1]);muellDeckel.rotation.z=.5;
  if(!S.neu.windel)neu('windel','Igitt! Volle Windel im Mülleimer neben dem Klavier – die Gäste in der Nähe werden ungeduldig. Mit leeren Händen hin und leeren!',true);else tipp('🤢 Windel im Mülleimer – leeren!')}
 function muellTick(dt){if(S.windelT!==undefined&&S.windelT<900&&(S.windelT-=dt)<=0){S.windelT=999;windelMama()}
@@ -658,7 +666,7 @@ function npcUpdate(dt){
  S.npc.forEach(n=>{n.t-=dt;
   if(n.typ==='omaGeht'){if(!n.mesh)return;const z=n.weg[0];if(z){const dx=z[0]-n.mesh.position.x,dz=z[1]-n.mesh.position.z,d=Math.hypot(dx,dz),v=16*dt;n.mesh.rotation.y=Math.atan2(dx,dz);animiere(n.mesh,true,dt*.5);if(d<=v){n.mesh.position.x=z[0];n.mesh.position.z=z[1];n.weg.shift()}else{n.mesh.position.x+=dx/d*v;n.mesh.position.z+=dz/d*v}}else animiere(n.mesh,false,dt)}
   else if(n.typ==='windel'){const z=(n.pause>0)?null:n.weg[0];if(n.pause>0){n.pause-=dt;animiere(n.mesh,false,dt)}else if(z){const dx=z[0]-n.mesh.position.x,dz=z[1]-n.mesh.position.z,d=Math.hypot(dx,dz),v=55*dt;n.mesh.rotation.y=Math.atan2(dx,dz);animiere(n.mesh,true,dt);if(d<=v){n.mesh.position.x=z[0];n.mesh.position.z=z[1];n.weg.shift()}else{n.mesh.position.x+=dx/d*v;n.mesh.position.z+=dz/d*v}}
-   else if(!n.zurueck&&!(n.pause>0)){n.zurueck=true;animiere(n.mesh,false,dt);sprechen(n.mesh.position.x-10,n.mesh.position.z+8,wahl(['Nur kurz die Windel … 🙈','Psst … keiner sieht’s 🙈','Ups, die musste weg 🙈']),'#fff',2.2);muellStinkt();n.weg=[[200,152],[120,210],[52,328],[20,330]];n.pause=1.2}
+   else if(!n.zurueck&&!(n.pause>0)){n.zurueck=true;animiere(n.mesh,false,dt);sprechen(n.mesh.position.x-10,n.mesh.position.z+8,wahl(['Nur kurz die Windel … 🙈','Psst … keiner sieht’s 🙈','Ups, die musste weg 🙈']),'#fff',2.2);windelWurf(n.mesh.position.x,n.mesh.position.z);n.weg=[[200,152],[120,210],[52,328],[20,330]];n.pause=1.2}
    if(n.zurueck&&!n.weg.length)n.t=0}
   else if(n.typ==='tuer'){if(!n.mesh)return;animiere(n.mesh,false,dt);animiere(n.m2,false,dt);
    if(!n.frei&&(n.quatsch-=dt)<=0){n.quatsch=1.5+Math.random()*.6;n.qk++;const m=n.qk%2?n.mesh:n.m2;sprechen(m.position.x-6,m.position.z+(n.qk%2?-12:12),wahl(['Und dann hat er gesagt …','Nein! Echt jetzt?','Hihi 😄','Bla bla bla …','Hast du schon gehört?','Waaas?! 😮','Meiner schläft nie!','Ach, die Kita …','Total süß! 🥰','Und dein Mann so?']),'#fff',1.4)}
@@ -695,7 +703,7 @@ function npcUpdate(dt){
    else if(n.phase==='wartet'){animiere(n.mesh,false,dt);n.warte-=dt;const p=Math.max(0,n.warte/n.warteMax);uhr.position.set(214,60,398);
     if((n._u=(n._u||0)-dt)<=0){n._u=.2;neuMalen(uhr,g=>{g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=4;g.fillStyle='#fff';g.beginPath();g.arc(20,20,16,0,7);g.fill();g.shadowColor='transparent';g.lineWidth=5;g.strokeStyle=p>.5?'#3fae4f':p>.25?'#f3cc3b':'#d9352b';g.beginPath();g.arc(20,20,11,-Math.PI/2,-Math.PI/2+Math.PI*2*p);g.stroke();g.font='12px sans-serif';g.textAlign='center';g.fillText('📦',20,24)})}
     if(p<.3)animiere(n.mesh,false,dt*4);
-    if(Math.hypot(S.px-216,S.pz-378)<14){S.stopp=Math.max(S.stopp,.15);n.prog+=dt;ring.visible=true;ring.position.set(216,36,378);ringMalen(n.prog/2,'#f2c318');if(n.prog>=2){n.mesh.remove(n.paket);n.phase='geht';uhr.visible=false;n.weg=[[150,396],[52,328],[20,330],[20,606],[-90,612]];plopp();ploppen(214,44,398,true);tipp('Unterschrieben ✍️')}}
+    if(Math.hypot(S.px-216,S.pz-378)<14){S.stopp=Math.max(S.stopp,.15);n.prog+=dt;ring.visible=true;ring.position.set(216,36,378);ringMalen(n.prog/2,'#f2c318');if(n.prog>=2){n.mesh.remove(n.paket);n.phase='geht';uhr.visible=false;n.weg=[[150,396],[52,328],[20,330],[20,606],[-90,612]];plopp();ploppen(214,44,398,true);tipp('Unterschrieben ✍️');spaeter(400,()=>sprechen(n.mesh.position.x,n.mesh.position.z,wahl(['Danke, bis morgen! 👋','Schönen Tag noch, Paul!','Hier riecht’s wieder nach Kuchen! 🍰','Bis zum nächsten Paket! 📦','Ich komm bald mal auf ’nen Kaffee! ☕']),'#fff',2.2))}}
     if(n.phase==='wartet'&&n.warte<=0){n.phase='geht';uhr.visible=false;n.mesh.remove(n.paket);paketAbstellen();strafe(214,398,'📦 Paketbote sauer! Paket blockiert den Bar-Eingang – wegräumen!');n.weg=[[150,396],[52,328],[20,330],[20,606],[-90,612]]}}
    else if(npcGehen(n,dt,70))n.t=0}
   else if(n.typ==='paketstapel'){if(Math.hypot(S.px-216,S.pz-386)<30){n.prog=(n.prog||0)+dt;ring.visible=true;ring.position.set(216,46,388);ringMalen(n.prog/2.2,'#c79a5e');if(n.prog>=2.2){n.t=0;plopp();schwung(5,1.35);tipp('Weg wieder frei')}}}
@@ -748,7 +756,7 @@ function paulUpdate(dt){
  if(S.sprungT>0){const k=1-S.sprungT;paul.position.y=Math.max(0,Math.sin(Math.min(1,k/.6)*Math.PI))*9;paul.userData.arme[0].rotation.x=-2.9;paul.userData.arme[0].rotation.z=.2}else paul.userData.arme[0].rotation.z=0;
  paulZiel.position.set(S.px,.6,S.pz);
  if(laufen&&S.schwungT>0&&(S._trT=(S._trT||0)-dt)<=0){S._trT=.06;const sp=sprite(12,12,c=>{c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(6,6,5,0,7);c.fill()},.6);sp.position.set(S.px-ix*8+zufall(-2,2),5,S.pz-iz*8+zufall(-2,2));effekte.push({sp,t:0,dauer:.4,dy:5})}
- if((S._piT=(S._piT||0)-dt)<=0){S._piT=.2;tablettZeigen()}
+ paulInfo.visible=false;
  paulInfo.position.set(S.px,74,S.pz);
  // Station?
  let st=null;for(const k in STATION){const s=STATION[k];if(Math.hypot(S.px-s.x,S.pz-s.z)<s.r){st=k;break}}
