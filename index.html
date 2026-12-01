@@ -238,6 +238,7 @@ textarea.feld{max-width:660px;min-height:96px}
    <a class="btn hell icon" id="google" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Route & Bewertungen auf Google</a>
   </div>
   <p class="klein">mutterle · Gänsheidestraße 49 · 70184 Stuttgart · Mi–So 9–17 Uhr</p>
+  <p class="klein"><a href="impressum.html#impressum" style="color:inherit">Impressum</a> · <a href="impressum.html#datenschutz" style="color:inherit">Datenschutz</a></p>
  </footer>
 </main>
 
@@ -279,7 +280,7 @@ textarea.feld{max-width:660px;min-height:96px}
   <div class="block"><span class="t">Zusammenfassung</span><div class="zus" id="zus"></div></div>
   <div class="regel rot" id="regel2"></div>
   <label class="check"><input type="checkbox" id="ok"><span id="ok-text"></span></label>
-  <p class="klein">Mit dem Absenden stimmen Sie zu, dass wir Ihre Angaben zur Bearbeitung speichern. Sie werden nicht für Werbung genutzt.</p>
+  <p class="klein">Mit dem Absenden stimmen Sie zu, dass wir Ihre Angaben zur Bearbeitung speichern. Sie werden nicht für Werbung genutzt. Mehr in der <a href="impressum.html#datenschutz" target="_blank" rel="noopener" style="color:inherit">Datenschutzerklärung</a>.</p>
  </section>
  <div class="fehlerbox" id="fehler"></div>
 </main>
@@ -496,7 +497,6 @@ function seite(n){
  $('fortschritt').textContent = 'Schritt '+n+' von 2' + (modus === 'v' ? '' : ' · unverbindlich');
  if (n === 2) {
   $('regel2').innerHTML = MODI[modus].regel2; $('ok-text').textContent = MODI[modus].ok; $('ok').checked = false;
-  if (speicher) { try { if (!$('name').value) $('name').value = speicher.getItem('mut_name')||''; if (!$('handy').value) $('handy').value = speicher.getItem('mut_handy')||''; } catch(e){} }
   chips('weg', WEGE, 'weg', () => { $('b-mail').style.display = w.weg === 'E-Mail' ? '' : 'none'; });
   $('b-mail').style.display = w.weg === 'E-Mail' ? '' : 'none';
   zusammenfassung();
@@ -615,7 +615,7 @@ async function senden(){
 }
 function fertig(vorschau){
  try { history.replaceState('', '', location.pathname); } catch(e){}
- if (speicher) { try { speicher.setItem('mut_name', $('name').value.trim()); speicher.setItem('mut_handy', $('handy').value.trim()); } catch(e){} }
+ if (speicher) { try { speicher.removeItem('mut_name'); speicher.removeItem('mut_handy'); } catch(e){} }
  $('d-titel').textContent = modus === 'v' ? 'Danke für Ihre Vorbestellung!' : 'Danke für eure Anfrage!';
  $('d-text').textContent = (vorschau ? '(Vorschau – nichts wurde gesendet.) ' : '') + (modus === 'v' ? 'Wir bestätigen Ihre Bestellung per '+w.weg+'. Erst dann ist sie fest.' : 'Wir melden uns per '+w.weg+' mit Bestätigung bzw. Angebot.');
  $('d-zus').innerHTML = $('zus').innerHTML; const ae = $('d-zus').querySelector('.aendern'); if (ae) ae.remove();
