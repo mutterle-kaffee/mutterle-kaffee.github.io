@@ -23,7 +23,7 @@ h2{font-size:24px}
 .btn.hell::after{right:auto;left:-16px;width:26px;height:20px;margin-top:-10px;clip-path:polygon(100% 36%,45% 36%,45% 0,0 50%,45% 100%,45% 64%,100% 64%)}
 .btn:disabled{opacity:.5}
 /* Auswahl */
-.spiele{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:24px 0 30px;align-items:end}
+.spiele{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:24px 0 30px;align-items:end}
 .sp{border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
 .sp .f{width:min(100%,210px);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;filter:drop-shadow(6px 6px 0 var(--ink));transition:transform .15s}
 .sp:hover .f{transform:translate(-2px,-2px) rotate(-3deg)}.sp:active .f{transform:translate(5px,5px)}
@@ -57,7 +57,7 @@ h2{font-size:24px}
 .gutschein .code{font:800 34px Archivo,monospace;font-stretch:115%;letter-spacing:2px;margin:6px 0}
 .fehler{color:var(--rot);font-weight:700;font-size:14px;margin-top:6px}
 .knoepfe{display:flex;flex-wrap:wrap;gap:16px 52px;margin-top:16px;align-items:center}
-@media(max-width:640px){.spiele{grid-template-columns:repeat(2,minmax(0,1fr))}.sp.o{grid-column:span 2}.sp.o .f{width:min(70%,210px)}}
+@media(max-width:640px){.spiele{gap:14px}}
 @media(prefers-reduced-motion:reduce){.sp .f{transition:none}}
 </style>
 </head>
@@ -65,13 +65,12 @@ h2{font-size:24px}
 <div class="wrap">
  <header><a href="./"><img src="img/logo.png" alt="mutterle – zur Startseite"></a><a class="btn hell" href="./">Startseite</a></header>
  <h1>Spielecke</h1>
- <p>Kaffeepause? Drei kleine Spiele aus dem mutterle-Kosmos. Wer gut ist, kommt in die Bestenliste des Monats.</p>
+ <p>Kaffeepause? Zwei kleine Spiele aus dem mutterle-Kosmos.</p>
  <div class="spiele">
-  <button class="sp t" data-spiel="tassen"><span class="f"><span class="in"><b>Tassen fangen</b><i>Spielen</i></span></span><small>Fang 30 Tassen und hol dir ein warmes Getränk.</small></button>
-  <button class="sp l" data-spiel="latte"><span class="f"><span class="in"><b>Latte Art</b><i>Spielen</i></span></span><small>Gieß ein Herz, eine Tulpe und eine Rosetta.</small></button>
-  <button class="sp o" data-spiel="oma"><span class="f"><span class="in"><b>Mutterles Weg</b><i>Spielen</i></span></span><small>Mit Mutterle und Rollator durchs volle Café.</small></button>
+  <button class="sp t" data-spiel="tassen"><span class="f"><span class="in"><b>Tassen fangen</b><i>Spielen</i></span></span><small>Fang so viele Tassen wie möglich – ohne Schwamm und Spüli.</small></button>
+  <a class="sp l" href="paul.html" style="text-decoration:none"><span class="f"><span class="in"><b>Paul allein im Café</b><i>Spielen</i></span></span><small>Kasse, Kaffee, Kuchen, Kinderwagen – schaffst du die Schicht?</small></a>
  </div>
- <div class="belohnung"><b>Tassen fangen: Wer 30 Tassen fängt, bekommt ein warmes Getränk nach Wahl.</b><br><span class="klein">Der Gutschein-Code wird an der Kasse geprüft. 1 Gutschein pro Person und Monat, 30 Tage gültig, nur im Café einlösbar, nicht auszahlbar.</span></div>
+ <div class="belohnung"><b>Tassen fangen: Wer in den Top 10 der Bestenliste steht, zeigt seinen Platz an der Kasse und bekommt einmal einen Kaffee.</b><br><span class="klein">Pro Person einmal. Gilt nur im Café mutterle, nicht auszahlbar.</span></div>
  <p class="klein" style="margin-bottom:40px">mutterle · Gänsheidestraße 49 · Stuttgart · Mi–So 9–17 Uhr</p>
 </div>
 
@@ -113,7 +112,7 @@ function tasse(px,py,s,farbe){ // Kaffeetasse von der Seite
 }
 
 /* ======================================================= Spiel 1: Tassen fangen */
-const ZIEL = 30;
+
 const tassenSpiel = {
   name:'tassen', titel:'Tassen fangen',
   start(){ this.dinge=[]; this.p=0; this.leben=3; this.tempo=1; this.tablett=W/2; this.letzt=0; this.aus=false; $('info').textContent = 'Fang die Tassen – nicht den Schwamm!'; },
@@ -127,7 +126,7 @@ const tassenSpiel = {
       if (d.y > yT-18 && d.y < yT+12 && Math.abs(d.x - this.tablett) < 58) { if (d.b) { this.leben--; this.blitz = 12; if (this.leben <= 0) this.aus = true; } else { this.p++; this.tempo = 1 + this.p/22; this.plopp = 10; } return false; }
       if (d.y > H + 30) { if (!d.b) { this.leben--; this.blitz = 12; if (this.leben <= 0) this.aus = true; } return false; }
       return true; });
-    $('punkte').textContent = this.p + (this.p < ZIEL ? ' / ' + ZIEL : ' ☕');
+    $('punkte').textContent = this.p;
     return !this.aus;
   },
   malen(){
@@ -144,133 +143,8 @@ const tassenSpiel = {
   ergebnis(){ return this.p; }
 };
 
-/* ======================================================= Spiel 2: Latte Art */
-const MUSTER = [
-  {name:'Herz', text:'1. Halten: Milch eingießen bis zur Linie. 2. Halten: Herz-Kreis wachsen lassen. 3. Einmal gerade nach unten durchwischen.'},
-  {name:'Tulpe', text:'1. Eingießen. 2. Dreimal kurz halten: drei Kreise übereinander. 3. Nach unten durchwischen.'},
-  {name:'Rosetta', text:'1. Eingießen. 2. Halten und dabei hin und her wackeln, langsam nach oben. 3. Nach unten durchwischen.'}];
-const latteSpiel = {
-  name:'latte', titel:'Latte Art',
-  start(){ this.stufe = Number(merk('mut_latte_stufe')) || 0; this.gesamt = 0; this.runde(); },
-  runde(){ this.phase = 0; this.fuell = 0; this.blobs = []; this.wackel = 0; this.letzteRichtung = 0; this.schnitt = null; this.wertung = null; this.halten = false;
-    $('info').textContent = MUSTER[this.stufe].name + ': ' + MUSTER[this.stufe].text; },
-  get R(){ return Math.min(W, H) * .36; }, get M(){ return {x:W/2, y:H/2+20}; },
-  runter(p){ if (this.wertung) return this.weiter(); this.halten = true; if (this.phase === 1 && this.stufe === 1 && this.blobs.length < 3) this.blobs.push({x:this.M.x, y:this.M.y + this.R*.35 - this.blobs.length*this.R*.33, r:4}); if (this.phase === 1 && this.stufe === 0 && !this.blobs.length) this.blobs.push({x:this.M.x, y:this.M.y, r:4}); },
-  hoch(g){ this.halten = false;
-    if (this.phase === 0 && this.fuell > .2) this.phase = 1;
-    else if (this.phase === 1) { const fertig = this.stufe === 1 ? this.blobs.length >= 3 : this.blobs.length > 0; if (fertig) { this.phase = 2; $('info').textContent = 'Jetzt einmal gerade nach unten durchwischen!'; } }
-    else if (this.phase === 2 && Math.abs(g.dy) > this.R*.6) { this.schnitt = g; this.bewerten(); } },
-  zug(p){ if (this.phase === 1 && this.stufe === 2 && this.halten) { const r = Math.sign(zeiger.dx); if (r && r !== this.letzteRichtung) { this.wackel++; this.letzteRichtung = r; this.blobs.push({x:this.M.x + (p.x - this.M.x)*.25, y:this.M.y + this.R*.45 - this.wackel*this.R*.09, r:this.R*.34 - this.wackel*this.R*.022}); } } },
-  schritt(dt){ if (this.halten) { if (this.phase === 0) this.fuell = Math.min(1.15, this.fuell + dt/2600); else if (this.phase === 1 && this.stufe < 2) { const b = this.blobs[this.blobs.length-1]; if (b) b.r = Math.min(this.R*.95, b.r + dt*.06); } } return true; },
-  bewerten(){
-    const R = this.R, M = this.M; let p = 100, notiz = [];
-    const f = Math.abs(this.fuell - .75); p -= Math.min(30, f*120); if (f > .12) notiz.push(this.fuell < .75 ? 'zu wenig eingegossen' : 'zu voll');
-    if (this.stufe === 0) { const d = Math.abs(this.blobs[0].r - R*.55)/(R*.55); p -= Math.min(30, d*60); if (d > .25) notiz.push(this.blobs[0].r < R*.55 ? 'Herz zu klein' : 'Herz zu groß'); }
-    if (this.stufe === 1) { const g = this.blobs.map(b => b.r); const s = g[0] > g[1] && g[1] > g[2]; if (!s) { p -= 20; notiz.push('Kreise sollten nach oben kleiner werden'); } p -= Math.min(15, Math.abs(g[0]-R*.42)/R*60); }
-    if (this.stufe === 2) { const z = Math.abs(this.wackel - 8); p -= Math.min(35, z*6); if (z > 2) notiz.push(this.wackel < 8 ? 'mehr wackeln' : 'zu viel gewackelt'); }
-    const sch = this.schnitt; const schief = Math.abs(sch.dx)/Math.max(1,Math.abs(sch.dy)); const mitte = Math.abs(zeiger.sx - M.x)/R;
-    p -= Math.min(20, schief*40 + mitte*25); if (schief > .25 || mitte > .25) notiz.push('Schnitt nicht mittig');
-    p = Math.max(5, Math.round(p)); this.wertung = {p, notiz}; this.gesamt += p;
-    const spruch = p >= 90 ? 'Wie vom Profi!' : p >= 75 ? 'Schön gegossen!' : p >= 50 ? 'Muggaseggele daneben!' : 'Das üben wir im Barista-Kurs.';
-    $('info').textContent = MUSTER[this.stufe].name + ': ' + p + ' Punkte – ' + spruch + (notiz.length ? ' (' + notiz.join(', ') + ')' : '') + ' · Tippen für weiter';
-    $('punkte').textContent = this.gesamt;
-    if (p >= 70 && this.stufe < 2) merk('mut_latte_stufe', Math.max(Number(merk('mut_latte_stufe'))||0, this.stufe+1));
-  },
-  weiter(){ if (this.stufe < 2 && this.wertung.p >= 70) { this.stufe++; this.runde(); } else this.fertig = true; },
-  malen(){
-    const R = this.R, M = this.M; x.fillStyle = F.creme; x.fillRect(0,0,W,H);
-    x.fillStyle = F.hell; x.beginPath(); x.ellipse(M.x+8, M.y+10, R*1.45, R*1.4, 0, 0, 7); x.fill();
-    x.fillStyle = '#fff'; x.beginPath(); x.arc(M.x, M.y, R*1.18, 0, 7); x.fill(); x.strokeStyle = F.ink; x.lineWidth = 2; x.stroke();
-    x.beginPath(); x.arc(M.x + R*1.32, M.y, R*.24, -1.2, 1.2); x.lineWidth = 8; x.strokeStyle = '#fff'; x.stroke();
-    const cr = x.createRadialGradient(M.x, M.y, R*.2, M.x, M.y, R); cr.addColorStop(0, '#a86b3c'); cr.addColorStop(1, '#5a3218');
-    x.fillStyle = cr; x.beginPath(); x.arc(M.x, M.y, R, 0, 7); x.fill();
-    x.save(); x.beginPath(); x.arc(M.x, M.y, R, 0, 7); x.clip();
-    x.fillStyle = 'rgba(240,215,170,' + Math.min(.55, this.fuell*.6) + ')'; x.beginPath(); x.arc(M.x, M.y, R*Math.min(1, this.fuell), 0, 7); x.fill();
-    x.fillStyle = '#fbf3e4';
-    this.blobs.forEach((b, i) => { const r = Math.max(2, b.r);
-      if (this.schnitt && (this.stufe === 0 || (this.stufe === 1 && i === this.blobs.length - 1))) { x.beginPath(); x.moveTo(b.x, b.y + r*1.05); x.bezierCurveTo(b.x - r*1.5, b.y + r*.1, b.x - r*1.05, b.y - r*1.1, b.x, b.y - r*.45); x.bezierCurveTo(b.x + r*1.05, b.y - r*1.1, b.x + r*1.5, b.y + r*.1, b.x, b.y + r*1.05); x.fill(); }
-      else { x.beginPath(); x.arc(b.x, b.y, r, 0, 7); x.fill(); } });
-    if (this.schnitt) { x.strokeStyle = '#a86b3c'; x.lineWidth = R*.025; x.lineCap = 'round'; x.beginPath(); x.moveTo(zeiger.sx, M.y - R*.55); x.lineTo(zeiger.sx + this.schnitt.dx*.3, M.y + R*.6); x.stroke();
- }
-    x.restore();
-    if (this.phase === 0) { x.strokeStyle = F.gelb; x.setLineDash([6,6]); x.lineWidth = 3; x.beginPath(); x.arc(M.x, M.y, R*.75, 0, 7); x.stroke(); x.setLineDash([]);
-      x.fillStyle = F.ink; x.font = '700 15px Archivo,sans-serif'; x.textAlign = 'center'; x.fillText('Halten zum Eingießen – bis zur gelben Linie', M.x, M.y + R*1.45 + 26);
-      if (this.halten) { x.strokeStyle = '#fbf3e4'; x.lineWidth = 7; x.beginPath(); x.moveTo(M.x + 40, M.y - R*1.5); x.quadraticCurveTo(M.x + 20, M.y - R*.6, M.x, M.y); x.stroke(); } }
-  },
-  ergebnis(){ return this.gesamt; }
-};
-
-/* ======================================================= Spiel 3: Mutterles Weg */
-const LEVEL = [
-  {name:'Dienstagmorgen', ziel:'Zum Lieblingsplatz am Fenster, bevor der Cappuccino kalt wird!', laenge:2200, tempo:2.1, dichte:.012, zeit:45},
-  {name:'Samstag', ziel:'Kuchen für die Enkel holen: erst zur Vitrine, dann zum Tisch.', laenge:2800, tempo:2.5, dichte:.017, zeit:55, kuchen:true},
-  {name:'Sonntagsbrunch', ziel:'Volles Haus! Schaffst du es durchs Chaos zum Fensterplatz?', laenge:3400, tempo:3, dichte:.024, zeit:60}];
-const omaSpiel = {
-  name:'oma', titel:'Mutterles Weg',
-  start(){ this.level = 0; this.punkte = 0; this.neuesLevel(); },
-  neuesLevel(){ const L = LEVEL[this.level]; this.weg = 0; this.gasse = 1; this.x = this.gx(1); this.dinge = []; this.leben = 3; this.zeit = L.zeit; this.boost = 0; this.kuchen = !L.kuchen; this.pause = 2200; this.blink = 0; $('info').textContent = 'Level ' + (this.level+1) + ' · ' + L.name + ': ' + L.ziel; },
-  gx(g){ const b = Math.min(W, 520); return W/2 - b/3 + g*b/3; },
-  runter(p){ this.wisch = p; },
-  hoch(g){ if (Math.abs(g.dx) > 25) this.gasse = Math.max(0, Math.min(2, this.gasse + Math.sign(g.dx))); else this.gasse = Math.max(0, Math.min(2, this.gasse + (g.x < W/2 ? -1 : 1))); },
-  taste(k){ if (k==='ArrowLeft') this.gasse = Math.max(0, this.gasse-1); if (k==='ArrowRight') this.gasse = Math.min(2, this.gasse+1); },
-  schritt(dt){
-    const L = LEVEL[this.level];
-    if (this.pause > 0) { this.pause -= dt; return true; }
-    const v = (L.tempo + (this.boost > 0 ? 1.6 : 0)) * dt/16; this.weg += v; this.boost -= dt; this.zeit -= dt/1000; this.blink -= dt;
-    this.x += (this.gx(this.gasse) - this.x) * Math.min(1, dt/90);
-    if (Math.random() < L.dichte*dt/16) { const r = Math.random(); const art = r < .24 ? 'wagen' : r < .48 ? 'kind' : r < .62 ? 'hund' : r < .76 ? 'pfuetze' : r < .86 ? 'tasche' : 'paul'; this.dinge.push({g:Math.floor(Math.random()*3), y:-60, art, k:Math.random()*6, vx:art==='kind'?(Math.random()<.5?-1:1)*.6:0}); }
-    if (L.kuchen && !this.kuchen && this.weg > L.laenge*.45 && !this.dinge.some(d => d.art==='vitrine')) this.dinge.push({g:Math.floor(Math.random()*3), y:-60, art:'vitrine'});
-    const yO = H - 140;
-    this.dinge = this.dinge.filter(d => { d.y += v + (d.art==='kind'?.6:0)*dt/16; if (d.art==='kind') { d.k += dt/400; if (Math.random() < .004) d.g = Math.max(0, Math.min(2, d.g + (Math.random()<.5?-1:1))); }
-      const dx = Math.abs(this.gx(d.g) - this.x);
-      if (dx < 40 && Math.abs(d.y - yO) < 36) {
-        if (d.art === 'paul') { this.boost = 2200; this.zeit += 3; this.punkte += 50; this.text = 'Paul: „Kaffee, Mutterle?“ +3 s'; this.textBis = performance.now() + 1500; return false; }
-        if (d.art === 'vitrine') { this.kuchen = true; this.punkte += 100; this.text = 'Kuchen eingepackt!'; this.textBis = performance.now() + 1500; return false; }
-        if (this.blink <= 0) { this.leben--; this.blink = 1400; this.zeit -= 2; this.text = {wagen:'Ups, ein Kinderwagen!', kind:'Hoppla, ein Kind!', hund:'Wuff!', pfuetze:'Rutschig!', tasche:'Wer lässt da Taschen liegen?'}[d.art]; this.textBis = performance.now() + 1300; }
-      }
-      return d.y < H + 80; });
-    $('punkte').textContent = Math.max(0, Math.ceil(this.zeit)) + ' s';
-    if (this.leben <= 0 || this.zeit <= 0) { this.verloren = true; return false; }
-    if (this.weg >= L.laenge && this.kuchen) { this.punkte += Math.round(this.zeit*20) + this.leben*100; if (this.level < 2) { this.level++; this.neuesLevel(); } else { this.gewonnen = true; return false; } }
-    return true;
-  },
-  malen(){
-    const L = LEVEL[this.level]; x.fillStyle = F.creme; x.fillRect(0,0,W,H);
-    const b = Math.min(W, 520), l = W/2 - b/2; const o = this.weg % 80;
-    x.fillStyle = '#e4dccb'; for (let y = -80 + o; y < H; y += 80) for (let i = 0; i < 6; i++) if ((Math.floor((y-o)/80) + i) % 2 === 0) x.fillRect(l + i*b/6, y, b/6, 80);
-    x.fillStyle = F.hell; x.fillRect(l-22, 0, 22, H); x.fillRect(l+b, 0, 22, H);
-    const ziel = H - 140 - (L.laenge - this.weg); if (ziel > -60) { x.fillStyle = F.gelb; x.fillRect(l, ziel-40, b, 40); x.fillStyle = F.ink; x.font = '800 16px Archivo,sans-serif'; x.textAlign = 'center'; x.fillText(this.kuchen ? 'Fensterplatz ☕' : 'Erst den Kuchen holen!', W/2, ziel-14); }
-    this.dinge.sort((a,b2) => a.y - b2.y).forEach(d => figur(d.art, this.gx(d.g), d.y, d.k));
-    if (!(this.blink > 0 && Math.floor(this.blink/120) % 2)) figur('oma', this.x, H - 140, this.weg/18);
-    x.textAlign = 'left'; for (let i=0;i<3;i++){ x.globalAlpha = i < this.leben ? 1 : .2; x.fillStyle = F.rot; x.beginPath(); x.arc(W-26-i*22, H-24, 8, 0, 7); x.fill(); } x.globalAlpha = 1;
-    if (L.kuchen) { x.fillStyle = F.ink; x.font = '700 13px Archivo,sans-serif'; x.fillText(this.kuchen ? 'Kuchen ✓' : 'Kuchen: noch holen', 146, H-20); }
-    const balken = Math.min(1, this.weg / L.laenge); x.fillStyle = '#d8d2c4'; x.fillRect(16, H-28, 120, 8); x.fillStyle = F.orange; x.fillRect(16, H-28, 120*balken, 8);
-    if (this.text && performance.now() < this.textBis) { x.font = '800 18px Archivo,sans-serif'; x.textAlign = 'center'; x.fillStyle = F.ink; x.fillText(this.text, W/2, H - 200); }
-    if (this.pause > 0) { x.fillStyle = 'rgba(238,235,227,.85)'; x.fillRect(0, H/2-60, W, 120); x.fillStyle = F.ink; x.textAlign = 'center'; x.font = '800 24px Archivo,sans-serif'; x.fillText('Level ' + (this.level+1) + ': ' + L.name, W/2, H/2-8); x.font = '600 15px Archivo,sans-serif'; x.fillText('Wischen oder links/rechts tippen', W/2, H/2+22); }
-  },
-  ergebnis(){ return this.punkte + (this.gewonnen ? 500 : 0); }
-};
-function figur(art, px, py, k){
-  x.save(); x.translate(px, py);
-  if (art === 'oma') { // Mutterle mit Rollator, aus Grundformen
-    x.strokeStyle = F.ink; x.lineWidth = 3; x.beginPath(); x.moveTo(-22,-30); x.lineTo(-22,10); x.moveTo(22,-30); x.lineTo(22,10); x.moveTo(-22,-30); x.lineTo(22,-30); x.stroke();
-    x.fillStyle = F.ink; [-22,22].forEach(w => { x.beginPath(); x.arc(w, 14, 6, 0, 7); x.fill(); });
-    x.fillStyle = F.blau; rr(-14,-8,28,40,8); x.fill();
-    x.fillStyle = '#f1d3b5'; x.beginPath(); x.arc(0,-20,13,0,7); x.fill();
-    x.fillStyle = F.rot; x.beginPath(); x.arc(0,-22,15,Math.PI,0); x.fill(); x.beginPath(); x.moveTo(-6,-12); x.lineTo(0,0); x.lineTo(6,-12); x.fill();
-    x.fillStyle = F.gelb; x.beginPath(); x.arc(-10,-30,4,0,7); x.fill();
-  } else if (art === 'wagen') { x.fillStyle = F.hell; x.beginPath(); x.arc(0,0,24,Math.PI,0); x.fill(); x.fillStyle = F.blau; x.fillRect(-24,0,48,10); x.fillStyle = F.ink; [-16,16].forEach(w => { x.beginPath(); x.arc(w,16,7,0,7); x.fill(); }); x.strokeStyle = F.ink; x.lineWidth = 3; x.beginPath(); x.moveTo(24,0); x.lineTo(34,-20); x.stroke(); }
-  else if (art === 'kind') { const s = Math.sin(k*6)*4; x.fillStyle = F.orange; rr(-9,-4,18,22,5); x.fill(); x.fillStyle = '#f1d3b5'; x.beginPath(); x.arc(0,-12,9,0,7); x.fill(); x.fillStyle = F.ink; x.fillRect(-7+s,18,5,8); x.fillRect(2-s,18,5,8); x.fillStyle = F.gelb; x.beginPath(); x.arc(14,-14,6,0,7); x.fill(); }
-  else if (art === 'hund') { x.fillStyle = '#8a5a3b'; rr(-18,-8,36,16,7); x.fill(); x.beginPath(); x.arc(20,-10,9,0,7); x.fill(); x.fillRect(-16,6,5,10); x.fillRect(10,6,5,10); x.strokeStyle = F.rot; x.lineWidth = 2; x.beginPath(); x.moveTo(24,-14); x.lineTo(34,-34); x.stroke(); }
-  else if (art === 'pfuetze') { x.fillStyle = 'rgba(160,188,207,.8)'; x.beginPath(); x.ellipse(0,0,30,14,.2,0,7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.ellipse(-8,-3,8,3,.2,0,7); x.fill(); }
-  else if (art === 'tasche') { x.fillStyle = F.rot; rr(-14,-10,28,22,4); x.fill(); x.strokeStyle = F.ink; x.lineWidth = 3; x.beginPath(); x.arc(0,-10,8,Math.PI,0); x.stroke(); }
-  else if (art === 'paul') { x.fillStyle = F.ink; rr(-12,-6,24,36,6); x.fill(); x.fillStyle = F.papier; x.fillRect(-8,0,16,26); x.fillStyle = '#f1d3b5'; x.beginPath(); x.arc(0,-16,11,0,7); x.fill(); x.fillStyle = '#6b4226'; x.beginPath(); x.arc(0,-20,11,Math.PI,0); x.fill(); tasse(22,-6,8,'#fff'); x.fillStyle = F.ink; x.font = '800 11px Archivo,sans-serif'; x.textAlign = 'center'; x.fillText('Paul', 0, 44); }
-  else if (art === 'vitrine') { x.fillStyle = F.hell; rr(-34,-22,68,44,6); x.fill(); x.fillStyle = '#fff'; x.fillRect(-28,-16,56,30); x.fillStyle = F.gelb; x.beginPath(); x.moveTo(-18,8); x.lineTo(0,-10); x.lineTo(18,8); x.fill(); x.fillStyle = F.rot; x.fillRect(-18,8,36,5); x.fillStyle = F.ink; x.font = '800 11px Archivo,sans-serif'; x.textAlign = 'center'; x.fillText('Kuchen', 0, 36); }
-  x.restore();
-}
-
 /* ======================================================= Ablauf */
-const SPIELE = {tassen:tassenSpiel, latte:latteSpiel, oma:omaSpiel};
+const SPIELE = {tassen:tassenSpiel};
 function starten(n){
   aktiv = SPIELE[n]; aktiv.fertig = false; aktiv.verloren = false; aktiv.gewonnen = false;
   $('buehne').style.display = 'block'; $('ende').style.display = 'none'; groesse(); aktiv.start(); t0 = performance.now(); let letzt = t0;
@@ -287,34 +161,22 @@ async function top(spiel){ const r = await fetch(API + '?format=json&a=top&spiel
 
 function ende(){
   const s = aktiv, punkte = s.ergebnis(), dauer = Math.round((performance.now() - t0)/1000), name = merk('mut_name_spiel') || '';
-  const titel = s.name === 'oma' ? (s.gewonnen ? 'Mutterle hat es geschafft!' : 'Mutterle braucht eine Pause') : s.name === 'latte' ? 'Fertig gegossen!' : 'Spiel vorbei';
-  const einheit = s.name === 'tassen' ? ' Tassen' : ' Punkte';
   const k = $('ende-karte');
-  k.innerHTML = '<h2>' + esc(titel) + '</h2><div class="gross">' + punkte + esc(einheit) + '</div>' +
-    (s.name === 'tassen' && punkte >= ZIEL ? '<div class="gutschein" id="gs"><b>Geschafft! Ein warmes Getränk für dich.</b><p class="klein">Gib deine Handynummer ein, dann bekommst du deinen Gutschein-Code. 1× pro Person und Monat.</p><div class="zeile"><input class="feld" id="gs-handy" type="tel" inputmode="tel" placeholder="Handynummer" autocomplete="tel"></div><button class="btn" id="gs-los">Gutschein holen</button><div class="fehler" id="gs-f"></div></div>' :
-      s.name === 'tassen' ? '<p class="klein">Noch ' + (ZIEL - punkte) + ' Tassen bis zum Gutschein für ein warmes Getränk.</p>' : '') +
-    (s.name === 'latte' ? '<p class="klein">Lust auf echte Latte Art? <a href="./#barista-kurs">Barista-Kurs anfragen</a></p>' : '') +
-    '<h3 style="margin-top:14px;font-size:17px">Bestenliste ' + new Date().toLocaleDateString('de-DE',{month:'long'}) + '</h3>' +
+  k.innerHTML = '<h2>Spiel vorbei</h2><div class="gross">' + punkte + ' Tassen</div>' +
+    '<h3 style="margin-top:14px;font-size:17px">Bestenliste</h3>' +
     '<div class="zeile"><input class="feld" id="name" maxlength="12" placeholder="Dein Spitzname" value="' + esc(name) + '"><button class="btn" id="eintragen" style="flex:none;margin-right:22px">Eintragen</button></div><div class="fehler" id="name-f"></div>' +
-    '<ol class="liste" id="liste"><li><span>Lädt …</span></li></ol>' +
+    '<div id="platz"></div><ol class="liste" id="liste"><li><span>Lädt …</span></li></ol>' +
     '<div class="knoepfe"><button class="btn" id="nochmal">Nochmal</button><button class="btn hell" id="zu">Spielecke</button></div>';
   $('ende').style.display = 'flex';
   $('nochmal').onclick = () => starten(s.name); $('zu').onclick = stoppen;
-  const zeigen = (l, ich) => { $('liste').innerHTML = (l && l.length ? l : []).map(e => '<li' + (ich && e.name === ich.name && e.punkte === ich.punkte ? ' class="ich"' : '') + '><span>' + esc(e.name) + '</span><span><b>' + esc(e.punkte) + '</b></span></li>').join('') || '<li><span>Noch niemand – sei die oder der Erste!</span></li>'; };
+  const zeigen = (l, ich) => { let platz = 0; $('liste').innerHTML = (l && l.length ? l : []).map((e, i) => { const bin = ich && e.name === ich.name; if (bin) platz = i + 1; return '<li' + (bin ? ' class="ich"' : '') + '><span>' + esc(e.name) + '</span><span><b>' + esc(e.punkte) + '</b></span></li>'; }).join('') || '<li><span>Noch niemand – sei die oder der Erste!</span></li>';
+    if (ich) $('platz').innerHTML = platz ? '<div class="gutschein"><b>Du bist Platz ' + platz + ' von allen!</b><p class="klein">Zeig diesen Bildschirm an der Kasse – dann gibt’s einmal einen Kaffee. Am besten Screenshot machen.</p></div>' : '<p class="klein">Für die Top 10 hat’s diesmal nicht gereicht – nochmal?</p>'; };
   top(s.name).then(r => zeigen(r.liste)).catch(() => { $('liste').innerHTML = '<li><span>Bestenliste gerade nicht erreichbar.</span></li>'; });
   $('eintragen').onclick = async () => {
     const n = $('name').value.trim(); if (n.length < 2) { $('name-f').textContent = 'Bitte mindestens 2 Zeichen.'; return; }
     $('eintragen').disabled = true; merk('mut_name_spiel', n);
     try { const r = await api({aktion:'score', spiel:s.name, name:n, punkte, dauer}); if (!r.ok) { $('name-f').textContent = r.fehler || 'Hat nicht geklappt.'; $('eintragen').disabled = false; return; } zeigen(r.liste, {name:n, punkte}); $('name-f').textContent = ''; $('eintragen').textContent = 'Eingetragen ✓'; }
     catch(e) { $('name-f').textContent = 'Keine Verbindung.'; $('eintragen').disabled = false; }
-  };
-  if ($('gs-los')) $('gs-los').onclick = async () => {
-    const h = $('gs-handy').value.trim(); if (!/^(\+|00|0)[1-9][0-9 ()\/-]{6,18}$/.test(h)) { $('gs-f').textContent = 'Bitte eine gültige Handynummer.'; return; }
-    $('gs-los').disabled = true;
-    try { const r = await api({aktion:'gutschein', spiel:'tassen', handy:h, name:$('name').value.trim(), punkte, dauer});
-      if (!r.ok) { $('gs-f').textContent = r.fehler || 'Hat nicht geklappt.'; $('gs-los').disabled = false; return; }
-      $('gs').innerHTML = '<b>Dein Gutschein: ein warmes Getränk nach Wahl</b><div class="code">' + esc(r.code) + '</div><p class="klein">Zeig diesen Code an der Kasse. Gültig bis ' + esc(r.bis) + ', nur im Café mutterle, nicht auszahlbar. Mach am besten einen Screenshot.</p>'; }
-    catch(e) { $('gs-f').textContent = 'Keine Verbindung.'; $('gs-los').disabled = false; }
   };
 }
 const h = location.hash.slice(1); if (SPIELE[h]) starten(h);
