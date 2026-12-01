@@ -749,7 +749,7 @@ function introEnde(){if(!INTRO)return;INTRO=null;$('intro').hidden=true;bahn.pos
 $('intro').addEventListener('pointerdown',e=>{if(!INTRO)return;if(INTRO.knopf)introEnde();else{INTRO.t=Math.max(INTRO.t,5.6);bahn.position.x=400}});
 $('los').onclick=starten;
 // Titelkarte: kurz zeigen, dann direkt ins Intro (Tippen überspringt)
-{let gestartet=false;const go=()=>{if(gestartet||$('start').hidden)return;gestartet=true;starten()};setTimeout(go,3200);$('start').addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;go()})}
+{let gestartet=false;const go=()=>{if(gestartet||$('start').hidden)return;gestartet=true;starten()};$('start').style.visibility='hidden';setTimeout(go,60);$('start').addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;go()})}
 // Browser erlauben Ton erst nach dem ersten Tippen – dann Musik nachstarten
 addEventListener('pointerdown',()=>{try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}},true);
 function musikKnopf(){$('musik').textContent=musikAn?'🎵':'🔇'}musikKnopf();
