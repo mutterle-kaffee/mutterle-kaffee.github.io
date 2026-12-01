@@ -66,12 +66,14 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 #zettel{position:fixed;left:0;right:0;z-index:3;margin:0!important;height:auto!important;padding:10px 60px 0 10px!important;pointer-events:none;background:none}
 #zettel .zt{width:74px;padding:2px 4px 3px}#zettel .zt .it{font-size:15px;margin:1px 0 3px}#zettel .zt .wo{font-size:8.5px}#zettel .leer{display:none}
 #zoom{top:auto!important;bottom:calc(14px + env(safe-area-inset-bottom))}
+.zielbanner{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:7;background:var(--gelb);border:3px solid var(--ink);border-radius:18px;padding:14px 22px;font:900 22px Archivo;text-align:center;box-shadow:4px 4px 0 var(--ink);animation:zielpop .5s cubic-bezier(.3,1.6,.5,1);pointer-events:none}.zielbanner small{display:block;font:700 13px Archivo;margin-top:4px}@keyframes zielpop{from{transform:translate(-50%,-50%) scale(.3)}}
+.zielzeile{font:800 14px Archivo;color:#4a65b5;margin-top:-4px}
 </style>
 </head>
 <body>
 <div id="hud">
  <div class="reihe">
-  <div class="uhr" id="uhr">3:00</div>
+  <div class="uhr" id="uhr">7:00</div>
   <div class="slot" id="s0"><i></i></div><div class="slot" id="s1"><i></i></div><div class="slot" id="s2"><i></i></div>
   <div class="herz" id="herzen">♥ 0</div>
   <span class="knoepfe"><button id="musik" aria-label="Musik an/aus">🎵</button><button id="hilfe" aria-label="Hilfe">?</button><button id="pause" aria-label="Pause">II</button></span>
@@ -79,7 +81,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 </div>
 <div id="zettel" aria-label="Bestellungen"></div>
 <canvas id="c"></canvas>
-<div id="tipp"></div><div id="intro" hidden><b id="introtxt"></b><small id="introhint">Tippen zum Überspringen</small><span id="introziel" hidden>🎯 Ziel: 3 Minuten durchhalten,<br>ohne dass 3 Gäste sauer gehen.</span><button id="introknopf" class="knopf" hidden>▶ Schicht starten</button></div><div id="auf"></div>
+<div id="tipp"></div><div id="intro" hidden><b id="introtxt"></b><small id="introhint">Tippen zum Überspringen</small><span id="introziel" hidden></span><button id="introknopf" class="knopf" hidden>▶ Schicht starten</button></div><div id="auf"></div>
 <div id="joy"><i></i></div>
 <button id="zoom" aria-label="Zoom">🔍 <b id="zoomtxt">nah</b></button>
 
@@ -88,7 +90,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
  <span class="deko d1"></span><span class="deko d2"></span><span class="deko d3"></span><span class="deko d4"></span>
  <img src="img/logo.png" alt="mutterle">
  <h1>Paul allein im Café</h1>
- <p>Paul schmeißt den Laden heute alleine. Schaffst du 3 Minuten, ohne dass 3 Gäste sauer gehen?</p>
+ <p>Paul schmeißt den Laden heute alleine. Wie viele Gäste machst du glücklich, bevor 3 sauer gehen?</p>
  <p id="rekord" style="font-weight:800;color:#d95727" hidden></p>
  <p id="wochenbester" style="font-weight:800;color:#4a65b5" hidden></p>
  <div class="ladebalken"><i></i></div>
@@ -410,7 +412,7 @@ function zettelUpdate(){const el=$('zettel');if(!el||!S)return;const L=S.gaeste.
  const sig=zeilen.map(z=>z.g.nr+z.g.zustand+z.its.map(x=>x[0]+x[1]).join('')+(z.g.geduld<.3?'!':'')).join('|');
  if(sig!==zettelSig){zettelSig=sig;el.innerHTML=zeilen.map(({g,its})=>{const weg=g.zustand!=='sitzt';return '<div class="zt'+(weg?' weg':'')+(!weg&&g.geduld<.3?' eilig':'')+'" data-nr="'+g.nr+'"><b class="nr">'+g.nr+'</b><div class="it">'+its.map(x=>'<span'+(x[1]===1?' class="ok"':x[1]===2?' class="tr"':'')+'>'+ICON[x[0]]+'</span>').join('')+'</div><div class="bar"><i></i></div><div class="wo">'+(weg?'geht zum Platz':ORTNAME(PLAETZE.indexOf(g.platz)))+'</div></div>'}).join('')}
  zeilen.forEach(({g})=>{const b=el.querySelector('[data-nr="'+g.nr+'"] .bar i');if(!b)return;const p=g.zustand==='sitzt'?Math.max(0,g.geduld):1;b.style.width=(p*100)+'%';b.style.background=S.frostT>0?'#7cc6f0':p>.5?'#3fae4f':p>.25?'#f3cc3b':'#d9352b'})}
-function hud(){zettelUpdate();const m=Math.max(0,Math.ceil(S.zeit)),u=$('uhr');u.textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');u.classList.toggle('knapp',m<=30);
+function hud(){zettelUpdate();const m=7*60+Math.floor(Math.max(0,180-S.zeit)),u=$('uhr');u.textContent=Math.floor(m/60)%24+':'+String(m%60).padStart(2,'0');
  for(let i=0;i<3;i++)$('s'+i).classList.toggle('an',i<S.sauer);
  $('herzen').textContent='♥ '+S.herzen;
 }
@@ -513,11 +515,11 @@ function blaseMalen(g){const W=g.blase.userData.w;
    c.fillStyle='#fff';c.beginPath();c.arc(cx,cy,8,0,7);c.fill();c.fillStyle='#1d1d1b';c.font='900 9.5px Archivo';c.textAlign='center';c.fillText(Math.ceil(restSek(g)),cx,cy+3.5);
    if(vorn){c.fillStyle='#1d1d1b';c.beginPath();c.roundRect(cx+11,2,24,14,6);c.fill();c.font='10px sans-serif';c.fillText('💶',cx+23,13)}});
   g.blase.material.rotation=p<.25?Math.sin(performance.now()/60)*.12:0;return}
- g.blase.material.rotation=0;const items=g.zustand==='sitzt'?g.offen:[];
+ g.blase.material.rotation=0;const items=g.zustand==='sitzt'?g.offen:g.zustand==='zumPlatz'?g.bestellung:[];
  const w=Math.max(30,items.length*16+12);
  neuMalen(g.blase,c=>{c.clearRect(0,0,W,40);const x0=(W-w)/2;if(items.length){c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=4;c.shadowOffsetY=2;c.fillStyle='#fff';c.beginPath();c.roundRect(x0,2,w,30,9);c.fill();c.beginPath();c.moveTo(x0+w/2-4,31);c.lineTo(x0+w/2,37);c.lineTo(x0+w/2+4,31);c.fill();c.shadowColor='transparent'}
   c.font='14px sans-serif';c.textAlign='center';items.forEach((t,i)=>c.fillText(ICON[t],x0+14+i*16,20));
-  if(items.length){const p=Math.max(0,g.geduld);c.fillStyle='#ebe6dd';c.beginPath();c.roundRect(x0+5,24,w-10,4,2);c.fill();c.fillStyle=p>.5?'#3fae4f':p>.25?'#f3cc3b':'#d9352b';c.beginPath();c.roundRect(x0+5,24,(w-10)*p,4,2);c.fill()}
+  if(items.length&&g.zustand==='sitzt'){const p=Math.max(0,g.geduld);c.fillStyle='#ebe6dd';c.beginPath();c.roundRect(x0+5,24,w-10,4,2);c.fill();c.fillStyle=p>.5?'#3fae4f':p>.25?'#f3cc3b':'#d9352b';c.beginPath();c.roundRect(x0+5,24,(w-10)*p,4,2);c.fill()}
   if(g.nr){const bx=items.length?Math.max(9,x0+1):W/2,by=items.length?7:17;c.fillStyle=g.zustand==='sitzt'?'#4a65b5':'#a0bccf';c.strokeStyle='#1d1d1b';c.lineWidth=1.8;c.beginPath();c.arc(bx,by,8,0,7);c.fill();c.stroke();c.fillStyle=g.zustand==='sitzt'?'#fff':'#1d1d1b';c.font='900 9.5px Archivo';c.textAlign='center';c.fillText(g.nr,bx,by+3.4)}})}
 function gehen(g,dt,tempo){const z=g.weg[0];if(!z)return true;const dx=z[0]-g.mesh.position.x,dz=z[1]-g.mesh.position.z,d=Math.hypot(dx,dz),v=(tempo||62)*dt;
  if(d<=v){g.mesh.position.x=z[0];g.mesh.position.z=z[1];g.weg.shift();return !g.weg.length}
@@ -531,13 +533,19 @@ function strafe(x,z,text){S.sauer++;vib([120,60,120]);ton(196,.3,'triangle',.05)
 function paketAbstellen(){const g=new THREE.Group();g.position.set(216,0,388);sc.add(g);box(22,16,20,M('#c79a5e'),0,0,0,g);box(22.3,2,20.3,M('#e9dcc2'),0,8,0,g);box(14,11,13,M('#b98a50'),3,16,2,g);const sp=[196,374,240,406];extraSperr.push(sp);S.npc.push({typ:'paketstapel',mesh:g,sperr:sp,t:999})}
 function herz(text){S.herzen++;if(S.sauer>0){S.sauer--;S.herzen--}pling();tipp('❤️ '+text);hud()}
 
+// Tagesziel: für alle gleich, aus dem Datum (11–15)
+function tagesziel(){const d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();let h=k;h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return 11+((h>>>0)%5)}
+function zielCheck(){if(S.zielOk||S.gluecklich<tagesziel())return;S.zielOk=true;const b=document.createElement('div');b.className='zielbanner';b.innerHTML='🎯 Tagesziel geschafft!<small>Weiter geht’s – jetzt zählt die Bestenliste</small>';document.body.appendChild(b);setTimeout(()=>b.remove(),3200);
+ [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>ton(f,.18,'triangle',.07),i*110));vib([60,40,60,40,120]);
+ for(let i=0;i<14;i++){const h=sprite(20,18,c=>herzMalen(c,['#e5484d','#f3cc3b','#4a65b5','#3fae4f'][i%4]),.6);h.renderOrder=13;h.position.set(S.px+zufall(-30,30),40+zufall(0,20),S.pz+zufall(-10,10));effekte.push({sp:h,t:-i*.05,dauer:1.6,dy:26,sway:5,x0:h.position.x,ph:Math.random()*6})}}
+function druck(){return Math.max(0,(180-S.zeit-115)/60)}
 function phase(){if(S.gastStart==null)return 0;if(S.zeit<=65)return 3;return (180-S.zeit)-S.gastStart<55?1:2}
 function gaesteUpdate(dt){
  S.spawn-=dt;const ph=phase();
  const inSchlange=S.gaeste.filter(x=>['kommt','schlange','zahlt'].includes(x.zustand)).length;
  if(ph===3&&!S.rush){S.rush=true;tipp('🔥 Mittagsansturm! Das ganze Haus kommt runter',3.5);ton(659,.15,'triangle',.05);setTimeout(()=>ton(880,.2,'triangle',.05),140)}
  if(S.spawn<=0&&ph>0){const max=ph===1?2:ph===2?3:6;
-  if(S.welle>0){if(inSchlange<SCHLANGE.length){neuerGast();S.welle--}S.spawn=S.welle>0?zufall(1.1,1.8):(ph===1?zufall(9,13):ph===2?zufall(10,15):zufall(6,9))}
+  if(S.welle>0){if(inSchlange<SCHLANGE.length){neuerGast();S.welle--}S.spawn=S.welle>0?zufall(1.1,1.8):(ph===1?zufall(9,13):ph===2?zufall(10,15):zufall(6,9)/(1+.3*druck()))}
   else if(inSchlange>=max){S.spawn=zufall(2.5,4)}
   else{S.welle=ph===1?(Math.random()<.22?2:1):ph===2?wahl([1,2,2,3]):wahl([2,3,3,4]);S.spawn=.1}}
  S.gaeste.forEach(g=>{
@@ -547,16 +555,16 @@ function gaesteUpdate(dt){
   else if(g.zustand==='schlange'||g.zustand==='zahlt'){
    const i=Math.min(schlangenPlatz(g),SCHLANGE.length-1),z=SCHLANGE[i];g.weg=[z];
    if(!gehen(g,dt,38)){}else{g.mesh.rotation.y=i===0?Math.PI/2:Math.atan2(SCHLANGE[Math.max(0,i-1)][0]-z[0],SCHLANGE[Math.max(0,i-1)][1]-z[1]);animiere(g.mesh,false,dt)}
-   if(g.zustand==='schlange'){if(!(S.frostT>0))g.geduld-=dt/(g.art==='oma'?55:40)*(i>3?1.4:1)*schreiFaktor(g)}
+   if(g.zustand==='schlange'){if(!(S.frostT>0))g.geduld-=dt/(g.art==='oma'?55:40)*(i>3?1.4:1)*schreiFaktor(g)*Math.min(2.2,1+.22*druck())}
    if(g.geduld<=0&&g.zustand==='schlange'){sauerRaus(g);return}
    g.blase.position.set(g.mesh.position.x,54,g.mesh.position.z);if((g._bt-=dt)<=0){g._bt=.15;blaseMalen(g)}}
   else if(g.zustand==='zumPlatz'){if(g.blase){g.blase.position.set(g.mesh.position.x,50,g.mesh.position.z);if((g._bt-=dt)<=0){g._bt=.2;blaseMalen(g)}}if(gehen(g,dt,44)){if(!S.neu.bestellung)setTimeout(()=>neu('bestellung','Bestellung! Stell dich auf die runden Flecken: ☕ Maschine, 🥑 Bar, 🍰 Vitrine. Grün = hier geht was, orange = wird gebraucht. Dann am Gast vorbeilaufen'),300);g.zustand='sitzt';g.sitzZ=S.zeit;g.mesh.position.set(g.platz.x,0,g.platz.z);g.mesh.rotation.y=Math.atan2(g.platz.t[0]-g.platz.x,g.platz.t[1]-g.platz.z);g.geduld=1;g.offen=g.bestellung.slice();g.blase.visible=true;g._bt=0;g.mesh.userData.koerper.position.y=-3}}
-  else if(g.zustand==='sitzt'){if(!(S.frostT>0))g.geduld-=dt/(34+g.bestellung.length*10)*schreiFaktor(g);animiere(g.mesh,false,dt);g.mesh.userData.koerper.position.y=-3;
+  else if(g.zustand==='sitzt'){if(!(S.frostT>0))g.geduld-=dt/(34+g.bestellung.length*10)*schreiFaktor(g)*Math.min(2.2,1+.22*druck());animiere(g.mesh,false,dt);g.mesh.userData.koerper.position.y=-3;
    g.blase.position.set(g.mesh.position.x,50,g.mesh.position.z);if((g._bt-=dt)<=0){g._bt=.2;blaseMalen(g)}
    if(g.geduld<=0){sauerRaus(g);return}
    // Lieferung
    if(Math.hypot(S.px-g.mesh.position.x,S.pz-g.mesh.position.z)<30||Math.hypot(S.px-g.platz.t[0],S.pz-g.platz.t[1])<36){const darf=(zuteilung().get(g)||[]).slice();for(let k=g.offen.length-1;k>=0;k--){const t=g.offen[k],q=darf.indexOf(t),j=S.stapel.lastIndexOf(t);if(q>=0&&j>=0){darf.splice(q,1);S.stapel.splice(j,1);g.offen.splice(k,1);stapelNeu();plopp();const m=itemMesh(t);m.position.set((g.platz.t[0]*2+g.platz.x)/3+zufall(-3,3),12,(g.platz.t[1]*2+g.platz.z)/3+zufall(-3,3));sc.add(m);(g.teller=g.teller||[]).push(m)}}
-    if(!g.offen.length){g.zustand='isst';g.essT=5;sc.remove(g.blase);g.blase=null;S.gluecklich++;freude(g)}}}
+    if(!g.offen.length){g.zustand='isst';g.essT=5;sc.remove(g.blase);g.blase=null;S.gluecklich++;freude(g);zielCheck()}}}
   else if(g.zustand==='isst'){g.essT-=dt;animiere(g.mesh,false,dt);g.mesh.userData.koerper.position.y=-3;if(g.tanz>0){g.tanz-=dt;omaTanz(g,g.tanz0-g.tanz);if(g.tanz<=0)omaTanzEnde(g)}if(g.essT<=0){const p=g.platz;(g.teller||[]).forEach(m=>sc.remove(m));S.ablage.push(...g.bestellung.map(()=>'dreck'));ablageUpdate();neu('geschirr','Schmutziges Geschirr auf der Ablage! Abholen und in der Küche spülen – sonst gehen die Tassen aus');p.frei=true;g.zustand='geht';g.weg=rueckweg(g);g.mesh.userData.koerper.position.y=0}}
   else if(g.zustand==='geht'){if(gehen(g,dt,48)){g.weg_=true;sc.remove(g.mesh)}}
  });
@@ -586,9 +594,9 @@ function kinderChaos(){if(S.chaosDone||S.npc.some(n=>n.typ==='oma'||n.typ==='oma
  sprechen(60,300,'Wuuuuh! 🏃🏃🏃','#f3cc3b',1.8);if(!S.neu.chaos)neu('chaos','Kinderchaos! Drei Kinder rennen wild durcheinander – Vorsicht mit vollen Händen. Und pass auf die Oma auf …',true)}
 function tuerMama(){if(S.npc.some(n=>n.typ==='tuer'))return;const W=[],Mm=[];
  // innen direkt hinter der Tür: zwei Mamas schauen sich an, Kinderwagen quer davor → sichtbare Sperre im Türrahmen
- [[32,297,0,317,Math.PI/2],[32,365,Math.PI,345,-Math.PI/2]].forEach(([x,z,rot,wz,wr])=>{const w=wagenBauen();w.position.set(x,0,wz);w.rotation.y=wr;sc.add(w);W.push(w);const m=person({kleid:wahl(['#d98bb0','#8bb0d9','#d9b38b','#9ad0a8','#c9a0dc']),haar:wahl(HAAR)});m.position.set(x,0,z);m.rotation.y=rot;Mm.push(m)});
- const str=new THREE.Mesh(new THREE.PlaneGeometry(10,58),new THREE.MeshBasicMaterial({color:'#d9352b',transparent:true,opacity:.45,depthWrite:false}));str.rotation.x=-Math.PI/2;str.position.set(18,.5,331);sc.add(str);
- S.npc.push({typ:'tuer',mesh:Mm[0],m2:Mm[1],extra:[W[0],W[1],Mm[1],str],str,W,x:30,z:331,t:24,quatsch:.4,qk:0});S.tuerZu=true;ton(440,.12);
+ [[80,292,.45,312,Math.PI/2+.45,86],[82,372,Math.PI-.45,352,-Math.PI/2-.45,88]].forEach(([x,z,rot,wz,wr,wx])=>{const w=wagenBauen();w.position.set(wx,0,wz);w.rotation.y=wr;sc.add(w);W.push(w);const m=person({kleid:wahl(['#d98bb0','#8bb0d9','#d9b38b','#9ad0a8','#c9a0dc']),haar:wahl(HAAR)});m.position.set(x,0,z);m.rotation.y=rot;Mm.push(m)});
+ const str=new THREE.Mesh(new THREE.PlaneGeometry(8,74),new THREE.MeshBasicMaterial({color:'#d9352b',transparent:true,opacity:.45,depthWrite:false}));str.rotation.x=-Math.PI/2;str.position.set(70,.5,332);sc.add(str);
+ S.npc.push({typ:'tuer',mesh:Mm[0],m2:Mm[1],extra:[W[0],W[1],Mm[1],str],str,W,x:82,z:332,t:24,quatsch:.4,qk:0});S.tuerZu=true;ton(440,.12);
  if(!S.neu.tuer)neu('tuer','Fluchtweg blockiert! Zwei Mamas mit Kinderwagen quatschen in der Eingangstür – so kommt niemand rein und niemand raus. Hinlaufen, dann gehen sie weiter',true);else tipp('🚪 Fluchtweg blockiert – zwei Kinderwagen in der Tür!')}
 const KW_ORTE=[[118,392,-.5],[132,205,.4],[255,118,.3],[150,445,0],[100,170,1.2]];
 function kinderwagen(nervig){let moegl=KW_ORTE.filter(o=>Math.hypot(S.px-o[0],S.pz-o[1])>40);if(nervig){const nah=moegl.filter(o=>o[1]>180&&o[1]<420);if(nah.length)moegl=nah}if(!moegl.length)return;const o=wahl(moegl);const g=new THREE.Group();g.position.set(o[0],0,o[1]);g.rotation.y=o[2];sc.add(g);
@@ -636,7 +644,7 @@ function npcUpdate(dt){
  const ev=(k,f,neu)=>{S[k]-=dt;if(S[k]<=0){f();S[k]=neu}};
  if(S.gastStart!=null){const ph=phase();
   S.paketT-=dt;if(S.paketT<=0){S.paketT=zufall(45,65);if(!S.npc.some(n=>n.typ==='paket'||n.typ==='paketstapel'))paketbote()}
-  S.evNext-=dt;if(S.evNext<=0){const aktiv=S.npc.filter(n=>['kw','kind','toy','schrei','oma','tuer'].includes(n.typ)).length,cap=ph===1?1:ph===2?2:3;
+  S.evNext-=dt;if(S.evNext<=0){const aktiv=S.npc.filter(n=>['kw','kind','toy','schrei','oma','tuer'].includes(n.typ)).length,cap=ph===1?1:ph===2?2:3+Math.min(2,Math.floor(druck()));
    if(aktiv<cap){const pool=ph===1?['toy','oma','toy','kw']:ph===2?['toy','oma','kw','kind','schrei','tuer','windel','chaos']:['kw','kind','schrei','toy','oma','kind','tuer','windel','chaos'];
     let wahlEv;for(let k=0;k<6;k++){wahlEv=wahl(pool);if(wahlEv!==S.letztesEv&&!(wahlEv==='schrei'&&S.npc.some(n=>n.typ==='schrei'))&&!(wahlEv==='oma'&&S.npc.some(n=>n.typ==='oma')))break}
     S.letztesEv=wahlEv;({toy:spielzeug,oma:hilfeOma,kw:kinderwagen,kind:rennKind,schrei:schreiKind,tuer:tuerMama,windel:windelMama,chaos:kinderChaos})[wahlEv]()}
@@ -804,7 +812,7 @@ function onlineZeigen(){const ol=$('olist');if(!ol)return;if(!ONL){ol.innerHTML=
  ol.innerHTML=L.length?L.map(e=>'<li'+(e.name.toLowerCase()===me?' class="neu"':'')+'><span>'+escH(e.name)+'</span><b>'+e.p+' 😊'+'</b></li>').join(''):'<li class="lade">Noch leer – sei die/der Erste!</li>';
  const pl=ONLtab==='woche'?ONL.platzWoche:ONL.platzAllzeit;$('oplatz').textContent=pl?(pl>10?'Du bist auf Platz '+pl+'. ':'')+(ONLtab==='woche'?'Die Wochenliste startet jeden Mittwoch neu.':''):(ONLtab==='woche'?'Die Wochenliste startet jeden Mittwoch neu.':'Beste Ergebnisse aller Zeiten');
  document.querySelectorAll('#online .reiter button').forEach(b=>b.classList.toggle('an',b.dataset.l===ONLtab))}
-function endeOnline(geschafft){const gesch=S.gluecklich,herz=S.herzen,dauer=Math.round(180-Math.max(0,S.zeit));
+function endeOnline(geschafft){const gesch=S.gluecklich,herz=S.herzen,dauer=Math.round(180-S.zeit);
  document.querySelectorAll('#online .reiter button').forEach(b=>b.onclick=()=>{ONLtab=b.dataset.l;onlineZeigen()});
  let name='';try{name=localStorage.getItem('mut_paul_name')||''}catch(e){}
  ONLname='';apiTop('').then(r=>{ONL=r.ok?r:null;onlineZeigen()}).catch(()=>{ONL=null;onlineZeigen()});
@@ -826,12 +834,12 @@ function endeOnline(geschafft){const gesch=S.gluecklich,herz=S.herzen,dauer=Math
 function bestenlisteEintragen(ok){let L=[];try{L=JSON.parse(localStorage.getItem('mut_paul_beste')||'[]')}catch(e){}L.forEach(e=>delete e.neu);if(!ok)return L;
  const d=new Date(),e={p:S.gluecklich,h:S.herzen,d:d.getDate()+'.'+(d.getMonth()+1)+'.',neu:true};L.push(e);L.sort((a,b)=>b.p-a.p||b.h-a.h);L=L.slice(0,5);
  try{localStorage.setItem('mut_paul_beste',JSON.stringify(L.map(x=>({p:x.p,h:x.h,d:x.d}))))}catch(err){}return L}
-function ende(geschafft){S.laeuft=false;setTimeout(musikStop,1500);joy.an=false;$('joy').style.display='none';
+function ende(geschafft){geschafft=true;S.laeuft=false;setTimeout(musikStop,1500);joy.an=false;$('joy').style.display='none';
  const k=$('ende-karte');
  const L=bestenlisteEintragen(geschafft),plat=L.findIndex(e=>e.neu);
  k.classList.toggle('verloren',!geschafft);
- k.innerHTML='<img src="img/logo.png" alt="mutterle">'+(geschafft?'<h1>Feierabend! 🎉</h1><p>Paul hat die Schicht alleine gerockt.</p>':'<div class="verl">😣 Verloren</div><h1>Drei Gäste sind sauer gegangen</h1><p>Die Schicht ist vorbei – das zählt nicht für die Bestenliste. Nochmal?</p>')+
-  '<div class="gross">'+S.gluecklich+' 😊</div><p>glückliche Gäste'+(S.herzen?' · '+S.herzen+' ❤️':'')+(geschafft&&plat===0&&L.length>1?' · <b style="color:#d95727">neue Bestleistung!</b>':'')+'</p>'+
+ k.innerHTML='<img src="img/logo.png" alt="mutterle">'+(geschafft?'<h1>Feierabend! 🎉</h1><p>Drei Gäste sind sauer gegangen – die Schicht ist vorbei.</p>':'<div class="verl">😣 Verloren</div><h1>Drei Gäste sind sauer gegangen</h1><p>Die Schicht ist vorbei – das zählt nicht für die Bestenliste. Nochmal?</p>')+
+  '<div class="gross">'+S.gluecklich+' 😊</div><p>glückliche Gäste'+(S.herzen?' · '+S.herzen+' ❤️':'')+' · durchgehalten bis '+$('uhr').textContent+' Uhr'+(plat===0&&L.length>1?' · <b style="color:#d95727">neue Bestleistung!</b>':'')+'</p><p class="zielzeile">'+(S.zielOk?'🎯 Tagesziel geschafft! ✅':'🎯 Tagesziel '+tagesziel()+' – noch '+(tagesziel()-S.gluecklich)+' gefehlt')+'</p>'+
   '<div class="original"><b>'+(geschafft?'Lust aufs Original?':'In echt klappt’s besser 😉')+'</b>'+(geschafft?'':'<span>Komm vorbei und schau zu, wie Paul das im echten Café macht – bei einem richtig guten Kaffee.</span>')+'<span>Café mutterle · Gänsheidestraße 49 · 70184 Stuttgart</span><span>Mi–So 9–17 Uhr</span><span class="links"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a> · <a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route</a></span></div>'+
   '<details class="extra" id="news" open><summary>📬 Neuigkeiten vom mutterle bekommen</summary><p>Neue Kuchen, Aktionen, Events – selten und ohne Spam.</p><input id="nmail" type="email" placeholder="deine@email.de" autocomplete="email"><label class="einw"><input type="checkbox" id="nok"><span>Ja, Café mutterle darf mir per E-Mail Neuigkeiten schicken (neue Kuchen, Aktionen, Events). Abmelden geht jederzeit mit einem Klick.</span></label><p class="klein2">Du bekommst zuerst eine Bestätigungs-Mail. Mehr in der <a href="impressum.html#datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p><button class="mini" id="nsenden">Eintragen</button><small id="ninfo"></small></details>'+
   '<button class="knopf" id="nochmal">Nochmal</button><a class="knopf hell" href="./">Startseite</a>'+
@@ -845,10 +853,10 @@ function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();S.l
 function introTick(dt){INTRO.t+=dt;const t=INTRO.t;bahn.position.x=-150+t*150;animiere(paul,false,dt);
  const txt=t<2.4?'7 Uhr, Gänsheide. Die U15 rattert vorbei …':t<4.6?'Paul schließt das mutterle auf. Heute ist er allein.':'Es duftet nach frischem Käsekuchen …';
  if(txt!==INTRO.txt){INTRO.txt=txt;$('introtxt').textContent=txt}
- if(t>=5.6&&!INTRO.knopf){INTRO.knopf=true;$('introknopf').hidden=false;$('introziel').hidden=false;$('introhint').hidden=true}}
+ if(t>=5.6&&!INTRO.knopf){INTRO.knopf=true;$('introknopf').hidden=false;$('introziel').innerHTML='🎯 Tagesziel heute: '+tagesziel()+' glückliche Gäste<br><small style="font-size:12px;color:#fff">Die Schicht läuft, bis 3 Gäste sauer gehen.</small>';$('introziel').hidden=false;$('introhint').hidden=true}}
 function hudTour(){const hb={bottom:$('hud').getBoundingClientRect().bottom+64},vw=innerWidth;const dim=document.createElement('div');dim.className='tourdim';const box=document.createElement('div');box.className='tourin';
  const rect=ids=>{const rs=ids.map(i=>$(i).getBoundingClientRect());return {l:Math.min(...rs.map(r=>r.left)),r:Math.max(...rs.map(r=>r.right)),b:Math.max(...rs.map(r=>r.bottom))}};
- const L=[[['uhr'],'⏱️ Zeit'],[['s0','s1','s2'],'😠 Sauer gegangen – bei 3 ist Schluss'],[['herzen'],'♥ Glückliche Gäste'],[['zettel'],'🧾 Offene Bestellungen']];
+ const L=[[['uhr'],'🕖 Uhrzeit im Café'],[['s0','s1','s2'],'😠 Sauer gegangen – bei 3 ist Schluss'],[['herzen'],'♥ Glückliche Gäste'],[['zettel'],'🧾 Offene Bestellungen']];
  let html='';L.forEach(([ids,t],i)=>{const q=rect(ids);let cx=ids[0]==='zettel'?50:(q.l+q.r)/2;if(ids[0]==='zettel')q.b=$('hud').getBoundingClientRect().bottom+44;cx=Math.min(vw-16,Math.max(16,cx));const top=hb.bottom+16+i*42;html+='<div class="tl" style="left:'+(cx-1)+'px;top:'+(q.b+2)+'px;height:'+(top-q.b-2)+'px"></div>';const w=t.length*7.6+22,left=Math.min(vw-w-8,Math.max(8,cx-w/2));html+='<div class="ts" style="left:'+left+'px;top:'+top+'px">'+t+'</div>'});
  html+='<div class="tk" style="top:'+(hb.bottom+16+L.length*42+18)+'px">So liest du die Leiste oben<br><button class="knopf" id="tourlos">Los geht’s ▶</button></div>';box.innerHTML=html;document.body.append(dim,box);
  S.laeuft=false;S.tour=true;const weg=()=>{dim.remove();box.remove();S.tour=false;S.laeuft=true;try{localStorage.setItem('mut_paul_tour','1')}catch(e){}};$('tourlos').onclick=weg;dim.onclick=weg}
@@ -873,7 +881,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){musikStop(
 
 let letzt=performance.now();
 let testTempo=1;function loop(t){const dt=Math.min(.05,(t-letzt)/1000)*testTempo;letzt=t;if(INTRO&&S)introTick(dt);
- if(S&&S.laeuft){S.zeit-=dt;S.spielT=(S.spielT||0)+dt;if(S.frostT>0)S.frostT-=dt;if(S.kombT>0)S.kombT-=dt;if(S.sprungT>0)S.sprungT-=dt;if(S.zeit<=0){S.zeit=0;hud();ende(true)}else{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);fleckenUpdate(dt);neuTick(dt);ersterSatzTick();muellTick(dt);tischKreiseUpdate();SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
+ if(S&&S.laeuft){S.zeit-=dt;S.spielT=(S.spielT||0)+dt;if(S.frostT>0)S.frostT-=dt;if(S.kombT>0)S.kombT-=dt;if(S.sprungT>0)S.sprungT-=dt;{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);fleckenUpdate(dt);neuTick(dt);ersterSatzTick();muellTick(dt);tischKreiseUpdate();SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
   effekteUpdate(S&&S.laeuft?dt:0);
  for(let i=INFOS.length-1;i>=0;i--){INFOS[i].t-=Math.min(.05,dt||.016);if(INFOS[i].t<=0)INFOS.splice(i,1)}
  if((aufT-=dt||.016)<=0){aufT=.2;aufgabenZeigen()}
