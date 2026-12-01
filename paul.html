@@ -423,6 +423,7 @@ function neuerGast(){
  const g={art,zustand:'kommt',weg:EIN.map(p=>p.slice()),geduld:1,
   mesh:person(art==='oma'?{kleid:wahl(['#7b6596','#8c6f9e','#6f7f9e','#9e7b6f']),haar:wahl(['#e2ded7','#d9d5ce','#c8c3bb']),dutt:true,strick:true,brille:Math.random()<.5}:{kleid:wahl(KLEID),haar:wahl(HAAR),s:art==='jung'?.95:1})};
  const ph=phase(),n=ph<=1?(Math.random()<.15?2:1):ph===2?1+(Math.random()<.4?1:0):1+(Math.random()<.5?1:0)+(Math.random()<.2?1:0);g.bestellung=[];for(let i=0;i<n;i++)g.bestellung.push(wahl(['kaffee','kaffee','kaffee','avo','kuchen']));
+ if(art!=='oma'&&Math.random()<.12){const w=wagenBauen();w.scale.set(1/1.3,1/1.3,1/1.3);w.rotation.y=Math.PI/2;w.position.set(0,0,15);g.mesh.add(w);g.wagen=true}
  g.mesh.position.set(EIN[0][0],0,EIN[0][1]);S.gaeste.push(g)}
 function schlangenPlatz(g){const q=S.gaeste.filter(x=>x.zustand==='schlange'||x.zustand==='zahlt');return q.indexOf(g)}
 function restSek(g){const i=schlangenPlatz(g);return g.geduld*(g.art==='oma'?55:40)/((i>3?1.4:1)*schreiFaktor(g))}
@@ -462,7 +463,8 @@ function gaesteUpdate(dt){
   else{S.welle=ph===1?(Math.random()<.22?2:1):ph===2?wahl([1,2,2,3]):wahl([2,3,3,4]);S.spawn=.1}}
  S.gaeste.forEach(g=>{
   if(g.zustand==='kommt'){const qi=S.gaeste.filter(x=>x.zustand==='schlange'||x.zustand==='zahlt').length;
-   if(gehen(g,dt)){if(!S.ersterSatz){S.ersterSatz=1;S.ersterGast=g}g.zustand='schlange';g.geduld=1;g.blase=sprite(72,40,()=>{},.62);g._bt=0;g.weg=[]}}
+   if(S.tuerZu&&g.weg.length<=2&&g.mesh.position.z<372+(S.gaeste.filter(x=>x.zustand==='kommt'&&x.draussen&&x!==g).length)*22&&g.mesh.position.z>340){g.draussen=true;animiere(g.mesh,false,dt);return}
+   g.draussen=false;if(gehen(g,dt)){if(!S.ersterSatz){S.ersterSatz=1;S.ersterGast=g}g.zustand='schlange';g.geduld=1;g.blase=sprite(72,40,()=>{},.62);g._bt=0;g.weg=[]}}
   else if(g.zustand==='schlange'||g.zustand==='zahlt'){
    const i=Math.min(schlangenPlatz(g),SCHLANGE.length-1),z=SCHLANGE[i];g.weg=[z];
    if(!gehen(g,dt,38)){}else{g.mesh.rotation.y=i===0?Math.PI/2:Math.atan2(SCHLANGE[Math.max(0,i-1)][0]-z[0],SCHLANGE[Math.max(0,i-1)][1]-z[1]);animiere(g.mesh,false,dt)}
@@ -486,6 +488,11 @@ function kassieren(){const g=S.gaeste.find(x=>x.zustand==='schlange'&&schlangenP
 
 /* =================================================================== Hindernisse & Herzen */
 function schreiFaktor(g){const k=S.npc.find(n=>n.typ==='schrei'&&!n.ruhig);if(!k)return 1;return Math.hypot(g.mesh.position.x-k.mesh.position.x,g.mesh.position.z-k.mesh.position.z)<120?2:1}
+function wagenBauen(farbe){farbe=farbe||wahl(['#a33a5a','#3c4f61','#4f6b3a','#6b4e8a']);const g=new THREE.Group();box(20,10,13,M(farbe),0,6,0,g);const v=new THREE.Mesh(new THREE.SphereGeometry(8,16,10,0,Math.PI*2,0,Math.PI/2),M('#'+new THREE.Color(farbe).offsetHSL(0,0,.12).getHexString()));v.position.set(-4,14,0);v.scale.set(1,.9,.9);v.castShadow=true;g.add(v);[[-8,-6],[8,-6],[-8,6],[8,6]].forEach(([a,b])=>{const w=zyl(3,3,1.5,M('#222'),a,0,b,g,14);w.rotation.x=Math.PI/2;w.position.y=3});box(1.2,1.2,14,M('#999'),12,18,0,g);return g}
+function tuerMama(){if(S.npc.some(n=>n.typ==='tuer'))return;const w=wagenBauen();w.position.set(44,0,330);w.rotation.y=0;sc.add(w);
+ const m=person({kleid:wahl(['#d98bb0','#8bb0d9','#d9b38b','#9ad0a8']),haar:wahl(HAAR)});m.position.set(24,0,330);m.rotation.y=Math.PI/2;
+ S.npc.push({typ:'tuer',mesh:m,extra:[w],x:30,z:330,t:24,warn:false});S.tuerZu=true;ton(440,.12);
+ if(!S.neu.tuer)neu('tuer','Eine Mama steht mit Kinderwagen in der Eingangstür – so kommt niemand rein! Hinlaufen, dann geht sie weiter',true);else tipp('🚪 Eingang blockiert – Kinderwagen in der Tür!')}
 const KW_ORTE=[[118,392,-.5],[132,205,.4],[255,118,.3],[150,445,0],[100,170,1.2]];
 function kinderwagen(nervig){let moegl=KW_ORTE.filter(o=>Math.hypot(S.px-o[0],S.pz-o[1])>40);if(nervig){const nah=moegl.filter(o=>o[1]>180&&o[1]<420);if(nah.length)moegl=nah}if(!moegl.length)return;const o=wahl(moegl);const g=new THREE.Group();g.position.set(o[0],0,o[1]);g.rotation.y=o[2];sc.add(g);
  const farbe=wahl(['#a33a5a','#3c4f61','#4f6b3a','#6b4e8a']);box(20,10,13,M(farbe),0,6,0,g);const v=new THREE.Mesh(new THREE.SphereGeometry(8,16,10,0,Math.PI*2,0,Math.PI/2),M('#'+new THREE.Color(farbe).offsetHSL(0,0,.12).getHexString()));v.position.set(-4,14,0);v.scale.set(1,.9,.9);v.castShadow=true;g.add(v);[[-8,-6],[8,-6],[-8,6],[8,6]].forEach(([a,b])=>{const w=zyl(3,3,1.5,M('#222'),a,0,b,g,14);w.rotation.x=Math.PI/2;w.position.y=3});box(1.2,1.2,14,M('#999'),12,18,0,g);
@@ -532,10 +539,10 @@ function npcUpdate(dt){
  const ev=(k,f,neu)=>{S[k]-=dt;if(S[k]<=0){f();S[k]=neu}};
  if(S.gastStart!=null){const ph=phase();
   S.paketT-=dt;if(S.paketT<=0){S.paketT=zufall(45,65);if(!S.npc.some(n=>n.typ==='paket'||n.typ==='paketstapel'))paketbote()}
-  S.evNext-=dt;if(S.evNext<=0){const aktiv=S.npc.filter(n=>['kw','kind','toy','schrei','oma'].includes(n.typ)).length,cap=ph===1?1:ph===2?2:3;
-   if(aktiv<cap){const pool=ph===1?['toy','oma','toy','kw']:ph===2?['toy','oma','kw','kind','schrei']:['kw','kind','schrei','toy','oma','kind'];
+  S.evNext-=dt;if(S.evNext<=0){const aktiv=S.npc.filter(n=>['kw','kind','toy','schrei','oma','tuer'].includes(n.typ)).length,cap=ph===1?1:ph===2?2:3;
+   if(aktiv<cap){const pool=ph===1?['toy','oma','toy','kw']:ph===2?['toy','oma','kw','kind','schrei','tuer']:['kw','kind','schrei','toy','oma','kind','tuer'];
     let wahlEv;for(let k=0;k<6;k++){wahlEv=wahl(pool);if(wahlEv!==S.letztesEv&&!(wahlEv==='schrei'&&S.npc.some(n=>n.typ==='schrei'))&&!(wahlEv==='oma'&&S.npc.some(n=>n.typ==='oma')))break}
-    S.letztesEv=wahlEv;({toy:spielzeug,oma:hilfeOma,kw:kinderwagen,kind:rennKind,schrei:schreiKind})[wahlEv]()}
+    S.letztesEv=wahlEv;({toy:spielzeug,oma:hilfeOma,kw:kinderwagen,kind:rennKind,schrei:schreiKind,tuer:tuerMama})[wahlEv]()}
    S.evNext=ph===1?zufall(18,26):ph===2?zufall(12,18):zufall(7,11)}}
  
  
@@ -544,7 +551,11 @@ function npcUpdate(dt){
  if(S.bahnX!==null){S.bahnX+=dt*150;bahn.position.x=S.bahnX;if(S.bahnX>620)S.bahnX=null}else bahn.position.x=-400;
  S.mamaCD-=dt;if(S.nervT!==undefined&&S.nervT<900&&(S.nervT-=dt)<=0){S.nervT=999;kinderwagen(true)}if((S.evKlavier-=dt)<=0&&!S.neu.klavier){S.evKlavier=999;neu('klavier','Klavier! Kurz spielen macht alle Gäste geduldiger und gibt ❤️')}
  S.npc.forEach(n=>{n.t-=dt;
-  if(n.typ==='kw'){animiere(n.mesh,false,dt);if(S.mamaCD<=0&&S.stopp<=0&&Math.hypot(S.px-n.x,S.pz-n.z)<(n.nervig?30:20)){S.stopp=n.nervig?2.2:1.6;S.mamaCD=n.nervig?2.8:6;sprechen(n.x,n.z,wahl(n.nervig?['Habt ihr Hafermilch?','Ist da Nuss drin?','Gibt’s Kinderstühle?','Und das Fläschchen?','Ist der Kuchen zuckerfrei?','Habt ihr Babyccino?','Und noch was …','Moment, eine Frage noch!']:['Habt ihr Hafermilch?','Habt ihr Babybrei?','Ist das glutenfrei?','Darf der Wagen hier stehen?','Kann ich das Fläschchen warm machen?']),'#fff',n.nervig?2:1.8);ton(500,.1)}}
+  if(n.typ==='tuer'){if(!n.mesh)return;animiere(n.mesh,false,dt);
+   if(!n.frei&&Math.hypot(S.px-n.x,S.pz-n.z)<36){n.frei=true;S.tuerZu=false;n.t=.01;sprechen(n.x+10,n.z,wahl(['Oh, Entschuldigung! 😅','Ups, ich stehe im Weg!','Danke, ich bestell gleich!']),'#fff',2);plopp();
+    const g={art:'normal',zustand:'kommt',weg:[[52,328]],geduld:1,mesh:n.mesh,wagen:true,bestellung:[wahl(['kaffee','kaffee','kuchen','avo'])]};n.extra[0].position.set(0,0,15/1.3);n.extra[0].scale.set(1/1.3,1/1.3,1/1.3);n.extra[0].rotation.y=Math.PI/2;sc.remove(n.extra[0]);n.mesh.add(n.extra[0]);n.mesh.scale.set(1.3,1.3,1.3);S.gaeste.push(g);n.mesh=null;n.extra=[]}
+   else if(!n.frei&&n.t<=0){const w=S.gaeste.find(x=>x.zustand==='kommt'&&x.draussen);if(w){sauerRaus(w);tipp('Ein Gast hatte keine Lust mehr zu warten 😤')}n.t=14}}
+  else if(n.typ==='kw'){animiere(n.mesh,false,dt);if(S.mamaCD<=0&&S.stopp<=0&&Math.hypot(S.px-n.x,S.pz-n.z)<(n.nervig?30:20)){S.stopp=n.nervig?2.2:1.6;S.mamaCD=n.nervig?2.8:6;sprechen(n.x,n.z,wahl(n.nervig?['Habt ihr Hafermilch?','Ist da Nuss drin?','Gibt’s Kinderstühle?','Und das Fläschchen?','Ist der Kuchen zuckerfrei?','Habt ihr Babyccino?','Und noch was …','Moment, eine Frage noch!']:['Habt ihr Hafermilch?','Habt ihr Babybrei?','Ist das glutenfrei?','Darf der Wagen hier stehen?','Kann ich das Fläschchen warm machen?']),'#fff',n.nervig?2:1.8);ton(500,.1)}}
   else if(n.typ==='kind'){if(!n.ziel||Math.hypot(n.ziel[0]-n.mesh.position.x,n.ziel[1]-n.mesh.position.z)<4){let z;for(let k=0;k<30;k++){const a=Math.random()*6.28,l=zufall(30,90);z=[n.mesh.position.x+Math.cos(a)*l,n.mesh.position.z+Math.sin(a)*l];if(frei(z[0],z[1])&&!(z[0]>170&&z[0]<256&&z[1]>176&&z[1]<380)){let ok=true;for(let t=.1;t<1;t+=.1){const px=n.mesh.position.x+(z[0]-n.mesh.position.x)*t,pz=n.mesh.position.z+(z[1]-n.mesh.position.z)*t;if(!frei(px,pz)||(px>170&&px<256&&pz>176&&pz<380)){ok=false;break}}if(ok)break}z=null}n.ziel=z||[n.mesh.position.x,n.mesh.position.z]}
    const dx=n.ziel[0]-n.mesh.position.x,dz=n.ziel[1]-n.mesh.position.z,d=Math.hypot(dx,dz)||1;const nx=n.mesh.position.x+dx/d*70*dt,nz=n.mesh.position.z+dz/d*70*dt;if(frei(nx,nz)&&!(nx>170&&nx<256&&nz>176&&nz<380)){n.mesh.position.x=nx;n.mesh.position.z=nz}else{n.ziel=null}n.mesh.rotation.y=Math.atan2(dx,dz);animiere(n.mesh,true,dt*1.4);
    if(S.stopp<=0&&Math.hypot(S.px-n.mesh.position.x,S.pz-n.mesh.position.z)<13){if(S.stapel.length){const t=fallenLassen(Math.min(2,S.stapel.length));tipp('Rums! Kind angerempelt – '+t);neu('kindrums','Autsch! Das rennende Kind hat Paul angerempelt – dabei fällt Geschirr runter. Lieber ausweichen!',true)}S.stopp=.7;n.ziel=null}}
@@ -575,7 +586,7 @@ function npcUpdate(dt){
     if(Math.hypot(n.mesh.position.x-284,n.mesh.position.z-150)<34){n.phase='geht';S.langsam=false;n.weg=[[288,150]];plopp();tipp('Wickeltisch gefunden 👶')}}
    else if(n.phase==='geht'){if(npcGehen(n,dt,40))n.t=0}}
  });
- S.npc=S.npc.filter(n=>{if(n.t>0)return true;if(n.typ==='wickel')S.langsam=false;sc.remove(n.mesh);(n.extra||[]).forEach(e=>sc.remove(e));if(n.sperr)extraSperr=extraSperr.filter(s=>s!==n.sperr);return false});
+ S.npc=S.npc.filter(n=>{if(n.t>0)return true;if(n.typ==='wickel')S.langsam=false;if(n.typ==='tuer')S.tuerZu=false;if(n.mesh)sc.remove(n.mesh);(n.extra||[]).forEach(e=>sc.remove(e));if(n.sperr)extraSperr=extraSperr.filter(s=>s!==n.sperr);return false});
 }
 // U15
 const bahn=new THREE.Group();sc.add(bahn);bahn.position.set(-400,0,645);
@@ -741,7 +752,7 @@ function zielFinden(){const st=k=>[STATION[k].x,STATION[k].z];const t=S.stapel;
   if(a.ic==='🍰'&&S.ofen==='fertig')return [...st('ofen'),'Kuchen holen'];
   if(a.ic==='💨')return [...st('ofen'),'ausräumen'];
   if(a.ic==='📦'){const n=S.npc.find(n=>n.typ==='paket'&&n.phase==='wartet');if(n)return [216,378,'unterschreiben']}
-  if(a.ic==='🦯'){const n=S.npc.find(n=>n.typ==='oma'&&!n.drin);if(n)return [n.x,n.z,'aufstellen']}
+  if(a.ic==='🦯'){const n=S.npc.find(n=>n.typ==='oma'&&!n.drin);if(n)return [n.x,n.z,'aufstellen']}if(a.ic==='🚪'){const n=S.npc.find(n=>n.typ==='tuer'&&!n.frei);if(n)return [n.x+20,n.z,'hingehen']}
   if(a.ic==='😭'){const k=S.npc.find(n=>n.typ==='schrei'&&!n.ruhig);if(k)return [k.x,k.z,'trösten']}
   if(a.ic==='🍽'||a.ic==='🫧'){return S.ablage.length?[...st('ablage'),'Geschirr abholen']:[...st('spuele'),'spülen']}
   if(a.ic==='💶')return [...st('kasse'),'kassieren'];
@@ -760,7 +771,7 @@ function aufgaben(){const L=[];if(!S)return L;
   if(n.typ==='paket'&&n.phase==='wartet')add('📦','Paketbote: unterschreiben',n.warte/n.warteMax,true,[216,398]);
   if(n.typ==='paketstapel')add('📦','Paket blockiert Bar-Eingang!',.02,true,[216,388]);
   if(n.typ==='schrei'&&!n.ruhig)add('😭','Kind schreit – trösten',n.t/28,false,[n.x,n.z]);
-  if(n.typ==='oma'&&!n.drin)add('🦯','Rollator aufstellen ❤️',n.t/26,false,[n.x,n.z])});
+  if(n.typ==='oma'&&!n.drin)add('🦯','Rollator aufstellen ❤️',n.t/26,false,[n.x,n.z]);if(n.typ==='tuer'&&!n.frei)add('🚪','Eingang frei machen',Math.max(0,n.t)/24,n.t<8,[n.x,n.z])});
  const q=S.gaeste.filter(g=>g.zustand==='schlange');if(q.length)add('💶','Kasse: '+q.length+(q.length>1?' Gäste warten':' Gast wartet'),Math.min(...q.map(g=>g.geduld)),q.length>3,[164,322]);
  const sitz=S.gaeste.filter(g=>g.zustand==='sitzt'&&g.offen.length);if(sitz.length){const z={};sitz.forEach(g=>g.offen.forEach(t=>z[t]=(z[t]||0)+1));add('🧾','Servieren: '+Object.keys(z).map(t=>ICON[t]+'×'+z[t]).join(' '),Math.min(...sitz.map(g=>g.geduld)),false,(()=>{const g=sitz.slice().sort((a,b)=>a.geduld-b.geduld)[0];return [g.mesh.position.x,g.mesh.position.z]})())}
  if(S.tassen<=0)add('🫧','Keine Tassen – spülen!',.05,true,st('spuele'));else if(S.ablage.length>=4)add('🍽','Geschirr zur Spüle ('+S.ablage.length+')',1-S.ablage.length/10,false,st('ablage'));
@@ -783,7 +794,7 @@ function aufgabenZeigen(){const box=$('auf');if(!S||!S.laeuft){box.innerHTML='';
 try{const L=JSON.parse(localStorage.getItem('mut_paul_beste')||'[]');if(L.length){$('rekord').textContent='🏆 Deine Bestleistung: '+L[0].p+' glückliche Gäste';$('rekord').hidden=false}}catch(e){}
 apiTop('').then(r=>{if(r&&r.ok&&r.woche&&r.woche.length){const w=r.woche[0];const el=$('wochenbester');el.textContent='👑 Wochenbeste(r): '+w.name+' – '+w.p+' 😊. Schaffst du mehr?';el.hidden=false}}).catch(()=>{});
 addEventListener('resize',layout);layout();neuesSpiel();schilder(0);requestAnimationFrame(loop);
-window.__spiel={get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g)};
+window.__spiel={get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g),tuer:()=>tuerMama()};
 })();
 </script>
 </body>
