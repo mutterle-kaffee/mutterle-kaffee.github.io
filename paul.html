@@ -43,7 +43,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 #hand .slot2.voll{border:1.5px solid var(--ink);background:#fff7dc}
 #hand .slot2.dreck{background:#efe6dc}
 #hand.voll6{border-color:#d9352b}
-#intro [hidden]{display:none!important}#introknopf{display:flex;margin:10px auto 0;font-size:20px;min-height:54px;animation:los 2.4s ease-in-out infinite}#intro{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;background:var(--ink);color:#fff;border:3px solid var(--gelb);border-radius:16px;padding:12px 18px;text-align:center;width:max-content;max-width:90vw;box-shadow:4px 4px 0 rgba(0,0,0,.3)}
+#intro [hidden]{display:none!important}#introziel{display:block;margin-top:8px;font:800 15px/1.3 Archivo;color:var(--gelb)}#introknopf{display:flex;margin:10px auto 0;font-size:20px;min-height:54px;animation:los 2.4s ease-in-out infinite}#intro{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;background:var(--ink);color:#fff;border:3px solid var(--gelb);border-radius:16px;padding:12px 18px;text-align:center;width:max-content;max-width:90vw;box-shadow:4px 4px 0 rgba(0,0,0,.3)}
 #intro b{display:block;font:800 19px/1.25 Archivo;font-stretch:108%}
 #intro small{display:block;margin-top:6px;font:600 11px Archivo;opacity:.6}
 #intro[hidden]{display:none}
@@ -73,7 +73,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
  <div id="zettel" aria-label="Bestellungen"></div>
 </div>
 <canvas id="c"></canvas>
-<div id="tipp"></div><div id="intro" hidden><b id="introtxt"></b><small id="introhint">Tippen zum Überspringen</small><button id="introknopf" class="knopf" hidden>▶ Schicht starten</button></div><div id="auf"></div>
+<div id="tipp"></div><div id="intro" hidden><b id="introtxt"></b><small id="introhint">Tippen zum Überspringen</small><span id="introziel" hidden>🎯 Ziel: 3 Minuten durchhalten,<br>ohne dass 3 Gäste sauer gehen.</span><button id="introknopf" class="knopf" hidden>▶ Schicht starten</button></div><div id="auf"></div>
 <div id="joy"><i></i></div>
 <button id="zoom" aria-label="Zoom">🔍 <b id="zoomtxt">nah</b></button>
 
@@ -352,7 +352,7 @@ const NEUQ=[];let neuPause=0;function neu(k,text,sofort){if(!S||S.neu[k])return;
 function neuTick(dt){neuPause-=dt;if(neuPause>0||!NEUQ.length)return;tipp('NEU: '+NEUQ.shift(),5.5);neuPause=8;ton(880,.12,'triangle',.05);setTimeout(()=>ton(1175,.16,'triangle',.05),120)}
 const ORTNAME=i=>i<4?'Tisch oben':i<7?'Lila Couch':i<11?'Tisch unten':'Lange Bank';let zettelSig='';
 function zettelUpdate(){const el=$('zettel');if(!el||!S)return;const L=S.gaeste.filter(g=>g.nr&&(g.zustand==='zumPlatz'||g.zustand==='sitzt'));
- if(!L.length){if(zettelSig!=='leer'+S.laeuft){zettelSig='leer'+S.laeuft;el.innerHTML='<span class="leer">'+(S.laeuft?'🧾 Bestellungen erscheinen hier, sobald du kassiert hast':'')+'</span>'}return}
+ if(!L.length){if(zettelSig!=='leer'+S.laeuft){zettelSig='leer'+S.laeuft;el.innerHTML='<span class="leer">'+(S.laeuft?'🎯 Halte die 3 Minuten durch – bei 3 sauren Gästen ist Schluss. Bestellungen erscheinen hier.':'')+'</span>'}return}
  const zeilen=L.map(g=>{const off=g.zustand==='sitzt'?g.offen.slice():g.bestellung.slice();const its=g.bestellung.map(t=>{const k=off.indexOf(t);if(k>=0){off.splice(k,1);return [t,0]}return [t,1]});return {g,its}});
  const sig=zeilen.map(z=>z.g.nr+z.g.zustand+z.its.map(x=>x[0]+x[1]).join('')+(z.g.geduld<.3?'!':'')).join('|');
  if(sig!==zettelSig){zettelSig=sig;el.innerHTML=zeilen.map(({g,its})=>{const weg=g.zustand!=='sitzt';return '<div class="zt'+(weg?' weg':'')+(!weg&&g.geduld<.3?' eilig':'')+'" data-nr="'+g.nr+'"><b class="nr">'+g.nr+'</b><div class="it">'+its.map(x=>'<span'+(x[1]?' class="ok"':'')+'>'+ICON[x[0]]+'</span>').join('')+'</div><div class="bar"><i></i></div><div class="wo">'+(weg?'geht zum Platz':ORTNAME(PLAETZE.indexOf(g.platz)))+'</div></div>'}).join('')}
@@ -447,7 +447,7 @@ function gehen(g,dt,tempo){const z=g.weg[0];if(!z)return true;const dx=z[0]-g.me
  if(d<=v){g.mesh.position.x=z[0];g.mesh.position.z=z[1];g.weg.shift();return !g.weg.length}
  g.mesh.position.x+=dx/d*v;g.mesh.position.z+=dz/d*v;g.mesh.rotation.y=Math.atan2(dx,dz);animiere(g.mesh,true,dt);return false}
 function sauerRaus(g){S.sauer++;vib([120,60,120]);ton(196,.3,'triangle',.05);ploppen(g.mesh.position.x,44,g.mesh.position.z,false);
- if(S.herzen>0){S.herzen--;S.sauer--;tipp('❤️ hat einen verärgerten Gast ausgeglichen')}
+ if(S.herzen>0){S.herzen--;S.sauer--;tipp('❤️ hat einen verärgerten Gast ausgeglichen')}else if(S.sauer<3)tipp('😠 '+S.sauer+' von 3 Gästen sauer – '+(S.sauer===2?'noch einer, dann ist Schluss!':'pass auf!'),2.6)
  const p=g.platz;if(p){p.frei=!p.dreck.length}(g.teller||[]).forEach(m=>sc.remove(m));g.teller=[];
  g.zustand='geht';g.weg=rueckweg(g);if(g.blase){sc.remove(g.blase);g.blase=null};hud();if(S.sauer>=3)ende(false)}
 function rueckweg(g){const w=[];if(g.platz)w.push(g.platz.via);w.push([120,330],[52,328],[20,330],[20,606],[-90,612]);return w}
@@ -746,11 +746,11 @@ function ende(geschafft){S.laeuft=false;setTimeout(musikStop,1500);joy.an=false;
   '<p class="fuss2"><a href="impressum.html#impressum">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>';
  $('ende').hidden=false;$('ende').scrollTop=0;$('nochmal').onclick=starten;endeOnline(geschafft);ton(geschafft?784:330,.4,'triangle',.07)}
 function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();S.laeuft=false;S.ofenT=99;try{audio();AC.resume()}catch(e){}
- S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;INTRO={t:0,txt:''};$('intro').hidden=false;$('introknopf').hidden=true;$('introhint').hidden=false;musikStart();ton(523,.25,'triangle',.05);setTimeout(()=>ton(659,.35,'triangle',.05),220)}
+ S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;INTRO={t:0,txt:''};$('intro').hidden=false;$('introknopf').hidden=true;$('introziel').hidden=true;$('introhint').hidden=false;musikStart();ton(523,.25,'triangle',.05);setTimeout(()=>ton(659,.35,'triangle',.05),220)}
 function introTick(dt){INTRO.t+=dt;const t=INTRO.t;bahn.position.x=-150+t*150;animiere(paul,false,dt);
  const txt=t<2.4?'7 Uhr, Gänsheide. Die U15 rattert vorbei …':t<4.6?'Paul schließt das mutterle auf. Heute ist er allein.':'Es duftet nach frischem Käsekuchen …';
  if(txt!==INTRO.txt){INTRO.txt=txt;$('introtxt').textContent=txt}
- if(t>=5.6&&!INTRO.knopf){INTRO.knopf=true;$('introknopf').hidden=false;$('introhint').hidden=true}}
+ if(t>=5.6&&!INTRO.knopf){INTRO.knopf=true;$('introknopf').hidden=false;$('introziel').hidden=false;$('introhint').hidden=true}}
 function introEnde(){if(!INTRO)return;INTRO=null;$('intro').hidden=true;bahn.position.x=-400;S.bahnX=null;S.ofen='fertig';S.ofenT=45;ofenUpdate();S.laeuft=true;S.spawn=999;kameraSetzen(true);
  try{audio();AC.resume()}catch(e){}[988,1319,988,1319].forEach((f,i)=>setTimeout(()=>ton(f,.22,'triangle',.07),120+i*170));
  S.neu.ofen=0;neu('ofen','Ding! Der Käsekuchen ist fertig – lauf in die Küche zum Ofen (gelber Ring) und hol ihn raus',true);S.neu.start=1}
