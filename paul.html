@@ -396,7 +396,7 @@ function neuesSpiel(){
  extraSperr=[];
  S={zeit:180,laeuft:false,pause:false,sauer:0,herzen:0,gluecklich:0,
   px:216,pz:300,vx:0,vz:0,stopp:0,stapel:[],stapelMeshes:[],aktiv:null,prog:0,
-  gaeste:[],spawn:3,tassen:6,spuel:[],spuelProg:0,ablage:[],
+  gaeste:[],spawn:3,tassen:10,spuel:[],spuelProg:0,ablage:[],
   ofen:'backt',ofenT:6,stuecke:0,klavierCD:0,
   welle:0,gastStart:null,evNext:999,paketT:999,rush:false,letztesEv:'',neu:(()=>{try{return JSON.parse(localStorage.getItem('mut_paul_neu2')||'{}')}catch(e){return {}}})(),paketZahl:0,npc:[],evKinderwagen:80,evKind:95,evSpielzeug:68,evSchrei:105,evOma:56,evBahn:8,evPaket:42,evFrage:999,evWickel:999,evKlavier:105,bahnX:null,langsam:false,
   mamaCD:0};
@@ -800,8 +800,8 @@ function paulUpdate(dt){
   if(S.ofen==='fertig'&&S.stapel.length<6&&sauber)arbeit(.4,()=>{S.ofen='leer';S.ofenT=4;ofenUpdate();nimm('blech')},'#f3cc3b');
   else if(S.ofen==='verbrannt')arbeit(1,()=>{S.ofen='leer';S.ofenT=3;ofenUpdate()},'#555')}
  else if(st==='ablage'){if(S.stillT<.45||S.ablageModus==='ablegen'&&sauberH())return;if(S.ablageModus!=='nehmen'&&!sauberH()&&!sauberesDa()){arbeit(.22,()=>{S.ablageModus='ablegen';const i=S.stapel.findIndex(t=>t==='dreck'||t==='dtasse');S.ablage.push(S.stapel.splice(i,1)[0]);stapelNeu();ablageUpdate();plopp()},'#9a7a55');return}if(S.ablage.length){if(S.stapel.some(t=>['kaffee','avo','kuchen','keks','blech'].includes(t))){if(!S._ha||S._ha<performance.now()){S._ha=performance.now()+3000;tipp('Erst liefern – sauberes und schmutziges Geschirr nicht mischen')}return}if(S.stapel.length<6)arbeit(.18,()=>{S.ablageModus='nehmen';S.stapel.push(S.ablage.pop());stapelNeu();ablageUpdate();plopp()},'#9a7a55')}}
- else if(st==='spuele'){const d=S.stapel.filter(t=>t==='dreck'||t==='dtasse');if(d.length){arbeit(.25,()=>{const i=S.stapel.findIndex(t=>t==='dreck'||t==='dtasse');S.spuel.push(S.stapel.splice(i,1)[0]);stapelNeu();spuelUpdate();plopp()},'#6e8a99')}
-  else if(S.spuel.length){if(Math.random()<dt*5)dampfPuff();arbeit(.45,()=>{const t=S.spuel.pop();{S.tassen++;const m=itemMesh('kaffee');m.getObjectByName('fuell').visible=false;m.position.set(331,16,300);sc.add(m);effekte.push({mesh:m,t:0,dauer:.9,flug:[331,16,300,216,32,187]});const sp=sprite(40,20,g=>textMalen(g,40,'+1 ☕','#3fae4f','#fff'),.6);sp.position.set(331,40,300);effekte.push({sp,t:0,dauer:1.1,dy:12})}spuelUpdate();klimper()},'#5aa0c8')}}
+ else if(st==='spuele'){const d=S.stapel.filter(t=>t==='dreck'||t==='dtasse');if(d.length){arbeit(.12,()=>{const i=S.stapel.findIndex(t=>t==='dreck'||t==='dtasse');S.spuel.push(S.stapel.splice(i,1)[0]);stapelNeu();spuelUpdate();plopp()},'#6e8a99')}
+  else if(S.spuel.length){if(Math.random()<dt*5)dampfPuff();arbeit(.2,()=>{const t=S.spuel.pop();{S.tassen++;const m=itemMesh('kaffee');m.getObjectByName('fuell').visible=false;m.position.set(331,16,300);sc.add(m);effekte.push({mesh:m,t:0,dauer:.9,flug:[331,16,300,216,32,187]});const sp=sprite(40,20,g=>textMalen(g,40,'+1 ☕','#3fae4f','#fff'),.6);sp.position.set(331,40,300);effekte.push({sp,t:0,dauer:1.1,dy:12})}spuelUpdate();klimper()},'#5aa0c8')}}
  else if(st==='klavier'){if(S.stamm&&(S.stamm.zustand==='spielt'||S.stamm.zustand==='duett')){S.stamm.zustand='duett';arbeit(5,duettFertig,'#f3cc3b');return}if(S.klavierCD<=0)arbeit(2.2,()=>{S.klavierCD=40;S.gaeste.forEach(g=>g.geduld=Math.min(1,g.geduld+.35));schwung(5,1.35);herz('Klavier – alle sind entspannter');S.klavierN=(S.klavierN||0)+1;['♪','♫','♪'].forEach((n,i)=>setTimeout(()=>{sprechen(272,63+zufall(-20,20),n,'#4a65b5',1.2,'#fff');ton(523*[1,1.25,1.5][i],.3,'triangle',.06)},i*180))},'#4a65b5');
   else if((S.liedT||0)<performance.now())arbeit(1.4,()=>{S.liedT=performance.now()+4000;klavierLied()},'#4a65b5')}
 }
