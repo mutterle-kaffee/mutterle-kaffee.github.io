@@ -329,7 +329,7 @@ function neuesSpiel(){
   px:216,pz:300,vx:0,vz:0,stopp:0,stapel:[],stapelMeshes:[],aktiv:null,prog:0,
   gaeste:[],spawn:3,tassen:6,spuel:[],spuelProg:0,ablage:[],
   ofen:'backt',ofenT:6,stuecke:0,klavierCD:0,
-  neu:(()=>{try{return JSON.parse(localStorage.getItem('mut_paul_neu')||'{}')}catch(e){return {}}})(),paketZahl:0,npc:[],evKinderwagen:80,evKind:95,evSpielzeug:68,evSchrei:105,evOma:56,evBahn:8,evPaket:42,evFrage:999,evWickel:999,evKlavier:105,bahnX:null,langsam:false,
+  welle:0,gastStart:null,evNext:999,paketT:999,rush:false,letztesEv:'',neu:(()=>{try{return JSON.parse(localStorage.getItem('mut_paul_neu')||'{}')}catch(e){return {}}})(),paketZahl:0,npc:[],evKinderwagen:80,evKind:95,evSpielzeug:68,evSchrei:105,evOma:56,evBahn:8,evPaket:42,evFrage:999,evWickel:999,evKlavier:105,bahnX:null,langsam:false,
   mamaCD:0};
  paul.position.set(S.px,0,S.pz);
  vitrineUpdate();spuelUpdate();ablageUpdate();ofenUpdate();hud();
@@ -362,7 +362,7 @@ function note(n,t,d,vol,typ){const o=AC.createOscillator(),g=AC.createGain(),f=A
  const att=typ==='floete'?.06:typ==='bass'?.015:.004;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);
  o.connect(f);f.connect(g);g.connect(MUS);o.start(t);o.stop(t+d+.05)}
 function rausch(t,vol,frq,d){if(!rauschen){const b=AC.createBuffer(1,AC.sampleRate*.25,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;rauschen=b}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rauschen;f.type='bandpass';f.frequency.value=frq;f.Q.value=frq>5000?.7:3;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(MUS);s.start(t);s.stop(t+d+.02)}
-function musikPlanen(){if(!AC)return;const bpm=S&&S.laeuft&&(180-S.zeit)>60?132:120,b=60/bpm;
+function musikPlanen(){if(!AC)return;const bpm=S&&S.rush?132:120,b=60/bpm;
  while(musikT<AC.currentTime+.5){const [bass,ak]=AKK[musikTakt%AKK.length],t=musikT,B=musikTakt%2===1;
   // Bass: Grundton auf 1 und Quinte auf 3, jeweils mit Auftakt
   note(bass,t,b*1.3,.11,'bass');note(bass+7,t+b*1.5,b*.45,.07,'bass');note(bass+7,t+b*2,b*1.3,.1,'bass');note(bass,t+b*3.5,b*.45,.07,'bass');
@@ -415,7 +415,7 @@ function neuerGast(){
  const r=Math.random(),art=r<.22?'oma':r<.6?'jung':'normal';
  const g={art,zustand:'kommt',weg:EIN.map(p=>p.slice()),geduld:1,
   mesh:person(art==='oma'?{kleid:wahl(['#7b6596','#8c6f9e','#6f7f9e','#9e7b6f']),haar:wahl(['#e2ded7','#d9d5ce','#c8c3bb']),dutt:true,strick:true,brille:Math.random()<.5}:{kleid:wahl(KLEID),haar:wahl(HAAR),s:art==='jung'?.95:1})};
- const vorbei=180-S.zeit,n=vorbei<45?1:vorbei<75?1+(Math.random()<.35?1:0):1+(Math.random()<.5?1:0)+(Math.random()<.2?1:0);g.bestellung=[];for(let i=0;i<n;i++)g.bestellung.push(wahl(['kaffee','kaffee','kaffee','avo','kuchen']));
+ const ph=phase(),n=ph<=1?(Math.random()<.15?2:1):ph===2?1+(Math.random()<.4?1:0):1+(Math.random()<.5?1:0)+(Math.random()<.2?1:0);g.bestellung=[];for(let i=0;i<n;i++)g.bestellung.push(wahl(['kaffee','kaffee','kaffee','avo','kuchen']));
  g.mesh.position.set(EIN[0][0],0,EIN[0][1]);S.gaeste.push(g)}
 function schlangenPlatz(g){const q=S.gaeste.filter(x=>x.zustand==='schlange'||x.zustand==='zahlt');return q.indexOf(g)}
 function restSek(g){const i=schlangenPlatz(g);return g.geduld*(g.art==='oma'?55:40)/((i>3?1.4:1)*schreiFaktor(g))}
@@ -443,10 +443,15 @@ function strafe(x,z,text){S.sauer++;vib([120,60,120]);ton(196,.3,'triangle',.05)
 function paketAbstellen(){const g=new THREE.Group();g.position.set(216,0,388);sc.add(g);box(22,16,20,M('#c79a5e'),0,0,0,g);box(22.3,2,20.3,M('#e9dcc2'),0,8,0,g);box(14,11,13,M('#b98a50'),3,16,2,g);const sp=[196,374,240,406];extraSperr.push(sp);S.npc.push({typ:'paketstapel',mesh:g,sperr:sp,t:999})}
 function herz(text){S.herzen++;if(S.sauer>0){S.sauer--;S.herzen--}pling();tipp('❤️ '+text);hud()}
 
+function phase(){if(S.gastStart==null)return 0;if(S.zeit<=65)return 3;return (180-S.zeit)-S.gastStart<55?1:2}
 function gaesteUpdate(dt){
- S.spawn-=dt;const vorbei=180-S.zeit,tempo=vorbei<60?1:1+(vorbei-60)/120*1.3;
+ S.spawn-=dt;const ph=phase();
  const inSchlange=S.gaeste.filter(x=>['kommt','schlange','zahlt'].includes(x.zustand)).length;
- if(S.spawn<=0){if(inSchlange<SCHLANGE.length)neuerGast();S.spawn=vorbei<25?zufall(13,16):vorbei<60?zufall(9,12):zufall(6,8.5)/tempo}
+ if(ph===3&&!S.rush){S.rush=true;tipp('🔥 Mittagsansturm! Das ganze Haus kommt runter',3.5);ton(659,.15,'triangle',.05);setTimeout(()=>ton(880,.2,'triangle',.05),140)}
+ if(S.spawn<=0&&ph>0){const max=ph===1?2:ph===2?3:6;
+  if(S.welle>0){if(inSchlange<SCHLANGE.length){neuerGast();S.welle--}S.spawn=S.welle>0?zufall(1.1,1.8):(ph===1?zufall(9,13):ph===2?zufall(10,15):zufall(6,9))}
+  else if(inSchlange>=max){S.spawn=zufall(2.5,4)}
+  else{S.welle=ph===1?(Math.random()<.22?2:1):ph===2?wahl([1,2,2,3]):wahl([2,3,3,4]);S.spawn=.1}}
  S.gaeste.forEach(g=>{
   if(g.zustand==='kommt'){const qi=S.gaeste.filter(x=>x.zustand==='schlange'||x.zustand==='zahlt').length;
    if(gehen(g,dt)){g.zustand='schlange';g.geduld=1;g.blase=sprite(64,40,()=>{},.62);g._bt=0;g.weg=[]}}
@@ -517,9 +522,15 @@ function wickelMama(){const m=person({kleid:wahl(['#9ad0a8','#d98bb0','#8bb0d9']
 function npcGehen(n,dt,v){const z=n.weg[0];if(!z)return true;const dx=z[0]-n.mesh.position.x,dz=z[1]-n.mesh.position.z,d=Math.hypot(dx,dz),s=(v||62)*dt;if(d<=s){n.mesh.position.x=z[0];n.mesh.position.z=z[1];n.weg.shift();return !n.weg.length}n.mesh.position.x+=dx/d*s;n.mesh.position.z+=dz/d*s;n.mesh.rotation.y=Math.atan2(dx,dz);animiere(n.mesh,true,dt);return false}
 function npcUpdate(dt){
  const ev=(k,f,neu)=>{S[k]-=dt;if(S[k]<=0){f();S[k]=neu}};
- ev('evKinderwagen',kinderwagen,zufall(26,36));ev('evKind',rennKind,zufall(28,40));ev('evSpielzeug',spielzeug,zufall(24,34));
- ev('evSchrei',()=>{if(!S.npc.some(n=>n.typ==='schrei'))schreiKind()},zufall(36,48));ev('evOma',()=>{if(!S.npc.some(n=>n.typ==='oma'))hilfeOma()},zufall(38,52));
- ev('evPaket',()=>{if(!S.npc.some(n=>n.typ==='paket'))paketbote()},zufall(40,55));
+ if(S.gastStart!=null){const ph=phase();
+  S.paketT-=dt;if(S.paketT<=0){S.paketT=zufall(45,65);if(!S.npc.some(n=>n.typ==='paket'||n.typ==='paketstapel'))paketbote()}
+  S.evNext-=dt;if(S.evNext<=0){const aktiv=S.npc.filter(n=>['kw','kind','toy','schrei','oma'].includes(n.typ)).length,cap=ph===1?1:ph===2?2:3;
+   if(aktiv<cap){const pool=ph===1?['toy','oma','toy','kw']:ph===2?['toy','oma','kw','kind','schrei']:['kw','kind','schrei','toy','oma','kind'];
+    let wahlEv;for(let k=0;k<6;k++){wahlEv=wahl(pool);if(wahlEv!==S.letztesEv&&!(wahlEv==='schrei'&&S.npc.some(n=>n.typ==='schrei'))&&!(wahlEv==='oma'&&S.npc.some(n=>n.typ==='oma')))break}
+    S.letztesEv=wahlEv;({toy:spielzeug,oma:hilfeOma,kw:kinderwagen,kind:rennKind,schrei:schreiKind})[wahlEv]()}
+   S.evNext=ph===1?zufall(18,26):ph===2?zufall(12,18):zufall(7,11)}}
+ 
+ 
  // U15
  ev('evBahn',()=>{S.bahnX=-260;ton(523,.2,'triangle',.04);setTimeout(()=>ton(659,.3,'triangle',.04),180)},zufall(22,32));
  if(S.bahnX!==null){S.bahnX+=dt*150;bahn.position.x=S.bahnX;if(S.bahnX>620)S.bahnX=null}else bahn.position.x=-400;
@@ -598,7 +609,7 @@ function paulUpdate(dt){
   if(anzahl('kaffee')<bedarf('kaffee')&&S.stapel.length<6)arbeit(.9,()=>{S.tassen--;nimm('kaffee')},'#6b4226')}
  else if(st==='avo'){if(sauber&&anzahl('avo')<bedarf('avo')&&S.stapel.length<6)arbeit(1.8,()=>nimm('avo'),'#7fb34a')}
  else if(st==='vitrine'){
-  if(S.stapel.includes('blech')){arbeit(.6,()=>{S.stapel.splice(S.stapel.indexOf('blech'),1);S.stuecke=6;vitrineUpdate();stapelNeu();pling();if(S.spawn>100){S.spawn=3;neu('gaeste','Vitrine voll! Jetzt kommen die ersten Gäste – an der Kasse kassieren',true)}},'#d95727');return}
+  if(S.stapel.includes('blech')){arbeit(.6,()=>{S.stapel.splice(S.stapel.indexOf('blech'),1);S.stuecke=6;vitrineUpdate();stapelNeu();pling();if(S.spawn>100){S.spawn=3;S.welle=0;S.gastStart=180-S.zeit;S.evNext=zufall(14,20);S.paketT=zufall(22,45);neu('gaeste','Vitrine voll! Jetzt kommen die ersten Gäste – an der Kasse kassieren',true)}},'#d95727');return}
   if(!sauber)return;
   if(anzahl('kuchen')<bedarf('kuchen')&&S.stapel.length<6){if(S.stuecke<=0){if(!S._hk||S._hk<performance.now()){S._hk=performance.now()+3500;tipp('Vitrine leer – Kuchen im Ofen backen!')}return}arbeit(.5,()=>{S.stuecke--;vitrineUpdate();nimm('kuchen')},'#a03a4a')}}
  else if(st==='ofen'){if(S.ofen==='fertig'&&!sauber){if(!S._ho||S._ho<performance.now()){S._ho=performance.now()+3000;tipp('Hände voll Geschirr – erst zur Spüle')}}
