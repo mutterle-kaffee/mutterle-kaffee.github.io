@@ -471,7 +471,7 @@ function tablettZeigen(){const t=S.stapel;if(!t.length){paulInfo.visible=false;p
  const voll=t.length>=6;neuMalen(paulInfo,c=>{const W=teile.length*25+(dreck?58:0)+10,x0=(170-W)/2;c.fillStyle='#fff';c.strokeStyle=voll?'#d9352b':'#1d1d1b';c.lineWidth=voll?2.2:1.4;c.beginPath();c.roundRect(x0+1,2,W-2,22,10);c.fill();c.stroke();
   let x=x0+6;c.textBaseline='middle';teile.forEach(([it,n])=>{c.font='14px sans-serif';c.textAlign='left';c.fillText(HANDICON[it],x,14);c.fillStyle=n?'#4a65b5':'#9a958a';c.beginPath();c.arc(x+18,18,5.5,0,7);c.fill();c.fillStyle='#fff';c.font='800 7.5px Archivo,sans-serif';c.textAlign='center';c.fillText(n?String(n):'–',x+18,18.5);c.fillStyle='#1d1d1b';x+=25});
   if(dreck){c.font='13px sans-serif';c.textAlign='left';c.fillText('🍽️',x,14);c.font='800 9px Archivo,sans-serif';c.fillText('×'+dreck+' Spüle',x+16,14.5)}});paulInfo.visible=true}
-function zuteilung(){const Z=new Map(),rest={};S.stapel.forEach(t=>rest[t]=(rest[t]||0)+1);S.gaeste.filter(g=>g.zustand==='sitzt').sort((a,b)=>a.geduld-b.geduld).forEach(g=>{const a=[];g.offen.forEach(t=>{if(rest[t]>0){rest[t]--;a.push(t)}});Z.set(g,a)});return Z}
+function zuteilung(){const Z=new Map(),rest={};S.stapel.forEach(t=>rest[t]=(rest[t]||0)+1);S.gaeste.filter(g=>g.zustand==='sitzt').sort((a,b)=>a.geduld-b.geduld).concat(S.gaeste.filter(g=>g.zustand==='zumPlatz'&&g.nr).sort((a,b)=>a.nr-b.nr)).forEach(g=>{const a=[];(g.zustand==='sitzt'?g.offen:g.bestellung).forEach(t=>{if(rest[t]>0){rest[t]--;a.push(t)}});Z.set(g,a)});return Z}
 const sauberH=()=>!S.stapel.some(t=>t==='dreck'||t==='dtasse'),sauberesDa=()=>S.stapel.some(t=>['kaffee','avo','kuchen','keks','blech'].includes(t));
 function nutzbar(k){const voll=S.stapel.length>=6;switch(k){
  case 'kasse':return !!kassieren();
@@ -553,16 +553,16 @@ function erinnerungTick(){const t=S.spielT||0;
  if(S.tassen===0&&t-(S.erTassen??-99)>20){S.erTassen=t;tipp('☕ Keine Tassen mehr – ab zur Spüle! 🫧',3)}
  else if(S.ablage.length>=4&&t-(S.erAblage??-99)>20){S.erAblage=t;tipp('🍽 Geschirr stapelt sich – abholen und spülen!',3)}}
 function ladenTick(){const e=180-S.zeit;if(e>=585&&!S.letzteBest){S.letzteBest=1;[1568,1319,1568,1319].forEach((f,i)=>setTimeout(()=>ton(f,.25,'sine',.07),i*160));sprechen(S.px,S.pz,'Letzte Bestellungen! 🔔','#f3cc3b',2.6)}if(e>=600&&!S.laden){S.laden=1;ende('laden')}}
-function druck(){return Math.max(0,(180-S.zeit-115)/60)}
-function phase(){if(S.gastStart==null)return 0;if(S.zeit<=65)return 3;return (180-S.zeit)-S.gastStart<55?1:2}
+function druck(){return Math.max(0,(180-S.zeit-200)/90)}
+function phase(){if(S.gastStart==null)return 0;if(180-S.zeit>=200)return 3;return (180-S.zeit)-S.gastStart<90?1:2}
 function gaesteUpdate(dt){
  S.spawn-=dt;const ph=phase();
  const inSchlange=S.gaeste.filter(x=>['kommt','schlange','zahlt'].includes(x.zustand)).length;
  if(ph===3&&!S.rush){S.rush=true;tipp('🔥 Mittagsansturm! Das ganze Haus kommt runter',3.5);ton(659,.15,'triangle',.05);setTimeout(()=>ton(880,.2,'triangle',.05),140)}
  if(S.spawn<=0&&ph>0){const max=ph===1?2:ph===2?3:6;
-  if(S.welle>0){if(inSchlange<SCHLANGE.length){neuerGast();S.welle--}S.spawn=S.welle>0?zufall(1.1,1.8):(ph===1?zufall(9,13):ph===2?zufall(10,15):zufall(6,9)/(1+.3*druck()))}
+  if(S.welle>0){if(inSchlange<SCHLANGE.length){neuerGast();S.welle--}S.spawn=S.welle>0?zufall(.6,.9):(ph===1?zufall(14,18):ph===2?zufall(13,17):zufall(8,11)/(1+.3*druck()))}
   else if(inSchlange>=max){S.spawn=zufall(2.5,4)}
-  else{S.welle=ph===1?(Math.random()<.22?2:1):ph===2?wahl([1,2,2,3]):wahl([2,3,3,4]);S.spawn=.1}}
+  else{S.welle=ph===1?wahl([1,2,2]):ph===2?wahl([2,2,3]):wahl([2,3,3,4]);S.spawn=.1}}
  S.gaeste.forEach(g=>{
   if(g.zustand==='kommt'){const qi=S.gaeste.filter(x=>x.zustand==='schlange'||x.zustand==='zahlt').length;
    if(S.tuerZu&&g.weg.length<=2&&g.mesh.position.z<372+(S.gaeste.filter(x=>x.zustand==='kommt'&&x.draussen&&x!==g).length)*22&&g.mesh.position.z>340){g.draussen=true;animiere(g.mesh,false,dt);return}
@@ -570,11 +570,11 @@ function gaesteUpdate(dt){
   else if(g.zustand==='schlange'||g.zustand==='zahlt'){
    const i=Math.min(schlangenPlatz(g),SCHLANGE.length-1),z=SCHLANGE[i];g.weg=[z];
    if(!gehen(g,dt,38)){}else{g.mesh.rotation.y=i===0?Math.PI/2:Math.atan2(SCHLANGE[Math.max(0,i-1)][0]-z[0],SCHLANGE[Math.max(0,i-1)][1]-z[1]);animiere(g.mesh,false,dt)}
-   if(g.zustand==='schlange'){if(!(S.frostT>0))g.geduld-=dt/(g.art==='oma'?55:40)*(i>3?1.4:1)*schreiFaktor(g)*Math.min(2.2,1+.22*druck())}
+   if(g.zustand==='schlange'){if(!(S.frostT>0))g.geduld-=dt/(g.art==='oma'?62:48)*(i>3?1.4:1)*schreiFaktor(g)*Math.min(2.2,1+.22*druck())}
    if(g.geduld<=0&&g.zustand==='schlange'){sauerRaus(g);return}
    g.blase.position.set(g.mesh.position.x,54,g.mesh.position.z);if((g._bt-=dt)<=0){g._bt=.15;blaseMalen(g)}}
   else if(g.zustand==='zumPlatz'){if(g.blase){g.blase.position.set(g.mesh.position.x,50,g.mesh.position.z);if((g._bt-=dt)<=0){g._bt=.2;blaseMalen(g)}}if(gehen(g,dt,44)){if(!S.neu.bestellung)setTimeout(()=>neu('bestellung','Bestellung! Stell dich auf die runden Flecken: ☕ Maschine, 🥑 Bar, 🍰 Vitrine. Grün = hier geht was, orange = wird gebraucht. Dann am Gast vorbeilaufen'),300);g.zustand='sitzt';g.sitzZ=S.zeit;g.mesh.position.set(g.platz.x,0,g.platz.z);g.mesh.rotation.y=Math.atan2(g.platz.t[0]-g.platz.x,g.platz.t[1]-g.platz.z);g.geduld=1;g.offen=g.bestellung.slice();g.blase.visible=true;g._bt=0;g.mesh.userData.koerper.position.y=-3}}
-  else if(g.zustand==='sitzt'){if(!(S.frostT>0))g.geduld-=dt/(34+g.bestellung.length*10)*schreiFaktor(g)*Math.min(2.2,1+.22*druck());animiere(g.mesh,false,dt);g.mesh.userData.koerper.position.y=-3;
+  else if(g.zustand==='sitzt'){if(!(S.frostT>0))g.geduld-=dt/(42+g.bestellung.length*10)*schreiFaktor(g)*Math.min(2.2,1+.22*druck());animiere(g.mesh,false,dt);g.mesh.userData.koerper.position.y=-3;
    g.blase.position.set(g.mesh.position.x,50,g.mesh.position.z);if((g._bt-=dt)<=0){g._bt=.2;blaseMalen(g)}
    if(g.geduld<=0){sauerRaus(g);return}
    // Lieferung
@@ -604,7 +604,7 @@ function muellStinkt(){S.muell='stinkt';S.muellProg=0;if(!muellSp){muellSp=sprit
 function muellTick(dt){if(S.windelT!==undefined&&S.windelT<900&&(S.windelT-=dt)<=0){S.windelT=999;windelMama()}
  if(S.muell!=='stinkt')return;if(muellSp){muellSp.position.y=44+Math.sin(performance.now()/300)*2;muellSp.material.rotation=Math.sin(performance.now()/250)*.06}
  if(Math.random()<dt*2.5)sprechen(MUELL[0]+zufall(-8,8),MUELL[1]+zufall(-6,6),wahl(['〰️','💨','🤢']),'rgba(255,255,255,0)',1.2,'#4b7a2f');
- if(Math.hypot(S.px-MUELL[0],S.pz-MUELL[1])<26){if(S.stapel.length){if(!S._hm||S._hm<performance.now()){S._hm=performance.now()+3000;tipp('Erst Hände frei machen, dann Müll leeren')}return}
+ if(Math.hypot(S.px-MUELL[0],S.pz-MUELL[1])<26){
   S.muellProg+=dt;ring.visible=true;ring.position.set(MUELL[0],36,MUELL[1]);ringMalen(S.muellProg/2,'#6aa84f');
   if(S.muellProg>=2){S.muell='ok';muellSp.visible=false;muellDeckel.rotation.z=0;plopp();ploppen(MUELL[0],40,MUELL[1],true);schwung(5,1.35);tipp('Mülleimer geleert – frische Luft 🌿')}}else S.muellProg=Math.max(0,(S.muellProg||0)-dt)}
 function kinderChaos(){if(S.chaosDone||S.npc.some(n=>n.typ==='oma'||n.typ==='omaGeht'))return;S.chaosDone=true;
@@ -780,8 +780,8 @@ function paulUpdate(dt){
  const sauber=!S.stapel.some(t=>t==='dreck'||t==='dtasse');
  if(st==='kasse'){const g=kassieren();if(g){const d=g.art==='oma'?2:g.art==='jung'?.45:1;if(g.art==='oma'){if(!g._kas){g._kas=1;g._mz=0;omaZahlt(g)}const nn=Math.min(4,Math.floor(S.prog*5));while(g._mz<nn){g._mz++;muenze();klimper();zahlPop(g._mz)}}if(g.art!=='oma'&&S.prog===0)geldflug(g.art);arbeit(d,()=>{const frei_=PLAETZE.filter(p=>p.frei);const p=frei_.length?wahl(frei_):null;if(!p){tipp('Kein Tisch frei – erst abräumen!');S.prog=.6;return}if(g.art!=='oma'&&Math.random()<.25&&(S.spielT||0)-(S.kasseSprZ??-99)>15){S.kasseSprZ=S.spielT||0;const z=wahl(KASSE_SPR.filter(x=>x!==S.kasseSprAlt));S.kasseSprAlt=z;setTimeout(()=>plauder(g.mesh.position.x+20,g.mesh.position.z-8,z,'#fff',2.2),150)}g.zustand='zumPlatz';S.nrZ=(S.nrZ||0)%99+1;g.nr=S.nrZ;g.blase.visible=true;g._bt=0;p.frei=false;g.platz=p;g.weg=[[150,318],p.via,[p.x,p.z]];pling();muenzenWeg()},'#f3cc3b')}}
  else if(st==='kaffee'){if(!sauber){if(!S._h1){S._h1=1;tipp('Hände voll Geschirr – erst zur Spüle')}return}if(S.tassen<=0){if(!S._ht||S._ht<performance.now()){S._ht=performance.now()+3500;tipp('Keine sauberen Tassen! Ab in die Küche zum Spülen')}return}
-  if(anzahl('kaffee')<bedarf('kaffee')&&S.stapel.length<6)arbeit(.9,()=>{S.tassen--;nimm('kaffee')},'#6b4226')}
- else if(st==='avo'){if(sauber&&anzahl('avo')<bedarf('avo')&&S.stapel.length<6)arbeit(1.8,()=>nimm('avo'),'#7fb34a')}
+  if(anzahl('kaffee')<bedarf('kaffee')&&S.stapel.length<6)arbeit(.45,()=>{S.tassen--;nimm('kaffee')},'#6b4226')}
+ else if(st==='avo'){if(sauber&&anzahl('avo')<bedarf('avo')&&S.stapel.length<6)arbeit(1,()=>nimm('avo'),'#7fb34a')}
  else if(st==='vitrine'){
   if(S.stapel.includes('blech')){arbeit(.6,()=>{S.stapel.splice(S.stapel.indexOf('blech'),1);S.stuecke=6;vitrineUpdate();stapelNeu();pling();if(S.spawn>100){S.spawn=3;S.welle=0;S.gastStart=180-S.zeit;S.windelT=zufall(35,75);S.muell='ok';S.nervT=Math.random()<.55?zufall(6,12):999;S.evNext=zufall(14,20);S.paketT=zufall(22,45);neu('gaeste','Vitrine voll! Jetzt kommen die ersten Gäste – an der Kasse kassieren',true)}},'#d95727');return}
   if(!sauber)return;
