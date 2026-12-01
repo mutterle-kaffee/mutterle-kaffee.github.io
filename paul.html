@@ -72,6 +72,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 #hud .uhr{width:auto;border-radius:12px;padding:0 9px;height:34px;font-size:14px;white-space:nowrap}#hud .uhr.spaet{background:var(--orange);color:#fff}
 #hud .reihe{gap:5px}#hud .uhr{padding:0 6px;font-size:13px;height:32px}#hud .slot{width:26px}#hud .herz{min-width:40px;padding:0 5px}.knoepfe{gap:4px}.knoepfe button{padding:5px 7px}
 .gastbanner{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:7;background:var(--blau);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:9px 16px;font:900 16px Archivo;box-shadow:3px 3px 0 var(--ink);animation:zielpop .45s cubic-bezier(.3,1.6,.5,1);pointer-events:none;white-space:nowrap}
+#intropass{display:block;margin:12px auto 0;color:#fff;font:800 14px Archivo;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -85,7 +86,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 </div>
 <div id="zettel" aria-label="Bestellungen"></div>
 <canvas id="c"></canvas>
-<div id="tipp"></div><div id="intro" hidden><b id="introtxt"></b><small id="introhint">Tippen zum Überspringen</small><span id="introziel" hidden></span><button id="introknopf" class="knopf" hidden>▶ Schicht starten</button></div><div id="auf"></div>
+<div id="tipp"></div><div id="intro" hidden><b id="introtxt"></b><small id="introhint">Tippen zum Überspringen</small><span id="introziel" hidden></span><button id="introknopf" class="knopf" hidden>▶ Schicht starten</button><a id="intropass" href="pass.html" hidden>🎫 Mein Stempelpass</a></div><div id="auf"></div>
 <div id="joy"><i></i></div>
 <button id="zoom" aria-label="Zoom">🔍 <b id="zoomtxt">nah</b></button>
 
@@ -547,8 +548,13 @@ function paketAbstellen(){const g=new THREE.Group();g.position.set(216,0,388);sc
 function herz(text){S.herzen++;if(S.sauer>0){S.sauer--;S.herzen--;if(S.gruende)S.gruende.pop()}pling();tipp('❤️ '+text);hud()}
 
 // Tagesziel: für alle gleich, aus dem Datum (11–15)
+// Stempelpass: Tagesziel melden (legt bei Bedarf einen Pass an)
+function passIdLesen(){try{return localStorage.getItem('mut_pass_id')||''}catch(e){return ''}}
+function heuteStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+async function passZiel(){try{let id=passIdLesen();if(!id){const r=await apiPost({aktion:'pass_neu'});if(!r.ok)return;id=r.id;try{localStorage.setItem('mut_pass_id',id)}catch(e){}}
+ const r=await apiPost({aktion:'ziel',pass:id,gaeste:S.gluecklich,dauer:Math.round(180-S.zeit),datum:heuteStr()});S.passZiel=r&&r.ok?(r.neu?'neu':r.grund||'schon'):'fehler'}catch(e){S.passZiel='fehler'}}
 function tagesziel(){const d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();let h=k;h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return 11+((h>>>0)%5)}
-function zielCheck(){if(S.zielOk||S.gluecklich<tagesziel())return;S.zielOk=true;const b=document.createElement('div');b.className='zielbanner';b.innerHTML='🎯 Tagesziel geschafft!<small>Weiter geht’s – jetzt zählt die Bestenliste</small>';document.body.appendChild(b);setTimeout(()=>b.remove(),3200);
+function zielCheck(){if(S.zielOk||S.gluecklich<tagesziel())return;S.zielOk=true;passZiel();const b=document.createElement('div');b.className='zielbanner';b.innerHTML='🎯 Tagesziel geschafft!<small>🎫 Extra-Stempel verdient – an der Bar aktivieren</small>';document.body.appendChild(b);setTimeout(()=>b.remove(),3200);
  [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>ton(f,.18,'triangle',.07),i*110));vib([60,40,60,40,120]);
  for(let i=0;i<14;i++){const h=sprite(20,18,c=>herzMalen(c,['#e5484d','#f3cc3b','#4a65b5','#3fae4f'][i%4]),.6);h.renderOrder=13;h.position.set(S.px+zufall(-30,30),40+zufall(0,20),S.pz+zufall(-10,10));effekte.push({sp:h,t:-i*.05,dauer:1.6,dy:26,sway:5,x0:h.position.x,ph:Math.random()*6})}}
 function sauerText(){const c={};(S.gruende||[]).forEach(g=>c[g]=(c[g]||0)+1);const t=[];if(c.gast)t.push(c.gast===1?'1 Gast sauer gegangen':c.gast+' Gäste sauer gegangen');if(c.tuer)t.push(c.tuer===1?'1 Gast kam nicht durch die Tür':c.tuer+' Gäste kamen nicht durch die Tür');if(c.kind)t.push(c.kind===1?'Kind zu lange geschrien':c.kind+'× Kind zu lange geschrien');if(c.paket)t.push('Paketbote musste warten');return t.length?t.join(', '):'drei Mal Ärger'}
@@ -879,7 +885,7 @@ function endeOnline(geschafft){const gesch=S.gluecklich,herz=S.herzen,dauer=Math
  ONLname='';apiTop('').then(r=>{ONL=r.ok?r:null;onlineZeigen()}).catch(()=>{ONL=null;onlineZeigen()});
  if(geschafft){const inp=$('spname');inp.value=name;$('spsenden').onclick=async()=>{const n=inp.value.trim();if(n.length<2){$('spinfo').textContent='Bitte mindestens 2 Zeichen.';return}
   $('spsenden').disabled=true;$('spinfo').textContent='Wird eingetragen …';
-  try{const r=await apiPost({aktion:'paul',name:n,gaeste:gesch,herzen:herz,dauer});if(!r.ok){$('spinfo').textContent=r.fehler||'Hat nicht geklappt.';$('spsenden').disabled=false;return}
+  try{const r=await apiPost({aktion:'paul',name:n,gaeste:gesch,herzen:herz,dauer,pass:passIdLesen()});if(!r.ok){$('spinfo').textContent=r.fehler||'Hat nicht geklappt.';$('spsenden').disabled=false;return}
    try{localStorage.setItem('mut_paul_name',n)}catch(e){}ONL=r;ONLname=n;onlineZeigen();$('eintrag').innerHTML='<b>✅ Eingetragen als „'+escH(n)+'“</b><small>'+(r.platzWoche?'Platz '+r.platzWoche+' diese Woche':'')+(r.platzAllzeit?' · Platz '+r.platzAllzeit+' insgesamt':'')+'</small>'}
   catch(e){$('spinfo').textContent='Keine Verbindung – nochmal versuchen?';$('spsenden').disabled=false}}}
  $('nsenden').onclick=async()=>{const m=$('nmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(m)){$('ninfo').textContent='Bitte eine gültige E-Mail-Adresse.';return}if(!$('nok').checked){$('ninfo').textContent='Bitte das Häkchen setzen.';return}
@@ -900,7 +906,7 @@ function ende(grund){const laden=grund==='laden';let geschafft=true;S.laeuft=fal
  const L=bestenlisteEintragen(geschafft),plat=L.findIndex(e=>e.neu);
  k.classList.toggle('verloren',!geschafft);
  k.innerHTML='<img src="img/logo.png" alt="mutterle">'+(geschafft?(laden?'<h1>🔒 Ladenschluss!</h1><p>17 Uhr – du hast den ganzen Tag geschafft. Paul dreht das Schild auf „Geschlossen“.</p>':'<h1>Feierabend! 🎉</h1><p>Schicht vorbei: '+sauerText()+'.</p>'):'<div class="verl">😣 Verloren</div><h1>Drei Gäste sind sauer gegangen</h1><p>Die Schicht ist vorbei – das zählt nicht für die Bestenliste. Nochmal?</p>')+
-  '<div class="gross">'+S.gluecklich+' 😊</div><p>glückliche Gäste'+(S.herzen?' · '+S.herzen+' ❤️':'')+' · durchgehalten bis '+cafeZeit()+' Uhr'+(plat===0&&L.length>1?' · <b style="color:#d95727">neue Bestleistung!</b>':'')+'</p>'+(S.stammDa?'<p class="zielzeile">⭐ Der Stammgast war da'+(S.duettOk?' – vierhändig gespielt! 🎹':'')+(S.stammOk?' – wie immer perfekt bedient':'')+'</p>':'')+(S.kritik?'<p class="zielzeile">🕵️ Kritik: '+'★'.repeat(S.kritik.sterne)+'☆'.repeat(5-S.kritik.sterne)+' „'+S.kritik.text+'“</p>':'')+'<p class="zielzeile">'+(S.zielOk?'🎯 Tagesziel geschafft! ✅':'🎯 Tagesziel '+tagesziel()+' – noch '+(tagesziel()-S.gluecklich)+' gefehlt')+'</p>'+
+  '<div class="gross">'+S.gluecklich+' 😊</div><p>glückliche Gäste'+(S.herzen?' · '+S.herzen+' ❤️':'')+' · durchgehalten bis '+cafeZeit()+' Uhr'+(plat===0&&L.length>1?' · <b style="color:#d95727">neue Bestleistung!</b>':'')+'</p>'+(S.stammDa?'<p class="zielzeile">⭐ Der Stammgast war da'+(S.duettOk?' – vierhändig gespielt! 🎹':'')+(S.stammOk?' – wie immer perfekt bedient':'')+'</p>':'')+(S.kritik?'<p class="zielzeile">🕵️ Kritik: '+'★'.repeat(S.kritik.sterne)+'☆'.repeat(5-S.kritik.sterne)+' „'+S.kritik.text+'“</p>':'')+'<p class="zielzeile">'+(S.zielOk?'🎯 Tagesziel geschafft! ✅'+(S.passZiel==='neu'?' <a href="pass.html">🎫 Stempel ansehen</a>':S.passZiel==='heute'?' (heute schon einen Stempel verdient)':S.passZiel==='offen'?' (du hast noch einen offenen Spiel-Stempel – erst an der Bar aktivieren)':''):'🎯 Tagesziel '+tagesziel()+' – noch '+(tagesziel()-S.gluecklich)+' gefehlt')+'</p>'+
   '<div class="original"><b>'+(geschafft?'Lust aufs Original?':'In echt klappt’s besser 😉')+'</b>'+(geschafft?'':'<span>Komm vorbei und schau zu, wie Paul das im echten Café macht – bei einem richtig guten Kaffee.</span>')+'<span>Café mutterle · Gänsheidestraße 49 · 70184 Stuttgart</span><span>Mi–So 9–17 Uhr</span><span class="links"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a> · <a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route</a></span></div>'+
   '<details class="extra" id="news" open><summary>📬 Neuigkeiten vom mutterle bekommen</summary><p>Neue Kuchen, Aktionen, Events – selten und ohne Spam.</p><input id="nmail" type="email" placeholder="deine@email.de" autocomplete="email"><label class="einw"><input type="checkbox" id="nok"><span>Ja, Café mutterle darf mir per E-Mail Neuigkeiten schicken (neue Kuchen, Aktionen, Events). Abmelden geht jederzeit mit einem Klick.</span></label><p class="klein2">Du bekommst zuerst eine Bestätigungs-Mail. Mehr in der <a href="impressum.html#datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p><button class="mini" id="nsenden">Eintragen</button><small id="ninfo"></small></details>'+
   '<button class="knopf" id="nochmal">Nochmal</button><a class="knopf hell" href="./">Startseite</a>'+
@@ -914,7 +920,7 @@ function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();S.l
 function introTick(dt){INTRO.t+=dt;const t=INTRO.t;bahn.position.x=-150+t*150;animiere(paul,false,dt);
  const txt=t<2.4?'7 Uhr, Gänsheide. Die U15 rattert vorbei …':t<4.6?'Paul schließt das mutterle auf. Heute ist er allein.':'Es duftet nach frischem Käsekuchen …';
  if(txt!==INTRO.txt){INTRO.txt=txt;$('introtxt').textContent=txt}
- if(t>=5.6&&!INTRO.knopf){INTRO.knopf=true;$('introknopf').hidden=false;$('introziel').innerHTML='🎯 Tagesziel heute: '+tagesziel()+' glückliche Gäste<br><small style="font-size:12px;color:#fff">Die Schicht läuft, bis 3 Gäste sauer gehen.</small>';$('introziel').hidden=false;$('introhint').hidden=true}}
+ if(t>=5.6&&!INTRO.knopf){INTRO.knopf=true;$('introknopf').hidden=false;$('intropass').hidden=false;$('introziel').innerHTML='🎯 Tagesziel heute: '+tagesziel()+' glückliche Gäste<br><small style="font-size:12px;color:#fff">Die Schicht läuft, bis 3 Gäste sauer gehen.</small>';$('introziel').hidden=false;$('introhint').hidden=true}}
 function hudTour(){const hb={bottom:$('hud').getBoundingClientRect().bottom+64},vw=innerWidth;const dim=document.createElement('div');dim.className='tourdim';const box=document.createElement('div');box.className='tourin';
  const rect=ids=>{const rs=ids.map(i=>$(i).getBoundingClientRect());return {l:Math.min(...rs.map(r=>r.left)),r:Math.max(...rs.map(r=>r.right)),b:Math.max(...rs.map(r=>r.bottom))}};
  const L=[[['uhr'],'🕖 Uhrzeit im Café'],[['s0','s1','s2'],'😠 Sauer gegangen – bei 3 ist Schluss'],[['herzen'],'♥ Glückliche Gäste'],[['zettel'],'🧾 Offene Bestellungen']];
@@ -926,6 +932,7 @@ function introEnde(){if(!INTRO)return;INTRO=null;$('intro').hidden=true;bahn.pos
  S.geheimTyp=tagesgastTyp();S.geheimT=Math.random()<.35?zufall(70,240):999;
  S.neu.ofen=0;neu('ofen','Ding! Der Käsekuchen ist fertig – lauf in die Küche zum Ofen (gelber Ring) und hol ihn raus',true);S.neu.start=1;
  let gesehen=false;try{gesehen=localStorage.getItem('mut_paul_tour')==='1'}catch(e){}if(!gesehen)hudTour()}
+$('intropass').addEventListener('pointerdown',e=>e.stopPropagation());
 $('intro').addEventListener('pointerdown',e=>{if(!INTRO)return;if(INTRO.knopf)introEnde();else{INTRO.t=Math.max(INTRO.t,5.6);bahn.position.x=400}});
 $('los').onclick=starten;
 // Titelkarte: kurz zeigen, dann direkt ins Intro (Tippen überspringt)
