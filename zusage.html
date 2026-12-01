@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>mutterle · Anfrage beantworten</title>
+<style>
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin-standard-normal.woff2) format('woff2-variations')}
+:root{--creme:#eeebe3;--gelb:#f3cc3b;--blau:#4a65b5;--orange:#d95727;--hell:#a0bccf;--rot:#c93327;--ink:#1d1d1b;--papier:#f8f6f1}
+*{box-sizing:border-box}body{margin:0;background:var(--creme);color:var(--ink);font:17px/1.5 Archivo,Arial,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:22px 20px 60px}
+.logo{height:44px}h1{font:800 30px/1.1 Archivo,sans-serif;font-stretch:125%;margin:26px 0 8px}
+.box{background:var(--papier);padding:16px 18px;margin:16px 0}
+pre{white-space:pre-wrap;font:15px/1.45 Archivo,sans-serif;margin:0}
+.knoepfe{display:flex;flex-wrap:wrap;gap:22px 30px;margin:26px 0}
+.btn{position:relative;display:inline-flex;align-items:center;min-height:54px;padding:12px 34px 12px 24px;border:0;cursor:pointer;text-decoration:none;font:800 18px Archivo,sans-serif;font-stretch:112%;color:var(--ink);background:var(--gelb);border-radius:26px 8px 22px 10px;transform:rotate(-1deg)}
+.btn::after{content:'';position:absolute;right:-14px;top:50%;margin-top:-14px;width:28px;height:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%234a65b5'/%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-7.6' fill='none' stroke='%23f8f6f1' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.btn.nein{background:var(--hell);border-radius:8px 22px 8px 22px;transform:rotate(1deg)}
+.btn.nein::after{background:var(--rot);border-radius:50%;width:22px;height:22px;margin-top:-11px;right:-10px}
+.btn.wa{background:var(--blau);color:var(--papier)}
+.btn:disabled{opacity:.5}
+.klein{font-size:14px;color:#55534d}
+</style></head><body><div class="wrap">
+<img class="logo" src="img/logo.png" alt="mutterle">
+<h1 id="titel">Anfrage beantworten</h1>
+<p id="text" class="klein">Einen Moment, die Anfrage wird geladen …</p>
+<div class="knoepfe" id="knoepfe" hidden><button class="btn" id="ja">Zusagen</button><button class="btn nein" id="nein">Absagen</button></div>
+<div id="ergebnis"></div>
+</div>
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
+const q = new URLSearchParams(location.search), id = q.get('id') || '', k = q.get('k') || '', wunsch = q.get('a');
+const $ = x => document.getElementById(x);
+const holen = a => fetch(API + '?format=json&a=' + encodeURIComponent(a) + '&id=' + encodeURIComponent(id) + '&k=' + encodeURIComponent(k), {credentials:'omit'}).then(r => r.json());
+function fehler(t){ $('titel').textContent = 'Hat nicht geklappt'; $('text').textContent = t; }
+holen('info').then(r => {
+  if (!r.ok) return fehler(r.text || 'Link ungültig.');
+  if (!r.offen) { $('titel').textContent = 'Schon erledigt'; $('text').textContent = r.name + ' wurde bereits ' + (r.status === 'ja' ? 'zugesagt.' : 'abgesagt.'); return; }
+  $('titel').textContent = r.name; $('text').textContent = r.titel.split(' · ').filter((x,i) => i !== 1).join(' · ');
+  $('knoepfe').hidden = false;
+  if (wunsch === 'nein') $('nein').focus(); else $('ja').focus();
+}).catch(() => fehler('Keine Verbindung. Bitte später nochmal öffnen.'));
+function antworten(a){
+  $('ja').disabled = $('nein').disabled = true;
+  holen(a).then(r => {
+    $('knoepfe').hidden = true;
+    if (!r.ok) return fehler(r.text || 'Fehler.');
+    $('titel').textContent = r.schon ? 'Schon erledigt' : (r.ja ? 'Zugesagt ✓' : 'Abgesagt');
+    $('text').textContent = (r.name ? r.name + ': ' : '') + (r.text || '');
+    if (r.knopf) {
+      const a2 = document.createElement('a'); a2.className = 'btn wa'; a2.href = r.knopf.href; a2.target = '_blank'; a2.rel = 'noopener'; a2.textContent = r.knopf.text;
+      $('ergebnis').append(Object.assign(document.createElement('p'), {className:'klein', textContent:'Jetzt noch die Nachricht abschicken:'}), a2);
+    }
+    if (r.nachricht) { const b = document.createElement('div'); b.className = 'box'; const pre = document.createElement('pre'); pre.textContent = r.nachricht; b.append(pre); $('ergebnis').append(b); }
+  }).catch(() => { $('ja').disabled = $('nein').disabled = false; fehler('Keine Verbindung. Bitte nochmal tippen.'); });
+}
+$('ja').onclick = () => antworten('ja'); $('nein').onclick = () => antworten('nein');
+}
+</script></body></html>

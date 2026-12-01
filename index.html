@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Café mutterle · Stuttgart · Vorbestellen, Raum, Reservierung</title>
+<meta name="description" content="Mutterle Kaffee in Stuttgart: Kaffee, frische Säfte und Kuchen vorbestellen, Tisch für Gruppen ab 10 reservieren oder unseren Mehrzweckraum mit Bewirtung anfragen.">
+
+<style>
+@font-face{font-family:Archivo;font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin-ext-standard-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Archivo;font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin-standard-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* mutterle: Grundfarben + Grundformen auf Creme. Formen dürfen schief und verspielt sein, Farben bleiben konstant. */
+:root{--creme:#eeebe3;--gelb:#f3cc3b;--blau:#4a65b5;--orange:#d95727;--hell:#a0bccf;--rot:#c93327;--ink:#1d1d1b;--papier:#f8f6f1}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--creme);color:var(--ink);font:16px/1.5 Archivo,Helvetica,Arial,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0 4px}
+.logo img{height:58px;width:auto;display:block}
+.formen{position:relative;width:62px;height:62px;flex:none}
+.formen span{position:absolute;display:block}
+.f1{left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:var(--gelb)}
+.f2{left:32px;top:4px;width:27px;height:12px;background:var(--hell)}
+.f3{left:2px;top:35px;width:22px;height:22px;background:var(--blau)}
+.f4{left:22px;top:22px;border-left:13px solid transparent;border-right:13px solid transparent;border-top:18px solid var(--orange)}
+.f5{left:47px;top:30px;width:13px;height:26px;border-radius:13px 0 0 13px;background:var(--rot)}
+h1,h2,h3{font-family:Archivo,Arial,sans-serif;font-stretch:125%;font-weight:800;margin:0;letter-spacing:-.2px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(24px,4vw,34px);line-height:1.1}
+h3{font-size:20px}
+.klein{font-size:13.5px;color:#55534d}
+/* Start */
+.hero{padding:26px 0 6px;max-width:720px}
+.hero p{font-size:18px;margin:12px 0 0}
+.hero .kicker a{color:var(--orange);text-decoration:none;white-space:nowrap}
+.hero .kicker{font-size:13px;font-weight:800;font-stretch:115%;text-transform:uppercase;letter-spacing:.6px;margin:0 0 10px;color:var(--blau)}
+.schnell{display:flex;flex-wrap:wrap;gap:10px 18px;margin:4px 0 0;font-weight:700;font-size:15px}
+.schnell a{text-decoration:none;border-bottom:2px solid var(--gelb)}
+.schnell a:nth-child(2){border-color:var(--orange)}.schnell a:nth-child(3){border-color:var(--blau)}
+/* Variante B: Collage. Formen liegen verstreut, gekippt und leicht übereinander – wie Sticker. */
+.knoepfe{position:relative;width:100%;aspect-ratio:2.45/1;margin:18px 0 18px}
+.knoepfe .deko{position:absolute;display:block;pointer-events:none;z-index:0}
+.fb{position:absolute;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit;z-index:1;-webkit-tap-highlight-color:transparent}
+.fb:hover,.fb:focus-visible{z-index:3}
+.fb .sch{display:block;width:100%;filter:drop-shadow(7px 7px 0 var(--ink));transition:transform .15s,filter .15s}
+.fb:hover .sch{transform:translate(-3px,-3px) scale(1.04);filter:drop-shadow(11px 11px 0 var(--ink))}
+.fb:active .sch{transform:translate(6px,6px);filter:drop-shadow(1px 1px 0 var(--ink))}
+.fb .form{width:100%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;text-align:center}
+.fb b{font:800 clamp(15px,2.3vw,24px)/1.02 Archivo,Arial,sans-serif;font-stretch:125%;text-transform:uppercase}
+.fb em{font-style:normal;font-size:clamp(11px,1.25vw,14px);line-height:1.2;max-width:85%}
+.fb i{font-style:normal;font:800 clamp(12px,1.3vw,15px)/1 Archivo,sans-serif;background:var(--papier);color:var(--ink);border:2px solid var(--ink);border-radius:20px;padding:7px 13px;white-space:nowrap}
+.fb.v{left:1%;top:8%;width:27%;transform:rotate(-7deg)}
+.fb.v .form{background:var(--gelb);border-radius:50%}
+.fb.r{left:23%;top:0;width:29%;transform:rotate(5deg)}
+.fb.r .form{background:var(--orange);color:var(--papier);clip-path:polygon(50% 0,100% 100%,0 100%);justify-content:flex-end;padding:0 20% 11%}
+.fb.r em{display:none}
+.fb.g{left:50%;top:15%;width:23%;transform:rotate(-9deg)}
+.fb.g .form{background:var(--blau);color:var(--papier)}
+.fb.g b{font-size:clamp(13px,1.8vw,19px)}
+.fb.k{left:71%;top:30%;width:28%;transform:rotate(8deg)}
+.fb.k .form{background:var(--rot);color:var(--papier);border-radius:999px 999px 0 0;aspect-ratio:2/1.2;justify-content:flex-end;padding-bottom:8%}
+.fb.k em{display:none}
+@media(max-width:700px){
+ .knoepfe{aspect-ratio:.74/1;margin-top:10px;margin-bottom:22px}
+ .fb.v{left:0;top:2%;width:54%}
+ .fb.r{left:45%;top:0;width:55%}
+ .fb.g{left:4%;top:50%;width:45%}
+ .fb.k{left:44%;top:60%;width:55%}
+ .fb b{font-size:clamp(15px,4.6vw,20px)}
+ .fb.g b{font-size:clamp(13px,3.9vw,17px)}
+ .fb em{font-size:12px}
+ .fb i{font-size:13px}
+}
+/* Raum */
+.raum{margin:56px 0 0;padding:40px 0 10px;border-top:2px solid var(--ink);position:relative}
+.raum .grid{display:grid;grid-template-columns:1.2fr 1fr;gap:36px;align-items:start}
+.raum p{font-size:17px}
+.anlaesse{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.anlaesse span{background:var(--papier);padding:6px 12px;font-weight:600;font-size:14.5px}
+.anlaesse span:nth-child(5n+1){box-shadow:inset 4px 0 var(--gelb)}.anlaesse span:nth-child(5n+2){box-shadow:inset 4px 0 var(--blau)}.anlaesse span:nth-child(5n+3){box-shadow:inset 4px 0 var(--orange)}.anlaesse span:nth-child(5n+4){box-shadow:inset 4px 0 var(--hell)}.anlaesse span:nth-child(5n){box-shadow:inset 4px 0 var(--rot)}
+.fakten{list-style:none;padding:18px 20px;margin:0;background:var(--papier);display:grid;gap:10px}
+.fakten li{padding-left:26px;position:relative;font-size:15.5px}
+.fakten li:before{content:'';position:absolute;left:0;top:5px;width:14px;height:14px;border-radius:50%;background:var(--gelb)}
+.fakten li:nth-child(5n+2):before{background:var(--blau);border-radius:0}
+.fakten li:nth-child(5n+3):before{background:none;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:14px solid var(--orange);border-radius:0}
+.fakten li:nth-child(5n+4):before{background:var(--hell);border-radius:0;height:8px;top:8px;width:18px}
+.fakten li:nth-child(5n):before{background:var(--rot);border-radius:14px 0 0 14px;width:8px}
+.deko{position:relative;height:120px;margin-top:18px}
+.deko span{position:absolute;display:block}
+/* Knöpfe als Formen */
+.btn:disabled{opacity:.45;cursor:default}
+footer{padding:44px 20px 60px;margin-top:40px;border-top:2px solid var(--ink)}
+footer .zeilen{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+/* Knöpfe wie Sticker (offene Form): schief geschnittener Farbfleck + ein aufgeklebte Form */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 30px 12px 24px;border:0;cursor:pointer;text-decoration:none;font:800 17px Archivo,sans-serif;font-stretch:112%;color:var(--ink);background:var(--gelb);border-radius:26px 8px 22px 10px;transform:rotate(-1deg);transition:transform .15s}
+.btn::after{content:'';position:absolute;right:-22px;top:50%;margin-top:-12px;width:32px;height:24px;background:var(--orange);clip-path:polygon(0 36%,55% 36%,55% 0,100% 50%,55% 100%,55% 64%,0 64%);transition:transform .15s}
+.btn:hover{transform:rotate(0deg) scale(1.02)}.btn:hover::after{transform:translateX(4px)}
+.btn:active{transform:rotate(-2deg) scale(.97)}
+.btn.senden::after{right:-14px;top:50%;margin-top:-14px;width:28px;height:28px;clip-path:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%234a65b5'/%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-7.6' fill='none' stroke='%23f8f6f1' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.btn.senden:hover::after{transform:rotate(-12deg) scale(1.1)}
+.btn.hell{background:var(--hell);font-size:15px;min-height:46px;padding:10px 22px;border-radius:8px 22px 8px 22px;transform:rotate(1deg)}
+.btn.hell::after{width:14px;height:14px;right:-6px;top:-6px;margin:0;border-radius:50%;background:var(--gelb);clip-path:none}
+.btn.hell.f-halb::after{width:8px;height:16px;border-radius:16px 0 0 16px;background:var(--rot);right:auto;left:-4px;top:50%;margin-top:-8px}
+.btn.hell.f-viereck::after{background:var(--blau);border-radius:0;top:auto;bottom:-6px;transform:rotate(-12deg)}
+.btn.hell.f-links{padding-left:28px}.btn.hell.f-links::after{right:auto;left:-18px;top:50%;margin-top:-11px;width:28px;height:22px;border-radius:0;background:var(--orange);clip-path:polygon(100% 36%,45% 36%,45% 0,0 50%,45% 100%,45% 64%,100% 64%)}
+.btn.hell.f-links:hover::after{transform:translateX(-4px)}
+.btn.icon{padding-left:16px;gap:10px}.btn.icon::after{display:none}.btn.icon svg{width:24px;height:24px;flex:none;display:block}
+.btn.blau{background:var(--blau);color:var(--papier)}
+.btn:disabled{opacity:.45;cursor:default}
+.chip{position:relative}
+.chip.an::after{content:'';position:absolute;right:-7px;top:-8px;width:15px;height:15px;border-radius:50%;background:var(--gelb)}
+.chip.an.s2::after{border-radius:0;background:var(--orange);clip-path:polygon(50% 0,100% 100%,0 100%);width:17px}
+.chip.an.s3::after{background:var(--rot);border-radius:15px 0 0 15px;width:8px}
+#spiel{position:fixed;inset:0;z-index:50;background:var(--creme)}#spiel[hidden]{display:none}#sp-c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#sp-info{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:16px;padding:16px 24px;justify-content:space-between}#sp-info b{font:800 34px Archivo,sans-serif;font-stretch:125%}#sp-info span{font-weight:700;font-size:14px;flex:1}
+/* Ablauf */
+#ablauf{display:none;padding-bottom:150px}
+#titel{text-transform:none}
+.kopf{display:flex;align-items:center;gap:18px;margin:14px 0 8px;padding-left:16px}
+
+.fortschritt{font-size:13px;font-weight:800;color:#55534d}
+.regel{background:var(--papier);border-left:6px solid var(--blau);padding:10px 14px;margin:14px 0;font-size:14.5px}
+.regel.rot{border-color:var(--rot)}
+.block{margin:24px 0}
+.block>label.t,.block>.t{display:block;font-weight:800;font-size:17px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:9px 14px;border:2px solid var(--ink);background:var(--papier);font:600 15px Archivo,sans-serif;cursor:pointer;color:var(--ink);white-space:nowrap}
+.chip.an{background:var(--blau);border-color:var(--blau);color:var(--papier)}
+.chip:disabled{opacity:.35;cursor:default}
+.chip small{display:block;font-size:11px;font-weight:600;opacity:.75;line-height:1.1}
+.zaehler{display:inline-flex;align-items:center;gap:6px}
+.zaehler button{width:48px;height:48px;border:0;font:800 24px Archivo,sans-serif;cursor:pointer;color:var(--ink)}
+.zaehler button:first-child{background:var(--hell);border-radius:50%}
+.zaehler button:last-child{background:var(--gelb);transform:rotate(-6deg)}
+.zaehler input{width:66px;height:48px;border:2px solid var(--ink);text-align:center;font:800 20px Archivo,sans-serif;background:var(--papier);-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.karte{display:grid;grid-template-columns:1fr 1fr;gap:0 52px}
+.kat h3{text-transform:uppercase;font-size:26px;margin:20px 0 2px}
+.item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.1)}
+.item .info{flex:1}
+.item .name{font-weight:800;font-size:16.5px}
+.item .desc{font-size:12px;color:#55534d}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 6px;margin-left:5px;vertical-align:2px;background:var(--hell)}
+.tag.gf{background:var(--gelb)}.tag.veggie{background:var(--orange);color:var(--papier)}
+.legende{font-size:12.5px;color:#55534d;margin:4px 0 6px}.legende .tag{margin:0 2px 0 0}
+.item .preis{font-weight:800;width:44px;text-align:right;white-space:nowrap}
+.st{display:flex;align-items:center;gap:4px;flex:none}
+.st button{width:34px;height:34px;border:0;font:800 19px Archivo,sans-serif;cursor:pointer;color:var(--ink);padding:0}
+.st .m{background:var(--hell);border-radius:50%}
+.st .p{background:var(--gelb);transform:rotate(-6deg)}
+.st input{width:34px;height:34px;border:0;text-align:center;font:700 16px Archivo,sans-serif;background:none;-moz-appearance:textfield}
+.st.an input{background:var(--gelb)}
+.kartenbild{display:block;max-width:760px;margin:16px 0 0;box-shadow:6px 6px 0 var(--ink)}.kartenbild img{display:block;width:100%;height:auto}
+.hinweis{font-size:12px;color:#55534d;margin:6px 0 0}
+.feld{width:100%;max-width:440px;min-height:48px;padding:11px 13px;border:2px solid var(--ink);font:16px Archivo,sans-serif;background:var(--papier);border-radius:0}
+textarea.feld{max-width:660px;min-height:96px}
+.feld.falsch{border-color:var(--rot);background:#fbefec}
+.meldung{color:var(--rot);font-size:13.5px;font-weight:600;margin-top:5px;display:none}
+.zus{background:var(--papier);padding:14px 18px;max-width:660px}
+.zus .z{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.zus .z span:last-child{text-align:right}.zus .z .p{white-space:nowrap}
+.zus .summe{border-top:1px solid #d8d4ca;margin-top:6px;padding-top:6px;font-weight:800}
+.zus .aendern{border:0;background:none;color:var(--blau);font:800 14px Archivo,sans-serif;cursor:pointer;padding:6px 0}
+.check{display:flex;gap:12px;align-items:flex-start;margin:16px 0;max-width:700px;line-height:1.45;cursor:pointer}
+.check input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--blau)}
+.mehr{border:0;background:none;font:800 15px Archivo,sans-serif;cursor:pointer;padding:8px 0;color:var(--blau)}
+.leiste{position:fixed;left:0;right:0;bottom:0;background:var(--creme);border-top:2px solid var(--ink);padding:10px 20px calc(10px + env(safe-area-inset-bottom));display:none;z-index:5}
+.leiste .in{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.leiste .info b{font-size:17px}
+.leiste .info div{font-size:12.5px;color:#55534d}
+.leiste .btn{flex:none;margin-right:18px}
+.fehlerbox{display:none;background:#fbefec;color:var(--rot);padding:12px 16px;margin:14px 0;font-weight:600}
+#danke{display:none;padding:40px 0 120px;text-align:center}
+#danke .zus{text-align:left;margin:22px auto}
+.dankeformen{display:flex;justify-content:center;gap:10px;margin-bottom:14px}
+.dankeformen span{display:block;width:34px;height:34px}
+:focus-visible{outline:3px solid var(--blau);outline-offset:3px}
+@media(max-width:820px){.raum .grid{grid-template-columns:1fr}.karte{grid-template-columns:1fr}}
+@media(max-width:520px){.logo img{height:36px}.item .name{font-size:15.5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fb .sch,.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap"><header class="top"><a class="logo" href="#" id="home"><img src="img/logo.png" alt="mutterle"></a><div class="formen" aria-hidden="true"><span class="f1"></span><span class="f2"></span><span class="f3"></span><span class="f4"></span><span class="f5"></span></div></header></div>
+
+<!-- START -->
+<main id="start">
+ <div class="wrap">
+  <section class="hero">
+   <p class="kicker">Café · Specialty Coffee · frische Säfte · Frühstück & Kuchen · <a href="#karte">Zur Karte →</a></p>
+   <h1>Was dürfen wir für euch tun?</h1>
+   <p>Café mutterle ist ein Nachbarschaftscafé im Veronika-Haus in Stuttgart. Einfach antippen:</p>
+  </section>
+  <nav class="knoepfe" aria-label="Was möchten Sie tun?">
+   <span class="deko" style="left:30%;top:84%;width:17%;height:7%;background:var(--hell);transform:rotate(-4deg)"></span><span class="deko" style="left:67%;top:3%;width:4.5%;height:0;padding-bottom:4.5%;border-radius:50%;background:var(--rot)"></span>
+   <button class="fb v" data-modus="v"><span class="sch"><span class="form"><b>Vor&shy;bestellen</b><em>Kaffee, Essen & Kuchen</em><i>Los →</i></span></span></button>
+   <button class="fb r" data-modus="r"><span class="sch"><span class="form"><b>Raum<br>mieten</b><em></em><i>Los →</i></span></span></button>
+   <button class="fb g" data-modus="g"><span class="sch"><span class="form"><b>Reservierung<br>ab 10 Pers.</b><em>Tisch & Essen für eure Gruppe</em><i>Los →</i></span></span></button>
+   <button class="fb k" data-modus="k"><span class="sch"><span class="form"><b>Barista-Kurs</b><em></em><i>Los →</i></span></span></button>
+  </nav>
+  <p class="klein" style="margin-top:6px">Raum mieten: Mehrzweckraum mit Bewirtung, bis 40 Gäste · Barista-Kurs: Espresso, Milchschaum & Latte Art, auch als Gutschein</p>
+  <p class="klein" style="margin-top:14px">Mi–So 9–17 Uhr · Gänsheidestraße 49 · 70184 Stuttgart</p>
+  <div class="schnell"><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route & Bewertungen auf Google</a><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">@mutterle.kaffee auf Instagram</a><a href="#karte">Speisekarte ansehen</a></div>
+
+  <section class="raum" id="raum">
+   <div class="grid">
+    <div>
+     <h2>Mehrzweckraum mit Bewirtung</h2>
+     <p>Ein großer Raum mit schönem Parkettboden, in dem schon alles da ist. Hier feiert, tagt und lauscht ihr mit bis zu 40 Gästen an Tischen. Ihr bringt die Leute mit, wir kümmern uns um Kaffee von unserer Bar, frisch gepresste Säfte, Kuchen und Herzhaftes. Habt ihr Sonderwünsche? Sagt's uns, dann bekommt ihr ein Angebot.</p>
+     <div class="anlaesse"><span>Geburtstag</span><span>Taufe & Babyparty</span><span>Team-Frühstück</span><span>Workshop & Seminar</span><span>Lesung & Kultur</span><span>Kurse & Tanz</span><span>Vereinstreffen</span></div>
+     <p class="klein">Hier hat schon eine Lesung mit der Autorin Alena Schröder stattgefunden. Die Bewirtung rechnet mutterle ab, die Raummiete das Haus Veronika.</p>
+    </div>
+    <div>
+     <ul class="fakten">
+      <li>Tische und Stühle für bis zu 40 Personen</li>
+      <li>Großer Fernseher für Präsentationen</li>
+      <li>Podium und Whiteboard</li>
+      <li>Mikrofon und Lautsprecher auf Anfrage</li>
+      <li>Tanzboden kann verlegt werden</li>
+      <li>Bewirtung aus unserer Karte oder nach Wunsch</li>
+     </ul>
+     <div style="margin-top:22px"><button class="btn" data-modus="r">Raum anfragen</button></div>
+    </div>
+   </div>
+  </section>
+ </div>
+
+ <footer class="wrap">
+  <h3>Bleibt in Kontakt</h3>
+  <div class="zeilen">
+   <a class="btn hell icon" id="insta" href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor"/></svg>Folgt uns auf Instagram</a>
+   <a class="btn hell icon" id="google" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Route & Bewertungen auf Google</a>
+  </div>
+  <p class="klein">mutterle · Gänsheidestraße 49 · 70184 Stuttgart · Mi–So 9–17 Uhr</p>
+ </footer>
+</main>
+
+<!-- ABLAUF -->
+<main id="ablauf" class="wrap">
+ <div class="kopf"><button class="btn hell f-links" id="zurueck">Zurück</button><span class="fortschritt" id="fortschritt">Schritt 1 von 2 · unverbindlich</span></div>
+ <h2 id="titel"></h2>
+ <div id="regel" class="regel"></div>
+
+ <section id="s1">
+  <div class="block" id="b-personen"><span class="t" id="t-personen">Wie viele Personen?</span>
+   <div class="zaehler"><button type="button" data-d="-1" aria-label="weniger">–</button><input id="personen" type="number" inputmode="numeric" aria-label="Personen"><button type="button" data-d="1" aria-label="mehr">+</button></div>
+   <div class="meldung" id="m-personen"></div>
+  </div>
+  <div class="block" id="b-anlass"><span class="t">Was feiert ihr?</span><div class="chips" id="anlass"></div></div>
+  <div class="block" id="b-ort"><span class="t">Mitnehmen oder hier essen?</span><div class="chips" id="ort"></div><p class="klein" id="ort-hinweis" style="display:none">Wir bereiten alles frisch für Ihre Uhrzeit vor. Einen Sitzplatz können wir leider nicht garantieren.</p></div>
+  <div class="block" id="b-niveau"><span class="t">Was wollt ihr lernen?</span><div class="chips" id="niveau"></div></div>
+  <div class="block" id="b-fuer"><span class="t">Für wen?</span><div class="chips" id="fuer"></div></div>
+  <div class="block" id="b-wunschzeit"><span class="t">Wann passt es euch am besten?</span><div class="chips" id="wunschzeit"></div><p class="klein">Den genauen Termin stimmen wir dann mit euch ab.</p></div>
+  <div class="block" id="b-wann"><span class="t" id="t-tag">Wann?</span><div class="chips" id="tage"></div>
+   <div id="b-datum" style="display:none;margin-top:10px"><input class="feld" type="date" id="datum" style="max-width:220px"></div>
+   <div class="meldung" id="m-tag"></div>
+  </div>
+  <div class="block" id="b-zeit"><span class="t" id="t-zeit">Uhrzeit</span><div class="chips" id="zeiten"><span class="klein">Bitte zuerst den Tag wählen.</span></div></div>
+  <div class="block" id="b-bis" style="display:none"><span class="t">Bis wann ungefähr?</span><div class="chips" id="bis"></div></div>
+  <div class="block" id="b-bewirtung"><span class="t">Bewirtung</span><div class="chips" id="bewirtung"></div>
+   <div id="b-wunsch" style="display:none;margin-top:10px"><textarea class="feld" id="wunsch" maxlength="1500" placeholder="z. B. Frühstücksbuffet für 25, Kuchen für den Nachmittag, warmes Essen …"></textarea><p class="klein">Dafür schicken wir euch ein individuelles Angebot.</p></div>
+  </div>
+  <div class="block" id="b-karte"><span class="t" id="t-karte">Was dürfen wir vorbereiten?</span><p class="legende"><span class="tag veg">vegan</span> ohne tierische Zutaten &nbsp; <span class="tag gf">gf</span> ohne glutenhaltiges Getreide – glutenfreie Zubereitung nicht garantiert, Spuren möglich &nbsp; <span class="tag veggie">veggie</span> vegetarisch</p><div class="karte" id="karte"></div></div>
+ </section>
+
+ <section id="s2" style="display:none">
+  <div class="block"><label class="t" for="name">Vor- und Nachname</label><input class="feld" id="name" autocomplete="name" maxlength="80"><div class="meldung" id="m-name"></div></div>
+  <div class="block"><label class="t" for="handy">Handynummer</label><input class="feld" id="handy" type="tel" autocomplete="tel" inputmode="tel" placeholder="z. B. 0176 12345678" maxlength="25"><div class="meldung" id="m-handy"></div></div>
+  <div class="block"><span class="t">Unsere Antwort kommt per</span><div class="chips" id="weg"></div>
+   <div id="b-mail" style="display:none;margin-top:10px"><input class="feld" id="mail" type="email" autocomplete="email" placeholder="ihre@email.de" maxlength="120"><div class="meldung" id="m-mail"></div></div>
+  </div>
+  <div class="block"><button class="mehr" id="mehr" type="button">+ Anmerkung hinzufügen</button><div id="b-anm" style="display:none"><textarea class="feld" id="anmerkung" maxlength="1000" placeholder="z. B. Hafermilch, Allergien, Kinderstuhl"></textarea></div></div>
+  <div class="block"><span class="t">Zusammenfassung</span><div class="zus" id="zus"></div></div>
+  <div class="regel rot" id="regel2"></div>
+  <label class="check"><input type="checkbox" id="ok"><span id="ok-text"></span></label>
+  <p class="klein">Mit dem Absenden stimmen Sie zu, dass wir Ihre Angaben zur Bearbeitung speichern. Sie werden nicht für Werbung genutzt.</p>
+ </section>
+ <div class="fehlerbox" id="fehler"></div>
+</main>
+
+<!-- KARTE (nur ansehen) -->
+<main id="menue" class="wrap" style="display:none;padding-bottom:60px">
+ <div class="kopf"><button class="btn hell f-links" id="m-zurueck">Startseite</button></div>
+ <h2>Unsere Karte</h2>
+ <p class="klein">Mi–So 9–17 Uhr · Gänsheidestraße 49 · Stuttgart</p>
+ <a href="mutterle-karte.pdf" target="_blank" rel="noopener" class="kartenbild"><img src="img/karte-1.jpg" width="1654" height="2339" alt="Menükarte von mutterle: Kaffee, Säfte, Essen, Tee, Auch gut, Kuchen & Süßes mit Preisen" loading="lazy"></a>
+ <p style="margin-top:22px;display:flex;flex-wrap:wrap;gap:14px"><a class="btn senden" href="#vorbestellen">Jetzt vorbestellen</a><a class="btn hell f-viereck" href="mutterle-karte.pdf" target="_blank" rel="noopener">Karte als PDF</a></p>
+</main>
+
+<!-- DANKE -->
+<main id="danke" class="wrap">
+ <div class="dankeformen" aria-hidden="true"><span style="background:var(--gelb);border-radius:50%"></span><span style="background:var(--blau)"></span><span style="width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-bottom:32px solid var(--orange)"></span><span style="background:var(--rot);border-radius:34px 0 0 34px;width:17px"></span></div>
+ <h1 id="d-titel">Danke!</h1>
+ <p id="d-text" style="font-size:18px;max-width:560px;margin:12px auto"></p>
+ <div class="zus" id="d-zus"></div>
+ <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px">
+  <a class="btn hell icon" href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor"/></svg>Folgt uns auf Instagram</a>
+  <a class="btn hell icon" id="google2" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Bewertet uns auf Google</a>
+ </div>
+ <p style="margin-top:26px"><button class="btn hell f-links" id="neu">Zur Startseite</button></p>
+</main>
+
+<div id="spiel" hidden><canvas id="sp-c"></canvas><div id="sp-info"><b id="sp-punkte">0</b><span>Fang die Formen mit der Tasse!</span><button class="btn hell f-links" id="sp-zu">Zurück</button></div></div>
+<div class="leiste" id="leiste"><div class="in"><div class="info" id="l-info"></div><button class="btn" id="weiter">Weiter</button></div></div>
+
+<script>
+{
+/* ===== Einstellungen ===== */
+const API = 'https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
+const WHATSAPP_PAUL = '491631433285'; // Rückfallebene, falls das Senden scheitert
+const GOOGLE_PROFIL = 'https://share.google/NFK3jtCnnoibREGKk';
+const OFFEN = [3,4,5,6,0];           // Mi–So
+const ZU = [['2026-12-01','2026-12-08']]; // Betriebsferien/Schließtage: von–bis (Wiedereröffnung noch bestätigen)
+const istZu = d => { const s = isoTag(d); return ZU.some(z => s >= z[0] && s <= z[1]); };
+const KARTE = [
+ {t:'Kaffee',f:'#4a65b5',s:1,h:'Frische Bio-Vollmilch. Alle Milchgetränke auf Wunsch vegan mit Hafer- oder Kokosmilch, bitte in die Anmerkung.',i:[['Espresso',2.5,'','gf veg'],['Espresso macchiato',3],['Americano',3.5,'','gf veg'],['Iced Americano',3.5,'','gf veg'],['Cortado',3.5],['Cappuccino',3.8],['Cappuccino groß',4.5],['Café Latte',4],['Latte macchiato',4],['Flat White',4.2],['Iced Latte',5]]},
+ {t:'Essen',f:'#d95727',s:1,i:[['Croissant',2,'','veggie'],['Croissant „Veronika“',7.5,'Avocado, Käse, Serrano, Tomate, Rucola, Pesto, Balsamico'],['Bio-Bowle',7,'Bio-Joghurt mit zuckerfreiem Granola und frischen Früchten','veggie'],['No ned g’friastückt',11,'Frischer Saft, Croissant & Joghurt mit Granola und Früchten','veggie'],['s’Brettle Brot mit Avocado',9,'Sauerteigbrot, Avocado, Grana Padano, Kresse, Crispy Chili','veggie'],['Toast Käse & Serrano-Schinken',6.5,'Mit hausgemachtem Chutney-Dip'],['Toast Trüffelkäse',6.5,'Mit hausgemachtem Mischpilz-Dip','veggie']]},
+ {t:'Auch gut',f:'#7f9db3',s:1,i:[['Heiße Schoki',3.5],['Heiße Schoki mit a bissle Sahne',4],['Stilles Wasser',2.5],['Sprudel',2.5]]},
+ {t:'Säfte',f:'#c93327',s:2,h:'Alle Säfte werden frisch für Sie gepresst.',i:[['Muggaseggele Ingwer',2.5,'Ingwer, Ingwer & no meh Ingwer','gf veg'],['Bloß Epfel',5,'Nix außer Apfel','gf veg'],['Nur Birne',5,'Nix außer Birne','gf veg'],['Zweierlei',5,'Apfel & Birne','gf veg'],['Rübli Royal',6,'Apfel, Karotte, Ingwer','gf veg'],['Griena Drecksack',6,'Fenchel, Gurke, Apfel, Ingwer, Limone','gf veg'],['Roter Narr',6,'Rote Bete, Apfel, Birne, Gurke, Ingwer','gf veg']]},
+ {t:'Tee',f:'#b38f00',s:2,i:[['Earl Grey',3.2,'','gf veg'],['Sencha Lemon',3.2,'','gf veg'],['Sexy Pomegranate',3.2,'','gf veg'],['Detox Tee',3.2,'','gf veg'],['Frische Minze',3.5,'','gf veg'],['Frischer Ingwer',3.5,'','gf veg'],['Chai',4],['Dirrrty Chai',4.5],['Matcha',4.5],['Iced Matcha',5]]},
+ {t:'Kuchen & Süßes',f:'#4a65b5',s:2,h:'Kuchen von Kuchenliebe Stuttgart und aus eigener Backstube.',i:[['Zimtschnecke',3.8],['Schoko-Walnuss-Brownie',3.5],['Kirsch-Schoko-Brownie',3.8,'','gf veg'],['Zupfkuchen',4.8,'','gf'],['Milchreisliebe',4.9,'','gf veg'],['Neckarwelle',4.8,'','veg'],['Zwetschgenstreusel',4.5,'','veg'],['Ganzer Kuchen, 10 Stücke',40,'Käsekuchen, Apfel-, Pflaumen- oder Rüblikuchen – Sorte bitte in die Anmerkung']]}
+];
+const ANLASS = ['Geburtstag','Taufe / Babyparty','Firmenfeier / Team','Workshop / Seminar','Lesung / Kultur','Kurs / Tanz','Etwas anderes'];
+const WEGE = ['WhatsApp','E-Mail','Anruf'];
+
+/* ===== Hilfen ===== */
+const $ = id => document.getElementById(id);
+const eur = x => x.toFixed(2).replace('.',',') + ' €';
+const pad = n => String(n).padStart(2,'0');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WT = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+const isoTag = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const tagText = d => WT[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.';
+let speicher = null; try { speicher = window.localStorage; } catch(e) {}
+
+const MODI = {
+ v:{titel:'Vorbestellen', regel:'Vorbestellung mindestens <b>2 Stunden vorher</b>, Mi–So 9–17 Uhr. Bezahlt wird vor Ort an der Kasse.', vorlaufStd:2, wochenendeBis:17*60, takt:15, ok:'Mir ist klar: Meine Vorbestellung ist verbindlich. Nicht abgeholte Bestellungen werden berechnet.', regel2:'<b>Verbindlich:</b> Wir bereiten alles extra für Sie vor. Bezahlt wird vor Ort an der Kasse. Einen Sitzplatz können wir nicht garantieren.'},
+ g:{titel:'Reservierung für Gruppen ab 10', regel:'Wir reservieren euren Tisch und bereiten eure Bestellung vor. Mindestens <b>2 Tage vorher</b>, Mi–Fr ganztags, Sa & So bis 13 Uhr.', vorlaufTage:2, wochenendeBis:13*60, takt:30, ok:'Mir ist klar: Nach eurer Zusage wird eine Anzahlung von 50 % per Überweisung fällig. Der Rest wird vor Ort abgerechnet. Kostenlos stornierbar bis 48 Stunden vorher.', regel2:'<b>Anzahlung 50 % per Überweisung</b> nach unserer Zusage, die Kontodaten stehen in der Bestätigung. Erst mit der Zahlung ist der Tisch fest. Der Rest wird vor Ort abgerechnet.'},
+ k:{titel:'Barista-Kurs', regel:'Lernt bei uns an der Siebträgermaschine: Espresso, Milchschaum und Latte Art, für Einsteiger und Fortgeschrittene. Termin und Preis stimmen wir mit euch ab.', vorlaufTage:7, wochenendeBis:null, takt:60, ok:'Mir ist klar: Das ist eine unverbindliche Anfrage. Termin und Preis bekomme ich mit eurer Antwort.', regel2:'<b>Unverbindliche Anfrage.</b> Ihr bekommt von uns Terminvorschläge und den Preis.'},
+ r:{titel:'Raum mieten – mit Bewirtung', regel:'Unser Raum für bis zu 40 Gäste an Tischen. Mindestens <b>1 Woche vorher</b> anfragen. Die Bewirtung rechnet Mutterle ab, die Raummiete das Haus Veronika.', vorlaufTage:7, wochenendeBis:null, takt:60, ok:'Mir ist klar: Nach eurer Zusage wird eine Anzahlung von 50 % der Bewirtung per Überweisung fällig, kostenlos stornierbar bis 7 Tage vorher. Der Rest wird nach der Feier abgerechnet.', regel2:'<b>Unverbindliche Anfrage.</b> Ihr bekommt von uns eine Bestätigung bzw. ein Angebot. Danach 50 % Anzahlung der Bewirtung per Überweisung, Raummiete über das Haus Veronika.'}
+};
+
+let modus = 'v', schritt = 1;
+const w = {ort:'', tag:'', zeit:'', bis:'', anlass:'', bewirtung:'karte', weg:'WhatsApp'};
+
+/* ===== Karte aufbauen ===== */
+function karteBauen(){
+ const spalte = n => KARTE.filter(k => k.s === n).map((k,ki) => '<section class="kat"><h3 style="color:'+k.f+'">'+esc(k.t)+'</h3>' + k.i.map((it,i) => {
+   const id = KARTE.indexOf(k)+'-'+i;
+   const tags = (it[3]||'').split(' ').filter(Boolean).map(t => '<span class="tag '+t+'">'+({gf:'gf',veg:'vegan',veggie:'veggie'}[t])+'</span>').join('');
+   return '<div class="item"><div class="info"><div class="name">'+esc(it[0])+tags+'</div>'+(it[2]?'<div class="desc">'+esc(it[2])+'</div>':'')+'</div><div class="preis">'+String(it[1]).replace('.',',')+'</div><div class="st" data-id="'+id+'"><button type="button" class="m" aria-label="weniger '+esc(it[0])+'">–</button><input type="number" inputmode="numeric" min="0" max="99" value="0" aria-label="Anzahl '+esc(it[0])+'"><button type="button" class="p" aria-label="mehr '+esc(it[0])+'">+</button></div></div>';
+  }).join('') + (k.h?'<p class="hinweis">'+esc(k.h)+'</p>':'') + '</section>').join('');
+ $('karte').innerHTML = '<div>'+spalte(1)+'</div><div>'+spalte(2)+'</div>';
+ $('karte').querySelectorAll('.st').forEach(st => {
+  const inp = st.querySelector('input');
+  const setz = v => { inp.value = Math.max(0, Math.min(99, Math.floor(Number(v)||0))); st.classList.toggle('an', inp.value > 0); leiste(); };
+  st.querySelector('.p').onclick = () => setz(+inp.value+1);
+  st.querySelector('.m').onclick = () => setz(+inp.value-1);
+  inp.onfocus = () => { if (inp.value === '0') inp.value = ''; };
+  inp.onblur = () => setz(inp.value);
+  inp.oninput = () => { if (inp.value !== '') setz(inp.value); };
+ });
+}
+function karteLesen(){
+ const spalte = n => KARTE.filter(k => k.s === n).map(k => '<section class="kat"><h3 style="color:'+k.f+'">'+esc(k.t)+'</h3>' + k.i.map(it => {
+   const tags = (it[3]||'').split(' ').filter(Boolean).map(t => '<span class="tag '+t+'">'+({gf:'gf',veg:'vegan',veggie:'veggie'}[t])+'</span>').join('');
+   return '<div class="item"><div class="info"><div class="name">'+esc(it[0])+tags+'</div>'+(it[2]?'<div class="desc">'+esc(it[2])+'</div>':'')+'</div><div class="preis">'+String(it[1]).replace('.',',')+'</div></div>';
+  }).join('') + (k.h?'<p class="hinweis">'+esc(k.h)+'</p>':'') + '</section>').join('');
+ $('karte-lesen').innerHTML = '<div>'+spalte(1)+'</div><div>'+spalte(2)+'</div>';
+}
+function auswahl(){
+ const out = []; let n = 0, s = 0;
+ $('karte').querySelectorAll('.st').forEach(st => {
+  const v = Number(st.querySelector('input').value)||0; if (!v) return;
+  const [k,i] = st.dataset.id.split('-').map(Number); const it = KARTE[k].i[i];
+  out.push({id:st.dataset.id, name:it[0], n:v, preis:it[1]}); n += v; s += v*it[1];
+ });
+ return {liste:out, n, s};
+}
+
+/* ===== Chips ===== */
+function chips(el, werte, key, nachher){
+ $(el).innerHTML = werte.map(x => {
+  const [wert, text, sub, aus] = Array.isArray(x) ? x : [x, x];
+  return '<button type="button" class="chip'+(w[key]===wert?' an':'')+'" data-w="'+esc(wert)+'"'+(aus?' disabled':'')+'>'+esc(text)+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>';
+ }).join('');
+ $(el).querySelectorAll('.chip').forEach(b => b.onclick = () => { w[key] = b.dataset.w; $(el).querySelectorAll('.chip').forEach(c => { c.classList.toggle('an', c === b); c.classList.remove('s2','s3'); }); const r = Math.floor(Math.random()*3); if (r) b.classList.add('s'+(r+1)); if (nachher) nachher(); leiste(); });
+}
+
+/* ===== Tage & Zeiten ===== */
+function frueheste(){ const M = MODI[modus]; if (M.vorlaufTage) { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+M.vorlaufTage); return d; } return new Date(Date.now() + M.vorlaufStd*3600000); }
+function tageBauen(){
+ const liste = []; const d = new Date(); d.setHours(0,0,0,0);
+ const ab = frueheste();
+ for (let i = 0; liste.length < (modus==='r'?6:8) && i < 60; i++, d.setDate(d.getDate()+1)) {
+  if (modus !== 'r' && OFFEN.indexOf(d.getDay()) < 0) continue;
+  if (istZu(d)) continue;
+  const ende = new Date(d); ende.setHours(23,59);
+  if (ende < ab) continue;
+  if (zeitenFuer(new Date(d)).length === 0 && modus !== 'r') continue;
+  const heute = isoTag(d) === isoTag(new Date());
+  liste.push([isoTag(d), heute ? 'Heute' : tagText(d), heute ? tagText(d) : '']);
+ }
+ if (modus === 'r') liste.push(['anders','Anderes Datum']);
+ chips('tage', liste, 'tag', () => { $('b-datum').style.display = w.tag === 'anders' ? 'block' : 'none'; if (w.tag !== 'anders') zeitenBauen(); else { $('zeiten').innerHTML = '<span class="klein">Bitte Datum wählen.</span>'; } });
+ const min = new Date(ab); $('datum').min = isoTag(min); const max = new Date(); max.setDate(max.getDate()+365); $('datum').max = isoTag(max);
+}
+function tagAusWahl(){
+ const s = w.tag === 'anders' ? $('datum').value : w.tag; if (!s) return null;
+ const [y,m,t] = s.split('-').map(Number); return new Date(y, m-1, t);
+}
+function zeitenFuer(d){
+ const M = MODI[modus], out = [], ab = frueheste();
+ let von = 9*60, bis = 17*60;
+ if (modus === 'r') { von = 8*60; bis = 22*60; }
+ else if (d.getDay() === 6 || d.getDay() === 0) bis = Math.min(bis, M.wochenendeBis);
+ if (modus === 'g' && bis > 16*60) bis = 16*60; // Gruppen spätestens 16 Uhr ankommen
+ for (let m = von; m <= bis; m += M.takt) {
+  const t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(m/60), m%60);
+  if (t < ab) continue;
+  out.push(pad(Math.floor(m/60))+':'+pad(m%60));
+ }
+ return out;
+}
+function zeitenBauen(){
+ const d = tagAusWahl(); $('m-tag').style.display = 'none';
+ if (!d) { $('zeiten').innerHTML = '<span class="klein">Bitte zuerst den Tag wählen.</span>'; return; }
+ if (modus !== 'r' && OFFEN.indexOf(d.getDay()) < 0) { meldung('m-tag','Montag und Dienstag haben wir geschlossen.'); $('zeiten').innerHTML=''; return; }
+ if (istZu(d)) { meldung('m-tag','An diesem Tag haben wir geschlossen.'); $('zeiten').innerHTML=''; return; }
+ const z = zeitenFuer(d);
+ if (!z.length) { meldung('m-tag', modus==='r' ? 'Bitte mindestens 1 Woche vorher anfragen.' : 'Für diesen Tag ist es zu spät.'); $('zeiten').innerHTML=''; return; }
+ if (z.indexOf(w.zeit) < 0) w.zeit = '';
+ chips('zeiten', z.map(x => [x, x]), 'zeit', bisBauen);
+ bisBauen();
+}
+function bisBauen(){
+ if (modus !== 'r') return;
+ if (!w.zeit) { $('bis').innerHTML = '<span class="klein">Bitte zuerst die Startzeit wählen.</span>'; return; }
+ const [h,m] = w.zeit.split(':').map(Number); const out = [];
+ for (let x = h*60+m+60; x <= 24*60; x += 30) out.push(x === 24*60 ? '24:00' : pad(Math.floor(x/60))+':'+pad(x%60));
+ if (out.indexOf(w.bis) < 0) w.bis = '';
+ chips('bis', out.map(x => [x,x]), 'bis');
+}
+$('datum').onchange = zeitenBauen;
+
+/* ===== Personen ===== */
+const PERS = {v:[1,20,1], g:[10,40,12], r:[1,60,20], k:[1,12,2]};
+function personenSetz(v){ const [a,b] = PERS[modus]; $('personen').value = Math.max(a, Math.min(b, Math.floor(Number(v)||a))); leiste(); }
+document.querySelectorAll('.zaehler button').forEach(b => b.onclick = () => personenSetz(+$('personen').value + Number(b.dataset.d)));
+$('personen').onblur = () => personenSetz($('personen').value);
+
+/* ===== Ablauf ===== */
+function starte(m){
+ modus = m; schritt = 1; const M = MODI[m];
+ Object.assign(w, {ort:'', tag:'', zeit:'', bis:'', anlass:'', niveau:'', fuer:'', wunschzeit:'', bewirtung: m==='r' ? '' : 'karte'});
+ const kurs = m === 'k';
+ ['b-niveau','b-fuer','b-wunschzeit'].forEach(id => $(id).style.display = kurs ? '' : 'none');
+ chips('niveau', ['Einsteiger: Espresso & Milchschaum','Latte Art','Fürs ganze Team'], 'niveau');
+ chips('fuer', ['Für mich / uns','Als Geschenk (Gutschein)'], 'fuer');
+ chips('wunschzeit', ['Unter der Woche','Am Wochenende','Montag oder Dienstag','Egal'], 'wunschzeit');
+ $('titel').textContent = M.titel; $('regel').innerHTML = M.regel;
+ $('b-personen').style.display = m === 'v' ? 'none' : '';
+ $('b-wann').style.display = kurs ? 'none' : ''; $('b-zeit').style.display = kurs ? 'none' : '';
+ $('t-personen').textContent = m === 'g' ? 'Wie viele seid ihr? (ab 10)' : (kurs ? 'Wie viele Teilnehmer?' : 'Wie viele Gäste erwartet ihr?');
+ $('b-anlass').style.display = m === 'r' ? '' : 'none';
+ $('b-ort').style.display = m === 'v' ? '' : 'none';
+ $('b-bis').style.display = m === 'r' ? '' : 'none';
+ $('b-bewirtung').style.display = m === 'r' ? '' : 'none';
+ $('t-tag').textContent = m === 'r' ? 'An welchem Tag?' : 'Wann?';
+ $('t-zeit').textContent = m === 'v' ? 'Uhrzeit (Abholung bzw. Ankunft)' : (m === 'g' ? 'Ankunft' : 'Ab wann?');
+ $('t-karte').textContent = m === 'g' ? 'Was dürfen wir für euch vorbereiten?' : (m === 'r' ? 'Aus unserer Karte' : 'Was dürfen wir vorbereiten?');
+ personenSetz(PERS[m][2]);
+ chips('ort', ['Zum Mitnehmen','Hier essen'], 'ort', () => { $('ort-hinweis').style.display = w.ort === 'Hier essen' ? '' : 'none'; });
+ chips('anlass', ANLASS, 'anlass');
+ chips('bewirtung', [['karte','Aus der Karte'],['wunsch','Extra-Wünsche / Catering'],['beides','Beides'],['offen','Noch unsicher – beratet uns']], 'bewirtung', bewirtungZeigen);
+ bewirtungZeigen();
+ $('b-datum').style.display = 'none'; $('datum').value = '';
+ tageBauen(); zeitenBauen();
+ $('karte').querySelectorAll('.st').forEach(st => { st.querySelector('input').value = 0; st.classList.remove('an'); });
+ $('fehler').style.display = 'none';
+ zeige('ablauf'); seite(1);
+}
+function bewirtungZeigen(){
+ const b = w.bewirtung;
+ $('b-karte').style.display = modus === 'k' ? 'none' : ((modus !== 'r' || b === 'karte' || b === 'beides') ? '' : 'none');
+ $('b-wunsch').style.display = (modus === 'r' && (b === 'wunsch' || b === 'beides')) ? '' : 'none';
+}
+function zeige(id){ ['start','ablauf','danke','menue'].forEach(x => $(x).style.display = x === id ? 'block' : 'none'); $('leiste').style.display = id === 'ablauf' ? 'block' : 'none'; window.scrollTo(0,0); }
+function seite(n){
+ schritt = n; $('s1').style.display = n === 1 ? '' : 'none'; $('s2').style.display = n === 2 ? '' : 'none';
+ $('fortschritt').textContent = 'Schritt '+n+' von 2' + (modus === 'v' ? '' : ' · unverbindlich');
+ if (n === 2) {
+  $('regel2').innerHTML = MODI[modus].regel2; $('ok-text').textContent = MODI[modus].ok; $('ok').checked = false;
+  if (speicher) { try { if (!$('name').value) $('name').value = speicher.getItem('mut_name')||''; if (!$('handy').value) $('handy').value = speicher.getItem('mut_handy')||''; } catch(e){} }
+  chips('weg', WEGE, 'weg', () => { $('b-mail').style.display = w.weg === 'E-Mail' ? '' : 'none'; });
+  $('b-mail').style.display = w.weg === 'E-Mail' ? '' : 'none';
+  zusammenfassung();
+ }
+ $('fehler').style.display = 'none'; window.scrollTo(0,0); leiste();
+}
+function wannText(){
+ const d = tagAusWahl(); if (!d) return '';
+ return WT[d.getDay()]+', '+d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()+(w.zeit ? ', '+w.zeit+(w.bis ? '–'+w.bis : '')+' Uhr' : '');
+}
+function zusammenfassung(){
+ const a = auswahl(); const z = [];
+ z.push(['Was', MODI[modus].titel + (modus==='v' && w.ort ? ' · '+w.ort : '') + (w.anlass ? ' · '+w.anlass : '')]);
+ if (modus === 'k') { z.push(['Kurs', w.niveau]); z.push(['Für', w.fuer]); z.push(['Wunschzeit', w.wunschzeit]); } else z.push(['Wann', wannText()]);
+ if (modus !== 'v') z.push(['Personen', $('personen').value]);
+ if (modus === 'r') z.push(['Bewirtung', {karte:'Aus der Karte',wunsch:'Extra-Wünsche / Catering',beides:'Karte + Extra-Wünsche',offen:'Beratung gewünscht'}[w.bewirtung]||'']);
+ let h = z.map(r => '<div class="z"><span>'+esc(r[0])+'</span><span><b>'+esc(r[1])+'</b></span></div>').join('');
+ if (a.liste.length) {
+  h += '<div style="margin-top:8px"></div>' + a.liste.map(x => '<div class="z"><span>'+x.n+'× '+esc(x.name)+'</span><span class="p">'+eur(x.n*x.preis)+'</span></div>').join('');
+  h += '<div class="z summe"><span>Summe laut Karte</span><span class="p">'+eur(a.s)+'</span></div>';
+  if (modus !== 'v') h += '<div class="z"><span>davon Anzahlung 50 %</span><span class="p">'+eur(a.s/2)+'</span></div>';
+ }
+ if (modus === 'r' && $('wunsch').value.trim()) h += '<div class="z"><span>Wünsche</span><span style="white-space:normal;text-align:right">'+esc($('wunsch').value.trim().slice(0,140))+'</span></div>';
+ h += '<button class="aendern" type="button" id="aendern">Ändern</button>';
+ $('zus').innerHTML = h; $('aendern').onclick = () => seite(1);
+}
+
+/* ===== Prüfen ===== */
+function meldung(id, text){ $(id).textContent = text; $(id).style.display = text ? 'block' : 'none'; }
+function fehlt1(){
+ const a = auswahl();
+ if (modus === 'k') { if (!w.niveau) return 'Bitte wählen, was ihr lernen wollt.'; if (!w.fuer) return 'Bitte wählen, für wen der Kurs ist.'; if (!w.wunschzeit) return 'Bitte wählen, wann es euch passt.'; return ''; }
+ if (modus === 'v' && !w.ort) return 'Bitte „Zum Mitnehmen“ oder „Hier essen“ wählen.';
+ if (modus === 'r' && !w.anlass) return 'Bitte wählen, was ihr feiert.';
+ if (!tagAusWahl()) return 'Bitte einen Tag wählen.';
+ if (!w.zeit) return 'Bitte eine Uhrzeit wählen.';
+ if (modus === 'r' && !w.bis) return 'Bitte wählen, bis wann ungefähr.';
+ if (modus === 'r' && !w.bewirtung) return 'Bitte die Bewirtung wählen.';
+ if (modus === 'r' && (w.bewirtung === 'wunsch' || w.bewirtung === 'beides') && $('wunsch').value.trim().length < 5) return 'Bitte kurz eure Wünsche beschreiben.';
+ if ((modus !== 'r' || w.bewirtung === 'karte') && !a.n) return 'Bitte mindestens einen Artikel aus der Karte wählen.';
+ return '';
+}
+function handyNorm(s){ let x = s.replace(/[\s()\/-]/g,''); if (x.startsWith('00')) x = '+'+x.slice(2); if (x.startsWith('0')) x = '+49'+x.slice(1); return x; }
+function fehlt2(){
+ let f = '';
+ const name = $('name').value.trim();
+ const nOk = /^\S{2,}(\s+\S{2,})+$/.test(name); $('name').classList.toggle('falsch', !nOk && name !== ''); meldung('m-name', !nOk && name ? 'Bitte Vor- und Nachnamen angeben.' : '');
+ if (!nOk) f = f || 'Bitte Vor- und Nachnamen angeben.';
+ const h = handyNorm($('handy').value.trim()); const hOk = /^\+[1-9]\d{7,14}$/.test(h);
+ $('handy').classList.toggle('falsch', !hOk && $('handy').value !== ''); meldung('m-handy', !hOk && $('handy').value ? 'Diese Nummer sieht nicht richtig aus.' : '');
+ if (!hOk) f = f || 'Bitte eine gültige Handynummer angeben.';
+ if (w.weg === 'E-Mail') { const mOk = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test($('mail').value.trim()); meldung('m-mail', !mOk && $('mail').value ? 'Bitte E-Mail-Adresse prüfen.' : ''); if (!mOk) f = f || 'Bitte eine gültige E-Mail-Adresse angeben.'; }
+ if (!$('ok').checked) f = f || 'Bitte die Bedingungen bestätigen.';
+ return f;
+}
+['name','handy','mail'].forEach(id => $(id).addEventListener('blur', () => { if (schritt === 2) { fehlt2(); leiste(); } }));
+$('ok').onchange = leiste; $('wunsch').oninput = leiste;
+
+/* ===== Leiste unten ===== */
+function leiste(){
+ if (schritt === 1) {
+  const a = auswahl(); const f = fehlt1();
+  $('l-info').innerHTML = '<b>'+(a.n ? a.n+' Artikel · '+eur(a.s) : ((modus==='r'||modus==='k') ? 'Anfrage' : '0 Artikel'))+'</b><div>'+(f ? esc(f) : 'Alles da – weiter zu Ihren Daten')+'</div>';
+  $('weiter').textContent = 'Weiter'; $('weiter').classList.remove('senden');
+ } else {
+  $('l-info').innerHTML = '<b>Fast geschafft</b><div>'+(modus==='v' ? 'Bezahlt wird vor Ort' : 'Unverbindliche Anfrage')+'</div>';
+  $('weiter').textContent = modus === 'v' ? 'Vorbestellen' : 'Anfrage senden'; $('weiter').classList.add('senden');
+ }
+}
+$('weiter').onclick = () => {
+ if (schritt === 1) { const f = fehlt1(); if (f) return fehler(f); return seite(2); }
+ const f = fehlt2(); if (f) return fehler(f); senden();
+};
+function fehler(t){ $('fehler').textContent = t; $('fehler').style.display = 'block'; $('fehler').scrollIntoView({block:'center'}); }
+$('zurueck').onclick = () => { if (schritt === 2) return seite(1); history.pushState('', '', location.pathname); zeige('start'); };
+$('mehr').onclick = () => { $('b-anm').style.display = ''; $('mehr').style.display = 'none'; $('anmerkung').focus(); };
+const HASH = {v:'vorbestellen', g:'reservierung', r:'raum', k:'barista-kurs'};
+document.querySelectorAll('[data-modus]').forEach(b => b.onclick = () => { if (location.hash === '#'+HASH[b.dataset.modus]) starte(b.dataset.modus); else location.hash = HASH[b.dataset.modus]; });
+function route(){ if (location.hash === '#karte') return zeige('menue'); const m = Object.keys(HASH).find(k => '#'+HASH[k] === location.hash); if (m) starte(m); else zeige('start'); }
+$('m-zurueck').onclick = () => { history.pushState('', '', location.pathname); zeige('start'); };
+window.addEventListener('hashchange', route);
+$('home').onclick = e => { e.preventDefault(); history.pushState('', '', location.pathname); zeige('start'); };
+$('neu').onclick = () => { history.pushState('', '', location.pathname); zeige('start'); };
+if (GOOGLE_PROFIL) { $('google').href = GOOGLE_PROFIL; $('google2').href = GOOGLE_PROFIL; } else { $('google').style.display = 'none'; $('google2').style.display = 'none'; }
+
+/* ===== Senden ===== */
+function daten(){
+ const a = auswahl(); const d = tagAusWahl();
+ return {aktion: modus, ort: w.ort, anlass: w.anlass, personen: modus === 'v' ? '' : $('personen').value,
+  tag: d ? isoTag(d) : '', zeit: w.zeit, bis: w.bis, niveau: w.niveau, fuer: w.fuer, wunschzeit: w.wunschzeit, bewirtung: w.bewirtung, wunsch: $('wunsch').value.trim(),
+  artikel: a.liste.map(x => ({name: x.name, n: x.n})),
+  name: $('name').value.trim(), handy: $('handy').value.trim(), weg: w.weg, mail: $('mail').value.trim(),
+  anmerkung: $('anmerkung').value.trim(), bedingungen: $('ok').checked, datenschutz: true};
+}
+function textFuerWhatsApp(){
+ const a = auswahl();
+ return 'Hallo Mutterle, hier meine '+(modus==='v'?'Vorbestellung':'Anfrage')+':\n'+MODI[modus].titel+'\n'+(modus==='k' ? w.niveau+' · '+w.fuer+' · '+w.wunschzeit : wannText())+(modus!=='v'?'\nPersonen: '+$('personen').value:'')+
+  (a.liste.length ? '\n'+a.liste.map(x => x.n+'× '+x.name).join('\n') : '')+($('wunsch').value.trim()?'\nWünsche: '+$('wunsch').value.trim():'')+
+  '\nName: '+$('name').value.trim()+'\nHandy: '+$('handy').value.trim();
+}
+let sendet = false;
+async function senden(){
+ if (sendet) return; sendet = true; const b = $('weiter'); b.disabled = true; b.textContent = 'Wird gesendet …';
+ try {
+  if (!API) throw new Error('vorschau');
+  const r = await fetch(API, {method:'POST', body: JSON.stringify(daten()), headers: {'Content-Type':'text/plain;charset=utf-8'}, credentials:'omit', redirect:'follow'});
+  const j = await r.json();
+  if (!j.ok) { sendet = false; b.disabled = false; leiste(); return fehler((j.fehler||['Bitte Angaben prüfen.']).join(' ')); }
+  fertig();
+ } catch (e) {
+  sendet = false; b.disabled = false; leiste();
+  if (e.message === 'vorschau') return fertig(true);
+  $('fehler').innerHTML = 'Das Senden hat gerade nicht geklappt. Ihre Angaben sind noch da. <button class="btn senden" id="nochmal" style="margin:8px 8px 0 0">Nochmal senden</button><a class="btn" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/'+WHATSAPP_PAUL+'?text='+encodeURIComponent(textFuerWhatsApp())+'">Stattdessen per WhatsApp senden</a>';
+  $('fehler').style.display = 'block'; $('nochmal').onclick = senden;
+ }
+}
+function fertig(vorschau){
+ try { history.replaceState('', '', location.pathname); } catch(e){}
+ if (speicher) { try { speicher.setItem('mut_name', $('name').value.trim()); speicher.setItem('mut_handy', $('handy').value.trim()); } catch(e){} }
+ $('d-titel').textContent = modus === 'v' ? 'Danke für Ihre Vorbestellung!' : 'Danke für eure Anfrage!';
+ $('d-text').textContent = (vorschau ? '(Vorschau – nichts wurde gesendet.) ' : '') + (modus === 'v' ? 'Wir bestätigen Ihre Bestellung per '+w.weg+'. Erst dann ist sie fest.' : 'Wir melden uns per '+w.weg+' mit Bestätigung bzw. Angebot.');
+ $('d-zus').innerHTML = $('zus').innerHTML; const ae = $('d-zus').querySelector('.aendern'); if (ae) ae.remove();
+ sendet = false; zeige('danke');
+}
+
+/* Logo-Formen: bei jedem Besuch eine neue Version (offene Form) */
+{ const V = [
+  {f1:[2,2,0],f2:[32,4,0],f3:[2,35,0],f4:[22,22,0],f5:[47,30,0]},
+  {f1:[0,20,0],f2:[4,50,-8],f3:[24,2,12],f4:[30,30,0],f5:[50,6,0]},
+  {f1:[34,22,0],f2:[18,2,0],f3:[8,38,-10],f4:[38,46,0],f5:[4,8,0]},
+  {f1:[20,18,0],f2:[36,2,20],f3:[36,32,0],f4:[0,4,0],f5:[10,38,0]}];
+  const v = V[Math.floor(Math.random()*V.length)];
+  Object.keys(v).forEach(k => { const e = document.querySelector('.formen .'+k); if (e) { e.style.left = v[k][0]+'px'; e.style.top = v[k][1]+'px'; e.style.transform = 'rotate('+v[k][2]+'deg)'; } });
+}
+/* Geheimes Spiel: 5x auf die Logo-Formen tippen */
+{ let klicks = 0, t0 = 0; const fm = document.querySelector('.formen'); fm.style.cursor = 'pointer';
+  fm.addEventListener('click', () => { const t = Date.now(); klicks = (t - t0 < 1500) ? klicks + 1 : 1; t0 = t; if (klicks >= 5) { klicks = 0; spielStart(); } });
+  const sp = $('spiel'), c = $('sp-c'), x = c.getContext('2d'); let lauf = false, formen = [], tasse = 0, punkte = 0, leben = 3, tempo = 1, letzt = 0, raf;
+  const F = ['#f3cc3b','#4a65b5','#d95727','#a0bccf','#c93327'];
+  function groesse(){ c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; x.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+  function form(f){ x.save(); x.translate(f.x, f.y); x.rotate(f.r); x.fillStyle = F[f.t];
+    if (f.t === 0) { x.beginPath(); x.arc(0,0,16,0,7); x.fill(); }
+    else if (f.t === 1) x.fillRect(-15,-15,30,30);
+    else if (f.t === 2) { x.beginPath(); x.moveTo(-17,-12); x.lineTo(17,-12); x.lineTo(0,16); x.fill(); }
+    else if (f.t === 3) x.fillRect(-20,-8,40,16);
+    else { x.beginPath(); x.arc(8,0,16,Math.PI/2,Math.PI*1.5); x.fill(); }
+    x.restore(); }
+  function tasseMalen(){ const y = innerHeight - 70; x.fillStyle = '#4a65b5'; x.beginPath(); x.moveTo(tasse-36,y); x.lineTo(tasse+36,y); x.lineTo(tasse+28,y+46); x.lineTo(tasse-28,y+46); x.fill();
+    x.strokeStyle = '#4a65b5'; x.lineWidth = 7; x.beginPath(); x.arc(tasse+40,y+18,12,-1.2,1.2); x.stroke(); x.fillStyle = '#f8f6f1'; x.fillRect(tasse-30,y+6,60,5); }
+  function schritt(t){ if (!lauf) return; const dt = Math.min(40, t - (letzt || t)); letzt = t; x.clearRect(0,0,innerWidth,innerHeight);
+    if (Math.random() < 0.025 * tempo) formen.push({x: 30 + Math.random()*(innerWidth-60), y: -20, v: (1.6 + Math.random()*1.6) * tempo, r: Math.random()*6, dr: (Math.random()-.5)*.08, t: Math.floor(Math.random()*5)});
+    const yT = innerHeight - 70;
+    formen = formen.filter(f => { f.y += f.v * dt / 16; f.r += f.dr; form(f);
+      if (f.y > yT - 6 && f.y < yT + 30 && Math.abs(f.x - tasse) < 42) { punkte++; tempo = 1 + punkte / 25; $('sp-punkte').textContent = punkte; return false; }
+      if (f.y > innerHeight + 20) { leben--; if (leben <= 0) ende(); return false; } return true; });
+    tasseMalen(); x.fillStyle = '#c93327'; for (let i = 0; i < leben; i++) { x.beginPath(); x.arc(innerWidth - 30 - i*22, 86, 7, 0, 7); x.fill(); }
+    raf = requestAnimationFrame(schritt); }
+  function ende(){ lauf = false; $('sp-punkte').textContent = punkte + ' Formen'; x.fillStyle = '#1d1d1b'; x.font = '800 26px Archivo, sans-serif'; x.textAlign = 'center';
+    x.fillText('Fertig! Nochmal? Tippen.', innerWidth/2, innerHeight/2); c.onclick = () => { c.onclick = null; neu(); }; }
+  function neu(){ formen = []; punkte = 0; leben = 3; tempo = 1; letzt = 0; $('sp-punkte').textContent = 0; lauf = true; raf = requestAnimationFrame(schritt); }
+  function spielStart(){ sp.hidden = false; groesse(); tasse = innerWidth/2; neu(); }
+  function bewegen(e){ const p = e.touches ? e.touches[0] : e; tasse = Math.max(40, Math.min(innerWidth-40, p.clientX)); }
+  c.addEventListener('pointermove', bewegen); c.addEventListener('touchmove', e => { bewegen(e); e.preventDefault(); }, {passive:false});
+  addEventListener('keydown', e => { if (sp.hidden) return; if (e.key === 'ArrowLeft') tasse -= 30; if (e.key === 'ArrowRight') tasse += 30; if (e.key === 'Escape') $('sp-zu').click(); });
+  addEventListener('resize', () => { if (!sp.hidden) groesse(); });
+  $('sp-zu').onclick = () => { lauf = false; cancelAnimationFrame(raf); sp.hidden = true; };
+}
+karteBauen();
+route();
+}
+</script>
+</body>
+</html>
