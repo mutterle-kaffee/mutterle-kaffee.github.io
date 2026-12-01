@@ -63,7 +63,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 </head>
 <body>
 <div id="hud">
- <div class="kopf"><a href="./"><img src="img/logo.png" alt="mutterle"></a><b style="font:800 13px Archivo;font-stretch:110%">Paul allein im Café</b><button id="pause" aria-label="Pause">II</button></div>
+ <div class="kopf"><a href="./"><img src="img/logo.png" alt="mutterle"></a><b style="font:800 13px Archivo;font-stretch:110%">Paul allein im Café</b><span><button id="musik" aria-label="Musik an/aus">🎵</button> <button id="pause" aria-label="Pause">II</button></span></div>
  <div class="reihe">
   <div class="uhr" id="uhr">3:00</div>
   <div class="slot" id="s0"><i></i></div><div class="slot" id="s1"><i></i></div><div class="slot" id="s2"><i></i></div>
@@ -349,8 +349,25 @@ function hud(){const m=Math.max(0,Math.ceil(S.zeit)),u=$('uhr');u.textContent=Ma
  for(let i=0;i<3;i++)$('s'+i).classList.toggle('an',i<S.sauer);
  $('herzen').textContent='♥ '+S.herzen;
  let h='';for(let i=0;i<6;i++){const t=S.stapel[i];h+='<div class="slot2'+(t?(t==='dreck'||t==='dtasse'?' voll dreck':' voll'):'')+'">'+(t?HANDICON[t]:'')+'</div>'}$('slots').innerHTML=h;$('hand').classList.toggle('voll6',S.stapel.length>=6)}
-let AC=null;function ton(f,d,typ,vol){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=typ||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.15));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15))}catch(e){}}
-const pling=()=>{ton(1320,.12);setTimeout(()=>ton(1760,.18),70)},plopp=()=>ton(660,.08,'triangle'),klimper=()=>ton(2400+Math.random()*600,.05,'triangle',.05),bumm=()=>ton(140,.25,'square',.06);
+let AC=null,SFX=null,MUS=null;let musikAn=(()=>{try{return localStorage.getItem('mut_paul_musik')!=='0'}catch(e){return true}})();
+function audio(){if(AC)return AC;AC=new (window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=4;comp.connect(AC.destination);SFX=AC.createGain();SFX.gain.value=.45;SFX.connect(comp);MUS=AC.createGain();MUS.gain.value=musikAn?.32:0;MUS.connect(comp);return AC}
+function ton(f,d,typ,vol){try{audio();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=(typ==='sawtooth'||typ==='square')?'triangle':(typ||'sine');o.frequency.value=f;const v=Math.min(.06,(vol||.07)*.75);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+(d||.15)+.05);o.connect(g);g.connect(SFX);o.start(t);o.stop(t+(d||.15)+.08)}catch(e){}}
+/* Musik: ruhiger Café-Groove (eigene Komposition, live erzeugt) */
+const AKK=[[48,[60,64,67,71]],[45,[57,60,64,67]],[50,[62,65,69,72]],[43,[59,62,65,69]],[48,[60,64,67,71]],[53,[57,60,65,69]],[50,[62,65,69,72]],[43,[59,62,67,71]]];
+const PENTA=[72,74,76,79,81,84];const hz=n=>440*Math.pow(2,(n-69)/12);let musikT=0,musikTakt=0,musikTimer=null,rauschen=null;
+function note(n,t,d,vol,typ,ziel){const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=typ==='bass'?700:2200;o.type=typ==='bass'?'triangle':'sine';o.frequency.value=hz(n);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+(typ==='bass'?.02:.03));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(f);f.connect(g);g.connect(ziel||MUS);o.start(t);o.stop(t+d+.05);
+ if(typ==='keys'){const o2=AC.createOscillator(),g2=AC.createGain();o2.type='sine';o2.frequency.value=hz(n)*2.001;g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(vol*.18,t+.02);g2.gain.exponentialRampToValueAtTime(.0001,t+d*.5);o2.connect(g2);g2.connect(MUS);o2.start(t);o2.stop(t+d)}}
+function hihat(t,vol){if(!rauschen){const b=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;rauschen=b}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rauschen;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.06);s.connect(f);f.connect(g);g.connect(MUS);s.start(t);s.stop(t+.08)}
+function musikPlanen(){if(!AC)return;const bpm=S&&S.laeuft&&(180-S.zeit)>60?104:92,b=60/bpm;while(musikT<AC.currentTime+.4){const [bass,ak]=AKK[musikTakt%AKK.length],t=musikT;
+  ak.forEach((n,i)=>note(n,t+i*.012,b*1.6,.05,'keys'));ak.forEach((n,i)=>note(n,t+b*2.5+i*.012,b*1.2,.035,'keys'));
+  [0,1,2,3].forEach(k=>note(k===2?bass+7:k===3?bass+(musikTakt%2?5:10):bass,t+k*b,b*.9,.09,'bass'));
+  for(let k=0;k<8;k++)hihat(t+k*b/2+(k%2?b*.08:0),k%2?.018:.01);
+  if(musikTakt%2===1)for(let k=0;k<3;k++)if(Math.random()<.55)note(PENTA[Math.floor(Math.random()*PENTA.length)],t+b*(1+k*1.2)+(Math.random()<.5?b*.33:0),b*.9,.028,'keys');
+  musikT+=b*4;musikTakt++}}
+function musikStart(){try{audio();AC.resume();if(musikTimer)return;musikT=AC.currentTime+.1;musikTimer=setInterval(musikPlanen,120)}catch(e){}}
+function musikStop(){if(musikTimer){clearInterval(musikTimer);musikTimer=null}}
+const pling=()=>{ton(988,.14,'sine',.05);setTimeout(()=>ton(1319,.2,'sine',.045),80)},plopp=()=>ton(660,.08,'triangle'),klimper=()=>ton(2400+Math.random()*600,.05,'triangle',.05),bumm=()=>ton(140,.25,'square',.06);
 const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 
 /* =================================================================== Stapel */
@@ -408,12 +425,12 @@ function blaseMalen(g){const W=g.blase.userData.w;
 function gehen(g,dt,tempo){const z=g.weg[0];if(!z)return true;const dx=z[0]-g.mesh.position.x,dz=z[1]-g.mesh.position.z,d=Math.hypot(dx,dz),v=(tempo||62)*dt;
  if(d<=v){g.mesh.position.x=z[0];g.mesh.position.z=z[1];g.weg.shift();return !g.weg.length}
  g.mesh.position.x+=dx/d*v;g.mesh.position.z+=dz/d*v;g.mesh.rotation.y=Math.atan2(dx,dz);animiere(g.mesh,true,dt);return false}
-function sauerRaus(g){S.sauer++;vib([120,60,120]);ton(220,.35,'sawtooth',.05);ploppen(g.mesh.position.x,44,g.mesh.position.z,false);
+function sauerRaus(g){S.sauer++;vib([120,60,120]);ton(196,.3,'triangle',.05);ploppen(g.mesh.position.x,44,g.mesh.position.z,false);
  if(S.herzen>0){S.herzen--;S.sauer--;tipp('❤️ hat einen verärgerten Gast ausgeglichen')}
  const p=g.platz;if(p){p.frei=!p.dreck.length}(g.teller||[]).forEach(m=>sc.remove(m));g.teller=[];
  g.zustand='geht';g.weg=rueckweg(g);if(g.blase){sc.remove(g.blase);g.blase=null};hud();if(S.sauer>=3)ende(false)}
 function rueckweg(g){const w=[];if(g.platz)w.push(g.platz.via);w.push([120,330],[52,328],[20,330],[20,606],[-90,612]);return w}
-function strafe(x,z,text){S.sauer++;vib([120,60,120]);ton(220,.35,'sawtooth',.05);ploppen(x,44,z,false);if(text)tipp(text,3);if(S.herzen>0){S.herzen--;S.sauer--}hud();if(S.sauer>=3)ende(false)}
+function strafe(x,z,text){S.sauer++;vib([120,60,120]);ton(196,.3,'triangle',.05);ploppen(x,44,z,false);if(text)tipp(text,3);if(S.herzen>0){S.herzen--;S.sauer--}hud();if(S.sauer>=3)ende(false)}
 function paketAbstellen(){const g=new THREE.Group();g.position.set(216,0,388);sc.add(g);box(22,16,20,M('#c79a5e'),0,0,0,g);box(22.3,2,20.3,M('#e9dcc2'),0,8,0,g);box(14,11,13,M('#b98a50'),3,16,2,g);const sp=[196,374,240,406];extraSperr.push(sp);S.npc.push({typ:'paketstapel',mesh:g,sperr:sp,t:999})}
 function herz(text){S.herzen++;if(S.sauer>0){S.sauer--;S.herzen--}pling();tipp('❤️ '+text);hud()}
 
@@ -605,7 +622,7 @@ function effekteUpdate(dt){for(let i=effekte.length-1;i>=0;i--){const e=effekte[
  if(p>=1){if(e.sp)sc.remove(e.sp);if(e.mesh)sc.remove(e.mesh);effekte.splice(i,1)}}}
 
 /* =================================================================== Ablauf */
-function ende(geschafft){S.laeuft=false;joy.an=false;$('joy').style.display='none';
+function ende(geschafft){S.laeuft=false;setTimeout(musikStop,1500);joy.an=false;$('joy').style.display='none';
  const k=$('ende-karte');
  k.innerHTML='<img src="img/logo.png" alt="mutterle"><h1>'+(geschafft?'Feierabend! 🎉':'Schicht vorbei')+'</h1>'+
   '<p>'+(geschafft?'Paul hat die Schicht alleine gerockt.':'Drei Gäste sind sauer gegangen. Das passiert den Besten.')+'</p>'+
@@ -613,8 +630,8 @@ function ende(geschafft){S.laeuft=false;joy.an=false;$('joy').style.display='non
   '<button class="knopf" id="nochmal">Nochmal</button><a class="knopf hell" href="spiel.html">Spielecke</a>'+
   '<p style="font-size:13px;color:#55534d;margin-top:14px">Lust aufs Original? Mi–So 9–17 Uhr im Café mutterle, Gänsheidestraße 49.</p>';
  $('ende').hidden=false;$('nochmal').onclick=starten;ton(geschafft?784:330,.4,'triangle',.07)}
-function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();S.laeuft=false;S.ofenT=99;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
- S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;INTRO={t:0,txt:''};$('intro').hidden=false;ton(523,.25,'triangle',.05);setTimeout(()=>ton(659,.35,'triangle',.05),220)}
+function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();S.laeuft=false;S.ofenT=99;try{audio();AC.resume()}catch(e){}
+ S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;INTRO={t:0,txt:''};$('intro').hidden=false;musikStart();ton(523,.25,'triangle',.05);setTimeout(()=>ton(659,.35,'triangle',.05),220)}
 function introTick(dt){INTRO.t+=dt;const t=INTRO.t;bahn.position.x=-150+t*150;animiere(paul,false,dt);
  const txt=t<2.4?'7 Uhr, Gänsheide. Die U15 rattert vorbei …':t<4.6?'Paul schließt das mutterle auf. Heute ist er allein.':'Im Ofen backt frischer Käsekuchen – die Schicht geht los!';
  if(txt!==INTRO.txt){INTRO.txt=txt;$('introtxt').textContent=txt}
@@ -622,11 +639,13 @@ function introTick(dt){INTRO.t+=dt;const t=INTRO.t;bahn.position.x=-150+t*150;an
 function introEnde(){if(!INTRO)return;INTRO=null;$('intro').hidden=true;bahn.position.x=-400;S.bahnX=null;S.ofen='backt';S.ofenT=6;ofenUpdate();S.laeuft=true;S.spawn=999;kameraSetzen(true);neu('start','Lauf in die Küche zum Ofen (gelber Ring) – der Käsekuchen ist gleich fertig',true)}
 $('intro').addEventListener('pointerdown',introEnde);
 $('los').onclick=starten;
+function musikKnopf(){$('musik').textContent=musikAn?'🎵':'🔇'}musikKnopf();
+$('musik').onclick=()=>{musikAn=!musikAn;try{localStorage.setItem('mut_paul_musik',musikAn?'1':'0')}catch(e){}musikKnopf();try{audio();MUS.gain.setTargetAtTime(musikAn?.32:0,AC.currentTime,.2)}catch(e){}};
 $('zoom').onclick=()=>{zoomWert=zoomWert<1.3?1.55:zoomWert<1.9?2.2:1;zoomText()};
 function zoomText(){$('zoomtxt').textContent=zoomWert<1.3?'ganz':zoomWert<1.9?'nah':'näher'}
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoomWert=Math.max(1,Math.min(2.6,zoomWert*(e.deltaY<0?1.1:1/1.1)));zoomText()},{passive:false});
-$('pause').onclick=()=>{if(!S||(!S.laeuft&&!S.pause))return;S.pause=!S.pause;S.laeuft=!S.pause;$('pause').textContent=S.pause?'▶':'II';if(S.pause)tipp('Pause',99);else tippT=0};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.laeuft){S.pause=true;S.laeuft=false;$('pause').textContent='▶'}});
+$('pause').onclick=()=>{if(!S||(!S.laeuft&&!S.pause))return;S.pause=!S.pause;S.laeuft=!S.pause;if(S.pause)musikStop();else musikStart();$('pause').textContent=S.pause?'▶':'II';if(S.pause)tipp('Pause',99);else tippT=0};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){musikStop()}if(document.hidden&&S&&S.laeuft){S.pause=true;S.laeuft=false;$('pause').textContent='▶'}});
 
 let letzt=performance.now();
 let testTempo=1;function loop(t){const dt=Math.min(.05,(t-letzt)/1000)*testTempo;letzt=t;if(INTRO&&S)introTick(dt);
