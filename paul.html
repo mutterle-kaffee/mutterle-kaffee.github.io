@@ -502,6 +502,12 @@ function muellTick(dt){if(S.windelT!==undefined&&S.windelT<900&&(S.windelT-=dt)<
  if(Math.hypot(S.px-MUELL[0],S.pz-MUELL[1])<26){if(S.stapel.length){if(!S._hm||S._hm<performance.now()){S._hm=performance.now()+3000;tipp('Erst Hände frei machen, dann Müll leeren')}return}
   S.muellProg+=dt;ring.visible=true;ring.position.set(MUELL[0],36,MUELL[1]);ringMalen(S.muellProg/2,'#6aa84f');
   if(S.muellProg>=2){S.muell='ok';muellSp.visible=false;muellDeckel.rotation.z=0;plopp();ploppen(MUELL[0],40,MUELL[1],true);tipp('Mülleimer geleert – frische Luft 🌿')}}else S.muellProg=Math.max(0,(S.muellProg||0)-dt)}
+function kinderChaos(){if(S.chaosDone||S.npc.some(n=>n.typ==='oma'||n.typ==='omaGeht'))return;S.chaosDone=true;
+ const m=person({kleid:wahl(['#8c6f9e','#6f7f9e','#9e7b6f']),haar:'#ece8e1',dutt:true,strick:true,brille:true});m.position.set(20,0,330);
+ const rm=M('#8b8b8b',{metalness:.6}),rr=new THREE.Group();[[-5,-4],[5,-4],[-5,4],[5,4]].forEach(([a,b])=>{zyl(.6,.6,12,rm,a,0,b,rr,6)});box(11,1,9,rm,0,12,0,rr);box(8,4,6,M('#c93327'),0,6,0,rr);rr.scale.set(1/1.3,1/1.3,1/1.3);rr.position.set(0,0,10);m.add(rr);
+ S.npc.push({typ:'omaGeht',mesh:m,t:40,weg:[[52,328],[100,300],[110,240],[100,180]]});
+ [[110,250,true,false],[140,300,false,false],[100,200,false,true]].forEach(([x,z,jagt,keks],i)=>setTimeout(()=>rennKind({x,z,rennT:zufall(12,15),jagt,keks}),400+i*500));
+ sprechen(60,300,'Wuuuuh! 🏃🏃🏃','#f3cc3b',1.8);if(!S.neu.chaos)neu('chaos','Kinderchaos! Drei Kinder rennen wild durcheinander – Vorsicht mit vollen Händen. Und pass auf die Oma auf …',true)}
 function tuerMama(){if(S.npc.some(n=>n.typ==='tuer'))return;const P=[[22,318],[22,344]],W=[],Mm=[];
  P.forEach(([x,z],k)=>{const w=wagenBauen();w.position.set(x+22,0,z);sc.add(w);W.push(w);const m=person({kleid:wahl(['#d98bb0','#8bb0d9','#d9b38b','#9ad0a8','#c9a0dc']),haar:wahl(HAAR)});m.position.set(x,0,z);m.rotation.y=k?Math.PI*.85:Math.PI*.15;Mm.push(m)});
  S.npc.push({typ:'tuer',mesh:Mm[0],m2:Mm[1],extra:[W[0],W[1],Mm[1]],W,x:30,z:331,t:24,quatsch:.4,qk:0});S.tuerZu=true;ton(440,.12);
@@ -512,8 +518,8 @@ function kinderwagen(nervig){let moegl=KW_ORTE.filter(o=>Math.hypot(S.px-o[0],S.
  const mama=person({kleid:wahl(['#d98bb0','#8bb0d9','#d9b38b','#9ad0a8']),haar:wahl(HAAR)});mama.position.set(o[0]+18,0,o[1]+4);mama.rotation.y=-.6;
  const sp=[o[0]-14,o[1]-10,o[0]+14,o[1]+10];extraSperr.push(sp);
  S.npc.push({typ:'kw',mesh:mama,extra:[g],sperr:sp,t:nervig?38:24,nervig:!!nervig,x:o[0]+18,z:o[1]+4});if(nervig)setTimeout(()=>sprechen(o[0]+18,o[1]+4,'Huhu! Kurze Frage …','#fff',2),300);neu('kw','Kinderwagen im Weg! Und die Mama hält Paul mit Fragen auf – lieber Abstand halten')}
-function rennKind(){const m=person({kleid:wahl(['#e06b4f','#3fae4f','#f3cc3b','#5b9bd5']),haar:wahl(['#e0b45a','#4a3527','#8b5a2b']),s:.62});m.position.set(120,0,220);
- S.npc.push({typ:'kind',mesh:m,t:80,ziel:null,phase:'rennt',rennT:zufall(9,13)});neu('kind','Ein Kind rennt herum! Ausweichen – wenn es Paul anrempelt, fällt Geschirr runter',true)}
+function rennKind(o){o=o||{};const m=person({kleid:wahl(['#e06b4f','#3fae4f','#f3cc3b','#5b9bd5']),haar:wahl(['#e0b45a','#4a3527','#8b5a2b']),s:.62});m.position.set(o.x||120,0,o.z||220);
+ S.npc.push({typ:'kind',mesh:m,t:80,ziel:null,phase:'rennt',rennT:o.rennT||zufall(9,13),keks:o.keks!==false,jagt:!!o.jagt});neu('kind','Ein Kind rennt herum! Ausweichen – wenn es Paul anrempelt, fällt Geschirr runter',true)}
 const SPIELZEUG_ORTE=[[110,230],[140,360],[200,160],[255,90],[120,140],[110,460]];
 function spielzeug(){const o=wahl(SPIELZEUG_ORTE.filter(p=>Math.hypot(p[0]-S.px,p[1]-S.pz)>30));if(!o)return;const g=new THREE.Group();g.position.set(o[0],0,o[1]);sc.add(g);
  const art=wahl(['teddy','ball','auto']);
@@ -529,13 +535,13 @@ function schreiKind(){const besetzt=S.gaeste.filter(g=>g.zustand==='sitzt'||g.zu
  const tx=sprite(52,22,c=>{c.fillStyle='#d9352b';c.beginPath();c.roundRect(0,0,52,22,10);c.fill();c.fillStyle='#fff';c.font='900 13px Archivo';c.textAlign='center';c.fillText('WÄÄÄH!',26,16)},.62);tx.position.set(x,42,z);
  const uhr=sprite(40,40,()=>{},.62);uhr.position.set(x+20,52,z);S.npc.push({typ:'schrei',mesh:m,extra:[wl,tx,uhr],uhr,x,z,t:40,frist:32,fristMax:32});if(!S.neu.schrei)neu('schrei','Kind schreit – die Gäste fühlen sich gestört! Hingehen und trösten, bevor die Uhr abläuft – sonst gehen Gäste. Trösten gibt ❤️',true);ton(880,.3,'sawtooth',.03);return true}
 function herzSprite(x,z){const hz=sprite(26,24,c=>{c.fillStyle='#c93327';c.font='22px sans-serif';c.fillText('♥',4,20)},.7);hz.position.set(x,50,z);return hz}
-function hilfeOma(){let p;for(let k=0;k<40;k++){p=[zufall(80,280),zufall(60,400)];if(frei(p[0],p[1])&&frei(p[0]+14,p[1])&&Math.hypot(p[0]-S.px,p[1]-S.pz)>60)break}const x=p[0],z=p[1];
+function hilfeOma(px,pz,text){let p;if(px!==undefined)p=[px,pz];else for(let k=0;k<40;k++){p=[zufall(80,280),zufall(60,400)];if(frei(p[0],p[1])&&frei(p[0]+14,p[1])&&Math.hypot(p[0]-S.px,p[1]-S.pz)>60)break}const x=p[0],z=p[1];
  const g=new THREE.Group();g.position.set(x+13,0,z);sc.add(g);const rm=M('#8b8b8b',{metalness:.6});const rr=new THREE.Group();rr.position.y=0;g.add(rr);
  [[-5,-4],[5,-4],[-5,4],[5,4]].forEach(([a,b])=>{zyl(.6,.6,12,rm,a,0,b,rr,6)});box(11,1,9,rm,0,12,0,rr);box(8,4,6,M('#c93327'),0,6,0,rr);
  rr.rotation.z=Math.PI/2;rr.position.set(6,4.5,0);
  const m=person({kleid:wahl(['#8c6f9e','#6f7f9e','#9e7b6f']),haar:'#ece8e1',dutt:true,strick:true,brille:true});m.position.set(x,0,z);m.rotation.y=Math.PI/2;
  const hz=herzSprite(x,z);
- S.npc.push({typ:'oma',mesh:m,extra:[g,hz],rollator:rr,t:S.neu.oma?26:34,prog:0,x:x+8,z});if(S.neu.oma)tipp('Oma-Rollator umgefallen – schnell hin und aufstellen!');else neu('oma','Rollator umgefallen! Hingehen und aufstellen gibt ein ❤️ – das gleicht einen sauren Gast aus')}
+ S.npc.push({typ:'oma',mesh:m,extra:[g,hz],rollator:rr,t:S.neu.oma?26:34,prog:0,x:x+8,z});if(text){sprechen(x,z-8,'Huch! 😱','#fff',1.8);tipp(text)}else if(S.neu.oma)tipp('Oma-Rollator umgefallen – schnell hin und aufstellen!');else neu('oma','Rollator umgefallen! Hingehen und aufstellen gibt ein ❤️ – das gleicht einen sauren Gast aus')}
 function paketbote(){const m=person({kleid:'#f2c318',hose:'#3a3a3a',haar:wahl(HAAR)});m.position.set(EIN[0][0],0,EIN[0][1]);m.userData.arme.forEach(a=>a.rotation.x=-1.2);
  const kap=m.userData.kopf;zyl(6.3,6.4,3.2,M('#d1a210'),0,3.2,0,kap);const schirm=zyl(5,5,.8,M('#b38a0a'),0,3.2,5.5,kap);schirm.scale.z=.7;
  const pk=new THREE.Group();pk.position.set(0,12,11);m.add(pk);box(18,13,15,M('#c79a5e'),0,0,0,pk);box(18.3,2,15.3,M('#e9dcc2'),0,6,0,pk);box(2.5,13.2,15.4,M('#e9dcc2'),0,0,0,pk);
@@ -553,9 +559,9 @@ function npcUpdate(dt){
  if(S.gastStart!=null){const ph=phase();
   S.paketT-=dt;if(S.paketT<=0){S.paketT=zufall(45,65);if(!S.npc.some(n=>n.typ==='paket'||n.typ==='paketstapel'))paketbote()}
   S.evNext-=dt;if(S.evNext<=0){const aktiv=S.npc.filter(n=>['kw','kind','toy','schrei','oma','tuer'].includes(n.typ)).length,cap=ph===1?1:ph===2?2:3;
-   if(aktiv<cap){const pool=ph===1?['toy','oma','toy','kw']:ph===2?['toy','oma','kw','kind','schrei','tuer','windel']:['kw','kind','schrei','toy','oma','kind','tuer','windel'];
+   if(aktiv<cap){const pool=ph===1?['toy','oma','toy','kw']:ph===2?['toy','oma','kw','kind','schrei','tuer','windel','chaos']:['kw','kind','schrei','toy','oma','kind','tuer','windel','chaos'];
     let wahlEv;for(let k=0;k<6;k++){wahlEv=wahl(pool);if(wahlEv!==S.letztesEv&&!(wahlEv==='schrei'&&S.npc.some(n=>n.typ==='schrei'))&&!(wahlEv==='oma'&&S.npc.some(n=>n.typ==='oma')))break}
-    S.letztesEv=wahlEv;({toy:spielzeug,oma:hilfeOma,kw:kinderwagen,kind:rennKind,schrei:schreiKind,tuer:tuerMama,windel:windelMama})[wahlEv]()}
+    S.letztesEv=wahlEv;({toy:spielzeug,oma:hilfeOma,kw:kinderwagen,kind:rennKind,schrei:schreiKind,tuer:tuerMama,windel:windelMama,chaos:kinderChaos})[wahlEv]()}
    S.evNext=ph===1?zufall(18,26):ph===2?zufall(12,18):zufall(7,11)}}
  
  
@@ -564,7 +570,8 @@ function npcUpdate(dt){
  if(S.bahnX!==null){S.bahnX+=dt*150;bahn.position.x=S.bahnX;if(S.bahnX>620)S.bahnX=null}else bahn.position.x=-400;
  S.mamaCD-=dt;if(S.nervT!==undefined&&S.nervT<900&&(S.nervT-=dt)<=0){S.nervT=999;kinderwagen(true)}if((S.evKlavier-=dt)<=0&&!S.neu.klavier){S.evKlavier=999;neu('klavier','Klavier! Kurz spielen macht alle Gäste geduldiger und gibt ❤️')}
  S.npc.forEach(n=>{n.t-=dt;
-  if(n.typ==='windel'){const z=(n.pause>0)?null:n.weg[0];if(n.pause>0){n.pause-=dt;animiere(n.mesh,false,dt)}else if(z){const dx=z[0]-n.mesh.position.x,dz=z[1]-n.mesh.position.z,d=Math.hypot(dx,dz),v=55*dt;n.mesh.rotation.y=Math.atan2(dx,dz);animiere(n.mesh,true,dt);if(d<=v){n.mesh.position.x=z[0];n.mesh.position.z=z[1];n.weg.shift()}else{n.mesh.position.x+=dx/d*v;n.mesh.position.z+=dz/d*v}}
+  if(n.typ==='omaGeht'){if(!n.mesh)return;const z=n.weg[0];if(z){const dx=z[0]-n.mesh.position.x,dz=z[1]-n.mesh.position.z,d=Math.hypot(dx,dz),v=16*dt;n.mesh.rotation.y=Math.atan2(dx,dz);animiere(n.mesh,true,dt*.5);if(d<=v){n.mesh.position.x=z[0];n.mesh.position.z=z[1];n.weg.shift()}else{n.mesh.position.x+=dx/d*v;n.mesh.position.z+=dz/d*v}}else animiere(n.mesh,false,dt)}
+  else if(n.typ==='windel'){const z=(n.pause>0)?null:n.weg[0];if(n.pause>0){n.pause-=dt;animiere(n.mesh,false,dt)}else if(z){const dx=z[0]-n.mesh.position.x,dz=z[1]-n.mesh.position.z,d=Math.hypot(dx,dz),v=55*dt;n.mesh.rotation.y=Math.atan2(dx,dz);animiere(n.mesh,true,dt);if(d<=v){n.mesh.position.x=z[0];n.mesh.position.z=z[1];n.weg.shift()}else{n.mesh.position.x+=dx/d*v;n.mesh.position.z+=dz/d*v}}
    else if(!n.zurueck&&!(n.pause>0)){n.zurueck=true;animiere(n.mesh,false,dt);sprechen(n.mesh.position.x-10,n.mesh.position.z+8,wahl(['Nur kurz die Windel … 🙈','Psst … keiner sieht’s 🙈','Ups, die musste weg 🙈']),'#fff',2.2);muellStinkt();n.weg=[[200,152],[120,210],[52,328],[20,330]];n.pause=1.2}
    if(n.zurueck&&!n.weg.length)n.t=0}
   else if(n.typ==='tuer'){if(!n.mesh)return;animiere(n.mesh,false,dt);animiere(n.m2,false,dt);
@@ -581,7 +588,8 @@ function npcUpdate(dt){
    if(n.phase==='keks'){n.hops=(n.hops||0)+dt;n.mesh.position.y=Math.abs(Math.sin(n.hops*9))*7;animiere(n.mesh,false,dt*3);
     if((n.ruf-=dt)<=0){n.ruf=1.1;sprechen(n.mesh.position.x,n.mesh.position.z-6,'Keks! Keks! Keks! 🍪','#f3cc3b',1.05);ton(700+Math.random()*120,.06,'sine',.02)}
     if(Math.hypot(S.px-n.mesh.position.x,S.pz-n.mesh.position.z)<55){n.phase='weg';n.mesh.position.y=0;plopp();ploppen(n.mesh.position.x,34,n.mesh.position.z,true);sprechen(n.mesh.position.x,n.mesh.position.z-6,'Juhuu! 🍪 Danke!','#fff',1.8);n.weg=[[120,300],[52,328],[20,330],[20,606]];tipp('Keks verteilt – glückliches Kind 🍪')}}}
-  else if(n.typ==='kind'){if((n.rennT-=dt)<=0){n.phase='zurBar';n.weg=[[n.mesh.position.x<140?Math.max(n.mesh.position.x,110):140,238],[160,238]]}
+  else if(n.typ==='kind'){if((n.rennT-=dt)<=0){if(n.keks){n.phase='zurBar';n.weg=[[n.mesh.position.x<140?Math.max(n.mesh.position.x,110):140,238],[160,238]]}else{n.phase='weg';n.weg=[[110,300],[52,328],[20,330],[20,606]]}}
+   {const og=S.npc.find(q=>q.typ==='omaGeht'&&q.mesh);if(og){if(n.jagt)n.ziel=[og.mesh.position.x,og.mesh.position.z];if(Math.hypot(og.mesh.position.x-n.mesh.position.x,og.mesh.position.z-n.mesh.position.z)<14){const ox=og.mesh.position.x,oz=og.mesh.position.z;sc.remove(og.mesh);og.mesh=null;og.t=0;sprechen(n.mesh.position.x,n.mesh.position.z-6,'Rums! 💥','#d9352b',1.4,'#fff');bumm();hilfeOma(ox,oz,'Ein Kind hat die Oma umgerannt – Rollator aufstellen!');n.jagt=false;n.ziel=null}}}
    if(!n.ziel||Math.hypot(n.ziel[0]-n.mesh.position.x,n.ziel[1]-n.mesh.position.z)<4){let z;for(let k=0;k<30;k++){const a=Math.random()*6.28,l=zufall(30,90);z=[n.mesh.position.x+Math.cos(a)*l,n.mesh.position.z+Math.sin(a)*l];if(frei(z[0],z[1])&&!(z[0]>170&&z[0]<256&&z[1]>176&&z[1]<380)){let ok=true;for(let t=.1;t<1;t+=.1){const px=n.mesh.position.x+(z[0]-n.mesh.position.x)*t,pz=n.mesh.position.z+(z[1]-n.mesh.position.z)*t;if(!frei(px,pz)||(px>170&&px<256&&pz>176&&pz<380)){ok=false;break}}if(ok)break}z=null}n.ziel=z||[n.mesh.position.x,n.mesh.position.z]}
    const dx=n.ziel[0]-n.mesh.position.x,dz=n.ziel[1]-n.mesh.position.z,d=Math.hypot(dx,dz)||1;const nx=n.mesh.position.x+dx/d*70*dt,nz=n.mesh.position.z+dz/d*70*dt;if(frei(nx,nz)&&!(nx>170&&nx<256&&nz>176&&nz<380)){n.mesh.position.x=nx;n.mesh.position.z=nz}else{n.ziel=null}n.mesh.rotation.y=Math.atan2(dx,dz);animiere(n.mesh,true,dt*1.4);
    if(S.stopp<=0&&Math.hypot(S.px-n.mesh.position.x,S.pz-n.mesh.position.z)<13){if(S.stapel.length){const t=fallenLassen(Math.min(2,S.stapel.length));tipp('Rums! Kind angerempelt – '+t);neu('kindrums','Autsch! Das rennende Kind hat Paul angerempelt – dabei fällt Geschirr runter. Lieber ausweichen!',true)}S.stopp=.7;n.ziel=null}}
@@ -615,7 +623,7 @@ function npcUpdate(dt){
     if(Math.hypot(n.mesh.position.x-284,n.mesh.position.z-150)<34){n.phase='geht';S.langsam=false;n.weg=[[288,150]];plopp();tipp('Wickeltisch gefunden 👶')}}
    else if(n.phase==='geht'){if(npcGehen(n,dt,40))n.t=0}}
  });
- S.npc=S.npc.filter(n=>{if(n.t>0)return true;if(n.typ==='wickel')S.langsam=false;if(n.typ==='tuer')S.tuerZu=false;if(n.mesh)sc.remove(n.mesh);(n.extra||[]).forEach(e=>sc.remove(e));if(n.sperr)extraSperr=extraSperr.filter(s=>s!==n.sperr);return false});
+ S.npc=S.npc.filter(n=>{if(n.t>0)return true;if(n.typ==='omaGeht'&&!n.mesh)return false;if(n.typ==='wickel')S.langsam=false;if(n.typ==='tuer')S.tuerZu=false;if(n.mesh)sc.remove(n.mesh);(n.extra||[]).forEach(e=>sc.remove(e));if(n.sperr)extraSperr=extraSperr.filter(s=>s!==n.sperr);return false});
 }
 // U15
 const bahn=new THREE.Group();sc.add(bahn);bahn.position.set(-400,0,645);
@@ -749,7 +757,7 @@ function introEnde(){if(!INTRO)return;INTRO=null;$('intro').hidden=true;bahn.pos
 $('intro').addEventListener('pointerdown',e=>{if(!INTRO)return;if(INTRO.knopf)introEnde();else{INTRO.t=Math.max(INTRO.t,5.6);bahn.position.x=400}});
 $('los').onclick=starten;
 // Titelkarte: kurz zeigen, dann direkt ins Intro (Tippen überspringt)
-{let gestartet=false;const go=()=>{if(gestartet||$('start').hidden)return;gestartet=true;starten()};setTimeout(go,3200);$('start').addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;go()})}
+{let gestartet=false;const go=()=>{if(gestartet||$('start').hidden)return;gestartet=true;starten()};$('start').style.visibility='hidden';setTimeout(go,60);$('start').addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;go()})}
 // Browser erlauben Ton erst nach dem ersten Tippen – dann Musik nachstarten
 addEventListener('pointerdown',()=>{try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}},true);
 function musikKnopf(){$('musik').textContent=musikAn?'🎵':'🔇'}musikKnopf();
@@ -824,7 +832,7 @@ function aufgabenZeigen(){const box=$('auf');if(!S||!S.laeuft){box.innerHTML='';
 try{const L=JSON.parse(localStorage.getItem('mut_paul_beste')||'[]');if(L.length){$('rekord').textContent='🏆 Deine Bestleistung: '+L[0].p+' glückliche Gäste';$('rekord').hidden=false}}catch(e){}
 apiTop('').then(r=>{if(r&&r.ok&&r.woche&&r.woche.length){const w=r.woche[0];const el=$('wochenbester');el.textContent='👑 Wochenbeste(r): '+w.name+' – '+w.p+' 😊. Schaffst du mehr?';el.hidden=false}}).catch(()=>{});
 addEventListener('resize',layout);layout();neuesSpiel();schilder(0);requestAnimationFrame(loop);
-window.__spiel={get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g),tuer:()=>tuerMama(),windel:()=>windelMama(),kind:()=>rennKind(),schrei:()=>schreiKind()};
+window.__spiel={get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g),tuer:()=>tuerMama(),windel:()=>windelMama(),kind:()=>rennKind(),chaos:()=>kinderChaos(),schrei:()=>schreiKind()};
 })();
 </script>
 </body>
