@@ -649,7 +649,7 @@ const keys={};addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '||e.
 function paulUpdate(dt){
  let ix=joy.dx,iz=joy.dy;if(keys.ArrowLeft||keys.a)ix=-1;if(keys.ArrowRight||keys.d)ix=1;if(keys.ArrowUp||keys.w)iz=-1;if(keys.ArrowDown||keys.s)iz=1;
  const m=Math.hypot(ix,iz);if(m>1){ix/=m;iz/=m}
- const V=S.langsam?55:95,laufen=S.stopp<=0&&m>.15;S.stopp-=dt;
+ const V=S.langsam?68:120,laufen=S.stopp<=0&&m>.15;S.stopp-=dt;
  if(laufen){for(let k=0;k<4;k++){const nx=S.px+ix*V*dt/4,nz=S.pz+iz*V*dt/4;if(frei(nx,S.pz))S.px=nx;if(frei(S.px,nz))S.pz=nz}paul.rotation.y=Math.atan2(ix,iz)}
  paul.position.set(S.px,0,S.pz);animiere(paul,laufen,dt,S.stapel.length>0);
  paulZiel.position.set(S.px,.6,S.pz);
