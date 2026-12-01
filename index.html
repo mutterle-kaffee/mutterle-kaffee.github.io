@@ -183,7 +183,7 @@ textarea.feld{max-width:660px;min-height:96px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fb .sch,.btn{transition:none}}
 </style>
 <meta name="robots" content="noindex">
-<script>try{if(localStorage.getItem('mut_stamm')!=='1')document.documentElement.classList.add('zu')}catch(e){document.documentElement.classList.add('zu')}</script>
+<script>try{localStorage.removeItem('mut_stamm')}catch(e){}try{if(sessionStorage.getItem('mut_stamm')!=='1')document.documentElement.classList.add('zu')}catch(e){document.documentElement.classList.add('zu')}</script>
 <style>
 html.zu body>*:not(#tor):not(.flitzer):not(script){display:none!important}
 #tor{display:none}
@@ -222,7 +222,7 @@ html.zu #tor{display:flex;position:fixed;inset:0;z-index:20;background:var(--cre
  async function hash(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
  f.onsubmit=async e=>{e.preventDefault();let ok=false;try{ok=(await hash(inp.value.trim().toLowerCase()))==='b7dc5a1cd975b75ff1f4a2a0ec618614af3b11a65e23144ae865233de75c59d1'}catch(err){}
   if(!ok){fehl.textContent='Der Code stimmt leider nicht.';inp.select();return}
-  try{localStorage.setItem('mut_stamm','1')}catch(err){}document.documentElement.classList.remove('zu');window.scrollTo(0,0)}}
+  try{sessionStorage.setItem('mut_stamm','1')}catch(err){}document.documentElement.classList.remove('zu');window.scrollTo(0,0)}}
 </script>
 <div class="wrap"><header class="top"><a class="logo" href="#" id="home"><img src="img/logo.png" alt="mutterle"></a><div class="formen" aria-hidden="true"><span class="f1"></span><span class="f2"></span><span class="f3"></span><span class="f4"></span><span class="f5"></span></div></header></div>
 
