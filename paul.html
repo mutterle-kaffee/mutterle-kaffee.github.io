@@ -43,7 +43,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 #hand .slot2.voll{border:1.5px solid var(--ink);background:#fff7dc}
 #hand .slot2.dreck{background:#efe6dc}
 #hand.voll6{border-color:#d9352b}
-#intro{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;background:var(--ink);color:#fff;border:3px solid var(--gelb);border-radius:16px;padding:12px 18px;text-align:center;width:max-content;max-width:90vw;box-shadow:4px 4px 0 rgba(0,0,0,.3)}
+#intro [hidden]{display:none!important}#introknopf{display:flex;margin:10px auto 0;font-size:20px;min-height:54px;animation:los 2.4s ease-in-out infinite}#intro{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;background:var(--ink);color:#fff;border:3px solid var(--gelb);border-radius:16px;padding:12px 18px;text-align:center;width:max-content;max-width:90vw;box-shadow:4px 4px 0 rgba(0,0,0,.3)}
 #intro b{display:block;font:800 19px/1.25 Archivo;font-stretch:108%}
 #intro small{display:block;margin-top:6px;font:600 11px Archivo;opacity:.6}
 #intro[hidden]{display:none}
@@ -73,7 +73,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
  <div id="zettel" aria-label="Bestellungen"></div>
 </div>
 <canvas id="c"></canvas>
-<div id="tipp"></div><div id="intro" hidden><b id="introtxt"></b><small>Tippen zum Überspringen</small></div><div id="auf"></div>
+<div id="tipp"></div><div id="intro" hidden><b id="introtxt"></b><small id="introhint">Tippen zum Überspringen</small><button id="introknopf" class="knopf" hidden>▶ Schicht starten</button></div><div id="auf"></div>
 <div id="joy"><i></i></div>
 <button id="zoom" aria-label="Zoom">🔍 <b id="zoomtxt">nah</b></button>
 
@@ -698,13 +698,15 @@ function ende(geschafft){S.laeuft=false;setTimeout(musikStop,1500);joy.an=false;
   '<p class="fuss2"><a href="impressum.html#impressum">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>';
  $('ende').hidden=false;$('ende').scrollTop=0;$('nochmal').onclick=starten;endeOnline(geschafft);ton(geschafft?784:330,.4,'triangle',.07)}
 function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();S.laeuft=false;S.ofenT=99;try{audio();AC.resume()}catch(e){}
- S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;INTRO={t:0,txt:''};$('intro').hidden=false;musikStart();ton(523,.25,'triangle',.05);setTimeout(()=>ton(659,.35,'triangle',.05),220)}
+ S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;INTRO={t:0,txt:''};$('intro').hidden=false;$('introknopf').hidden=true;$('introhint').hidden=false;musikStart();ton(523,.25,'triangle',.05);setTimeout(()=>ton(659,.35,'triangle',.05),220)}
 function introTick(dt){INTRO.t+=dt;const t=INTRO.t;bahn.position.x=-150+t*150;animiere(paul,false,dt);
- const txt=t<2.4?'7 Uhr, Gänsheide. Die U15 rattert vorbei …':t<4.6?'Paul schließt das mutterle auf. Heute ist er allein.':'Im Ofen backt frischer Käsekuchen – die Schicht geht los!';
+ const txt=t<2.4?'7 Uhr, Gänsheide. Die U15 rattert vorbei …':t<4.6?'Paul schließt das mutterle auf. Heute ist er allein.':'Es duftet nach frischem Käsekuchen …';
  if(txt!==INTRO.txt){INTRO.txt=txt;$('introtxt').textContent=txt}
- if(t>=7.2)introEnde()}
-function introEnde(){if(!INTRO)return;INTRO=null;$('intro').hidden=true;bahn.position.x=-400;S.bahnX=null;S.ofen='backt';S.ofenT=6;ofenUpdate();S.laeuft=true;S.spawn=999;kameraSetzen(true);neu('start','Lauf in die Küche zum Ofen (gelber Ring) – der Käsekuchen ist gleich fertig',true)}
-$('intro').addEventListener('pointerdown',introEnde);
+ if(t>=5.6&&!INTRO.knopf){INTRO.knopf=true;$('introknopf').hidden=false;$('introhint').hidden=true}}
+function introEnde(){if(!INTRO)return;INTRO=null;$('intro').hidden=true;bahn.position.x=-400;S.bahnX=null;S.ofen='fertig';S.ofenT=45;ofenUpdate();S.laeuft=true;S.spawn=999;kameraSetzen(true);
+ try{audio();AC.resume()}catch(e){}[988,1319,988,1319].forEach((f,i)=>setTimeout(()=>ton(f,.22,'triangle',.07),120+i*170));
+ S.neu.ofen=0;neu('ofen','Ding! Der Käsekuchen ist fertig – lauf in die Küche zum Ofen (gelber Ring) und hol ihn raus',true);S.neu.start=1}
+$('intro').addEventListener('pointerdown',e=>{if(!INTRO)return;if(INTRO.knopf)introEnde();else{INTRO.t=Math.max(INTRO.t,5.6);bahn.position.x=400}});
 $('los').onclick=starten;
 // Titelkarte: kurz zeigen, dann direkt ins Intro (Tippen überspringt)
 {let gestartet=false;const go=()=>{if(gestartet||$('start').hidden)return;gestartet=true;starten()};setTimeout(go,3200);$('start').addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;go()})}
