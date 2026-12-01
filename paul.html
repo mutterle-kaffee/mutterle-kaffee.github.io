@@ -89,7 +89,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
   <li>❤️ gibt's fürs Helfen: Oma mit Rollator, Keks fürs schreiende Kind, Klavier spielen.</li>
  </ul>
  <button class="knopf" id="los">Schicht starten</button>
- <a class="knopf hell" href="spiel.html">Spielecke</a>
+ <a class="knopf hell" href="./">Startseite</a>
 </div></div>
 
 <div class="schirm" id="ende" hidden><div class="karte" id="ende-karte"></div></div>
@@ -532,7 +532,7 @@ function npcUpdate(dt){
  
  
  // U15
- ev('evBahn',()=>{S.bahnX=-260;ton(523,.2,'triangle',.04);setTimeout(()=>ton(659,.3,'triangle',.04),180)},zufall(22,32));
+ ev('evBahn',()=>{S.bahnX=-260},zufall(18,26));
  if(S.bahnX!==null){S.bahnX+=dt*150;bahn.position.x=S.bahnX;if(S.bahnX>620)S.bahnX=null}else bahn.position.x=-400;
  S.mamaCD-=dt;if((S.evKlavier-=dt)<=0&&!S.neu.klavier){S.evKlavier=999;neu('klavier','Klavier! Kurz spielen macht alle Gäste geduldiger und gibt ❤️')}
  S.npc.forEach(n=>{n.t-=dt;
@@ -647,7 +647,7 @@ function ende(geschafft){S.laeuft=false;setTimeout(musikStop,1500);joy.an=false;
  k.innerHTML='<img src="img/logo.png" alt="mutterle"><h1>'+(geschafft?'Feierabend! 🎉':'Schicht vorbei')+'</h1>'+
   '<p>'+(geschafft?'Paul hat die Schicht alleine gerockt.':'Drei Gäste sind sauer gegangen. Das passiert den Besten.')+'</p>'+
   '<div class="gross">'+S.gluecklich+' 😊</div><p>glückliche Gäste'+(S.herzen?' · '+S.herzen+' ❤️ übrig':'')+'</p>'+
-  '<button class="knopf" id="nochmal">Nochmal</button><a class="knopf hell" href="spiel.html">Spielecke</a>'+
+  '<button class="knopf" id="nochmal">Nochmal</button><a class="knopf hell" href="./">Startseite</a>'+
   '<p style="font-size:13px;color:#55534d;margin-top:14px">Lust aufs Original? Mi–So 9–17 Uhr im Café mutterle, Gänsheidestraße 49.</p>';
  $('ende').hidden=false;$('nochmal').onclick=starten;ton(geschafft?784:330,.4,'triangle',.07)}
 function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();S.laeuft=false;S.ofenT=99;try{audio();AC.resume()}catch(e){}

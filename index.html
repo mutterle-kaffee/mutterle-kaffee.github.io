@@ -18,7 +18,9 @@ a{color:inherit}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0 4px}
 .logo img{height:58px;width:auto;display:block}
-.flitzer{position:fixed;left:0;z-index:30;display:none;width:62px;height:62px}.flitzer span{position:absolute;width:26px;height:26px}.flitzer span:nth-child(1){left:0;top:20px}.flitzer span:nth-child(2){left:20px;top:0}.flitzer span:nth-child(3){left:34px;top:30px;transform:rotate(12deg)}
+.flitzer{position:fixed;left:0;top:0;z-index:30;display:none;width:62px;height:62px;cursor:pointer;will-change:transform}.flitzer span{position:absolute;width:26px;height:26px}.flitzer span:nth-child(1){left:0;top:20px}.flitzer span:nth-child(2){left:20px;top:0}.flitzer span:nth-child(3){left:34px;top:30px;transform:rotate(12deg)}
+.karteknopf{display:flex;align-items:center;gap:12px;margin:18px 0 6px;padding:14px 16px;background:var(--gelb,#f3cc3b);color:var(--ink,#1d1d1b);text-decoration:none;border:2.5px solid #1d1d1b;border-radius:22px 8px 22px 8px;box-shadow:5px 5px 0 #1d1d1b;max-width:520px;transition:transform .12s}.karteknopf:active{transform:translate(4px,4px);box-shadow:1px 1px 0 #1d1d1b}.karteknopf .kk-ic{font-size:30px;flex:none}.karteknopf b{display:block;font:800 19px Archivo,sans-serif;font-stretch:118%}.karteknopf small{display:block;font-size:13px;margin-top:2px}.karteknopf i{font-style:normal;font:800 26px Archivo;margin-left:auto;color:#d95727}
+.spielklein{display:inline-block;margin:14px 0 0;font-size:13px;color:#55534d;text-decoration:underline;text-underline-offset:3px}
 .spielkachel{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:12px 16px;background:var(--papier,#f8f6f1);text-decoration:none;color:inherit;border-radius:28px 8px 28px 8px;box-shadow:5px 5px 0 #1d1d1b;max-width:440px;transform:rotate(-.6deg)}.spielkachel b{font-stretch:125%;font-weight:800}.spielkachel .m{display:flex;gap:4px;flex:none}.spielkachel .m i{width:16px;height:16px;display:block}
 .formen{position:relative;width:62px;height:62px;flex:none}
 .formen span{position:absolute;display:block}
@@ -199,11 +201,12 @@ textarea.feld{max-width:660px;min-height:96px}
    <button class="fb g" data-modus="g"><span class="sch"><span class="form"><b>Reservierung<br>ab 10 Pers.</b><em>Tisch & Essen für eure Gruppe</em><i>Los →</i></span></span></button>
    <button class="fb k" data-modus="k"><span class="sch"><span class="form"><b>Barista-Kurs</b><em></em><i>Los →</i></span></span></button>
   </nav>
+  <a class="karteknopf" href="#karte"><span class="kk-ic">📖</span><span><b>Speisekarte ansehen</b><small>Kaffee, Frühstück, Kuchen & Säfte – mit vegan, glutenfrei, vegetarisch</small></span><i>→</i></a>
   <p class="klein" style="margin-top:6px">Raum mieten: Mehrzweckraum mit Bewirtung, bis 40 Gäste · Barista-Kurs: Espresso, Milchschaum & Latte Art, auch als Gutschein</p>
   <p class="klein" style="margin-top:14px">Mi–So 9–17 Uhr · Gänsheidestraße 49 · 70184 Stuttgart</p>
   <div class="schnell"><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route & Bewertungen auf Google</a><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">@mutterle.kaffee auf Instagram</a><a href="#karte">Speisekarte ansehen</a></div>
 
-  <a class="spielkachel" href="spiel.html"><span class="m"><i style="background:#f3cc3b;border-radius:50%"></i><i style="background:#d95727;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><i style="background:#4a65b5"></i></span><span><b>Spielecke</b><br><span class="klein">Tassen fangen &amp; Paul allein im Café · Top 10 = ein Kaffee</span></span></a>
+
 
   <section class="raum" id="raum">
    <div class="grid">
@@ -628,19 +631,31 @@ function fertig(vorschau){
   const v = V[Math.floor(Math.random()*V.length)];
   Object.keys(v).forEach(k => { const e = document.querySelector('.formen .'+k); if (e) { e.style.left = v[k][0]+'px'; e.style.top = v[k][1]+'px'; e.style.transform = 'rotate('+v[k][2]+'deg)'; } });
 }
-/* Spielecke: Logo-Formen flitzen ab und zu über die Startseite; Antippen öffnet die Spielecke */
-{ const fm = document.querySelector('.formen'); fm.style.cursor = 'pointer'; fm.title = 'Spielecke'; fm.addEventListener('click', () => location.href = 'spiel.html');
+/* Spiel-Fliege: Logo-Formen schwirren über die Startseite und hauen ab, wenn man sie fangen will */
+{ 
   const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const flug = document.createElement('a'); flug.href = 'spiel.html'; flug.className = 'flitzer'; flug.setAttribute('aria-label', 'Spielecke öffnen');
-  flug.innerHTML = '<span style="background:#f3cc3b;border-radius:50%"></span><span style="background:#d95727;clip-path:polygon(50% 0,100% 100%,0 100%)"></span><span style="background:#4a65b5"></span>';
-  document.body.appendChild(flug);
-  function flitzen(){ if (ruhig || document.hidden || $('start').style.display === 'none') return planen();
-    const vonLinks = Math.random() < .5, y = 140 + Math.random() * Math.max(100, innerHeight - 320), d = 5200;
-    flug.style.top = y + 'px'; flug.style.display = 'block';
-    const a = flug.animate([{transform:'translateX(' + (vonLinks ? -90 : innerWidth + 20) + 'px) rotate(0deg)'},{transform:'translateX(' + (innerWidth*.5) + 'px) translateY(-30px) rotate(' + (vonLinks?200:-200) + 'deg)', offset:.5},{transform:'translateX(' + (vonLinks ? innerWidth + 20 : -90) + 'px) rotate(' + (vonLinks?400:-400) + 'deg)'}], {duration:d, easing:'ease-in-out'});
-    a.onfinish = () => { flug.style.display = 'none'; planen(); }; }
-  function planen(){ setTimeout(flitzen, 9000 + Math.random() * 14000); }
-  setTimeout(flitzen, 3500);
+  const fl = document.createElement('a'); fl.href = 'paul.html'; fl.className = 'flitzer'; fl.setAttribute('aria-label', 'Spiel öffnen');
+  fl.innerHTML = '<span style="background:#f3cc3b;border-radius:50%"></span><span style="background:#d95727;clip-path:polygon(50% 0,100% 100%,0 100%)"></span><span style="background:#4a65b5"></span>';
+  document.body.appendChild(fl);
+  let x = innerWidth * .7, y = 220, vx = 0, vy = 0, zielX = x, zielY = y, wechsel = 0, flucht = 0, versuche = 0, letzt = performance.now(), tz = 0;
+  const neuesZiel = () => { zielX = 30 + Math.random() * (innerWidth - 100); zielY = 90 + Math.random() * (innerHeight - 200); wechsel = 0.6 + Math.random() * 1.6; };
+  function abhauen(px, py){ const dx = x + 31 - px, dy = y + 31 - py, d = Math.hypot(dx, dy) || 1; zielX = Math.max(10, Math.min(innerWidth - 72, x + dx / d * 220 + (Math.random() - .5) * 120)); zielY = Math.max(70, Math.min(innerHeight - 90, y + dy / d * 220 + (Math.random() - .5) * 120)); flucht = .7; wechsel = 1.2; }
+  const sichtbar = () => !ruhig && !document.hidden && $('start').style.display !== 'none';
+  function schritt(t){ const dt = Math.min(.05, (t - letzt) / 1000); letzt = t;
+    if (!sichtbar()) { fl.style.display = 'none'; requestAnimationFrame(schritt); return; }
+    fl.style.display = 'block'; wechsel -= dt; flucht -= dt; tz += dt; if (wechsel <= 0) neuesZiel();
+    const k = flucht > 0 ? 9 : 2.2, max = flucht > 0 ? 900 : 160;
+    vx += ((zielX - x) * k - vx * 2.4) * dt + Math.sin(tz * 17) * 30 * dt * 10; vy += ((zielY - y) * k - vy * 2.4) * dt + Math.cos(tz * 13) * 30 * dt * 10;
+    const v = Math.hypot(vx, vy); if (v > max) { vx *= max / v; vy *= max / v; }
+    x += vx * dt; y += vy * dt; x = Math.max(4, Math.min(innerWidth - 66, x)); y = Math.max(60, Math.min(innerHeight - 70, y));
+    fl.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + (vx * .05) + 'deg)'; requestAnimationFrame(schritt); }
+  fl.style.top = '0px';
+  // Maus in der Nähe: wegfliegen
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && sichtbar() && Math.hypot(e.clientX - x - 31, e.clientY - y - 31) < 90 && versuche < 2 && flucht <= 0) { abhauen(e.clientX, e.clientY); versuche++; setTimeout(() => versuche = Math.max(0, versuche - 1), 6000); } });
+  // Finger: erste Versuche entwischt sie, dann darf man sie fangen
+  addEventListener('pointerdown', e => { if (!sichtbar()) return; const d = Math.hypot(e.clientX - x - 31, e.clientY - y - 31); if (d < 110 && versuche < 2) { versuche++; abhauen(e.clientX, e.clientY); if (d < 45) { e.preventDefault(); fl.dataset.weg = '1'; setTimeout(() => delete fl.dataset.weg, 400); } } }, true);
+  fl.addEventListener('click', e => { if (fl.dataset.weg) { e.preventDefault(); } });
+  requestAnimationFrame(schritt);
 }
 karteBauen();
 route();
