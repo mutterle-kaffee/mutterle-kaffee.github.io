@@ -671,31 +671,81 @@ function fertig(vorschau){
   const v = V[Math.floor(Math.random()*V.length)];
   Object.keys(v).forEach(k => { const e = document.querySelector('.formen .'+k); if (e) { e.style.left = v[k][0]+'px'; e.style.top = v[k][1]+'px'; e.style.transform = 'rotate('+v[k][2]+'deg)'; } });
 }
-/* Spiel-Fliege: Logo-Formen schwirren über die Startseite und hauen ab, wenn man sie fangen will */
-{ 
+/* Spiel-Fliege: Logo-Formen schwirren herum, landen, klopfen an die Scheibe – und hauen ab, wenn man sie fangen will */
+{
   const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fl = document.createElement('a'); fl.href = 'paul.html'; fl.className = 'flitzer'; fl.setAttribute('aria-label', 'Spiel öffnen');
   fl.innerHTML = '<span style="background:#f3cc3b;border-radius:50%"></span><span style="background:#d95727;clip-path:polygon(50% 0,100% 100%,0 100%)"></span><span style="background:#4a65b5"></span>';
   document.body.appendChild(fl);
-  let x = innerWidth * .7, y = 220, vx = 0, vy = 0, zielX = x, zielY = y, wechsel = 0, flucht = 0, versuche = 0, letzt = performance.now(), tz = 0;
-  const neuesZiel = () => { zielX = 30 + Math.random() * (innerWidth - 100); zielY = 90 + Math.random() * (innerHeight - 200); wechsel = 0.6 + Math.random() * 1.6; };
-  function abhauen(px, py){ const dx = x + 31 - px, dy = y + 31 - py, d = Math.hypot(dx, dy) || 1; zielX = Math.max(10, Math.min(innerWidth - 72, x + dx / d * 220 + (Math.random() - .5) * 120)); zielY = Math.max(70, Math.min(innerHeight - 90, y + dy / d * 220 + (Math.random() - .5) * 120)); flucht = .7; wechsel = 1.2; }
   const torModus = () => document.documentElement.classList.contains('zu'), GR = () => torModus() ? 1.45 : 1;
-  const sichtbar = () => !ruhig && !document.hidden && (document.documentElement.classList.contains('zu') ? !!window.__torBereit : $('start').style.display !== 'none');
+  let x = innerWidth * .7, y = 220, vx = 0, vy = 0, zielX = x, zielY = y, wechsel = 0, flucht = 0, versuche = 0, letzt = performance.now(), tz = 0;
+  let sitzDauer = 1.6, modus = 'fliegt', modusT = 0, naechstLanden = 3 + Math.random() * 3, naechstTock = 7 + Math.random() * 4, frech = 0, extraS = 1, gefangen = false;
+  const neuesZiel = () => { zielX = 30 + Math.random() * (innerWidth - 100); zielY = 90 + Math.random() * (innerHeight - 200); wechsel = 0.6 + Math.random() * 1.6; };
+  function abhauen(px, py){ modus = 'fliegt'; extraS = 1; delete fl.dataset.tock; const dx = x + 31 - px, dy = y + 31 - py, d = Math.hypot(dx, dy) || 1; zielX = Math.max(10, Math.min(innerWidth - 72, x + dx / d * 220 + (Math.random() - .5) * 120)); zielY = Math.max(70, Math.min(innerHeight - 90, y + dy / d * 220 + (Math.random() - .5) * 120)); flucht = .7; wechsel = 1.2; }
+  const sichtbar = () => !ruhig && !document.hidden && (torModus() ? !!window.__torBereit : $('start').style.display !== 'none');
+  let AC = null; function tock(){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(900, AC.currentTime); o.frequency.exponentialRampToValueAtTime(260, AC.currentTime + .08); g.gain.setValueAtTime(.12, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .12); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + .13); } catch (e) {} }
   function schritt(t){ const dt = Math.min(.05, (t - letzt) / 1000); letzt = t;
+    if (gefangen) return;
     if (!sichtbar()) { fl.style.display = 'none'; requestAnimationFrame(schritt); return; }
-    fl.style.display = 'block'; wechsel -= dt; flucht -= dt; tz += dt; if (wechsel <= 0) neuesZiel();
-    const t2 = torModus(), k = flucht > 0 ? (t2 ? 12 : 9) : (t2 ? 3.4 : 2.2), max = flucht > 0 ? (t2 ? 1400 : 900) : (t2 ? 320 : 160); if (t2 && wechsel > 0.9) wechsel = 0.4 + Math.random() * 0.5;
-    vx += ((zielX - x) * k - vx * 2.4) * dt + Math.sin(tz * 17) * 30 * dt * 10; vy += ((zielY - y) * k - vy * 2.4) * dt + Math.cos(tz * 13) * 30 * dt * 10;
-    const v = Math.hypot(vx, vy); if (v > max) { vx *= max / v; vy *= max / v; }
-    x += vx * dt; y += vy * dt; x = Math.max(4, Math.min(innerWidth - 66, x)); y = Math.max(60, Math.min(innerHeight - 70, y));
-    fl.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + (vx * .05) + 'deg) scale(' + GR() + ')'; requestAnimationFrame(schritt); }
+    fl.style.display = 'block'; tz += dt; modusT += dt; frech = Math.max(0, frech - dt); flucht -= dt;
+    const t2 = torModus();
+    let rot = vx * .05, s = GR();
+    if (modus === 'fliegt') {
+      wechsel -= dt; if (wechsel <= 0) neuesZiel();
+      naechstLanden -= dt; naechstTock -= dt;
+      if (flucht <= 0 && naechstLanden <= 0) { modus = 'landet'; modusT = 0; zielX = innerWidth * (.3 + Math.random() * .35) - 31; zielY = innerHeight * (.32 + Math.random() * .25) - 31; }
+      else if (flucht <= 0 && naechstTock <= 0) { modus = 'tock'; modusT = 0; }
+    }
+    if (modus === 'landet' && Math.hypot(zielX - x, zielY - y) < 8) { modus = 'sitzt'; modusT = 0; vx = vy = 0; sitzDauer = 1.2 + Math.random() * .9; }
+    if (modus === 'landet' && modusT > 4) { modus = 'fliegt'; naechstLanden = 5 + Math.random() * 4; }
+    if (modus === 'sitzt') {
+      vx = vy = 0; rot = Math.sin(tz * 9) * 4; s *= 1 + Math.sin(tz * 3.2) * .05;
+      if (modusT > sitzDauer) { modus = 'fliegt'; naechstLanden = 5 + Math.random() * 4; neuesZiel(); }
+    } else if (modus === 'tock') {
+      // fliegt „auf dich zu“, stößt an die Scheibe, wackelt, fliegt zurück
+      const p = modusT / 1.1;
+      vx *= .9; vy *= .9; x += vx * dt; y += vy * dt;
+      extraS = p < .45 ? 1 + 1.6 * (p / .45) : p < .6 ? 2.6 : 2.6 - 1.6 * Math.min(1, (p - .6) / .4);
+      if (p >= .45 && !fl.dataset.tock) { fl.dataset.tock = '1'; tock(); }
+      if (p >= .45 && p < .6) rot = Math.sin(tz * 60) * 6;
+      s *= extraS;
+      if (p >= 1) { modus = 'fliegt'; extraS = 1; delete fl.dataset.tock; naechstTock = 14 + Math.random() * 12; naechstLanden = Math.max(naechstLanden, 2); }
+    }
+    if (modus === 'fliegt' || modus === 'landet') {
+      const k = flucht > 0 ? (t2 ? 12 : 9) : (modus === 'landet' ? 2.6 : t2 ? 3.4 : 2.2), max = flucht > 0 ? (t2 ? 1400 : 900) : (modus === 'landet' ? 200 : t2 ? 320 : 160);
+      if (t2 && modus === 'fliegt' && wechsel > 0.9) wechsel = 0.4 + Math.random() * 0.5;
+      vx += ((zielX - x) * k - vx * 2.4) * dt + Math.sin(tz * 17) * 30 * dt * 10; vy += ((zielY - y) * k - vy * 2.4) * dt + Math.cos(tz * 13) * 30 * dt * 10;
+      const v = Math.hypot(vx, vy); if (v > max) { vx *= max / v; vy *= max / v; }
+      x += vx * dt; y += vy * dt; rot = vx * .05;
+    }
+    if (frech > 0) rot += Math.sin(tz * 45) * 14 * (frech / .45);
+    x = Math.max(4, Math.min(innerWidth - 66, x)); y = Math.max(60, Math.min(innerHeight - 70, y));
+    fl.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + rot + 'deg) scale(' + s + ')'; requestAnimationFrame(schritt); }
   fl.style.top = '0px';
-  // Maus in der Nähe: wegfliegen
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && sichtbar() && Math.hypot(e.clientX - x - 31, e.clientY - y - 31) < 90 * GR() && versuche < (torModus() ? 3 : 2) && flucht <= 0) { abhauen(e.clientX, e.clientY); versuche++; setTimeout(() => versuche = Math.max(0, versuche - 1), 6000); } });
-  // Finger: erste Versuche entwischt sie, dann darf man sie fangen
-  addEventListener('pointerdown', e => { if (!sichtbar()) return; const d = Math.hypot(e.clientX - x - 31, e.clientY - y - 31); if (d < 110 * GR() && versuche < (torModus() ? 3 : 2)) { versuche++; abhauen(e.clientX, e.clientY); if (d < 45) { e.preventDefault(); fl.dataset.weg = '1'; setTimeout(() => delete fl.dataset.weg, 400); } } }, true);
-  fl.addEventListener('click', e => { if (fl.dataset.weg) { e.preventDefault(); } });
+  const maxVersuche = () => torModus() ? 3 : 2;
+  // Fangnetz als Mauszeiger, sobald man in die Nähe kommt
+  const NETZ = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M24 24 L37 37' stroke='%238a5a2b' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='14' r='11' fill='rgba(255,255,255,.55)' stroke='%231d1d1b' stroke-width='2.5'/%3E%3Cpath d='M6 9 L22 19 M4 15 L20 24 M9 5 L24 13 M8 22 L19 4 M14 25 L25 9' stroke='%231d1d1b' stroke-width='.9' opacity='.55'/%3E%3C/svg%3E\") 14 14, pointer";
+  let netzAn = false;
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const nah = sichtbar() && Math.hypot(e.clientX - x - 31, e.clientY - y - 31) < 230 * GR();
+    if (nah !== netzAn) { netzAn = nah; document.documentElement.style.cursor = nah ? NETZ : ''; fl.style.cursor = nah ? NETZ : ''; }
+    if (sichtbar() && Math.hypot(e.clientX - x - 31, e.clientY - y - 31) < (modus === 'sitzt' ? 120 : 90) * GR() && versuche < maxVersuche() && flucht <= 0) { abhauen(e.clientX, e.clientY); versuche++; frech = .45; setTimeout(() => versuche = Math.max(0, versuche - 1), 6000); }
+  });
+  // Tipp-Kreis auf dem Handy und knapp daneben = freches Wackeln
+  function kreis(px, py){ const k = document.createElement('span'); k.style.cssText = 'position:fixed;z-index:29;left:' + (px - 22) + 'px;top:' + (py - 22) + 'px;width:44px;height:44px;border-radius:50%;border:2.5px solid #1d1d1b;pointer-events:none;opacity:.5;transition:transform .45s ease-out,opacity .45s ease-out'; document.body.appendChild(k); requestAnimationFrame(() => { k.style.transform = 'scale(1.8)'; k.style.opacity = '0'; }); setTimeout(() => k.remove(), 500); }
+  addEventListener('pointerdown', e => { if (!sichtbar() || gefangen) return; if (e.pointerType !== 'mouse') kreis(e.clientX, e.clientY);
+    const d = Math.hypot(e.clientX - x - 31, e.clientY - y - 31);
+    if (d < 110 * GR() * extraS && versuche < maxVersuche()) { versuche++; frech = .45; abhauen(e.clientX, e.clientY); if (d < 45 * GR() * extraS) { e.preventDefault(); fl.dataset.weg = '1'; setTimeout(() => delete fl.dataset.weg, 400); } }
+    else if (d < 170 * GR()) frech = .45; }, true);
+  // Gefangen: zappeln, dann aufzoomen und ins Spiel
+  fl.addEventListener('click', e => { e.preventDefault(); if (fl.dataset.weg || gefangen) return; gefangen = true; document.documentElement.style.cursor = '';
+    const s0 = GR() * extraS; let t0 = null;
+    const anim = t => { t0 = t0 || t; const p = (t - t0) / 1000;
+      if (p < .55) fl.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + Math.sin(p * 70) * 18 + 'deg) scale(' + s0 * (1 + Math.sin(p * 40) * .08) + ')';
+      else { const q = Math.min(1, (p - .55) / .5); fl.style.transform = 'translate(' + (x + (innerWidth / 2 - 31 - x) * q) + 'px,' + (y + (innerHeight / 2 - 31 - y) * q) + 'px) scale(' + (s0 + q * q * 22) + ')'; fl.style.opacity = String(1 - q * .6); }
+      if (p < 1.05) requestAnimationFrame(anim); else location.href = 'paul.html'; };
+    requestAnimationFrame(anim); });
   requestAnimationFrame(schritt);
 }
 karteBauen();
