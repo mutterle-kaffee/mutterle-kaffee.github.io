@@ -52,7 +52,7 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
 .schirm{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(238,235,227,.9);overflow-y:auto}.schirm .karte{margin:auto}
 .schirm[hidden]{display:none}
 .karte{background:var(--papier);max-width:400px;width:100%;padding:22px 20px 24px;box-shadow:7px 7px 0 var(--ink);border:2px solid var(--ink);border-radius:6px}
-.karte img{height:34px;display:block;margin-bottom:10px}.startkarte{position:relative;overflow:hidden;border-radius:4px;transform:rotate(-.6deg)}.startkarte>*{position:relative;z-index:1}.startkarte .deko{position:absolute;z-index:0;pointer-events:none}.startkarte .d1{width:74px;height:74px;border-radius:50%;background:var(--gelb);right:-18px;top:-20px}.startkarte .d2{width:0;height:0;border-left:30px solid transparent;border-right:30px solid transparent;border-bottom:52px solid var(--orange);right:40px;top:16px;transform:rotate(12deg)}.startkarte .d3{width:40px;height:40px;background:var(--blau);right:8px;top:62px;transform:rotate(14deg)}.startkarte .d4{width:70px;height:22px;background:var(--hell);left:-14px;bottom:56px;transform:rotate(-6deg)}.startkarte h1{font-size:30px;text-transform:uppercase;margin-right:84px}.gross-los{display:flex;width:100%;min-height:68px;font-size:24px;margin:16px 0 8px;transform:rotate(-1deg);animation:los 2.4s ease-in-out infinite}@keyframes los{0%,100%{transform:rotate(-1deg) scale(1)}50%{transform:rotate(-1deg) scale(1.03)}}@media(prefers-reduced-motion:reduce){.gross-los{animation:none}}.regeln{margin-top:10px;font-size:14px}.regeln summary{font:800 14px Archivo;cursor:pointer;color:#55534d}.regeln ul{padding-left:18px;margin:8px 0 0}.regeln li{margin:4px 0}.startkarte .fuss{margin:14px 0 0;font-size:12px;color:#8a857b}.startkarte .fuss a{color:inherit}
+.karte img{height:34px;display:block;margin-bottom:10px}.startkarte{position:relative;overflow:hidden;border-radius:4px;transform:rotate(-.6deg)}.startkarte>*{position:relative;z-index:1}.startkarte .deko{position:absolute;z-index:0;pointer-events:none}.startkarte .d1{width:74px;height:74px;border-radius:50%;background:var(--gelb);right:-18px;top:-20px}.startkarte .d2{width:0;height:0;border-left:30px solid transparent;border-right:30px solid transparent;border-bottom:52px solid var(--orange);right:40px;top:16px;transform:rotate(12deg)}.startkarte .d3{width:40px;height:40px;background:var(--blau);right:8px;top:62px;transform:rotate(14deg)}.startkarte .d4{width:70px;height:22px;background:var(--hell);left:-14px;bottom:56px;transform:rotate(-6deg)}.startkarte h1{font-size:30px;text-transform:uppercase;margin-right:84px}.ladebalken{height:8px;border:2px solid var(--ink);border-radius:5px;background:#fff;overflow:hidden;margin:14px 0 4px}.ladebalken i{display:block;height:100%;width:0;background:var(--gelb);animation:lade 3.2s linear forwards}@keyframes lade{to{width:100%}}#start{cursor:pointer}.gross-los{display:flex;width:100%;min-height:68px;font-size:24px;margin:16px 0 8px;transform:rotate(-1deg);animation:los 2.4s ease-in-out infinite}@keyframes los{0%,100%{transform:rotate(-1deg) scale(1)}50%{transform:rotate(-1deg) scale(1.03)}}@media(prefers-reduced-motion:reduce){.gross-los{animation:none}}.regeln{margin-top:10px;font-size:14px}.regeln summary{font:800 14px Archivo;cursor:pointer;color:#55534d}.regeln ul{padding-left:18px;margin:8px 0 0}.regeln li{margin:4px 0}.fuss2{margin:14px 0 0;font-size:12px;color:#8a857b;text-align:center}.fuss2 a{color:inherit}.startkarte .fuss{margin:14px 0 0;font-size:12px;color:#8a857b}.startkarte .fuss a{color:inherit}
 .karte h1{font:800 26px/1.05 Archivo;font-stretch:120%;margin:0 0 10px}
 .karte p{margin:8px 0;font-size:15px;line-height:1.4}
 .karte ul{padding-left:18px;margin:8px 0 14px;font-size:14.5px;line-height:1.45}
@@ -85,14 +85,8 @@ html,body{margin:0;height:100%;background:var(--creme);overflow:hidden;font-fami
  <p>Paul schmeißt den Laden heute alleine. Schaffst du 3 Minuten, ohne dass 3 Gäste sauer gehen?</p>
  <p id="rekord" style="font-weight:800;color:#d95727" hidden></p>
  <p id="wochenbester" style="font-weight:800;color:#4a65b5" hidden></p>
- <button class="knopf gross-los" id="los">▶ Schicht starten</button>
- <details class="regeln"><summary>So geht’s</summary><ul>
-  <li><b>Daumen ziehen</b> = Paul läuft. <b>Stehen bleiben</b> an einer Station = arbeiten.</li>
-  <li>Kasse → Kaffee, Avocado-Brot oder Kuchen holen → am Tisch vorbeilaufen.</li>
-  <li>Geschirr abräumen und in der Küche spülen, sonst gehen die Tassen aus.</li>
-  <li>Kuchen im Ofen backen und rechtzeitig rausholen.</li>
-  <li>❤️ gibt's fürs Helfen: Oma mit Rollator, schreiendes Kind trösten, Klavier spielen.</li>
- </ul></details>
+ <div class="ladebalken"><i></i></div>
+ <button id="los" hidden></button>
  <p class="fuss"><a href="./">mutterle-kaffee.de</a> · <a href="impressum.html">Impressum &amp; Datenschutz</a></p>
 </div></div>
 
@@ -700,7 +694,8 @@ function ende(geschafft){S.laeuft=false;setTimeout(musikStop,1500);joy.an=false;
   '<button class="knopf" id="nochmal">Nochmal</button><a class="knopf hell" href="./">Startseite</a>'+
   (geschafft?'<div class="eintrag" id="eintrag"><b>🏆 Ab in die Bestenliste!</b><div class="zeile"><input id="spname" maxlength="12" placeholder="Dein Spielername" autocomplete="nickname"><button class="mini" id="spsenden">Eintragen</button></div><small id="spinfo">2–12 Zeichen. Der Name ist öffentlich sichtbar – nimm lieber einen Spitznamen.</small></div>':'')+
   '<div class="beste" id="online"><div class="reiter"><button class="an" data-l="woche">Diese Woche</button><button data-l="allzeit">Allzeit</button></div><ol id="olist"><li class="lade">Lade Bestenliste …</li></ol><small class="hinweis" id="oplatz"></small></div>'+
-  '<details class="extra" id="idee"><summary>💡 Idee, was wir im Spiel verbessern könnten?</summary><textarea id="itext" maxlength="500" placeholder="Was würdest du ändern oder dazubauen?"></textarea><button class="mini" id="isenden">Abschicken</button><small id="iinfo"></small></details>';
+  '<details class="extra" id="idee"><summary>💡 Idee, was wir im Spiel verbessern könnten?</summary><textarea id="itext" maxlength="500" placeholder="Was würdest du ändern oder dazubauen?"></textarea><button class="mini" id="isenden">Abschicken</button><small id="iinfo"></small></details>'+
+  '<p class="fuss2"><a href="impressum.html#impressum">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>';
  $('ende').hidden=false;$('ende').scrollTop=0;$('nochmal').onclick=starten;endeOnline(geschafft);ton(geschafft?784:330,.4,'triangle',.07)}
 function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();S.laeuft=false;S.ofenT=99;try{audio();AC.resume()}catch(e){}
  S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;INTRO={t:0,txt:''};$('intro').hidden=false;musikStart();ton(523,.25,'triangle',.05);setTimeout(()=>ton(659,.35,'triangle',.05),220)}
@@ -711,6 +706,10 @@ function introTick(dt){INTRO.t+=dt;const t=INTRO.t;bahn.position.x=-150+t*150;an
 function introEnde(){if(!INTRO)return;INTRO=null;$('intro').hidden=true;bahn.position.x=-400;S.bahnX=null;S.ofen='backt';S.ofenT=6;ofenUpdate();S.laeuft=true;S.spawn=999;kameraSetzen(true);neu('start','Lauf in die Küche zum Ofen (gelber Ring) – der Käsekuchen ist gleich fertig',true)}
 $('intro').addEventListener('pointerdown',introEnde);
 $('los').onclick=starten;
+// Titelkarte: kurz zeigen, dann direkt ins Intro (Tippen überspringt)
+{let gestartet=false;const go=()=>{if(gestartet||$('start').hidden)return;gestartet=true;starten()};setTimeout(go,3200);$('start').addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;go()})}
+// Browser erlauben Ton erst nach dem ersten Tippen – dann Musik nachstarten
+addEventListener('pointerdown',()=>{try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}},true);
 function musikKnopf(){$('musik').textContent=musikAn?'🎵':'🔇'}musikKnopf();
 $('musik').onclick=()=>{musikAn=!musikAn;try{localStorage.setItem('mut_paul_musik',musikAn?'1':'0')}catch(e){}musikKnopf();try{audio();MUS.gain.setTargetAtTime(musikAn?.32:0,AC.currentTime,.2)}catch(e){}};
 $('zoom').onclick=()=>{zoomWert=zoomWert<1.3?1.55:zoomWert<1.9?2.2:1;zoomText()};
