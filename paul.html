@@ -162,7 +162,7 @@ let INTRO=null;
 function kameraSetzen(sofort,dt){let z=zoomWert;if(INTRO){const t=INTRO.t,e=x=>x<0?0:x>1?1:x*x*(3-2*x);const a=e((t-2.2)/1.6),b=e((t-4)/1.4);z=3.4+(1-3.4)*a+(1.55-1)*b;const bx=Math.min(330,Math.max(10,-150+t*150));const tx0=bx,tz0=640,tx1=170,tz1=BASIS.zz,tx2=Math.max(110,Math.min(230,S.px)),tz2=S.pz+12;const X=tx0+(tx1-tx0)*a+(tx2-tx1)*b,Z=tz0+(tz1-tz0)*a+(tz2-tz1)*b;const vw=BASIS.vw/z,vh=BASIS.vh/z;cam.left=-vw/2;cam.right=vw/2;cam.top=vh/2;cam.bottom=-vh/2;cam.updateProjectionMatrix();camX=X;camZ=Z;cam.position.set(camX,Math.sin(ANG)*1200,camZ+Math.cos(ANG)*1200);cam.lookAt(camX,0,camZ);return}
  const vw=BASIS.vw/z,vh=BASIS.vh/z;
  cam.left=-vw/2;cam.right=vw/2;cam.top=vh/2;cam.bottom=-vh/2;cam.updateProjectionMatrix();
- let tx=170,tz=BASIS.zz;if(S&&z<=1.05){tx=170+(S.px-170)*.18;tz=BASIS.zz+(S.pz-300)*.12}if(z>1.05&&S){tx=S.px;tz=S.pz-16;const hx=vw/2,hz=vh/2/Math.sin(ANG);tx=Math.max(-10+hx,Math.min(350-hx,tx));tz=Math.max(-80+hz,Math.min(640-hz,tz))}
+ let tx=170,tz=BASIS.zz;if(S&&z<=1.05){tx=170+(S.px-170)*.18;tz=BASIS.zz+(S.pz-300)*.12}if(z>1.05&&S){tx=S.chorT>0?128:S.px;tz=S.chorT>0?300:S.pz-16;const hx=vw/2,hz=vh/2/Math.sin(ANG);tx=Math.max(-10+hx,Math.min(350-hx,tx));tz=Math.max(-80+hz,Math.min(640-hz,tz))}
  if(sofort){camX=tx;camZ=tz}else{const k=Math.min(1,(dt||.016)*6);camX+=(tx-camX)*k;camZ+=(tz-camZ)*k}
  cam.position.set(camX,Math.sin(ANG)*1200,camZ+Math.cos(ANG)*1200);cam.lookAt(camX,0,camZ)}
 function layout(){
@@ -220,6 +220,8 @@ fenster(65,410,65,550);fenster(65,550,220,550);fenster(65,150,65,280);fenster(22
 {const u=zyl(6,6,1.5,M('#ffffff'),150,13,4);u.rotation.x=Math.PI/2}
 
 /* =================================================================== Möbel + Kollision */
+let SALA=null;const TAP=[];function tapReg(obj,f){TAP.push({obj,f});return obj}
+function trefferBox(w,h,d,x,y,z,g){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);(g||sc).add(m);return m}
 const SPERR=[];const sperr=(x1,z1,x2,z2)=>SPERR.push([x1,z1,x2,z2]);
 const holz=M('#c79a63',{roughness:.6}),holzD=M('#7a5a3e');
 const STUHL=['#b8323a','#3d5f99','#2f6e74','#c98a2e'];
@@ -291,7 +293,7 @@ function sprechen2(x,z,a,b,dauer){const w=Math.max(a.length,b.length)*5.9+20;con
 function smileyGross(g){g.fillStyle='#f3cc3b';g.strokeStyle='#1d1d1b';g.lineWidth=2.6;g.beginPath();g.arc(20,20,17,0,7);g.fill();g.stroke();g.fillStyle='#1d1d1b';g.beginPath();g.ellipse(14,16,2.2,3.2,0,0,7);g.ellipse(26,16,2.2,3.2,0,0,7);g.fill();g.beginPath();g.arc(20,21,9.5,.15,Math.PI-.15);g.closePath();g.fill();g.fillStyle='#d9352b';g.beginPath();g.arc(20,27,4,0,Math.PI);g.fill();g.fillStyle='rgba(217,87,39,.35)';g.beginPath();g.arc(9,23,3,0,7);g.arc(31,23,3,0,7);g.fill()}
 function herzMalen(g,f){g.fillStyle=f;g.beginPath();g.moveTo(10,17);g.bezierCurveTo(-2,8,4,-1,10,5);g.bezierCurveTo(16,-1,22,8,10,17);g.fill()}
 function lob(x,z,text,gross){const w=text.length*(gross?8.2:6.8)+22,h=gross?26:20;const sp=sprite(w,h,g=>{g.fillStyle=gross?'#f3cc3b':'#fff';g.strokeStyle='#1d1d1b';g.lineWidth=2;g.beginPath();g.roundRect(1.5,1.5,w-3,h-3,10);g.fill();g.stroke();g.fillStyle='#1d1d1b';g.font='900 '+(gross?14:11.5)+'px Archivo';g.textAlign='center';g.fillText(text,w/2,h/2+(gross?5:4))},.62);sp.renderOrder=11;sp.position.set(x,50,z);stapeln(sp);effekte.push({sp,t:0,dauer:1.6,dy:6,kol:true,pop:true,bw:sp.scale.x,bh:sp.scale.y})}
-const OMA_SPRUCH={kaffee:['Der beste Cappuccino der Stadt!','Diese Latte Art! 😍','Danke, Paul! 💛','So einen Kaffee krieg ich nirgends!'],kuchen:['Wie früher bei Mama! 🍰','Der Käsekuchen ist ein Traum!','Danke, Paul! 💛'],avo:['Avocado – was es alles gibt! 😄','Schmeckt ja wie im Urlaub! 🥑']};
+const OMA_SPRUCH={kaffee:['Der beste Cappuccino der Stadt!','Diese Latte Art! 😍','Danke, Paul! 💛','So einen Kaffee krieg ich nirgends!'],kuchen:['Wie früher bei Mama! 🍰','Der Käsekuchen ist ein Traum!','Selbst gebacken? Das schmeckt man!'],avo:['Avocado – was es alles gibt! 😄','Schmeckt ja wie im Urlaub! 🥑']};
 // Emotes: Blasen weichen sich aus (Bildschirm: x = waagrecht, u = senkrecht)
 const COSA=Math.cos(ANG),SINA=Math.sin(ANG);
 function stapeln(sp){const p=sp.position,w=sp.scale.x,h=sp.scale.y;const andere=[];effekte.forEach(e=>{if(e.kol&&e.sp&&e.sp!==sp&&e.sp.parent)andere.push(e.sp)});if(S)S.gaeste.forEach(g=>{if(g.blase&&g.blase.parent)andere.push(g.blase)});
@@ -391,7 +393,7 @@ function frei(x,z){let im=false;for(const b of BODEN)if(x>=b[0]+R&&x<=b[2]-R&&z>
  {const sh=new THREE.Shape();sh.moveTo(-4.5,3.2);sh.lineTo(4.5,3.2);sh.lineTo(0,-4);sh.closePath();flach(new THREE.ShapeGeometry(sh),'#d95727',168,17,3.9)}
  flach(new THREE.CircleGeometry(4,24,Math.PI/2,Math.PI),'#c93327',182,17,3.9);
  // Fußmatte mit Schriftzug am offenen Eingang
- {const t=tex(256,96,(c,w,h)=>{c.fillStyle='#4a65b5';c.fillRect(0,0,w,h);c.strokeStyle='#f3cc3b';c.lineWidth=8;c.strokeRect(6,6,w-12,h-12);c.fillStyle='#f4f1ea';c.textAlign='center';c.font='900 52px Archivo,sans-serif';c.fillText('mutterle',w/2,66)});const m=new THREE.Mesh(new THREE.PlaneGeometry(28,10.5),new THREE.MeshStandardMaterial({map:t,roughness:.95}));m.rotation.x=-Math.PI/2;m.position.set(20,1.6,388);m.renderOrder=1;sc.add(m)}
+ {const t=tex(256,96,(c,w,h)=>{c.fillStyle='#4a65b5';c.fillRect(0,0,w,h);c.strokeStyle='#f3cc3b';c.lineWidth=8;c.strokeRect(6,6,w-12,h-12);c.fillStyle='#f4f1ea';c.textAlign='center';c.font='900 52px Archivo,sans-serif';c.fillText('mutterle',w/2,66)});const m=new THREE.Mesh(new THREE.PlaneGeometry(28,10.5),new THREE.MeshStandardMaterial({map:t,roughness:.95}));m.rotation.x=-Math.PI/2;m.position.set(20,1.6,388);m.renderOrder=1;sc.add(m);tapReg(trefferBox(34,6,18,20,3,388),matteTipp)}
  // Kreidetafel vor dem Eingang: „Richtig guter Kaffee“
  {const g=new THREE.Group();g.position.set(46,0,398);g.scale.setScalar(1.7);sc.add(g);const tafelT=tex(256,320,(c,w,h)=>{c.fillStyle='#2b2f2c';c.fillRect(0,0,w,h);c.strokeStyle='#8a6a48';c.lineWidth=14;c.strokeRect(0,0,w,h);c.fillStyle='#f4f1ea';c.textAlign='center';c.font='bold 46px Archivo,sans-serif';c.fillText('Richtig',w/2,95);c.fillText('guter',w/2,150);c.fillStyle='#f3cc3b';c.font='bold 54px Archivo,sans-serif';c.fillText('Kaffee',w/2,215);c.font='48px sans-serif';c.fillText('☕',w/2,282)});
   const b=new THREE.Mesh(new THREE.PlaneGeometry(16,20),new THREE.MeshStandardMaterial({map:tafelT,roughness:.9}));b.position.set(0,10.5,1.6);b.rotation.x=-.16;g.add(b);
@@ -402,7 +404,15 @@ function frei(x,z){let im=false;for(const b of BODEN)if(x>=b[0]+R&&x<=b[2]-R&&z>
   [-8,8].forEach(x=>{const w=new THREE.Mesh(new THREE.TorusGeometry(5,.55,8,24),rf);w.position.set(x,5.4,0);rad.add(w)});
   const rohr=(x1,y1,x2,y2)=>{const l=Math.hypot(x2-x1,y2-y1),m=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,l,8),cr);m.position.set((x1+x2)/2,(y1+y2)/2,0);m.rotation.z=Math.atan2(y2-y1,x2-x1)-Math.PI/2;rad.add(m)};
   rohr(-8,5.4,-1,5.6);rohr(-1,5.6,5,11);rohr(-8,5.4,-3,11.5);rohr(-3,11.5,5,11);rohr(-1,5.6,-3,11.5);rohr(5,11,8,5.4);rohr(5,11,6,14);
-  box(4,1,2,M('#6b4630'),-3,11.6,0,rad);box(1,1,7,rf,6,14,0,rad);const korb=box(5,3.5,5,M('#c9a46a'),9.5,10.8,0,rad)}
+  box(4,1,2,M('#6b4630'),-3,11.6,0,rad);box(1,1,7,rf,6,14,0,rad);const korb=box(5,3.5,5,M('#c9a46a'),9.5,10.8,0,rad);tapReg(trefferBox(24,18,12,0,8,0,rad),klingel)}
+ // Pinnwand im Eingang
+ {const t=tex(288,176,(c,w,h)=>{c.fillStyle='#c9995e';c.fillRect(0,0,w,h);for(let i=0;i<260;i++){c.fillStyle=i%2?'rgba(120,80,40,.25)':'rgba(240,210,160,.25)';c.fillRect(Math.random()*w,Math.random()*h,2,2)}c.strokeStyle='#7a5a3e';c.lineWidth=12;c.strokeRect(0,0,w,h);
+  const zettel=(x,y,r,f,t1,t2)=>{c.save();c.translate(x,y);c.rotate(r);c.fillStyle=f;c.fillRect(-48,-30,96,60);c.fillStyle='#1d1d1b';c.textAlign='center';c.font='bold 15px Archivo,sans-serif';c.fillText(t1,0,-4);c.font='13px Archivo,sans-serif';c.fillText(t2,0,15);c.fillStyle='#d9352b';c.beginPath();c.arc(0,-24,4,0,7);c.fill();c.restore()};
+  zettel(62,50,-.06,'#f3cc3b','Heute','Käsekuchen 🍰');zettel(170,48,.05,'#a0bccf','15 Uhr','Senioren-Nachm.');zettel(80,124,.04,'#fff','Stempelpass','10. Kaffee gratis');zettel(214,122,-.05,'#f6c9d6','Gesucht:','Salamander 🦎')});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(26,16),new THREE.MeshStandardMaterial({map:t,roughness:.9}));m.position.set(33,12,284.2);sc.add(m);tapReg(trefferBox(36,26,14,33,12,288),pinnwandAuf)}
+ // Bubenbad-Salamander (versteckt im Gras)
+ {const g=new THREE.Group();g.position.set(26,0,536);sc.add(g);const sw=M('#1d1d1b',{roughness:.4}),ge=M('#f2c318',{roughness:.5});box(9,1.6,2.6,sw,0,1,0,g);box(3,1.6,2.6,sw,5.6,1.1,0,g);box(5,1,1.2,sw,-6.5,.8,0,g);[[-2.6,1.8],[2.6,1.8],[-2.6,-1.8],[2.6,-1.8]].forEach(([a,b])=>box(1,1,1.8,sw,a,.5,b*1.2,g));[[-3,0],[0,.6],[2.5,-.5],[5.8,0],[-5.5,0]].forEach(([a,b])=>box(1.6,.4,1.2,ge,a,1.9,b,g));
+  g.scale.setScalar(1.4);tapReg(trefferBox(18,8,12,0,2,0,g),salamanderTipp);SALA=g}
 }
 
 /* =================================================================== Stationen */
@@ -451,7 +461,7 @@ const EIN=[[-90,612],[20,606],[20,330],[52,328]];
 let S;
 function neuesSpiel(){
  // alte Figuren weg
- if(S){S.gaeste.forEach(g=>{sc.remove(g.mesh);if(g.blase)sc.remove(g.blase);(g.teller||[]).forEach(m=>sc.remove(m))});S.stapelMeshes.forEach(m=>paul.remove(m));S.npc.forEach(n=>{sc.remove(n.mesh);if(n.extra)n.extra.forEach(e=>sc.remove(e))});if(S.stamm&&S.stamm.zustand!=='gast')sc.remove(S.stamm.mesh);musikLeise(false);if(muellSp)muellSp.visible=false;muellDeckel.rotation.z=0;muenzenWeg();effekte.forEach(e=>{if(e.sp)sc.remove(e.sp);if(e.mesh)sc.remove(e.mesh);if(e.extra)e.extra.forEach(m=>sc.remove(m))});effekte.length=0;bahn.position.x=-400}
+ if(S){S.gaeste.forEach(g=>{sc.remove(g.mesh);if(g.blase)sc.remove(g.blase);(g.teller||[]).forEach(m=>sc.remove(m))});S.stapelMeshes.forEach(m=>paul.remove(m));S.npc.forEach(n=>{sc.remove(n.mesh);if(n.extra)n.extra.forEach(e=>sc.remove(e))});if(S.stamm&&S.stamm.zustand!=='gast')sc.remove(S.stamm.mesh);musikLeise(false);if(muellSp)muellSp.visible=false;muellDeckel.rotation.z=0;muenzenWeg();effekte.forEach(e=>{if(e.sp)sc.remove(e.sp);if(e.mesh)sc.remove(e.mesh);if(e.extra)e.extra.forEach(m=>sc.remove(m))});effekte.length=0;bahn.position.x=-400;if(S.chor)S.chor.L.forEach(p=>sc.remove(p.mesh));if(S.schalMesh)paul.userData.koerper.remove(S.schalMesh)}
  PLAETZE.forEach(p=>{p.frei=true;p.dreck=[];if(p.dreckMesh){sc.remove(p.dreckMesh);p.dreckMesh=null}});
  extraSperr=[];
  S={zeit:180,laeuft:false,pause:false,sauer:0,herzen:0,gluecklich:0,
@@ -459,7 +469,7 @@ function neuesSpiel(){
   gaeste:[],spawn:3,tassen:10,spuel:[],spuelProg:0,ablage:[],
   ofen:'backt',ofenT:6,stuecke:0,klavierCD:0,
   welle:0,gastStart:null,evNext:999,paketT:999,rush:false,letztesEv:'',neu:(()=>{try{return JSON.parse(localStorage.getItem('mut_paul_neu2')||'{}')}catch(e){return {}}})(),paketZahl:0,npc:[],evKinderwagen:80,evKind:95,evSpielzeug:68,evSchrei:105,evOma:56,evBahn:8,evPaket:42,evFrage:999,evWickel:999,evKlavier:105,bahnX:null,langsam:false,
-  mamaCD:0};
+  mamaCD:0,chorE:Math.random()<.6?zufall(300,450):999,salaDa:Math.random()<.4};
  paul.position.set(S.px,0,S.pz);
  vitrineUpdate();spuelUpdate();ablageUpdate();ofenUpdate();hud();
 }
@@ -579,7 +589,7 @@ function schilder(dt){
 const KLEID=['#7b8f5c','#d95727','#4a65b5','#9c5a8f','#3e6e6a','#c4a24a','#a5463e','#5b7aa6','#556b8d','#2f6e74','#b8323a'];
 const HAAR=['#3b2a20','#d8b36a','#2b2220','#6b4630','#1f1814','#c8a06a','#8b5a2b','#4a3527'];
 function neuerGast(){
- const r=Math.random(),art=r<.22?'oma':r<.6?'jung':'normal';
+ const sen=S.senioren&&180-S.zeit<570,r=Math.random(),art=r<(sen?.6:.22)?'oma':r<.6?'jung':'normal';
  const g={art,zustand:'kommt',weg:EIN.map(p=>p.slice()),geduld:1,
   mesh:person(art==='oma'?{kleid:wahl(['#7b6596','#8c6f9e','#6f7f9e','#9e7b6f']),haar:wahl(['#e2ded7','#d9d5ce','#c8c3bb']),dutt:true,strick:true,brille:Math.random()<.5}:{kleid:wahl(KLEID),haar:wahl(HAAR),s:art==='jung'?.95:1})};
  const ph=phase(),n=ph<=1?(Math.random()<.15?2:1):ph===2?1+(Math.random()<.4?1:0):1+(Math.random()<.5?1:0)+(Math.random()<.2?1:0);g.bestellung=[];for(let i=0;i<n;i++)g.bestellung.push(wahl(['kaffee','kaffee','kaffee','avo','kuchen']));
@@ -640,7 +650,9 @@ function cafeZeit(){const m=7*60+Math.floor(Math.max(0,180-S.zeit));return Math.
 function erinnerungTick(){const t=S.spielT||0;
  if(S.tassen===0&&t-(S.erTassen??-99)>20){S.erTassen=t;tipp('☕ Keine Tassen mehr – ab zur Spüle! 🫧',3)}
  else if(S.ablage.length>=4&&t-(S.erAblage??-99)>20){S.erAblage=t;tipp('🍽 Geschirr stapelt sich – abholen und spülen!',3)}}
-function ladenTick(){const e=180-S.zeit;if(e>=585&&!S.letzteBest){S.letzteBest=1;[1568,1319,1568,1319].forEach((f,i)=>setTimeout(()=>ton(f,.25,'sine',.07),i*160));sprechen(S.px,S.pz,'Letzte Bestellungen! 🔔','#f3cc3b',2.6)}if(e>=600&&!S.laden){S.laden=1;ende('laden')}}
+function ladenTick(){const e=180-S.zeit;if(e>=585&&!S.letzteBest){S.letzteBest=1;[1568,1319,1568,1319].forEach((f,i)=>setTimeout(()=>ton(f,.25,'sine',.07),i*160));sprechen(S.px,S.pz,'Letzte Bestellungen! 🔔','#f3cc3b',2.6)}if(e>=600&&!S.laden){S.laden=1;ende('laden')}
+ if(e>=480&&!S.senioren){S.senioren=1;gastBanner('👵 15 Uhr – Seniorennachmittag!');S.stauT=zufall(8,20);S.spawn=Math.min(S.spawn,1.5)}
+ if(e>=S.chorE&&!S.chorDa&&!S.chor&&S.gastStart!=null){S.chorDa=1;chorKommt()}}
 function druck(){return Math.max(0,(180-S.zeit-200)/90)}
 function phase(){if(S.gastStart==null)return 0;if(180-S.zeit>=200)return 3;return (180-S.zeit)-S.gastStart<90?1:2}
 function gaesteUpdate(dt){
@@ -667,8 +679,8 @@ function gaesteUpdate(dt){
    if(g.geduld<=0){sauerRaus(g);return}
    // Lieferung
    if(Math.hypot(S.px-g.mesh.position.x,S.pz-g.mesh.position.z)<30||Math.hypot(S.px-g.platz.t[0],S.pz-g.platz.t[1])<36){const darf=(zuteilung().get(g)||[]).slice();for(let k=g.offen.length-1;k>=0;k--){const t=g.offen[k],q=darf.indexOf(t),j=S.stapel.lastIndexOf(t);if(q>=0&&j>=0){darf.splice(q,1);S.stapel.splice(j,1);g.offen.splice(k,1);stapelNeu();plopp();const m=itemMesh(t);m.position.set((g.platz.t[0]*2+g.platz.x)/3+zufall(-3,3),12,(g.platz.t[1]*2+g.platz.z)/3+zufall(-3,3));sc.add(m);(g.teller=g.teller||[]).push(m)}}
-    if(!g.offen.length){g.zustand='isst';g.essT=5;sc.remove(g.blase);g.blase=null;S.gluecklich++;freude(g);zielCheck()}}}
-  else if(g.zustand==='isst'){g.essT-=dt;animiere(g.mesh,false,dt);g.mesh.userData.koerper.position.y=-3;if(g.tanz>0){g.tanz-=dt;omaTanz(g,g.tanz0-g.tanz);if(g.tanz<=0)omaTanzEnde(g)}if(g.essT<=0){const p=g.platz;(g.teller||[]).forEach(m=>sc.remove(m));S.ablage.push(...g.bestellung.map(()=>'dreck'));ablageUpdate();neu('geschirr','Schmutziges Geschirr auf der Ablage! Abholen und in der Küche spülen – sonst gehen die Tassen aus');p.frei=true;g.zustand='geht';g.weg=rueckweg(g);g.mesh.userData.koerper.position.y=0}}
+    if(!g.offen.length){g.zustand='isst';g.essT=5;sc.remove(g.blase);g.blase=null;S.gluecklich++;if(g.art==='oma'&&!S.schalDa&&!S.schalOma&&S.gluecklich>=4&&Math.random()<.5){S.schalOma=1;g.strickt=true;g.essT=8}freude(g);zielCheck()}}}
+  else if(g.zustand==='isst'){g.essT-=dt;animiere(g.mesh,false,dt);g.mesh.userData.koerper.position.y=-3;if(g.tanz>0){g.tanz-=dt;omaTanz(g,g.tanz0-g.tanz);if(g.tanz<=0)omaTanzEnde(g)}else if(g.strickt&&(g._st=(g._st||0)-dt)<=0){g._st=1.5;sprechen(g.mesh.position.x,g.mesh.position.z,'🧶','#fff',1.2)}if(g.essT<=0){if(g.strickt)schalGeben(g);const p=g.platz;(g.teller||[]).forEach(m=>sc.remove(m));S.ablage.push(...g.bestellung.map(()=>'dreck'));ablageUpdate();neu('geschirr','Schmutziges Geschirr auf der Ablage! Abholen und in der Küche spülen – sonst gehen die Tassen aus');p.frei=true;g.zustand='geht';g.weg=rueckweg(g);g.mesh.userData.koerper.position.y=0}}
   else if(g.zustand==='geht'){if(gehen(g,dt,48)){g.weg_=true;sc.remove(g.mesh)}}
  });
  S.gaeste=S.gaeste.filter(g=>!g.weg_);
@@ -754,10 +766,10 @@ function npcUpdate(dt){
  const ev=(k,f,neu)=>{S[k]-=dt;if(S[k]<=0){f();S[k]=neu}};
  if(S.gastStart!=null){const ph=phase();
   S.paketT-=dt;if(S.paketT<=0){S.paketT=zufall(80,110);if(!S.npc.some(n=>n.typ==='paket'||n.typ==='paketstapel'))paketbote()}
-  S.evNext-=dt;if(S.evNext<=0){const aktiv=S.npc.filter(n=>['kw','kind','toy','schrei','oma','tuer'].includes(n.typ)).length,cap=ph===1?1:ph===2?2:3+Math.min(2,Math.floor(druck()));
-   if(aktiv<cap){const pool=ph===1?['toy','oma','toy','kw']:ph===2?['toy','oma','kw','kind','schrei','tuer','windel','chaos']:['kw','kind','schrei','toy','oma','kind','tuer','windel','chaos'];
+  S.evNext-=dt;if(S.evNext<=0){const aktiv=S.npc.filter(n=>['kw','kind','toy','schrei','oma','tuer','stau'].includes(n.typ)).length,cap=ph===1?1:ph===2?2:3+Math.min(2,Math.floor(druck()));
+   if(aktiv<cap){const pool=ph===1?['toy','oma','toy','kw']:ph===2?['toy','oma','kw','kind','schrei','tuer','windel','chaos','stau']:['kw','kind','schrei','toy','oma','kind','tuer','windel','chaos','stau'];
     let wahlEv;for(let k=0;k<6;k++){wahlEv=wahl(pool);if(wahlEv!==S.letztesEv&&!(wahlEv==='schrei'&&S.npc.some(n=>n.typ==='schrei'))&&!(wahlEv==='oma'&&S.npc.some(n=>n.typ==='oma')))break}
-    S.letztesEv=wahlEv;({toy:spielzeug,oma:hilfeOma,kw:kinderwagen,kind:rennKind,schrei:schreiKind,tuer:tuerMama,windel:windelMama,chaos:kinderChaos})[wahlEv]()}
+    S.letztesEv=wahlEv;({stau:rollatorStau,toy:spielzeug,oma:hilfeOma,kw:kinderwagen,kind:rennKind,schrei:schreiKind,tuer:tuerMama,windel:windelMama,chaos:kinderChaos})[wahlEv]()}
    S.evNext=ph===1?zufall(18,26):ph===2?zufall(12,18):zufall(7,11)}}
  
  
@@ -765,7 +777,8 @@ function npcUpdate(dt){
  ev('evBahn',()=>{S.bahnX=-260},zufall(18,26));
  if(S.bahnX!==null){S.bahnX+=dt*150;bahn.position.x=S.bahnX;if(S.bahnX>620)S.bahnX=null}else bahn.position.x=-400;
  S.mamaCD-=dt;if(S.nervT!==undefined&&S.nervT<900&&(S.nervT-=dt)<=0){S.nervT=999;kinderwagen(true)}if((S.evKlavier-=dt)<=0&&!S.neu.klavier){S.evKlavier=999;neu('klavier','Klavier! Kurz spielen macht alle Gäste geduldiger und gibt ❤️')}
- S.npc.forEach(n=>{n.t-=dt;
+ if(S.stauT!=null&&(S.stauT-=dt)<=0){S.stauT=null;rollatorStau()}
+ S.npc.forEach(n=>{n.t-=dt;if(n.typ==='stau'){stauTick(n,dt);return}
   if(n.typ==='omaGeht'){if(!n.mesh)return;const z=n.weg[0];if(z){const dx=z[0]-n.mesh.position.x,dz=z[1]-n.mesh.position.z,d=Math.hypot(dx,dz),v=16*dt;n.mesh.rotation.y=Math.atan2(dx,dz);animiere(n.mesh,true,dt*.5);if(d<=v){n.mesh.position.x=z[0];n.mesh.position.z=z[1];n.weg.shift()}else{n.mesh.position.x+=dx/d*v;n.mesh.position.z+=dz/d*v}}else animiere(n.mesh,false,dt)}
   else if(n.typ==='windel'){if(n.windel&&n.windel.visible){const tt=performance.now()/1000;n.windel.position.set(n.mesh.position.x+7,30+Math.abs(Math.sin(tt*6))*2,n.mesh.position.z+2);n.windel.material.rotation=Math.sin(tt*5)*.2}
    if(!n.zurueck&&!n.ertappt){if((n.psst-=dt)<=0){n.psst=3.2;sprechen(n.mesh.position.x,n.mesh.position.z,wahl(['Psst … nur schnell die Windel 🤫','Keiner guckt … 🤫','Schnell weg damit 🙈','Huch, die riecht 🤢🤫']),'#fff',2)}
@@ -782,7 +795,7 @@ function npcUpdate(dt){
    else if(!n.frei&&n.t<=0){const w=S.gaeste.find(x=>x.zustand==='kommt'&&x.draussen);if(w){sauerRaus(w,'tuer');tipp('Ein Gast hatte keine Lust mehr zu warten 😤')}n.t=14}}
   else if(n.typ==='kw'){animiere(n.mesh,false,dt);if(n.raus){const dx=20-n.x,dz=330-n.z,d=Math.hypot(dx,dz),v=50*dt;animiere(n.mesh,true,dt);n.mesh.rotation.y=Math.atan2(dx,dz);if(d<=v+2){n.t=0}else{n.x+=dx/d*v;n.z+=dz/d*v;n.mesh.position.set(n.x,0,n.z);n.extra[0].position.set(n.x+16*dx/d,0,n.z+16*dz/d);n.extra[0].rotation.y=Math.atan2(dz,-dx)}return}
    if(n.nervig&&(n.fragen||0)>=2&&S.stopp<=0){n.raus=true;n.t=99;if(n.sperr){extraSperr=extraSperr.filter(q=>q!==n.sperr);n.sperr=null}sprechen(n.x,n.z,'Danke! Tschüss! 👋','#fff',1.8);return}
-   if(S.mamaCD<=0&&S.stopp<=0&&!(S.kombT>0)&&Math.hypot(S.px-n.x,S.pz-n.z)<(n.nervig?30:20)){n.fragen=(n.fragen||0)+1;S.stopp=n.nervig?2.2:1.6;S.mamaCD=n.nervig?2.8:6;sprechen(n.x,n.z,wahl(n.nervig?['Habt ihr Hafermilch?','Ist da Nuss drin?','Gibt’s Kinderstühle?','Und das Fläschchen?','Ist der Kuchen zuckerfrei?','Habt ihr Babyccino?','Und noch was …','Moment, eine Frage noch!']:['Habt ihr Hafermilch?','Habt ihr Babybrei?','Ist das glutenfrei?','Darf der Wagen hier stehen?','Kann ich das Fläschchen warm machen?']),'#fff',n.nervig?2:1.8);ton(500,.1)}}
+   if(S.mamaCD<=0&&S.stopp<=0&&!(S.kombT>0)&&Math.hypot(S.px-n.x,S.pz-n.z)<(n.nervig?30:20)){n.fragen=(n.fragen||0)+1;S.stopp=n.nervig?2.2:1.6;S.mamaCD=n.nervig?2.8:6;sprechen(n.x,n.z,wahl(n.nervig?['Habt ihr Hafermilch?','Ist da Nuss drin?','Gibt’s Kinderstühle?','Und das Fläschchen?','Ist der Kuchen zuckerfrei?','Habt ihr Babyccino?','Und noch was …','Moment, eine Frage noch!']:['Ist der Kuchen was für Kinder?','Habt ihr Babybrei?','Ist das glutenfrei?','Darf der Wagen hier stehen?','Kann ich das Fläschchen warm machen?']),'#fff',n.nervig?2:1.8);ton(500,.1)}}
   else if(n.typ==='kind'&&n.phase!=='rennt'){const KK=[160,238];
    if(n.phase==='zurBar'||n.phase==='weg'){const z=n.weg[0];if(z){const dx=z[0]-n.mesh.position.x,dz=z[1]-n.mesh.position.z,d=Math.hypot(dx,dz),v=(n.phase==='weg'?95:70)*dt;n.mesh.rotation.y=Math.atan2(dx,dz);animiere(n.mesh,true,dt*1.4);if(d<=v){n.mesh.position.x=z[0];n.mesh.position.z=z[1];n.weg.shift()}else{n.mesh.position.x+=dx/d*v;n.mesh.position.z+=dz/d*v}}
      else if(n.phase==='zurBar'){n.phase='keks';n.ruf=0;n.mesh.rotation.y=Math.PI/2;if(!S.neu.keks)neu('keks','Das Kind will einen Keks! Einfach zur Bar hingehen – dann bekommt es einen und rennt glücklich weg',true)}
@@ -831,12 +844,15 @@ function npcUpdate(dt){
 const bahn=new THREE.Group();sc.add(bahn);bahn.position.set(-400,0,645);
 {const gelb=M('#f2c318',{roughness:.45}),schw=M('#1d1d1b',{roughness:.3});box(150,22,24,gelb,0,3,0,bahn);box(146,8,24.4,schw,0,13,0,bahn);box(150,3,22,M('#f2c318',{roughness:.5}),0,25,0,bahn);box(30,3,12,M('#9aa0a4'),-40,28,0,bahn);box(30,3,12,M('#9aa0a4'),30,28,0,bahn);{const dach=new THREE.Mesh(new THREE.PlaneGeometry(34,16),new THREE.MeshBasicMaterial({map:spriteTex(40,20,g=>{g.fillStyle='#005AAB';g.beginPath();g.roundRect(0,0,40,20,4);g.fill();g.fillStyle='#fff';g.font='900 14px Archivo';g.textAlign='center';g.fillText('U15',20,15)}).t}));dach.rotation.x=-Math.PI/2;dach.position.set(58,28.2,0);bahn.add(dach)}
  box(14,22,22,gelb,80,3,0,bahn);box(6,11,22.4,schw,85,12,0,bahn);for(let i=0;i<5;i++)box(1.5,8,24.6,gelb,-60+i*28,13,0,bahn);[-55,0,55].forEach(a=>box(10,9,24.6,M('#2a2a2a'),a,3,0,bahn));box(30,2,2,M('#444'),10,28,0,bahn);
+ tapReg(trefferBox(170,40,40,10,14,0,bahn),bahnTipp);
  const sch=new THREE.Mesh(new THREE.PlaneGeometry(22,12),new THREE.MeshBasicMaterial({map:spriteTex(40,22,g=>{g.fillStyle='#005AAB';g.beginPath();g.roundRect(0,0,40,22,4);g.fill();g.fillStyle='#fff';g.font='800 14px Archivo';g.textAlign='center';g.fillText('U15',20,16)}).t}));sch.position.set(70,20,12.4);bahn.add(sch)}
 
 /* =================================================================== Paul: Steuerung & Arbeit */
 const joy={an:false,x0:0,y0:0,dx:0,dy:0,id:null};
 const finger=new Map();let pinch=null;
-canvas.addEventListener('pointerdown',e=>{if(INTRO){introEnde();return}finger.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+let tapStart=null;const rayc=new THREE.Raycaster();
+function tapAt(cx,cy){const rc=canvas.getBoundingClientRect();rayc.setFromCamera(new THREE.Vector2((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1),cam);const hit=rayc.intersectObjects(TAP.map(t=>t.obj),true)[0];if(!hit)return;let o=hit.object;while(o){const t=TAP.find(q=>q.obj===o);if(t){t.f(hit.point);return}o=o.parent}}
+canvas.addEventListener('pointerdown',e=>{if(INTRO){introEnde();return}if(finger.size===0)tapStart={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};else tapStart=null;finger.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch(_){}
  if(AC&&AC.state==='suspended')AC.resume();
  if(finger.size===2){joy.an=false;joy.dx=joy.dy=0;$('joy').style.display='none';const [p1,p2]=[...finger.values()];pinch={d:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,z:zoomWert};return}
  if(finger.size>2||!S||!S.laeuft)return;
@@ -845,6 +861,7 @@ canvas.addEventListener('pointermove',e=>{if(finger.has(e.pointerId))finger.set(
  if(pinch&&finger.size>=2){const [p1,p2]=[...finger.values()];const d=Math.hypot(p1.x-p2.x,p1.y-p2.y)||1;zoomWert=Math.max(1,Math.min(2.6,pinch.z*d/pinch.d));zoomText();return}
  if(!joy.an||e.pointerId!==joy.id)return;let dx=e.clientX-joy.x0,dy=e.clientY-joy.y0;const d=Math.hypot(dx,dy),mx=40;if(d>mx){dx=dx/d*mx;dy=dy/d*mx}joy.dx=dx/mx;joy.dy=dy/mx;$('joy').firstChild.style.transform='translate('+dx+'px,'+dy+'px)'});
 const los=e=>{finger.delete(e.pointerId);if(finger.size<2)pinch=null;if(e.pointerId!==joy.id)return;joy.an=false;joy.dx=joy.dy=0;$('joy').style.display='none'};
+canvas.addEventListener('pointerup',e=>{const a=tapStart;tapStart=null;if(a&&a.id===e.pointerId&&performance.now()-a.t<350&&Math.hypot(e.clientX-a.x,e.clientY-a.y)<12&&S&&S.laeuft)tapAt(e.clientX,e.clientY)});
 canvas.addEventListener('pointerup',los);canvas.addEventListener('pointercancel',los);
 const keys={};addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '||e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);
 
@@ -872,7 +889,7 @@ function paulUpdate(dt){
  const sauber=!S.stapel.some(t=>t==='dreck'||t==='dtasse');
  if(st==='kasse'){const g=kassieren();if(g){const d=g.art==='oma'?2:g.art==='jung'?.45:1;if(g.art==='oma'){if(!g._kas){g._kas=1;g._mz=0;omaZahlt(g)}const nn=Math.min(4,Math.floor(S.prog*5));while(g._mz<nn){g._mz++;muenze();klimper();zahlPop(g._mz)}}if(g.art!=='oma'&&S.prog===0)geldflug(g.art);arbeit(d,()=>{const frei_=PLAETZE.filter(p=>p.frei);const p=frei_.length?wahl(frei_):null;if(!p){tipp('Kein Tisch frei – erst abräumen!');S.prog=.6;return}if(g.art!=='oma'&&Math.random()<.25&&(S.spielT||0)-(S.kasseSprZ??-99)>15){S.kasseSprZ=S.spielT||0;const z=wahl(KASSE_SPR.filter(x=>x!==S.kasseSprAlt));S.kasseSprAlt=z;setTimeout(()=>plauder(g.mesh.position.x+20,g.mesh.position.z-8,z,'#fff',2.2),150)}g.zustand='zumPlatz';S.nrZ=(S.nrZ||0)%99+1;g.nr=S.nrZ;g.blase.visible=true;g._bt=0;p.frei=false;g.platz=p;g.weg=[[150,318],p.via,[p.x,p.z]];pling();muenzenWeg()},'#f3cc3b')}}
  else if(st==='kaffee'){if(!sauber){if(!S._h1){S._h1=1;tipp('Hände voll Geschirr – erst zur Spüle')}return}if(S.tassen<=0){if(!S._ht||S._ht<performance.now()){S._ht=performance.now()+3500;tipp('Keine sauberen Tassen! Ab in die Küche zum Spülen')}return}
-  if(anzahl('kaffee')<bedarf('kaffee')&&S.stapel.length<6)arbeit(.45,()=>{S.tassen--;nimm('kaffee')},'#6b4226')}
+  if(anzahl('kaffee')<bedarf('kaffee')&&S.stapel.length<6)arbeit(.45,()=>{S.tassen--;nimm('kaffee');latteArt()},'#6b4226')}
  else if(st==='avo'){if(sauber&&anzahl('avo')<bedarf('avo')&&S.stapel.length<6)arbeit(1,()=>nimm('avo'),'#7fb34a')}
  else if(st==='vitrine'){
   if(S.stapel.includes('blech')){arbeit(.6,()=>{S.stapel.splice(S.stapel.indexOf('blech'),1);S.stuecke=6;vitrineUpdate();stapelNeu();pling();if(S.spawn>100){S.spawn=3;S.welle=0;S.gastStart=180-S.zeit;S.windelT=zufall(35,75);S.muell='ok';S.nervT=Math.random()<.55?zufall(6,12):999;S.evNext=zufall(14,20);S.paketT=zufall(22,45);neu('gaeste','Vitrine voll! Jetzt kommen die ersten Gäste – an der Kasse kassieren',true)}},'#d95727');return}
@@ -888,7 +905,7 @@ function paulUpdate(dt){
   else if((S.liedT||0)<performance.now())arbeit(1.4,()=>{S.liedT=performance.now()+4000;klavierLied()},'#4a65b5')}
 }
 // Oma zahlt: Geldbeutel + Münzen einzeln gezählt; Spruch selten und nie zweimal hintereinander
-const KASSE_SPR=['Stimmt so! 😊','So ein schönes Café!','Der Kaffee hier ist ein Traum ☕','Ich komm jede Woche!','Euer Käsekuchen ist legendär 🍰','Einmal das Übliche, Paul!','Ich nehm alles … war ein Witz 😄','Bester Käsekuchen der Halbhöhe!','Hier riecht’s immer so gut!','Kartenzahlung? Ach nee, passt schon 😉'];
+const KASSE_SPR=['Endlich ein Café auf der Gänsheide! 😊','So ein schönes Café!','Der Kaffee hier ist ein Traum ☕','Ich komm jede Woche!','Euer Käsekuchen ist legendär 🍰','Einmal das Übliche, Paul!','Ich nehm alles … war ein Witz 😄','Bester Käsekuchen der Halbhöhe!','Hier riecht’s immer so gut!'];
 const OMA_KASSE=['Moment … ich hab’s passend! 👛','Wo ist denn mein Kleingeld …','Ich zahl in Zehnerle!','Warten Sie, ich zähl nach …','Hab ich noch ein Fünferle? 🪙','So, Kleingeld muss weg!'];
 function omaZahlt(g){const x=g.mesh.position.x,z=g.mesh.position.z;const b=sprite(30,30,c=>{c.font='24px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('👛',15,16)},.62);b.renderOrder=12;b.position.set(x-16,40,z);effekte.push({sp:b,t:0,dauer:2.1,dy:1.5,pop:true,bw:b.scale.x,bh:b.scale.y});
  if(S.omaSpruchZ==null||Math.abs(S.omaSpruchZ-S.zeit)>20){S.omaSpruchZ=S.zeit;let t;do{t=wahl(OMA_KASSE)}while(t===S.omaSpruchAlt&&OMA_KASSE.length>1);S.omaSpruchAlt=t;plauder(x,z,t,'#fff',2)}}
@@ -936,10 +953,66 @@ function kritikerKommt(){const m=person({kleid:'#8a7350',hose:'#3a3330',haar:'#2
  m.position.set(EIN[0][0],0,EIN[0][1]);S.gaeste.push(g);gastBanner('🕵️ Ein Restaurantkritiker ist da – gib dir Mühe!');ton(392,.3,'triangle',.06);setTimeout(()=>ton(330,.4,'triangle',.06),250)}
 function kritikSauer(g){const k=S.gaeste.find(x=>x.kritiker&&x!==g&&['schlange','zumPlatz','sitzt'].includes(x.zustand));if(k)k.kritikSauer++}
 const KRITIK=['Leider enttäuschend.','Lange gewartet, viel Trubel.','Solide, aber etwas chaotisch.','Sehr gut – ich komme wieder.','Bester Cappuccino der Halbhöhe!'];
-function kritikFertig(g,wartezeit,sauer){let st=sauer?1:5-(wartezeit>15?1:0)-(wartezeit>30?1:0)-Math.min(2,Math.floor((g.stoer||0)/8))-(g.kritikSauer||0);st=Math.max(1,Math.min(5,st));
+function kritikFertig(g,wartezeit,sauer){let st=sauer?1:5-(wartezeit>15?1:0)-(wartezeit>30?1:0)-Math.min(2,Math.floor((g.stoer||0)/8))-(g.kritikSauer||0);const art=S.artLetzte;if(!sauer){if(art==='klecks')st--;if(art==='schwan'||art==='logo')st++}st=Math.max(1,Math.min(5,st));
  S.kritik={sterne:st,text:KRITIK[st-1]};const x=g.mesh.position.x,z=g.mesh.position.z;const txt='★'.repeat(st)+'☆'.repeat(5-st);
- spaeter(sauer?0:1300,()=>{const sp=sprite(90,26,c=>{c.fillStyle='#1d1d1b';c.beginPath();c.roundRect(2,2,86,22,10);c.fill();c.fillStyle='#f3cc3b';c.font='900 15px sans-serif';c.textAlign='center';c.fillText(txt,45,19)},.7);sp.renderOrder=13;sp.position.set(x,70,z);effekte.push({sp,t:0,dauer:3,dy:3,pop:true,bw:sp.scale.x,bh:sp.scale.y});sprechen(x,z,KRITIK[st-1],'#fff',3)})}
+ spaeter(sauer?0:1300,()=>{const sp=sprite(90,26,c=>{c.fillStyle='#1d1d1b';c.beginPath();c.roundRect(2,2,86,22,10);c.fill();c.fillStyle='#f3cc3b';c.font='900 15px sans-serif';c.textAlign='center';c.fillText(txt,45,19)},.7);sp.renderOrder=13;sp.position.set(x,70,z);effekte.push({sp,t:0,dauer:3,dy:3,pop:true,bw:sp.scale.x,bh:sp.scale.y});if(!sauer&&art&&KR_ART[art])sprechen2(x,z,KRITIK[st-1],KR_ART[art],3.4);else sprechen(x,z,KRITIK[st-1],'#fff',3)})}
 
+/* =================================================================== Easter Eggs, Latte Art, Senioren, Posaunenchor, Schal */
+function klingel(){[2093,0,2093].forEach((f,i)=>f&&setTimeout(()=>{ton(f,.12,'sine',.06);ton(f*1.5,.1,'sine',.03)},i*110));const sp=sprite(70,20,c=>textMalen(c,70,'kling kling!','#fff'),.6);sp.position.set(42,40,486);effekte.push({sp,t:0,dauer:1.2,dy:8})}
+function bahnTipp(){if(S.bahnX===null)return;if((S._bTip||0)>performance.now())return;S._bTip=performance.now()+1500;ton(1319,.25,'sine',.06);setTimeout(()=>ton(1047,.35,'sine',.06),260);const sp=sprite(34,34,c=>{c.font='26px sans-serif';c.textAlign='center';c.fillText('👋',17,27)},.7);sp.renderOrder=13;sp.position.set(bahn.position.x+30,40,645);effekte.push({sp,t:0,dauer:1.6,dy:6,sway:4,x0:sp.position.x,ph:0,tick:()=>{sp.position.x=bahn.position.x+30+Math.sin(performance.now()/90)*3}});const b=sprite(70,20,c=>textMalen(c,70,'Ding ding!','#f2c318'),.6);b.position.set(bahn.position.x,52,640);effekte.push({sp:b,t:0,dauer:1.4,dy:5})}
+function matteTipp(){S.matteN=(S.matteN||0)+1;ton(400+S.matteN*60,.06,'sine',.04);if(S.matteN<10)return;S.matteN=0;disko({mesh:paul});tipp('🪩 Geheime mutterle-Disko!',3);schwung(4,1.3)}
+function salamanderTipp(){if(!SALA||!SALA.visible||S.salaOk)return;S.salaOk=true;ploppen(SALA.position.x,20,SALA.position.z,true);gastBanner('🦎 Du hast den Bubenbad-Salamander entdeckt!');schwung(5,1.35);[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>ton(f,.12,'triangle',.05),i*90))}
+function salamanderTick(dt){if(!SALA)return;SALA.visible=!!S.salaDa;if(!S.salaDa)return;const t=(S.spielT||0)*.12;SALA.position.set(26+Math.cos(t)*14,0,530+Math.sin(t*1.3)*10);SALA.rotation.y=-t+Math.PI/2}
+function pinnwandAuf(){if(!S.laeuft)return;S.laeuft=false;S.dialog=true;const d=document.createElement('div');d.className='zieldlg';
+ d.innerHTML='<div class="k"><h2>📌 Pinnwand</h2><p>🍰 <b>Heute in der Vitrine:</b> Käsekuchen</p><p>👵 <b>15 Uhr:</b> Seniorennachmittag – gern mit Rollator</p><p>🎫 <b>Stempelpass:</b> Jeder 10. Kaffee geht aufs Haus</p><p>🦎 <b>Gesucht:</b> der Bubenbad-Salamander. Zuletzt gesehen im Gras vor dem Café.</p><button class="knopf" id="pwzu">▶ Weiter</button></div>';
+ document.body.appendChild(d);$('pwzu').onclick=()=>{d.remove();S.dialog=false;S.laeuft=true}}
+function tassenWackeln(){const an=S.bahnX!==null&&S.bahnX>-160&&S.bahnX<420,t=performance.now();tassenMaschine.children.forEach((m,i)=>{m.rotation.z=an?Math.sin(t/35+i*1.7)*.12:0});vitrineStuecke.forEach((m,i)=>{m.rotation.z=an?Math.sin(t/40+i)*.06:0});if(an&&(S._wk=(S._wk||0)-.016)<=0){S._wk=.5;ton(2400+Math.random()*400,.03,'sine',.015)}}
+// Latte Art
+const ART_NAME={herz:'Herz',rosetta:'Rosetta',tulpe:'Tulpe',schwan:'Schwan! 🦢',logo:'mutterle-Logo! ✨',klecks:'Klecks 😅'};
+function artMalen(c,art,lbl){c.fillStyle='#fff';c.strokeStyle='#1d1d1b';c.lineWidth=2;c.beginPath();c.arc(36,32,29,0,7);c.fill();c.stroke();c.fillStyle='#8a5a36';c.beginPath();c.arc(36,32,23,0,7);c.fill();c.save();c.beginPath();c.arc(36,32,23,0,7);c.clip();c.fillStyle='#f4ead8';c.strokeStyle='#f4ead8';c.lineCap='round';
+ if(art==='herz'){c.beginPath();c.moveTo(36,46);c.bezierCurveTo(16,30,24,14,36,24);c.bezierCurveTo(48,14,56,30,36,46);c.fill()}
+ else if(art==='rosetta'){for(let i=0;i<6;i++){c.lineWidth=3.2;c.beginPath();c.ellipse(36,44-i*5,13-i*1.6,3.4,0,Math.PI,0,false);c.stroke()}c.lineWidth=2;c.beginPath();c.moveTo(36,18);c.lineTo(36,50);c.stroke()}
+ else if(art==='tulpe'){[[44,9],[36,7.5],[28.5,6]].forEach(([y,r])=>{c.beginPath();c.ellipse(36,y,r*1.4,r,0,0,7);c.fill();c.fillStyle='#8a5a36';c.beginPath();c.ellipse(36,y+3,r*1.1,r*.55,0,0,7);c.fill();c.fillStyle='#f4ead8'});c.lineWidth=2;c.strokeStyle='#f4ead8';c.beginPath();c.moveTo(36,20);c.lineTo(36,50);c.stroke()}
+ else if(art==='schwan'){c.lineWidth=3;for(let i=0;i<4;i++){c.beginPath();c.ellipse(40,44-i*4.5,12-i*2,3,0,Math.PI,0,false);c.stroke()}c.lineWidth=3.4;c.beginPath();c.moveTo(29,44);c.bezierCurveTo(22,34,30,26,26,18);c.stroke();c.beginPath();c.arc(27,17,3.2,0,7);c.fill()}
+ else if(art==='logo'){c.fillStyle='#f3cc3b';c.beginPath();c.arc(24,26,5,0,7);c.fill();c.fillStyle='#a0bccf';c.fillRect(32,21,13,6);c.fillStyle='#4a65b5';c.fillRect(47,20,8,8);c.fillStyle='#d95727';c.beginPath();c.moveTo(22,36);c.lineTo(32,36);c.lineTo(27,44);c.closePath();c.fill();c.fillStyle='#c93327';c.beginPath();c.arc(42,38,6,0,Math.PI,true);c.fill()}
+ else{c.beginPath();c.moveTo(30,30);c.bezierCurveTo(18,20,44,14,46,28);c.bezierCurveTo(52,40,34,48,28,42);c.bezierCurveTo(22,38,36,36,30,30);c.fill()}
+ c.restore();const w=Math.max(60,lbl.length*7.2+14);c.fillStyle=art==='klecks'?'#fff':'#f3cc3b';c.strokeStyle='#1d1d1b';c.lineWidth=1.6;c.beginPath();c.roundRect(36-w/2,64,w,18,9);c.fill();c.stroke();c.fillStyle='#1d1d1b';c.font='800 11.5px Archivo,sans-serif';c.textAlign='center';c.fillText(lbl,36,77)}
+function latteArt(){const p=.75+(S.schwungT>0?.12:0)+(S.kombT>0?.25:0)-.2*Math.min(1,druck());let art,lbl;
+ if(Math.random()<p){S.artSerie=(S.artSerie||0)+1;if(S.artSerie>=5){S.artSerie=0;art='schwan'}else art=Math.random()<.04?'logo':wahl(['herz','rosetta','tulpe'])}else{S.artSerie=0;art='klecks'}
+ S.artLetzte=art;lbl=ART_NAME[art]+(['herz','rosetta','tulpe','logo'].includes(art)?' · '+S.artSerie+'/5':'');
+ const sp=sprite(72,84,c=>artMalen(c,art,lbl),.62);sp.renderOrder=13;sp.position.set(216,84,204);effekte.push({sp,t:0,dauer:art==='schwan'||art==='logo'?2.2:1.3,dy:4,pop:true,bw:sp.scale.x,bh:sp.scale.y});
+ if(art==='klecks')ton(330,.12,'triangle',.04);else if(art==='schwan'){[784,988,1175,1568,1976].forEach((f,i)=>setTimeout(()=>ton(f,.16,'triangle',.05),i*90));herz('Fünf perfekte in Folge – ein Schwan! 🦢')}else if(art==='logo'){[1047,1319,1568,2093].forEach((f,i)=>setTimeout(()=>ton(f,.14,'sine',.05),i*80));herz('Das mutterle-Logo im Milchschaum ✨')}else ton(1047+S.artSerie*120,.1,'sine',.04)}
+const KR_ART={klecks:'Die Latte Art: eher ein Klecks.',herz:'Latte Art: ein sauberes Herz.',rosetta:'Latte Art: feine Rosetta!',tulpe:'Latte Art: schöne Tulpe!',schwan:'Ein Schwan im Schaum! 🦢',logo:'Sogar das Logo im Schaum!'};
+// Rollatorstau
+function rollatorMesh(){const rr=new THREE.Group();const rm=M('#8b8b8b',{metalness:.6});[[-5,-4],[5,-4],[-5,4],[5,4]].forEach(([a,b])=>zyl(.6,.6,12,rm,a,0,b,rr,6));box(11,1,9,rm,0,12,0,rr);box(8,4,6,M('#c93327'),0,6,0,rr);rr.scale.setScalar(1/1.3);rr.position.set(0,0,8);return rr}
+const STAU_SPR=['Na, Hilde, wie geht’s der Hüfte?','Ach, Erna, frag nicht …','Die U15 hat wieder Verspätung!','Der Käsekuchen hier – ein Gedicht!','Mein Enkel studiert jetzt in Tübingen.','Früher sind wir im Bubenbad geschwommen!','Gehst du heut noch zur Gymnastik?'];
+function rollatorStau(){if(S.npc.some(n=>n.typ==='stau'))return;const Mm=[];[[176,160,Math.PI/2],[200,160,-Math.PI/2]].forEach(([x,z,r])=>{const m=person({kleid:wahl(['#7b6596','#8c6f9e','#6f7f9e','#9e7b6f']),haar:wahl(['#e2ded7','#ece8e1','#d9d5ce']),dutt:true,strick:true,brille:Math.random()<.6});m.position.set(x,0,z);m.rotation.y=r;m.add(rollatorMesh());Mm.push(m)});
+ const sp=[166,146,210,176];extraSperr.push(sp);S.npc.push({typ:'stau',mesh:Mm[0],m2:Mm[1],extra:[Mm[1]],sperr:sp,t:22,quatsch:.3,qk:0,x:188,z:160});ton(440,.12);
+ if(!S.neu.stau)neu('stau','Rollatorstau! Zwei Omas plaudern mitten im Gang. Einfach hinlaufen – dann rollen sie freundlich weiter',true);else tipp('👵👵 Rollatorstau im Gang!')}
+function stauTick(n,dt){if(!n.mesh)return;animiere(n.mesh,false,dt);animiere(n.m2,false,dt);
+ if((n.quatsch-=dt)<=0){n.quatsch=1.8;n.qk++;const m=n.qk%2?n.mesh:n.m2;plauder(m.position.x,m.position.z-10,wahl(STAU_SPR),'#fff',1.6)}
+ const hin=Math.hypot(S.px-n.x,S.pz-n.z)<36;if(!hin&&n.t>.2)return;
+ if(hin){plopp();schwung(5,1.35);sprechen2(n.x,n.z-6,'Oh, stehen wir im Weg? 😅','Komm, Erna, wir rollen weiter!',2.6)}
+ [n.mesh,n.m2].forEach((m,k)=>S.npc.push({typ:'omaGeht',mesh:m,weg:[[150-k*12,200+k*14],[110,260],[52,328],[20,330],[20,606]],t:70}));n.mesh=null;n.m2=null;n.extra=[];n.t=0}
+// Posaunenchor
+function blech(n,t,d,vol){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=hz(n);f.type='lowpass';f.Q.value=1.5;f.frequency.setValueAtTime(500,t);f.frequency.linearRampToValueAtTime(1700,t+.12);f.frequency.linearRampToValueAtTime(1100,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.09);g.gain.setValueAtTime(vol,t+d-.12);g.gain.linearRampToValueAtTime(0,t+d);o.connect(f);f.connect(g);g.connect(SFX);o.start(t);o.stop(t+d+.05)}
+const CHORAL=[[48,55,64,72],[53,57,65,72],[43,55,62,71],[45,57,64,72],[41,57,65,69],[43,55,62,71],[48,55,64,72]];
+function choral(){try{audio();const t0=AC.currentTime+.05;CHORAL.forEach((a,i)=>{const d=i<6?.72:1.4;a.forEach((n,k)=>blech(n,t0+i*.72,d,k===3?.05:.04))})}catch(e){}}
+function posaune(){const g=new THREE.Group(),gold=M('#d9a93a',{metalness:.75,roughness:.3});const r=zyl(.5,.5,16,gold,0,0,0,g,8);r.rotation.x=Math.PI/2;r.position.set(0,0,6);const r2=zyl(.5,.5,10,gold,0,0,0,g,8);r2.rotation.x=Math.PI/2;r2.position.set(0,-2.4,8);const tr=zyl(3,.6,5,gold,0,0,0,g,14);tr.rotation.x=-Math.PI/2;tr.position.set(0,0,15.5);g.position.set(0,19,4);return g}
+function chorKommt(){if(S.chor)return;const N=Math.random()<.5?4:5,PL=[[92,286],[110,282],[128,286],[146,282],[164,286]];const L=[];
+ for(let i=0;i<N;i++){const m=person({kleid:'#2b3550',hose:'#1d1d1b',haar:wahl(HAAR)});m.userData.koerper.add(posaune());m.position.set(EIN[0][0]-i*16,0,EIN[0][1]);L.push({mesh:m,weg:EIN.map(p=>p.slice()).concat([[PL[i][0],310],PL[i]]),warte:i*.35,da:false})}
+ S.chor={L,zustand:'kommt',t:0};gastBanner('🎺 Da kommt ein Posaunenchor …')}
+function chorTick(dt){const C=S.chor;if(!C)return;
+ if(C.zustand==='kommt'){let alle=true;C.L.forEach(p=>{if(p.da){animiere(p.mesh,false,dt);return}if((p.warte-=dt)>0){alle=false;return}if(npcGehen(p,dt,70)){p.da=true;p.mesh.rotation.y=0}else alle=false});
+  if(alle){C.zustand='spielt';S.chorT=5.6;musikLeise(true);choral();gastBanner('🎺 Posaunenchor! Alles hält inne');C.L.forEach(p=>p.mesh.userData.arme.forEach(a=>a.rotation.x=-1.4))}}
+ else if(C.zustand==='spielt'){C.t+=dt;const k=Math.sin(C.t*5);C.L.forEach((p,i)=>{p.mesh.userData.koerper.rotation.x=-.06+Math.sin(C.t*5+i)*.04;p.mesh.position.y=0});if((C._n=(C._n||0)-dt)<=0){C._n=.35;const p=wahl(C.L);sprechen(p.mesh.position.x+zufall(-6,6),p.mesh.position.z,wahl(['♪','♫','🎵']),'#d9a93a',1.1,'#fff')}
+  if(S.chorT<=0){C.zustand='geht';musikLeise(false);C.L.forEach(p=>{p.mesh.userData.arme.forEach(a=>a.rotation.x=0);p.mesh.userData.koerper.rotation.x=0;p.weg=[[p.mesh.position.x,312],[52,328],[20,330],[20,606],[-90,612]]});sprechen(C.L[0].mesh.position.x,C.L[0].mesh.position.z,'Danke fürs Zuhören! 🎺','#fff',2.4);schwung(4,1.3)}}
+ else{let weg=true;C.L.forEach(p=>{if(!p.mesh.parent)return;if(npcGehen(p,dt,70))sc.remove(p.mesh);else weg=false});if(weg)S.chor=null}}
+// Oma strickt Paul einen Schal
+function paulSchal(){if(S.schalMesh)return;const k=paul.userData.koerper,g=new THREE.Group();k.add(g);S.schalMesh=g;const rot=M('#c93327',{roughness:.9}),cr=M('#f4ead8',{roughness:.9});
+ const t1=new THREE.Mesh(new THREE.TorusGeometry(4.6,1.5,8,20),rot);t1.rotation.x=Math.PI/2;t1.position.y=19.6;g.add(t1);const t2=new THREE.Mesh(new THREE.TorusGeometry(4.9,.6,6,20),cr);t2.rotation.x=Math.PI/2;t2.position.y=19.6;g.add(t2);
+ box(2.8,8,1.2,rot,2.6,14.5,5.2,g);box(2.9,1,1.3,cr,2.6,13,5.2,g);box(2.9,1,1.3,cr,2.6,16,5.2,g)}
+function schalGeben(g){const x=g.mesh.position.x,z=g.mesh.position.z;sprechen2(x,z,'Für dich, Paul!','Selbst gestrickt 🧣',3.2);S.schalDa=true;paulSchal();herz('Oma hat dir einen Schal gestrickt 🧣')}
 /* =================================================================== Effekte */
 function effekteUpdate(dt){for(let i=effekte.length-1;i>=0;i--){const e=effekte[i];e.t+=dt;const p=Math.max(0,e.t)/e.dauer;
  if(e.sp){e.sp.position.y+=e.dy*dt;e.sp.material.opacity=p<.7?1:1-(p-.7)/.3;if(e.sway)e.sp.position.x=e.x0+Math.sin(e.t*5+e.ph)*e.sway;if(e.pop){const k=e.t<.18?.4+e.t/.18*.9:e.t<.32?1.3-(e.t-.18)/.14*.3:1;e.sp.scale.set(e.bw*k,e.bh*k,1)}}
@@ -1049,7 +1122,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){musikStop(
 
 let letzt=performance.now();
 let testTempo=1;function loop(t){const dt=Math.min(.05,(t-letzt)/1000)*testTempo;letzt=t;if(INTRO&&S)introTick(dt);
- if(S&&S.laeuft){S.zeit-=dt;S.spielT=(S.spielT||0)+dt;if(S.frostT>0)S.frostT-=dt;if(S.kombT>0)S.kombT-=dt;if(S.sprungT>0)S.sprungT-=dt;ladenTick();erinnerungTick();geheimTick(dt);{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);fleckenUpdate(dt);neuTick(dt);ersterSatzTick();muellTick(dt);tischKreiseUpdate();SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
+ if(S&&S.laeuft&&S.chorT>0){S.chorT-=dt;chorTick(dt);animiere(paul,false,dt);if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}
+ else if(S&&S.laeuft){chorTick(dt);salamanderTick(dt);tassenWackeln();S.zeit-=dt;S.spielT=(S.spielT||0)+dt;if(S.frostT>0)S.frostT-=dt;if(S.kombT>0)S.kombT-=dt;if(S.sprungT>0)S.sprungT-=dt;ladenTick();erinnerungTick();geheimTick(dt);{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);fleckenUpdate(dt);neuTick(dt);ersterSatzTick();muellTick(dt);tischKreiseUpdate();SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
   effekteUpdate(S&&S.laeuft?dt:0);
  for(let i=INFOS.length-1;i>=0;i--){INFOS[i].t-=Math.min(.05,dt||.016);if(INFOS[i].t<=0)INFOS.splice(i,1)}
  if((aufT-=dt||.016)<=0){aufT=.2;aufgabenZeigen()}
@@ -1113,7 +1187,7 @@ try{const L=JSON.parse(localStorage.getItem('mut_paul_beste')||'[]');if(L.length
 passStatusHolen();
 apiTop('').then(r=>{if(r&&r.ok&&r.woche&&r.woche.length){const w=r.woche[0];const el=$('wochenbester');el.textContent='👑 Wochenbeste(r): '+w.name+' – '+w.p+' 😊. Schaffst du mehr?';el.hidden=false}}).catch(()=>{});
 addEventListener('resize',layout);layout();neuesSpiel();schilder(0);requestAnimationFrame(loop);
-window.__spiel={FLECK,ziel:()=>{S.gluecklich=Math.max(S.gluecklich,tagesziel());zielCheck()},stamm:()=>stammgastKommt(),kritiker:()=>kritikerKommt(),get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g),tuer:()=>tuerMama(),windel:()=>windelMama(),kind:()=>rennKind(),chaos:()=>kinderChaos(),schrei:()=>schreiKind()};
+window.__spiel={chor:()=>chorKommt(),stau:()=>rollatorStau(),schal:()=>paulSchal(),latte:()=>latteArt(),tap:(x,y)=>tapAt(x,y),matte:matteTipp,sala:()=>{S.salaDa=true},cam,bahn,klingel,bahnTipp,pinnwand:pinnwandAuf,FLECK,ziel:()=>{S.gluecklich=Math.max(S.gluecklich,tagesziel());zielCheck()},stamm:()=>stammgastKommt(),kritiker:()=>kritikerKommt(),get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g),tuer:()=>tuerMama(),windel:()=>windelMama(),kind:()=>rennKind(),chaos:()=>kinderChaos(),schrei:()=>schreiKind()};
 })();
 </script>
 </body>
