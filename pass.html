@@ -78,7 +78,7 @@ input{font:700 16px Archivo;padding:9px 12px;border:2px solid var(--ink);border-
 <div id="inhalt"><p class="leer">Lade …</p></div>
 <ul class="regeln">
  <li>☕ Pro Tag gibt’s einen Stempel für einen Kaffee – an der Bar.</li>
- <li>🎮 Extra-Stempel im Spiel: pro Tag 1× fürs Tagesziel und 1× für die ganze Schicht oder das Wochen-Geheimnis. Höchstens 2 offen, innerhalb von 7 Tagen an der Bar aktivieren – höchstens 2 pro Karte.</li>
+ <li id="regelspiel">🎮 Extra-Stempel im Spiel: pro Tag 1× fürs Tagesziel und 1× für die ganze Schicht oder das Wochen-Geheimnis. Höchstens 2 offen, innerhalb von 7 Tagen an der Bar aktivieren – höchstens 2 pro Karte.</li>
  <li>🎁 Bei 10 Stempeln gibt’s einen Kaffee geschenkt.</li>
 </ul>
 <p class="fuss" style="margin-top:10px"><a href="teilnahme.html">Alle Teilnahmebedingungen</a></p>
@@ -88,6 +88,7 @@ input{font:700 16px Archivo;padding:9px 12px;border:2px solid var(--ink);border-
 <script>
 const API='https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
 const $=id=>document.getElementById(id);
+setTimeout(()=>{const r2=$('regelspiel');if(r2&&VORAB)r2.textContent='🎮 Extra-Stempel im Spiel: pro Tag 1× für die ganze Schicht oder das Wochen-Geheimnis. Höchstens 2 offen, innerhalb von 7 Tagen an der Bar aktivieren – höchstens 2 pro Karte.'},0);
 const lese=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},schreibe=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function geraetId(){let g=lese('mut_geraet');if(!g){g=Math.random().toString(36).slice(2,12)+Date.now().toString(36);schreibe('mut_geraet',g)}return g}
 async function post(d){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({geraet:geraetId()},d)),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow'});return r.json()}
@@ -96,6 +97,8 @@ let ID=lese('mut_pass_id'),ALT=null,AKT=0,pollBis=0,pollT=null;
 function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}
 function ton(f,d){try{const A=window.__ac||(window.__ac=new (window.AudioContext||window.webkitAudioContext)()),o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,A.currentTime);g.gain.exponentialRampToValueAtTime(.08,A.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+d);o.connect(g);g.connect(A.destination);o.start();o.stop(A.currentTime+d+.05)}catch(e){}}
 
+// VORAB: Tagesziel erst zum Launch. Dann auf false setzen (wie in paul.html).
+const VORAB=true;
 const SP_ART={ziel:['🎯','Tagesziel-Stempel'],schicht:['⏰','Ganze-Schicht-Stempel'],geheimnis:['🔓','Wochen-Geheimnis-Stempel'],top10:['🏆','Top-10-Stempel']};
 const WG_HINWEIS={gans:'Etwas Weißes mit Schnabel wurde auf der Gänsheide gesichtet …',taktstock:'Der Chor kann ohne seinen Dirigenten nicht anfangen …',u15:'Ding ding – wer bringt dem Fahrer was Warmes?',salamander:'Gesucht: der Bubenbad-Salamander. Diese Woche ist er besonders aktiv.',flashmob:'Die Damen vom Veronika-Haus warten nur auf die richtige Musik …'};
 function spielBlock(s){
@@ -105,10 +108,10 @@ function spielBlock(s){
  aufKarte.forEach(a=>{const x=SP_ART[a]||['🎮','Spiel-Stempel'];h+='<div class="tk aktiv"><span class="ic">'+x[0]+'</span><div class="tx"><b>'+x[1]+'</b><small>Zählt auf deiner Karte</small></div><span class="stamp">AKTIVIERT ✓</span></div>'});
  const frei=Math.max(0,max-aufKarte.length-s.offen.length);
  for(let i=0;i<frei;i++){const zielFrei=!s.heuteZiel&&!s.offen.some(o=>o.art==='ziel')&&!(i>0&&!s.heuteBonus);
-  if(i===0&&!s.heuteZiel)h+='<div class="tk frei"><span class="ic">🎯</span><div class="tx"><b>Noch frei: Tagesziel</b><small>Heute '+s.zielHeute+' glückliche Gäste im Spiel – <a href="paul.html">jetzt spielen →</a></small></div></div>';
+  if(i===0&&!s.heuteZiel&&!VORAB)h+='<div class="tk frei"><span class="ic">🎯</span><div class="tx"><b>Noch frei: Tagesziel</b><small>Heute '+s.zielHeute+' glückliche Gäste im Spiel – <a href="paul.html">jetzt spielen →</a></small></div></div>';
   else if(!s.heuteBonus)h+='<div class="tk frei"><span class="ic">⏰</span><div class="tx"><b>Noch frei: Zusatz-Stempel</b><small>Ganze Schicht bis 17 Uhr durchhalten – oder das Wochen-Geheimnis lüften. <a href="paul.html">Los →</a></small></div></div>';
   else h+='<div class="tk frei"><span class="ic">🌙</span><div class="tx"><b>Morgen wieder</b><small>Für heute hast du alle Spiel-Stempel geholt.</small></div></div>'}
- const heute='<div class="heute"><span class="'+(s.heuteZiel?'ok':'')+'">🎯 Tagesziel heute '+(s.heuteZiel?'✓':'offen')+'</span><span class="'+(s.heuteBonus?'ok':'')+'">⏰/🔓 Zusatz heute '+(s.heuteBonus?'✓':'offen')+'</span></div>';
+ const heute='<div class="heute">'+(VORAB?'':'<span class="'+(s.heuteZiel?'ok':'')+'">🎯 Tagesziel heute '+(s.heuteZiel?'✓':'offen')+'</span>')+'<span class="'+(s.heuteBonus?'ok':'')+'">⏰/🔓 Zusatz heute '+(s.heuteBonus?'✓':'offen')+'</span></div>';
  const wg=s.wg&&WG_HINWEIS[s.wg]?'<div class="wg"><b>🔓 Geheimnis der Woche '+(s.wgGeloest?'– gelüftet ✓':'')+'</b>„'+WG_HINWEIS[s.wg]+'“'+(s.wgGeloest?'':' Wer’s im Spiel löst, bekommt einen Extra-Stempel.')+'</div>':'';
  return '<div class="sp"><div class="sp-kopf"><h2>🎮 Spiel-Stempel</h2><span>'+(aufKarte.length+s.offen.length)+' / '+max+' auf dieser Karte</span></div>'+h+heute+wg+'</div>'}
 function zeigen(s){
@@ -119,8 +122,8 @@ function zeigen(s){
  const offen='';
  const spielFrei=Math.max(0,s.spielMax-s.spielAufKarte-s.offen.length),rest=s.felder-s.stempel.length,nurKaffee=Math.max(0,rest-spielFrei-s.offen.length);
  const satz=s.voll?'🎁 Volle Karte – hol dir deinen Gratis-Kaffee!':(spielFrei+s.offen.length>0?'Mit '+(spielFrei+s.offen.length)+' Extra-Stempel'+(spielFrei+s.offen.length>1?'n':'')+' aus dem Spiel brauchst du nur noch '+nurKaffee+' Kaffee'+(nurKaffee===1?'':'s')+' bis zum Gratis-Kaffee!':'Auf dieser Karte hast du alle Extra-Stempel geholt – noch '+rest+' Kaffee'+(rest===1?'':'s')+'.');
- const akt=AKT&&Date.now()-AKT<10*60000?'<div class="aktiviert">✅ Aktiviert! '+(spielFrei>0?'Dein nächster Extra-Stempel wartet schon – heutiges Ziel: '+s.zielHeute+' glückliche Gäste. <a href="paul.html">Jetzt spielen →</a>':'Diese Karte hat jetzt alle Extra-Stempel.')+'</div>':'';
- const anreiz='<div class="anreiz"><h2>So kommst du schneller zum Gratis-Kaffee</h2><ol><li><span>☕</span><div><b>Jeder Kaffee</b> = 1 Stempel (1 pro Tag)</div></li><li><span>🎯</span><div><b>Tagesziel im Spiel</b> = +1 Extra-Stempel · heute: '+s.zielHeute+' glückliche Gäste</div></li><li><span>⏰</span><div><b>Ganze Schicht bis 17 Uhr</b> oder <b>Wochen-Geheimnis</b> = +1 Zusatz-Stempel</div></li><li><span>🔁</span><div>Pro Tag je 1× · Extra-Stempel 7 Tage an der Bar aktivieren · <b>bis zu 2 pro Karte</b></div></li></ol><p class="satz">'+satz+'</p>'+(spielFrei>0&&!s.voll?'<a class="knopf spiel" href="paul.html">🎮 Jetzt Extra-Stempel erspielen</a>':'')+'</div>';
+ const akt=AKT&&Date.now()-AKT<10*60000?'<div class="aktiviert">✅ Aktiviert! '+(spielFrei>0?(VORAB?'Hol dir den nächsten Extra-Stempel im Spiel. <a href="paul.html">Jetzt spielen →</a>':'Dein nächster Extra-Stempel wartet schon – heutiges Ziel: '+s.zielHeute+' glückliche Gäste. <a href="paul.html">Jetzt spielen →</a>'):'Diese Karte hat jetzt alle Extra-Stempel.')+'</div>':'';
+ const anreiz='<div class="anreiz"><h2>So kommst du schneller zum Gratis-Kaffee</h2><ol><li><span>☕</span><div><b>Jeder Kaffee</b> = 1 Stempel (1 pro Tag)</div></li>'+(VORAB?'':'<li><span>🎯</span><div><b>Tagesziel im Spiel</b> = +1 Extra-Stempel · heute: '+s.zielHeute+' glückliche Gäste</div></li>')+'<li><span>⏰</span><div><b>Ganze Schicht bis 17 Uhr</b> oder <b>Wochen-Geheimnis</b> = +1 Zusatz-Stempel</div></li><li><span>🔁</span><div>Pro Tag je 1× · Extra-Stempel 7 Tage an der Bar aktivieren · <b>bis zu 2 pro Karte</b></div></li></ol><p class="satz">'+satz+'</p>'+(spielFrei>0&&!s.voll?'<a class="knopf spiel" href="paul.html">🎮 Jetzt Extra-Stempel erspielen</a>':'')+'</div>';
  $('inhalt').innerHTML=akt+'<div class="karte"><div class="kopf"><span>Karte '+s.karte+'</span><span>'+s.stempel.length+' / '+s.felder+'</span></div><div class="felder">'+f+'</div>'+
   (s.voll?'<div class="gratisbox">🎁 Dein Kaffee ist geschenkt!<br><small style="font:700 13px Archivo">QR-Code an der Bar zeigen</small></div>':'<p class="hinweis">'+(s.felder-s.stempel.length)+' bis zum geschenkten Kaffee'+(s.kaffeeHeute?' · heute schon gestempelt ✓':'')+'</p>')+offen+'</div>'+spielBlock(s)+anreiz+
   '<div class="qr"><div class="rahmen">'+qrSvg('https://www.mutterle-kaffee.de/bar.html?pass='+ID)+'</div><p>An der Bar zeigen zum Stempeln</p></div>'+
