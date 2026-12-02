@@ -119,6 +119,7 @@ canvas.flowan{filter:saturate(1.7) contrast(1.12) brightness(1.05);transition:fi
 .ek .ek-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.ek-chips span{background:var(--papier);border:1.5px solid var(--ink);border-radius:12px;padding:2px 8px;font:700 12px Archivo}
 .ek-ziel{margin-top:12px;background:var(--hell);padding:10px 12px;font:800 15.5px/1.3 Archivo;transform:rotate(-1.5deg);box-shadow:4px 4px 0 var(--ink)}
 .ek-nochmal{display:block;width:100%;margin-top:18px;min-height:62px;background:var(--gelb);border:2.5px solid var(--ink);border-radius:24px 8px 22px 10px;box-shadow:5px 5px 0 var(--ink);font:900 24px Archivo;font-stretch:115%;text-transform:uppercase;color:var(--ink);transform:rotate(1deg);cursor:pointer;animation:los 2.4s ease-in-out infinite}
+.krs{color:#c99a1a;font:900 11px sans-serif;margin-left:auto;margin-right:8px}
 .ek .ek-mini{text-align:center;font:600 12px Archivo;color:#55534d;margin:8px 0 0}
 .ek-pass{margin-top:16px;display:flex;align-items:center;gap:10px;background:var(--papier);border:2px solid var(--ink);border-radius:12px 6px 12px 6px;padding:10px;text-decoration:none;color:var(--ink)}
 .ek-dots{display:grid;grid-template-columns:repeat(5,13px);gap:3px;flex:none}.ek-dots i{width:13px;height:13px;border-radius:50%;border:1.5px dashed #bbb}.ek-dots i.v{border:0;background:var(--blau)}.ek-dots i.s{border:0;background:var(--orange)}.ek-dots i.g{border:0;background:var(--gelb)}
@@ -690,13 +691,18 @@ function passStandText(s){return s?s.stempel.length+'/'+s.felder+' ☕'+(s.offen
 function passIdLesen(){try{return localStorage.getItem('mut_pass_id')||''}catch(e){return ''}}
 function heuteStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 async function passZiel(){try{let id=passIdLesen();if(!id){const r=await apiPost({aktion:'pass_neu'});if(!r.ok)return;id=r.id;try{localStorage.setItem('mut_pass_id',id)}catch(e){}}
- const r=await apiPost({aktion:'ziel',pass:id,gaeste:S.gluecklich,dauer:Math.round(180-S.zeit),datum:heuteStr()});S.passZiel=r&&r.ok?(r.neu?'neu':r.grund||'schon'):'fehler'}catch(e){S.passZiel='fehler'}}
+ const r=await apiPost({aktion:'ziel',pass:id,gaeste:S.gluecklich,dauer:Math.round(180-S.zeit),datum:heuteStr(),st:S.st});S.passZiel=r&&r.ok?(r.neu?'neu':r.grund||'schon'):'fehler'}catch(e){S.passZiel='fehler'}stempelText('zdst',S.passZiel)}
+const STEMPEL_TXT={neu:'🎫 Dein Extra-Stempel liegt im Stempelpass.<br>An der Bar aktivieren lassen – 7 Tage gültig.',heute:'✅ Geschafft! Den Tagesziel-Stempel für heute hast du schon – morgen gibt’s den nächsten.',voll:'🎫 Du hast schon 2 offene Spiel-Stempel. Erst an der Bar aktivieren, dann gibt’s neue.',woche:'✅ Das Geheimnis dieser Woche hast du schon gelüftet.',fehler:'📶 Stempel konnte gerade nicht gespeichert werden – keine Verbindung?'};
+function stempelText(id,k){const el=$(id);if(el&&STEMPEL_TXT[k])el.innerHTML=STEMPEL_TXT[k]}
+// Zusatz-Stempel: ganze Schicht bis 17 Uhr ODER Wochen-Geheimnis (Server prüft: 1× pro Tag, max. 2 offen)
+async function passBonus(typ,wg){if(S.bonusGesendet)return;S.bonusGesendet=typ;try{let id=passIdLesen();if(!id){const r=await apiPost({aktion:'pass_neu'});if(!r.ok)return;id=r.id;try{localStorage.setItem('mut_pass_id',id)}catch(e){}}
+ const r=await apiPost({aktion:'bonus',typ,wg:wg||'',pass:id,dauer:Math.round(180-S.zeit),st:S.st});S.passBonus=r&&r.ok?(r.neu?'neu':r.grund||'schon'):'fehler';if(S.passBonus==='neu'&&S.laeuft)gastBanner(typ==='schicht'?'🎫 Zusatz-Stempel für die ganze Schicht!':'🎫 Zusatz-Stempel fürs Wochen-Geheimnis!')}catch(e){S.passBonus='fehler'}stempelText('ekbonus',S.passBonus)}
 async function stboxZeigen(){const el=$('stbox');if(!el)return;if(S.zielOk)await new Promise(r=>setTimeout(r,1200));const s=await passStatusHolen();if(!$('stbox'))return;
  if(!s){el.innerHTML='<span class="ek-pt"><b>🎫 Jeder 10. Kaffee geht aufs Haus</b><small>Stempelpass holen – im Spiel gibt’s Extra-Stempel</small></span><i>Holen →</i>';return}
  let m='';for(let i=0;i<s.felder;i++){const a=s.stempel[i];m+='<i class="'+(a?(a==='kaffee'?'v':'s'):i===s.felder-1?'g':'')+'"></i>'}
  const neu=S.passZiel==='neu';el.innerHTML='<span class="ek-dots">'+m+'</span><span class="ek-pt"><b>'+(neu?'🎯 Neuer Extra-Stempel!':'🎫 Stempelpass '+s.stempel.length+'/'+s.felder)+'</b><small>'+(s.offen.length?s.offen.length+' an der Bar aktivieren':s.voll?'🎁 Gratis-Kaffee wartet!':'noch '+(s.felder-s.stempel.length)+' bis Gratis-Kaffee')+'</small></span><i>Öffnen →</i>'}
 function zielDialog(){if(!S.laeuft)return;S.laeuft=false;S.dialog=true;const d=document.createElement('div');d.className='zieldlg';
- d.innerHTML='<div class="k"><span class="ek-fo a"></span><span class="ek-fo c" style="top:auto;bottom:18px;left:14px;right:auto"></span><img src="img/logo.png" alt="mutterle" style="height:26px;display:block"><h2>Tagesziel<br><span>geschafft!</span></h2><div class="st">🎫 Dein Extra-Stempel liegt im Stempelpass.<br>An der Bar aktivieren lassen – 7 Tage gültig.</div><p id="topinfo">🏆 Schaffst du die Top 10 der Woche, gibt’s am Dienstag noch einen Stempel.</p><button class="knopf" id="weiter">▶ Weiterspielen</button><button class="knopf hell" id="aufh">🎫 Aufhören & Stempel ansehen</button></div>';
+ d.innerHTML='<div class="k"><span class="ek-fo a"></span><span class="ek-fo c" style="top:auto;bottom:18px;left:14px;right:auto"></span><img src="img/logo.png" alt="mutterle" style="height:26px;display:block"><h2>Tagesziel<br><span>geschafft!</span></h2><div class="st" id="zdst">🎫 Stempel wird gespeichert …</div><p id="topinfo">🏆 Schaffst du die Top 10 der Woche, gibt’s am Dienstag noch einen Stempel.</p><button class="knopf" id="weiter">▶ Weiterspielen</button><button class="knopf hell" id="aufh">🎫 Aufhören & Stempel ansehen</button></div>';
  document.body.appendChild(d);apiTop('').then(r=>{const w=r&&r.ok?r.woche:[];const el=$('topinfo');if(!el)return;el.textContent=w.length<10?'🏆 In den Top 10 der Woche ist noch Platz – wer drin ist, bekommt am Dienstag noch einen Stempel!':'🏆 Top 10 = noch ein Stempel am Dienstag. Platz 10 hat gerade '+w[9].p+' glückliche Gäste – du hast '+S.gluecklich+'.'}).catch(()=>{});
  $('weiter').onclick=()=>{d.remove();S.dialog=false;S.laeuft=true};$('aufh').onclick=()=>{d.remove();S.dialog=false;ende('stop')}}
 function tagesziel(){const d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();let h=k;h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return 11+((h>>>0)%5)}
@@ -1152,7 +1158,7 @@ const escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let ONL=null,ONLtab='woche',ONLname='';
 function onlineZeigen(){const ol=$('olist');if(!ol)return;if(!ONL){ol.innerHTML='<li class="lade">Bestenliste gerade nicht erreichbar</li>';return}
  const L=ONL[ONLtab]||[];const me=ONLname.toLowerCase();
- ol.innerHTML=L.length?L.map(e=>'<li'+(e.name.toLowerCase()===me?' class="neu"':'')+'><span>'+escH(e.name)+'</span><b>'+e.p+' 😊'+'</b></li>').join(''):'<li class="lade">Noch leer – sei die/der Erste!</li>';
+ ol.innerHTML=L.length?L.map(e=>'<li'+(e.name.toLowerCase()===me?' class="neu"':'')+'><span>'+escH(e.name)+'</span>'+(e.k?'<small class="krs" title="Kritiker">'+'★'.repeat(e.k)+'</small>':'')+'<b>'+e.p+' 😊'+'</b></li>').join(''):'<li class="lade">Noch leer – sei die/der Erste!</li>';
  const pl=ONLtab==='woche'?ONL.platzWoche:ONL.platzAllzeit;$('oplatz').textContent=pl?(pl>10?'Du bist auf Platz '+pl+'. ':'')+(ONLtab==='woche'?'Die Wochenliste startet jeden Mittwoch neu.':''):(ONLtab==='woche'?'Die Wochenliste startet jeden Mittwoch neu.':'Beste Ergebnisse aller Zeiten');
  document.querySelectorAll('#online .reiter button').forEach(b=>b.classList.toggle('an',b.dataset.l===ONLtab))}
 function endeOnline(geschafft){const gesch=S.gluecklich,herz=S.herzen,dauer=Math.round(180-S.zeit);
@@ -1161,7 +1167,7 @@ function endeOnline(geschafft){const gesch=S.gluecklich,herz=S.herzen,dauer=Math
  ONLname='';apiTop('').then(r=>{ONL=r.ok?r:null;onlineZeigen()}).catch(()=>{ONL=null;onlineZeigen()});
  if(geschafft){const inp=$('spname');inp.value=name;$('spsenden').onclick=async()=>{const n=inp.value.trim();if(n.length<2){$('spinfo').textContent='Bitte mindestens 2 Zeichen.';return}
   $('spsenden').disabled=true;$('spinfo').textContent='Wird eingetragen …';
-  try{const r=await apiPost({aktion:'paul',name:n,gaeste:gesch,herzen:herz,dauer,pass:passIdLesen()});if(!r.ok){$('spinfo').textContent=r.fehler||'Hat nicht geklappt.';$('spsenden').disabled=false;return}
+  try{const r=await apiPost({aktion:'paul',name:n,gaeste:gesch,herzen:herz,dauer,pass:passIdLesen(),kritik:S.kritik?S.kritik.sterne:0});if(!r.ok){$('spinfo').textContent=r.fehler||'Hat nicht geklappt.';$('spsenden').disabled=false;return}
    try{localStorage.setItem('mut_paul_name',n)}catch(e){}ONL=r;ONLname=n;onlineZeigen();$('eintrag').innerHTML='<b>✅ Eingetragen als „'+escH(n)+'“</b><small>'+(r.platzWoche?'Platz '+r.platzWoche+' diese Woche':'')+(r.platzAllzeit?' · Platz '+r.platzAllzeit+' insgesamt':'')+'</small>'}
   catch(e){$('spinfo').textContent='Keine Verbindung – nochmal versuchen?';$('spsenden').disabled=false}}}
  $('nsenden').onclick=async()=>{const m=$('nmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(m)){$('ninfo').textContent='Bitte eine gültige E-Mail-Adresse.';return}if(!$('nok').checked){$('ninfo').textContent='Bitte das Häkchen setzen.';return}
@@ -1177,7 +1183,7 @@ function endeOnline(geschafft){const gesch=S.gluecklich,herz=S.herzen,dauer=Math
 function bestenlisteEintragen(ok){let L=[];try{L=JSON.parse(localStorage.getItem('mut_paul_beste')||'[]')}catch(e){}L.forEach(e=>delete e.neu);if(!ok)return L;
  const d=new Date(),e={p:S.gluecklich,h:S.herzen,k:S.kritik?S.kritik.sterne:0,d:d.getDate()+'.'+(d.getMonth()+1)+'.',neu:true};L.push(e);L.sort((a,b)=>b.p-a.p||b.h-a.h);L=L.slice(0,5);
  try{localStorage.setItem('mut_paul_beste',JSON.stringify(L.map(x=>({p:x.p,h:x.h,k:x.k||0,d:x.d}))))}catch(err){}return L}
-function ende(grund){flowEnde();const laden=grund==='laden',stop=grund==='stop';S.laeuft=false;setTimeout(musikStop,400);joy.an=false;$('joy').style.display='none';
+function ende(grund){flowEnde();const laden=grund==='laden',stop=grund==='stop';if(laden)passBonus('schicht');S.laeuft=false;setTimeout(musikStop,400);joy.an=false;$('joy').style.display='none';
  if(!laden&&!stop&&!S.endeAnim){S.endeAnim=1;gameOverMoment(()=>ende(grund));return}
  const k=$('ende-karte');k.className='karte ek';
  const L=bestenlisteEintragen(true),plat=L.findIndex(e=>e.neu),beste=L.length?Math.max(...L.map(e=>e.p||e.gaeste||0)):0,g=S.gluecklich;
@@ -1190,7 +1196,7 @@ function ende(grund){flowEnde();const laden=grund==='laden',stop=grund==='stop';
   '<h1 class="ek-h">'+kopf[0]+'<br><span>'+kopf[1]+'</span></h1><p class="ek-unter">'+kopf[2]+'</p>'+
   '<div class="ek-zahl"><b>'+g+'</b><span>glückliche Gäste<br><small>bis '+cafeZeit()+' Uhr'+(beste&&!(plat===0&&L.length>1)?' · Bestleistung '+beste:'')+'</small></span></div>'+
   (extra.length?'<p class="ek-chips">'+extra.map(x=>'<span>'+x+'</span>').join('')+'</p>':'')+
-  '<div class="ek-ziel" id="ekziel">'+ziel+'</div>'+
+  '<div class="ek-ziel" id="ekziel">'+ziel+'</div>'+(laden?'<p class="ek-unter" id="ekbonus">'+(S.passBonus&&STEMPEL_TXT[S.passBonus]?STEMPEL_TXT[S.passBonus]:'🎫 Zusatz-Stempel für die ganze Schicht wird gespeichert …')+'</p>':'')+
   '<button class="ek-nochmal" id="nochmal">🔁 Nochmal</button><p class="ek-mini">dauert 3 Minuten · Tagesziel heute: '+tagesziel()+'</p>'+
   '<a class="ek-pass" id="stbox" href="pass.html"><span class="ek-dots"></span><span class="ek-pt"><b>🎫 Stempelpass</b><small>Lade …</small></span><i>Öffnen →</i></a>'+
   '<div class="ek-liste" id="eintrag"><b id="ekplatz">🏆 Bestenliste der Woche</b><div class="zeile"><input id="spname" maxlength="12" placeholder="Dein Spielername" autocomplete="nickname"><button id="spsenden">Eintragen</button></div><small id="spinfo">Spitzname reicht – er ist öffentlich sichtbar.</small></div>'+
@@ -1219,7 +1225,7 @@ function hudTour(){const hb={bottom:$('hud').getBoundingClientRect().bottom+64},
  let html='';L.forEach(([ids,t],i)=>{const q=rect(ids);let cx=ids[0]==='zettel'?50:(q.l+q.r)/2;if(ids[0]==='zettel')q.b=$('hud').getBoundingClientRect().bottom+44;cx=Math.min(vw-16,Math.max(16,cx));const top=hb.bottom+16+i*42;html+='<div class="tl" style="left:'+(cx-1)+'px;top:'+(q.b+2)+'px;height:'+(top-q.b-2)+'px"></div>';const w=t.length*7.6+22,left=Math.min(vw-w-8,Math.max(8,cx-w/2));html+='<div class="ts" style="left:'+left+'px;top:'+top+'px">'+t+'</div>'});
  html+='<div class="tk" style="top:'+(hb.bottom+16+L.length*42+18)+'px">So liest du die Leiste oben<br><button class="knopf" id="tourlos">Los geht’s ▶</button></div>';box.innerHTML=html;document.body.append(dim,box);
  S.laeuft=false;S.tour=true;const weg=()=>{dim.remove();box.remove();S.tour=false;S.laeuft=true;try{localStorage.setItem('mut_paul_tour','1')}catch(e){}};$('tourlos').onclick=weg;dim.onclick=weg}
-function introEnde(){if(!INTRO)return;INTRO=null;document.body.classList.remove('imintro');$('intro').hidden=true;bahn.position.x=-400;S.bahnX=null;S.ofen='fertig';S.ofenT=45;ofenUpdate();S.laeuft=true;S.spawn=999;kameraSetzen(true);
+function introEnde(){if(!INTRO)return;S.st=null;apiPost({aktion:'start'}).then(r=>{if(r&&r.ok)S.st=r.st}).catch(()=>{});INTRO=null;document.body.classList.remove('imintro');$('intro').hidden=true;bahn.position.x=-400;S.bahnX=null;S.ofen='fertig';S.ofenT=45;ofenUpdate();S.laeuft=true;S.spawn=999;kameraSetzen(true);
  try{audio();AC.resume()}catch(e){}[988,1319,988,1319].forEach((f,i)=>setTimeout(()=>ton(f,.22,'triangle',.07),120+i*170));
  S.stammT=zufall(60,240);S.kritT=zufall(260,470);
  S.neu.ofen=0;neu('ofen','Ding! Der Käsekuchen ist fertig – lauf in die Küche zum Ofen (gelber Ring) und hol ihn raus',true);S.neu.start=1;
