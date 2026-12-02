@@ -461,7 +461,7 @@ const EIN=[[-90,612],[20,606],[20,330],[52,328]];
 let S;
 function neuesSpiel(){
  // alte Figuren weg
- if(S){S.gaeste.forEach(g=>{sc.remove(g.mesh);if(g.blase)sc.remove(g.blase);(g.teller||[]).forEach(m=>sc.remove(m))});S.stapelMeshes.forEach(m=>paul.remove(m));S.npc.forEach(n=>{sc.remove(n.mesh);if(n.extra)n.extra.forEach(e=>sc.remove(e))});if(S.stamm&&S.stamm.zustand!=='gast')sc.remove(S.stamm.mesh);if(S.stamm&&S.stamm.blase)sc.remove(S.stamm.blase);musikLeise(false);if(muellSp)muellSp.visible=false;muellDeckel.rotation.z=0;muenzenWeg();effekte.forEach(e=>{if(e.sp)sc.remove(e.sp);if(e.mesh)sc.remove(e.mesh);if(e.extra)e.extra.forEach(m=>sc.remove(m))});effekte.length=0;bahn.position.x=-400;if(S.chor)S.chor.L.forEach(p=>sc.remove(p.mesh));if(S.schalMesh)paul.userData.koerper.remove(S.schalMesh)}
+ if(S){S.gaeste.forEach(g=>{sc.remove(g.mesh);if(g.blase)sc.remove(g.blase);(g.teller||[]).forEach(m=>sc.remove(m))});S.stapelMeshes.forEach(m=>paul.remove(m));S.npc.forEach(n=>{sc.remove(n.mesh);if(n.extra)n.extra.forEach(e=>sc.remove(e))});if(S.stamm&&S.stamm.zustand!=='gast')sc.remove(S.stamm.mesh);if(S.stamm&&S.stamm.blase)sc.remove(S.stamm.blase);musikLeise(false);if(muellSp)muellSp.visible=false;muellDeckel.rotation.z=0;muenzenWeg();effekte.forEach(e=>{if(e.sp)sc.remove(e.sp);if(e.mesh)sc.remove(e.mesh);if(e.extra)e.extra.forEach(m=>sc.remove(m))});effekte.length=0;bahn.position.x=-400;if(S.chor)S.chor.L.forEach(p=>sc.remove(p.mesh));if(S.schalMesh)paul.userData.koerper.remove(S.schalMesh);if(S.giessSp)sc.remove(S.giessSp)}
  PLAETZE.forEach(p=>{p.frei=true;p.dreck=[];if(p.dreckMesh){sc.remove(p.dreckMesh);p.dreckMesh=null}});
  extraSperr=[];
  S={zeit:180,laeuft:false,pause:false,sauer:0,herzen:0,gluecklich:0,
@@ -861,9 +861,9 @@ canvas.addEventListener('pointermove',e=>{if(finger.has(e.pointerId))finger.set(
  if(pinch&&finger.size>=2){const [p1,p2]=[...finger.values()];const d=Math.hypot(p1.x-p2.x,p1.y-p2.y)||1;zoomWert=Math.max(1,Math.min(2.6,pinch.z*d/pinch.d));zoomText();return}
  if(!joy.an||e.pointerId!==joy.id)return;let dx=e.clientX-joy.x0,dy=e.clientY-joy.y0;const d=Math.hypot(dx,dy),mx=40;if(d>mx){dx=dx/d*mx;dy=dy/d*mx}joy.dx=dx/mx;joy.dy=dy/mx;$('joy').firstChild.style.transform='translate('+dx+'px,'+dy+'px)'});
 const los=e=>{finger.delete(e.pointerId);if(finger.size<2)pinch=null;if(e.pointerId!==joy.id)return;joy.an=false;joy.dx=joy.dy=0;$('joy').style.display='none'};
-canvas.addEventListener('pointerup',e=>{const a=tapStart;tapStart=null;if(a&&a.id===e.pointerId&&performance.now()-a.t<350&&Math.hypot(e.clientX-a.x,e.clientY-a.y)<12&&S&&S.laeuft)tapAt(e.clientX,e.clientY)});
+canvas.addEventListener('pointerup',e=>{const a=tapStart;tapStart=null;if(a&&a.id===e.pointerId&&performance.now()-a.t<350&&Math.hypot(e.clientX-a.x,e.clientY-a.y)<12&&S&&S.laeuft){if(!giessTap())tapAt(e.clientX,e.clientY)}});
 canvas.addEventListener('pointerup',los);canvas.addEventListener('pointercancel',los);
-const keys={};addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '||e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);
+const keys={};addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '&&!e.repeat)giessTap();if(e.key===' '||e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);
 
 function paulUpdate(dt){
  let ix=joy.dx,iz=joy.dy;if(keys.ArrowLeft||keys.a)ix=-1;if(keys.ArrowRight||keys.d)ix=1;if(keys.ArrowUp||keys.w)iz=-1;if(keys.ArrowDown||keys.s)iz=1;
@@ -885,7 +885,7 @@ function paulUpdate(dt){
  if(st&&st!==S.aktiv){S.aktiv=st;S.prog=0}
  ring.visible=false;
  if(!st||laufen&&m>.6)return;
- const s=STATION[st],arbeit=(dauer,f,farbe)=>{S.prog+=dt/dauer;ring.visible=true;ring.position.set(s.x,36,s.z);ringMalen(S.prog,farbe);if(S.prog>=1){S.prog=0;f()}};
+ const s=STATION[st],arbeit=(dauer,f,farbe)=>{S.prog+=dt/(dauer*(S.flowT>0?.5:1));ring.visible=true;ring.position.set(s.x,36,s.z);ringMalen(S.prog,farbe);if(S.prog>=1){S.prog=0;f()}};
  const sauber=!S.stapel.some(t=>t==='dreck'||t==='dtasse');
  if(st==='kasse'){const g=kassieren();if(g){const d=g.art==='oma'?2:g.art==='jung'?.45:1;if(g.art==='oma'){if(!g._kas){g._kas=1;g._mz=0;omaZahlt(g)}const nn=Math.min(4,Math.floor(S.prog*5));while(g._mz<nn){g._mz++;muenze();klimper();zahlPop(g._mz)}}if(g.art!=='oma'&&S.prog===0)geldflug(g.art);arbeit(d,()=>{const frei_=PLAETZE.filter(p=>p.frei);const p=frei_.length?wahl(frei_):null;if(!p){tipp('Kein Tisch frei – erst abräumen!');S.prog=.6;return}if(g.art!=='oma'&&Math.random()<.25&&(S.spielT||0)-(S.kasseSprZ??-99)>15){S.kasseSprZ=S.spielT||0;const z=wahl(KASSE_SPR.filter(x=>x!==S.kasseSprAlt));S.kasseSprAlt=z;setTimeout(()=>plauder(g.mesh.position.x+20,g.mesh.position.z-8,z,'#fff',2.2),150)}g.zustand='zumPlatz';S.nrZ=(S.nrZ||0)%99+1;g.nr=S.nrZ;g.blase.visible=true;g._bt=0;p.frei=false;g.platz=p;g.weg=[[150,318],p.via,[p.x,p.z]];pling();muenzenWeg()},'#f3cc3b')}}
  else if(st==='kaffee'){if(!sauber){if(!S._h1){S._h1=1;tipp('Hände voll Geschirr – erst zur Spüle')}return}if(S.tassen<=0){if(!S._ht||S._ht<performance.now()){S._ht=performance.now()+3500;tipp('Keine sauberen Tassen! Ab in die Küche zum Spülen')}return}
@@ -980,11 +980,16 @@ function artMalen(c,art,lbl){c.fillStyle='#fff';c.strokeStyle='#1d1d1b';c.lineWi
  else if(art==='logo'){c.fillStyle='#f3cc3b';c.beginPath();c.arc(24,26,5,0,7);c.fill();c.fillStyle='#a0bccf';c.fillRect(32,21,13,6);c.fillStyle='#4a65b5';c.fillRect(47,20,8,8);c.fillStyle='#d95727';c.beginPath();c.moveTo(22,36);c.lineTo(32,36);c.lineTo(27,44);c.closePath();c.fill();c.fillStyle='#c93327';c.beginPath();c.arc(42,38,6,0,Math.PI,true);c.fill()}
  else{c.beginPath();c.moveTo(30,30);c.bezierCurveTo(18,20,44,14,46,28);c.bezierCurveTo(52,40,34,48,28,42);c.bezierCurveTo(22,38,36,36,30,30);c.fill()}
  c.restore();const w=Math.max(60,lbl.length*7.2+14);c.fillStyle=art==='klecks'?'#fff':'#f3cc3b';c.strokeStyle='#1d1d1b';c.lineWidth=1.6;c.beginPath();c.roundRect(36-w/2,64,w,18,9);c.fill();c.stroke();c.fillStyle='#1d1d1b';c.font='800 11.5px Archivo,sans-serif';c.textAlign='center';c.fillText(lbl,36,77)}
-function latteArt(){const p=.75+(S.schwungT>0?.12:0)+(S.kombT>0?.25:0)-.2*Math.min(1,druck());let art,lbl;
- if(Math.random()<p){S.artSerie=(S.artSerie||0)+1;if(S.artSerie>=5){S.artSerie=0;art='schwan'}else art=Math.random()<.04?'logo':wahl(['herz','rosetta','tulpe'])}else{S.artSerie=0;art='klecks'}
- S.artLetzte=art;lbl=ART_NAME[art]+(['herz','rosetta','tulpe','logo'].includes(art)?' · '+S.artSerie+'/5':'');
+function latteArt(){if(S.giessen)giessEnde(false);const w=.26-.1*Math.min(1,druck()),c=zufall(.45,.75);S.giessen={t:0,dauer:1.15,a:c-w/2,b:c+w/2};S.giessSp=sprite(100,30,()=>{},.85);S.giessSp.renderOrder=30;S.giessSp.material.depthTest=false;S.giessSp.position.set(216,106,204);giessMalen();
+ if(!S.neu.latte)neu('latte','Latte Art! Nach jedem Kaffee wandert das Milchkännchen – tipp aufs Spielfeld (oder Leertaste), wenn es in der goldenen Zone ist. 5 in Folge = Barista-Flow 🦢',true)}
+function giessMalen(){const g=S.giessen,p=Math.min(1,g.t/g.dauer);neuMalen(S.giessSp,c=>{c.fillStyle='#fff';c.strokeStyle='#1d1d1b';c.lineWidth=2;c.beginPath();c.roundRect(4,8,92,16,8);c.fill();c.stroke();c.fillStyle='#f3cc3b';c.fillRect(6+g.a*88,10,(g.b-g.a)*88,12);c.strokeStyle='#c99a1a';c.lineWidth=1;c.strokeRect(6+g.a*88,10,(g.b-g.a)*88,12);c.fillStyle='#1d1d1b';c.fillRect(4+p*88,5,4,22);c.font='13px sans-serif';c.textAlign='center';c.fillText('🥛',6+p*88,4.5+9)})}
+function giessTick(dt){const g=S.giessen;if(!g)return;g.t+=dt;if(g.t>=g.dauer){giessEnde(false);return}giessMalen()}
+function giessEnde(getippt){const g=S.giessen;if(!g)return;sc.remove(S.giessSp);S.giessSp=null;S.giessen=null;if(!getippt){S.artLetzte='ohne';return}
+ const p=g.t/g.dauer;if(p>=g.a-.03&&p<=g.b+.03){S.artSerie=(S.artSerie||0)+1;artZeigen(S.artSerie>=5?'schwan':Math.random()<.05?'logo':wahl(['herz','rosetta','tulpe']))}else{S.artSerie=0;artZeigen('klecks')}}
+function giessTap(){if(!S||!S.laeuft||!S.giessen)return false;giessEnde(true);return true}
+function artZeigen(art){S.artLetzte=art;if(art==='schwan')S.artSerie=0;const lbl=ART_NAME[art]+(['herz','rosetta','tulpe','logo'].includes(art)?' · '+S.artSerie+'/5':'');
  const sp=sprite(72,84,c=>artMalen(c,art,lbl),.62);sp.renderOrder=13;sp.position.set(216,84,204);effekte.push({sp,t:0,dauer:art==='schwan'||art==='logo'?2.2:1.3,dy:4,pop:true,bw:sp.scale.x,bh:sp.scale.y});
- if(art==='klecks')ton(330,.12,'triangle',.04);else if(art==='schwan'){[784,988,1175,1568,1976].forEach((f,i)=>setTimeout(()=>ton(f,.16,'triangle',.05),i*90));herz('Fünf perfekte in Folge – ein Schwan! 🦢')}else if(art==='logo'){[1047,1319,1568,2093].forEach((f,i)=>setTimeout(()=>ton(f,.14,'sine',.05),i*80));herz('Das mutterle-Logo im Milchschaum ✨')}else ton(1047+S.artSerie*120,.1,'sine',.04)}
+ if(art==='klecks')ton(330,.12,'triangle',.04);else if(art==='schwan'){[784,988,1175,1568,1976].forEach((f,i)=>setTimeout(()=>ton(f,.16,'triangle',.05),i*90));S.flowT=20;schwung(20,1.35);gastBanner('🦢 Barista-Flow! 20 Sek. alles schneller');vib([30,40,60])}else if(art==='logo'){[1047,1319,1568,2093].forEach((f,i)=>setTimeout(()=>ton(f,.14,'sine',.05),i*80));herz('Das mutterle-Logo im Milchschaum ✨')}else ton(1047+S.artSerie*120,.1,'sine',.04)}
 const KR_ART={klecks:'Die Latte Art: eher ein Klecks.',herz:'Latte Art: ein sauberes Herz.',rosetta:'Latte Art: feine Rosetta!',tulpe:'Latte Art: schöne Tulpe!',schwan:'Ein Schwan im Schaum! 🦢',logo:'Sogar das Logo im Schaum!'};
 // Rollatorstau
 function rollatorMesh(){const rr=new THREE.Group();const rm=M('#8b8b8b',{metalness:.6});[[-5,-4],[5,-4],[-5,4],[5,4]].forEach(([a,b])=>zyl(.6,.6,12,rm,a,0,b,rr,6));box(11,1,9,rm,0,12,0,rr);box(8,4,6,M('#c93327'),0,6,0,rr);rr.scale.setScalar(1/1.3);rr.position.set(0,0,8);return rr}
@@ -1126,7 +1131,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){musikStop(
 let letzt=performance.now();
 let testTempo=1;function loop(t){const dt=Math.min(.05,(t-letzt)/1000)*testTempo;letzt=t;if(INTRO&&S)introTick(dt);
  if(S&&S.laeuft&&S.chorT>0){S.chorT-=dt;chorTick(dt);animiere(paul,false,dt);if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}
- else if(S&&S.laeuft){chorTick(dt);salamanderTick(dt);tassenWackeln();S.zeit-=dt;S.spielT=(S.spielT||0)+dt;if(S.frostT>0)S.frostT-=dt;if(S.kombT>0)S.kombT-=dt;if(S.sprungT>0)S.sprungT-=dt;ladenTick();erinnerungTick();geheimTick(dt);{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);fleckenUpdate(dt);neuTick(dt);ersterSatzTick();muellTick(dt);tischKreiseUpdate();SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
+ else if(S&&S.laeuft){chorTick(dt);giessTick(dt);if(S.flowT>0)S.flowT-=dt;salamanderTick(dt);tassenWackeln();S.zeit-=dt;S.spielT=(S.spielT||0)+dt;if(S.frostT>0)S.frostT-=dt;if(S.kombT>0)S.kombT-=dt;if(S.sprungT>0)S.sprungT-=dt;ladenTick();erinnerungTick();geheimTick(dt);{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);fleckenUpdate(dt);neuTick(dt);ersterSatzTick();muellTick(dt);tischKreiseUpdate();SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
   effekteUpdate(S&&S.laeuft?dt:0);
  for(let i=INFOS.length-1;i>=0;i--){INFOS[i].t-=Math.min(.05,dt||.016);if(INFOS[i].t<=0)INFOS.splice(i,1)}
  if((aufT-=dt||.016)<=0){aufT=.2;aufgabenZeigen()}
@@ -1190,7 +1195,7 @@ try{const L=JSON.parse(localStorage.getItem('mut_paul_beste')||'[]');if(L.length
 passStatusHolen();
 apiTop('').then(r=>{if(r&&r.ok&&r.woche&&r.woche.length){const w=r.woche[0];const el=$('wochenbester');el.textContent='👑 Wochenbeste(r): '+w.name+' – '+w.p+' 😊. Schaffst du mehr?';el.hidden=false}}).catch(()=>{});
 addEventListener('resize',layout);layout();neuesSpiel();schilder(0);requestAnimationFrame(loop);
-window.__spiel={chor:()=>chorKommt(),stau:()=>rollatorStau(),schal:()=>paulSchal(),latte:()=>latteArt(),tap:(x,y)=>tapAt(x,y),matte:matteTipp,sala:()=>{S.salaDa=true},cam,bahn,klingel,bahnTipp,pinnwand:pinnwandAuf,FLECK,ziel:()=>{S.gluecklich=Math.max(S.gluecklich,tagesziel());zielCheck()},stamm:()=>stammgastKommt(),kritiker:()=>kritikerKommt(),get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g),tuer:()=>tuerMama(),windel:()=>windelMama(),kind:()=>rennKind(),chaos:()=>kinderChaos(),schrei:()=>schreiKind()};
+window.__spiel={giess:()=>giessTap(),chor:()=>chorKommt(),stau:()=>rollatorStau(),schal:()=>paulSchal(),latte:()=>latteArt(),tap:(x,y)=>tapAt(x,y),matte:matteTipp,sala:()=>{S.salaDa=true},cam,bahn,klingel,bahnTipp,pinnwand:pinnwandAuf,FLECK,ziel:()=>{S.gluecklich=Math.max(S.gluecklich,tagesziel());zielCheck()},stamm:()=>stammgastKommt(),kritiker:()=>kritikerKommt(),get paul(){return paul},get S(){return S},starten,STATION,tempo:v=>testTempo=v,introT:v=>{if(INTRO)INTRO.t=v},frei,ablageUpdate,spuelUpdate,stapelNeu:()=>stapelNeu(),ende:g=>ende(g),tuer:()=>tuerMama(),windel:()=>windelMama(),kind:()=>rennKind(),chaos:()=>kinderChaos(),schrei:()=>schreiKind()};
 })();
 </script>
 </body>
