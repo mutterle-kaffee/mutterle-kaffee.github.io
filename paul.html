@@ -188,7 +188,7 @@ let INTRO=null;
 function kameraSetzen(sofort,dt){let z=zoomWert;if(INTRO){const t=INTRO.t,e=x=>x<0?0:x>1?1:x*x*(3-2*x);const a=e((t-2.2)/1.6),b=e((t-4)/1.4);z=3.4+(1-3.4)*a+(1.55-1)*b;const bx=Math.min(330,Math.max(10,-150+t*150));const tx0=bx,tz0=640,tx1=170,tz1=BASIS.zz,tx2=Math.max(110,Math.min(230,S.px)),tz2=S.pz+12;const X=tx0+(tx1-tx0)*a+(tx2-tx1)*b,Z=tz0+(tz1-tz0)*a+(tz2-tz1)*b;const vw=BASIS.vw/z,vh=BASIS.vh/z;cam.left=-vw/2;cam.right=vw/2;cam.top=vh/2;cam.bottom=-vh/2;cam.updateProjectionMatrix();camX=X;camZ=Z;cam.position.set(camX,Math.sin(ANG)*1200,camZ+Math.cos(ANG)*1200);cam.lookAt(camX,0,camZ);return}
  const vw=BASIS.vw/z,vh=BASIS.vh/z;
  cam.left=-vw/2;cam.right=vw/2;cam.top=vh/2;cam.bottom=-vh/2;cam.updateProjectionMatrix();
- let tx=170,tz=BASIS.zz;if(S&&z<=1.05){tx=170+(S.px-170)*.18;tz=BASIS.zz+(S.pz-300)*.12}if(z>1.05&&S){tx=S.chorT>0?128:S.px;tz=S.chorT>0?300:S.pz-16;const hx=vw/2,hz=vh/2/Math.sin(ANG);tx=Math.max(-10+hx,Math.min(350-hx,tx));tz=Math.max(-80+hz,Math.min(640-hz,tz))}
+ let tx=170,tz=BASIS.zz;if(S&&z<=1.05){tx=170+(S.px-170)*.18;tz=BASIS.zz+(S.pz-300)*.12}if(z>1.05&&S){tx=S.chorT>0?128:S.px;tz=S.chorT>0?300:S.pz-16;const hx=vw/2,hz=vh/2/Math.sin(ANG);tx=2*hx>=360?170:Math.max(-10+hx,Math.min(350-hx,tx));tz=2*hz>=720?280:Math.max(-80+hz,Math.min(640-hz,tz))}
  if(sofort){camX=tx;camZ=tz}else{const k=Math.min(1,(dt||.016)*6);camX+=(tx-camX)*k;camZ+=(tz-camZ)*k}
  const sh=S&&S.shakeT>0?S.shakeT*7:0,ox=sh?(Math.random()-.5)*sh:0,oz=sh?(Math.random()-.5)*sh:0;cam.position.set(camX+ox,Math.sin(ANG)*1200,camZ+oz+Math.cos(ANG)*1200);cam.lookAt(camX+ox,0,camZ+oz)}
 function layout(){
@@ -639,7 +639,7 @@ function turm(berg,liste,x,y,z,sk){berg.clear();let h=0;liste.forEach((t,i)=>{co
 function turmWackel(berg){const u=berg.userData;if(!u||!u.h)return;const t=performance.now()/1000;berg.children.forEach(m=>{const k=m.userData.h/Math.max(30,u.h);m.position.x=u.x+Math.sin(t*2.2+m.userData.ph)*k*1.6;m.position.z=u.z+Math.cos(t*1.8+m.userData.ph)*k*1.2})}
 let ZAEHL_A=null,ZAEHL_S=null;function zaehler(sp,x,y,z,txt,rot,w){w=w||60;if(!sp){sp=sprite(w,20,()=>{},.6);sp.renderOrder=14}sp.visible=!!txt;if(txt&&sp.userData.k!==txt+rot){sp.userData.k=txt+rot;neuMalen(sp,c=>{c.fillStyle=rot?'#d9352b':'#fff';c.strokeStyle='#1d1d1b';c.lineWidth=1.6;c.beginPath();c.roundRect(2,2,w-4,16,8);c.fill();c.stroke();c.fillStyle=rot?'#fff':'#1d1d1b';c.font='900 11px Archivo';c.textAlign='center';c.fillText(txt,w/2,14)})}sp.position.set(x,y,z);return sp}
 function ablageUpdate(){turm(ablageBerg,S.ablage,186,18.6,358,1.25);ZAEHL_A=zaehler(ZAEHL_A,186,26+Math.min(ablageBerg.userData.h,70),358,S.ablage.length?'🍽️ '+S.ablage.length:'',S.ablage.length>=8)}
-function spuelUpdate(){turm(spuelBerg,S.spuel,331,12,310,1.2);const knapp=S.tassen<=2;ZAEHL_S=zaehler(ZAEHL_S,326,22+Math.min(spuelBerg.userData.h,70),306,S.spuel.length?'🫧 '+S.spuel.length+(knapp?' · ☕ fast leer!':''):knapp?'☕ fast leer!':'',knapp,110)}
+function spuelUpdate(){turm(spuelBerg,S.spuel,331,12,308,1.3)}
 function schilder(dt){
  neuMalen(kuchenSchild,g=>textMalen(g,100,'🍰 Kuchen · '+S.stuecke+(S.stuecke===1?' Stück':' Stück'),S.stuecke===0?'#d9352b':S.stuecke<=2?'#e8782a':'#1d1d1b','#fff'));
  neuMalen(tassenSchild,g=>textMalen(g,100,'Kaffee · '+S.tassen+' Tassen',S.tassen===0?'#d9352b':S.tassen<=2?'#e8782a':'#1d1d1b','#fff'));
@@ -739,7 +739,7 @@ function gaesteUpdate(dt){
   else{S.welle=ph===1?wahl([1,2,2]):ph===2?wahl([2,2,3]):wahl([2,3,3,4]);S.spawn=.1}}
  S.gaeste.forEach(g=>{
   if(g.zustand==='kommt'){const qi=S.gaeste.filter(x=>x.zustand==='schlange'||x.zustand==='zahlt').length;
-   if(S.tuerZu&&g.weg.length<=2&&g.mesh.position.z<372+(S.gaeste.filter(x=>x.zustand==='kommt'&&x.draussen&&x!==g).length)*22&&g.mesh.position.z>340){g.draussen=true;animiere(g.mesh,false,dt);return}
+   if(S.tuerZu&&g.weg.length<=2&&g.mesh.position.z<372+(S.gaeste.filter(x=>x.zustand==='kommt'&&x.draussen&&x!==g).length)*22&&g.mesh.position.z>340){g.draussen=true;animiere(g.mesh,false,dt);const pos=S.gaeste.filter(x=>x.draussen&&x.zustand==='kommt'&&x.mesh.position.z<g.mesh.position.z).length;if(pos<3){const t=performance.now()/1000+g.nr;g.mesh.rotation.y=Math.PI+Math.sin(t*5)*.45;g.mesh.position.x=20+Math.sin(t*3.3)*2.2;g.mesh.userData.koerper.position.y=Math.abs(Math.sin(t*6))*1.4;if((g._stau=(g._stau||0)-dt)<=0){g._stau=2.2+Math.random()*2;sprechen(g.mesh.position.x,g.mesh.position.z,wahl(['😤','Geht’s weiter?','Hallo?! Wir wollen rein!','Stau an der Tür …','Ts ts ts …','Darf man mal?']),'#fff',1.6)}}return}
    g.draussen=false;if(gehen(g,dt)){if(!S.ersterSatz){S.ersterSatz=1;S.ersterGast=g}g.zustand='schlange';g.geduld=1;g.blase=sprite(72,40,()=>{},.62);g._bt=0;g.weg=[]}}
   else if(g.zustand==='schlange'||g.zustand==='zahlt'){
    const i=Math.min(schlangenPlatz(g),SCHLANGE.length-1),z=SCHLANGE[i];g.weg=[z];
@@ -1064,39 +1064,62 @@ function bahnTipp(){if(S.bahnX===null)return;if((S._bTip||0)>performance.now())r
 function matteTipp(){S.matteN=(S.matteN||0)+1;ton(400+S.matteN*60,.06,'sine',.04);if(S.matteN<10)return;S.matteN=0;disko({mesh:paul});tipp('🪩 Geheime mutterle-Disko!',3);schwung(4,1.3)}
 function salamanderTipp(){if(!SALA||!SALA.visible||S.salaOk)return;if(WG==='salamander'){S.salaN=(S.salaN||0)+1;ploppen(SALA.position.x,20,SALA.position.z,true);ton(988,.1,'triangle',.05);if(S.salaN<3){tipp('🦎 '+S.salaN+'/3 – schwupps, weg ist er!',2.2);S.salaOrt=(S.salaOrt||0)+1;return}S.salaOk=true;wgGeloest();return}S.salaOk=true;ploppen(SALA.position.x,20,SALA.position.z,true);gastBanner('🦎 Du hast den Bubenbad-Salamander entdeckt!');schwung(5,1.35);[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>ton(f,.12,'triangle',.05),i*90))}
 function salamanderTick(dt){if(!SALA)return;SALA.visible=!!S.salaDa;if(!S.salaDa)return;const t=(S.spielT||0)*.12,O=[[26,530],[-14,452],[58,606],[-30,580]][(S.salaOrt||0)%4];SALA.position.set(O[0]+Math.cos(t)*14,0,O[1]+Math.sin(t*1.3)*10);SALA.rotation.y=-t+Math.PI/2}
+function pinnwandTick(dt){const d=Math.hypot(S.px-33,S.pz-296);if(d>42)S.pwSperre=false;if(S.pwSperre||d>17||S.pz>304){S._pwT=0;return}S._pwT=(S._pwT||0)+dt;if(S._pwT>.45){S.pwSperre=true;S._pwT=0;pinnwandAuf()}}
 function pinnwandAuf(){if(!S.laeuft)return;S.laeuft=false;S.dialog=true;const d=document.createElement('div');d.className='zieldlg';
  d.innerHTML='<div class="k"><h2>📌 Pinnwand</h2><p>🍰 <b>Heute in der Vitrine:</b> Käsekuchen</p><p>👵 <b>15 Uhr:</b> Seniorennachmittag – gern mit Rollator</p><p>🎫 <b>Stempelpass:</b> Jeder 10. Kaffee geht aufs Haus</p><p>🔓 <b>Geheimnis der Woche:</b> „'+WG_INFO[WG].h+'“'+(S.wgOk?' <b>– gelüftet ✓</b>':' Wer’s löst, bekommt einen Zusatz-Stempel.')+'</p><button class="knopf" id="pwzu">▶ Weiter</button></div>';
  document.body.appendChild(d);$('pwzu').onclick=()=>{d.remove();S.dialog=false;S.laeuft=true}}
 function tassenWackeln(){const an=S.bahnX!==null&&S.bahnX>-160&&S.bahnX<420,t=performance.now();tassenMaschine.children.forEach((m,i)=>{m.rotation.z=an?Math.sin(t/35+i*1.7)*.12:0});vitrineStuecke.forEach((m,i)=>{m.rotation.z=an?Math.sin(t/40+i)*.06:0});if(an&&(S._wk=(S._wk||0)-.016)<=0){S._wk=.5;ton(2400+Math.random()*400,.03,'sine',.015)}}
 // Latte Art
 const ART_NAME={herz:'Herz',rosetta:'Rosetta',tulpe:'Tulpe',schwan:'Schwan! 🦢',logo:'mutterle-Logo! ✨',klecks:'Klecks 😅'};
-function artMalen(c,art,lbl){const cx=36,cy=32,R=24;
+function artMalen(c,art,lbl){const cx=50,cy=32,R=24;
  c.save();c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(cx+2,cy+2.5,R+5,0,7);c.fill();c.fillStyle='#fff';c.strokeStyle='#1d1d1b';c.lineWidth=1.6;c.beginPath();c.arc(cx,cy,R+5,0,7);c.fill();c.stroke();
- const g=c.createRadialGradient(cx,cy,4,cx,cy,R);g.addColorStop(0,'#b47443');g.addColorStop(.75,'#9a5c31');g.addColorStop(1,'#5e3419');c.fillStyle=g;c.beginPath();c.arc(cx,cy,R,0,7);c.fill();
- c.save();c.beginPath();c.arc(cx,cy,R,0,7);c.clip();c.fillStyle='rgba(60,30,12,.45)';for(let i=0;i<40;i++){const a=i*2.4,r=R-1.5-(i%3)*1.3;c.beginPath();c.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,.55,0,7);c.fill()}
- const W='#fbf3e6',B='#a8693b';c.fillStyle=W;c.strokeStyle=W;c.lineCap='round';c.lineJoin='round';
- const herz=(x,y,s,f)=>{c.beginPath();c.moveTo(x,y+s*.95);c.bezierCurveTo(x-s*1.25,y+s*.15,x-s*.9,y-s*.85,x,y-s*.3);c.bezierCurveTo(x+s*.9,y-s*.85,x+s*1.25,y+s*.15,x,y+s*.95);c.fillStyle=f;c.fill()};
- const blatt=(x,y,w,h,f)=>{c.beginPath();c.moveTo(x-w,y-h*1.1);c.bezierCurveTo(x-w*.75,y+h*2.4,x+w*.75,y+h*2.4,x+w,y-h*1.1);c.bezierCurveTo(x+w*.6,y+h*.9,x-w*.6,y+h*.9,x-w,y-h*1.1);c.fillStyle=f;c.fill()};
- const schnitt=(y0,y1)=>{c.strokeStyle=B;c.lineWidth=1.1;c.beginPath();c.moveTo(cx,y0);c.lineTo(cx,y1);c.stroke()};
- if(art==='herz'){herz(cx,cy+.5,18.5,W);herz(cx,cy+3.5,13.5,B);herz(cx,cy+4.6,11.6,W);herz(cx,cy+7,7.6,B);herz(cx,cy+7.8,6,W);schnitt(cy-9,cy+19)}
- else if(art==='rosetta'){for(let i=0;i<8;i++){const y=cy+15-i*3.6,w=19.5-i*1.75;blatt(cx,y,w,2.9,W)}herz(cx,cy-15,4.2,W);schnitt(cy-13,cy+21)}
- else if(art==='tulpe'){blatt(cx,cy+12,19,3.6,W);[[cy+6,10.5],[cy-3.5,8],[cy-11.5,5.6]].forEach(([y,s])=>{herz(cx,y,s*1.12,B);herz(cx,y,s,W)});schnitt(cy-10,cy+21)}
- else if(art==='schwan'){c.save();c.translate(cx+4,cy+2);c.rotate(-.4);for(let i=0;i<7;i++){blatt(0,13-i*3.6,15.5-i*1.6,2.6,W)}c.restore();
-  c.strokeStyle=W;c.lineWidth=2.8;c.beginPath();c.moveTo(cx-2,cy+18);c.bezierCurveTo(cx-17,cy+12,cx-6,cy-2,cx-11,cy-11);c.stroke();herz(cx-11,cy-13,3.4,W);c.fillStyle=W;c.beginPath();c.moveTo(cx-13.5,cy-13.5);c.lineTo(cx-18,cy-12);c.lineTo(cx-13.5,cy-11.5);c.fill()}
+ // Crema: warmer Verlauf, dunkler Rand, leichte Tigerung
+ const g=c.createRadialGradient(cx-3,cy-3,2,cx,cy,R);g.addColorStop(0,'#c98f58');g.addColorStop(.55,'#ae7040');g.addColorStop(.88,'#8b5128');g.addColorStop(1,'#5e3216');c.fillStyle=g;c.beginPath();c.arc(cx,cy,R,0,7);c.fill();
+ c.save();c.beginPath();c.arc(cx,cy,R-.4,0,7);c.clip();let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+ for(let i=0;i<70;i++){const a=rnd()*6.3,r=rnd()*R;c.fillStyle=rnd()<.5?'rgba(90,45,15,.16)':'rgba(230,180,120,.13)';c.beginPath();c.ellipse(cx+Math.cos(a)*r,cy+Math.sin(a)*r,1.6+rnd()*2,.7+rnd(),a,0,7);c.fill()}
+ const MILCH='#fbf4e8';const weich=f=>{c.save();c.shadowColor='rgba(255,246,230,.9)';c.shadowBlur=1.4;c.fillStyle=MILCH;f();c.fill();c.restore()};
+ const kante=(f,w)=>{c.save();c.strokeStyle='rgba(120,66,28,.55)';c.lineWidth=w||.9;f();c.stroke();c.restore()};
+ const herzP=(x,y,s,sp)=>{sp=sp||1;c.beginPath();c.moveTo(x,y+s*1.05);c.bezierCurveTo(x-s*.35*sp,y+s*.7,x-s*1.18*sp,y+s*.2,x-s*1.05*sp,y-s*.35);c.bezierCurveTo(x-s*.92*sp,y-s*.95,x-s*.18,y-s*.95,x,y-s*.38);c.bezierCurveTo(x+s*.18,y-s*.95,x+s*.92*sp,y-s*.95,x+s*1.05*sp,y-s*.35);c.bezierCurveTo(x+s*1.18*sp,y+s*.2,x+s*.35*sp,y+s*.7,x,y+s*1.05);c.closePath()};
+ const herzPfad=(x,y,s,sp)=>{sp=sp||1;c.moveTo(x,y+s*1.05);c.bezierCurveTo(x-s*.35*sp,y+s*.7,x-s*1.18*sp,y+s*.2,x-s*1.05*sp,y-s*.35);c.bezierCurveTo(x-s*.92*sp,y-s*.95,x-s*.18,y-s*.95,x,y-s*.38);c.bezierCurveTo(x+s*.18,y-s*.95,x+s*.92*sp,y-s*.95,x+s*1.05*sp,y-s*.35);c.bezierCurveTo(x+s*1.18*sp,y+s*.2,x+s*.35*sp,y+s*.7,x,y+s*1.05);c.closePath()};
+ // Hufe: Ringstück, unten rund, Enden laufen nach oben (wie ein Hufeisen)
+ const hufePfad=(x,y,r,t,al,f)=>{al=al==null?.25:al;f=f||1;c.ellipse(x,y,r,r*f,0,-al,Math.PI+al,false);c.ellipse(x,y+t*.15,r-t,(r-t)*f,0,Math.PI+al,-al,true);c.closePath()};
+ const hohl=(f)=>{c.save();c.shadowColor='rgba(255,246,230,.9)';c.shadowBlur=1.2;c.fillStyle=MILCH;c.beginPath();f();c.fill('evenodd');c.restore();c.save();c.strokeStyle='rgba(120,66,28,.5)';c.lineWidth=.7;c.beginPath();f();c.stroke();c.restore()};
+ // Herz-Sichel: Herzrand, innen hohl (Herzchen-Blatt der Rosetta)
+ const herzSichel=(x,y,s,t)=>()=>{herzPfad(x,y,s,1.15);herzPfad(x,y-t*.9,s-t,1.15)};
+ const durchzug=(y0,y1,w)=>{c.save();c.strokeStyle='#a5683a';c.lineCap='round';c.lineWidth=w||.9;c.beginPath();c.moveTo(cx,y0);c.lineTo(cx,y1);c.stroke();c.restore()};
+ if(art==='herz'){
+  // klassisches Herz: eine weiche, satte Form, leicht breiter als hoch, kleiner Zipfel vom Durchziehen
+  weich(()=>herzP(cx,cy+.5,15,1.05));kante(()=>herzP(cx,cy+.5,15,1.05));
+  c.save();c.globalAlpha=.25;c.strokeStyle='#d9b48a';c.lineWidth=.8;herzP(cx,cy+2,11.5,1.02);c.stroke();c.restore();
+  durchzug(cy-8,cy+19,.8)}
+ else if(art==='tulpe'){
+  // Tulpe: drei runde Hufen übereinander, oben ein Herz
+  [[cy+5,15.5,4.4,.05],[cy-.5,11.6,4,.1],[cy-5.2,8,3.5,.15]].forEach(([y,r,t,al])=>hohl(()=>hufePfad(cx,y,r,t,al,1)));
+  weich(()=>herzP(cx,cy-12,5.6,1.05));kante(()=>herzP(cx,cy-12,5.6,1.05));durchzug(cy-12,cy+21,1)}
+ else if(art==='rosetta'||art==='schwan'){
+  // Rosetta: unten breite Hufen, darüber viele schmale Blätter, die der Durchzug zu Herzchen zieht
+  const ros=(n,r0,r1,y0,dy,t)=>{for(let i=0;i<n;i++){const r=r0-(r0-r1)*i/(n-1),y=y0-i*dy;hohl(()=>hufePfad(cx+(i%2?.45:-.45),y-r*.2,r,(i<3?t+.8:t)-(i/n)*.6,i<3?.05:.12,i<3?.62:.48))}
+   c.save();c.strokeStyle='#a5683a';c.lineWidth=.8;c.lineCap='round';for(let i=0;i<n;i++){const r=r0-(r0-r1)*i/(n-1),y=y0-i*dy+r*.28-t*.5;c.beginPath();c.moveTo(cx-1.6,y-1.6);c.lineTo(cx,y);c.lineTo(cx+1.6,y-1.6);c.stroke()}c.restore()};
+  if(art==='rosetta'){ros(11,19,4.2,cy+8,2.75,2.6);weich(()=>herzP(cx,cy-17,3.4,1.05));durchzug(cy-16,cy+22,1)}
+  else{c.save();c.translate(cx+7,cy+4);c.rotate(-.55);c.translate(-cx,-cy);ros(8,14,4,cy+6,2.7,2.4);durchzug(cy-14,cy+17,.9);c.restore();
+   c.save();c.strokeStyle=MILCH;c.lineCap='round';c.shadowColor='rgba(255,246,230,.9)';c.shadowBlur=1.2;
+   c.lineWidth=3.4;c.beginPath();c.moveTo(cx+6,cy+19);c.bezierCurveTo(cx-9,cy+21,cx-17,cy+11,cx-10,cy+2);c.stroke();
+   c.lineWidth=2.4;c.beginPath();c.moveTo(cx-10,cy+2);c.bezierCurveTo(cx-4,cy-5,cx-4,cy-11,cx-10,cy-12);c.stroke();c.restore();
+   weich(()=>herzP(cx-11.5,cy-13.5,3.6,1.05))}}
  else if(art==='logo'){c.fillStyle='#f3cc3b';c.beginPath();c.arc(cx-12,cy-6,5,0,7);c.fill();c.fillStyle='#a0bccf';c.fillRect(cx-4,cy-11,13,6);c.fillStyle='#4a65b5';c.fillRect(cx+11,cy-12,8,8);c.fillStyle='#d95727';c.beginPath();c.moveTo(cx-14,cy+4);c.lineTo(cx-4,cy+4);c.lineTo(cx-9,cy+12);c.closePath();c.fill();c.fillStyle='#c93327';c.beginPath();c.arc(cx+6,cy+6,6,0,Math.PI,true);c.fill()}
- else{c.fillStyle=W;c.beginPath();c.moveTo(cx-6,cy-2);c.bezierCurveTo(cx-18,cy-12,cx+8,cy-18,cx+10,cy-4);c.bezierCurveTo(cx+16,cy+8,cx-2,cy+16,cx-8,cy+10);c.bezierCurveTo(cx-14,cy+6,cx,cy+4,cx-6,cy-2);c.fill();c.fillStyle=B;c.beginPath();c.arc(cx+1,cy+2,3,0,7);c.fill()}
- c.restore();c.restore();if(!lbl)return;const w=Math.max(60,lbl.length*7.2+14);c.fillStyle=art==='klecks'?'#fff':'#f3cc3b';c.strokeStyle='#1d1d1b';c.lineWidth=1.6;c.beginPath();c.roundRect(36-w/2,66,w,17,8.5);c.fill();c.stroke();c.fillStyle='#1d1d1b';c.font='800 11.5px Archivo,sans-serif';c.textAlign='center';c.fillText(lbl,36,78.5)}
+ else{weich(()=>{c.beginPath();c.moveTo(cx-8,cy-4);c.bezierCurveTo(cx-20,cy-14,cx+4,cy-19,cx+10,cy-8);c.bezierCurveTo(cx+18,cy+3,cx+5,cy+16,cx-6,cy+11);c.bezierCurveTo(cx-14,cy+7,cx-2,cy+2,cx-8,cy-4);c.closePath()});c.fillStyle='rgba(174,112,64,.7)';c.beginPath();c.ellipse(cx+1,cy,3.6,2.4,.6,0,7);c.fill();weich(()=>{c.beginPath();c.arc(cx+13,cy+11,1.8,0,7)})}
+ c.restore();c.restore();if(!lbl)return;const w=Math.min(96,Math.max(60,lbl.length*6.6+14));c.fillStyle=art==='klecks'?'#fff':'#f3cc3b';c.strokeStyle='#1d1d1b';c.lineWidth=1.6;c.beginPath();c.roundRect(50-w/2,66,w,17,8.5);c.fill();c.stroke();c.fillStyle='#1d1d1b';c.font='800 11.5px Archivo,sans-serif';c.textAlign='center';c.fillText(lbl,50,78.5)}
 function latteArt(){if(S.giessen)return;if(S.flowT>0){flowArt();return}const tut=latteTut()<2;const n=Math.min(5,(S.artSerie||0)+1),w=(S.fahrer&&S.fahrer.wartet?.09:[.3,.23,.17,.13,.09][n-1])*(1-.15*Math.min(1,druck())),c=zufall(.35+w/2,.9-w/2);S.giessen={t:0,dauer:[1.3,1.25,1.2,1.14,1.1][n-1]*(tut?2:1),a:c-w/2,b:c+w/2,tut};if(tut){const h=sprite(190,24,c2=>{c2.fillStyle='#4a65b5';c2.strokeStyle='#1d1d1b';c2.lineWidth=2;c2.beginPath();c2.roundRect(2,2,186,20,10);c2.fill();c2.stroke();c2.fillStyle='#fff';c2.font='900 11px Archivo';c2.textAlign='center';c2.fillText('👆 Tippen, wenn 🥛 im Gold ist!',95,16)},.72);h.renderOrder=31;h.material.depthTest=false;h.position.set(216,124,204);S.giessHint=h}S.giessSp=sprite(100,30,()=>{},.85);S.giessSp.renderOrder=30;S.giessSp.material.depthTest=false;S.giessSp.position.set(216,106,204);giessMalen();
  if(!S.neu.latte)neu('latte','Latte Art! Nach jedem Kaffee wandert das Milchkännchen – tipp aufs Spielfeld (oder Leertaste), wenn es in der goldenen Zone ist. 5 in Folge = Barista-Flow 🦢',true)}
 function latteTut(){try{return +localStorage.getItem('mut_latte_tut')||0}catch(e){return 9}}
-function flowArt(){const art=wahl(['herz','rosetta','tulpe']);S.artLetzte=art;const sp=sprite(72,84,c=>artMalen(c,art,'✨ Flow-perfekt'),.62);sp.renderOrder=13;sp.position.set(216,84,204);effekte.push({sp,t:0,dauer:1,dy:5,pop:true,bw:sp.scale.x,bh:sp.scale.y});for(let i=0;i<5;i++){const f=sprite(10,10,c=>{c.fillStyle='#f3cc3b';c.beginPath();c.arc(5,5,4,0,7);c.fill()},.6);f.renderOrder=13;f.position.set(216+zufall(-10,10),70+zufall(0,20),204);effekte.push({sp:f,t:0,dauer:.6,dy:18})}ton(1568,.08,'sine',.04)}
+function flowArt(){const art=wahl(['herz','rosetta','tulpe']);S.artLetzte=art;const sp=sprite(100,86,c=>artMalen(c,art,'✨ Flow-perfekt'),.62);sp.renderOrder=13;sp.position.set(216,84,204);effekte.push({sp,t:0,dauer:1,dy:5,pop:true,bw:sp.scale.x,bh:sp.scale.y});for(let i=0;i<5;i++){const f=sprite(10,10,c=>{c.fillStyle='#f3cc3b';c.beginPath();c.arc(5,5,4,0,7);c.fill()},.6);f.renderOrder=13;f.position.set(216+zufall(-10,10),70+zufall(0,20),204);effekte.push({sp:f,t:0,dauer:.6,dy:18})}ton(1568,.08,'sine',.04)}
 function giessMalen(){const g=S.giessen,p=Math.min(1,g.t/g.dauer);if(S.giessHint)S.giessHint.material.opacity=g.a<=p&&p<=g.b?1:.55+.45*Math.abs(Math.sin(performance.now()/180));neuMalen(S.giessSp,c=>{c.fillStyle='#fff';c.strokeStyle='#1d1d1b';c.lineWidth=2;c.beginPath();c.roundRect(4,8,92,16,8);c.fill();c.stroke();c.fillStyle='#f3cc3b';c.fillRect(6+g.a*88,10,(g.b-g.a)*88,12);c.strokeStyle='#c99a1a';c.lineWidth=1;c.strokeRect(6+g.a*88,10,(g.b-g.a)*88,12);c.fillStyle='#1d1d1b';c.fillRect(4+p*88,5,4,22);c.font='13px sans-serif';c.textAlign='center';c.fillText('🥛',6+p*88,4.5+9)})}
 function giessTick(dt){const g=S.giessen;if(!g)return;g.t+=dt;if(g.t>=g.dauer){giessEnde(false);return}giessMalen()}
 function giessEnde(getippt){const g=S.giessen;if(!g)return;sc.remove(S.giessSp);S.giessSp=null;S.giessen=null;if(S.giessHint){sc.remove(S.giessHint);S.giessHint=null}if(g.tut&&getippt)try{localStorage.setItem('mut_latte_tut',latteTut()+1)}catch(e){}if(!getippt){S.artLetzte='ohne';return}
  const p=g.t/g.dauer,tr=p>=g.a-.015&&p<=g.b+.015;if(S.fahrer&&S.fahrer.wartet)S.fahrer.perfekt=tr;if(tr){S.artSerie=(S.artSerie||0)+1;S.schubT=Math.min(15,(S.schubT||0)+3);artZeigen(S.artSerie>=5?'schwan':Math.random()<.05?'logo':wahl(['herz','rosetta','tulpe']))}else{S.artSerie=Math.max(0,(S.artSerie||0)-1);artZeigen('klecks')}}
 function giessTap(){if(!S||!S.laeuft||!S.giessen)return false;giessEnde(true);return true}
 function artZeigen(art){S.artLetzte=art;if(art==='schwan')S.artSerie=0;const lbl=ART_NAME[art]+(['herz','rosetta','tulpe','logo'].includes(art)?' · '+S.artSerie+'/5 ⚡':'');
- const sp=sprite(72,84,c=>artMalen(c,art,lbl),.62);sp.renderOrder=13;sp.position.set(216,84,204);effekte.push({sp,t:0,dauer:art==='schwan'||art==='logo'?2.2:1.3,dy:4,pop:true,bw:sp.scale.x,bh:sp.scale.y});
+ const sp=sprite(100,86,c=>artMalen(c,art,lbl),.62);sp.renderOrder=13;sp.position.set(216,84,204);effekte.push({sp,t:0,dauer:art==='schwan'||art==='logo'?2.2:1.3,dy:4,pop:true,bw:sp.scale.x,bh:sp.scale.y});
  if(art==='klecks')ton(330,.12,'triangle',.04);else if(art==='schwan'){[784,988,1175,1568,1976].forEach((f,i)=>setTimeout(()=>ton(f,.16,'triangle',.05),i*90));flowStart()}else if(art==='logo'){[1047,1319,1568,2093].forEach((f,i)=>setTimeout(()=>ton(f,.14,'sine',.05),i*80));herz('Das mutterle-Logo im Milchschaum ✨')}else ton(1047+S.artSerie*120,.1,'sine',.04)}
 const KR_ART={klecks:'Die Latte Art: eher ein Klecks.',herz:'Latte Art: ein sauberes Herz.',rosetta:'Latte Art: feine Rosetta!',tulpe:'Latte Art: schöne Tulpe!',schwan:'Ein Schwan im Schaum! 🦢',logo:'Sogar das Logo im Schaum!'};
 // Rollatorstau
@@ -1311,7 +1334,7 @@ let letzt=performance.now();
 let testTempo=1;function loop(t){const dt=Math.min(.05,(t-letzt)/1000)*testTempo;letzt=t;if(INTRO&&S)introTick(dt);
  if(S&&S.laeuft&&S.chorT>0){S.chorT-=dt;chorTick(dt);animiere(paul,false,dt);if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}
  else if(S&&S.laeuft&&S.flashT>0){flashTick(dt);if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}
- else if(S&&S.laeuft){chorTick(dt);giessTick(dt);flowTick(dt);turmWackel(ablageBerg);turmWackel(spuelBerg);if(S.shakeT>0)S.shakeT-=dt;salamanderTick(dt);tassenWackeln();S.zeit-=dt;S.spielT=(S.spielT||0)+dt;if(S.frostT>0)S.frostT-=dt;if(S.kombT>0)S.kombT-=dt;if(S.sprungT>0)S.sprungT-=dt;ladenTick();erinnerungTick();geheimTick(dt);{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);fleckenUpdate(dt);neuTick(dt);ersterSatzTick();muellTick(dt);tischKreiseUpdate();SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
+ else if(S&&S.laeuft){chorTick(dt);giessTick(dt);flowTick(dt);turmWackel(ablageBerg);turmWackel(spuelBerg);pinnwandTick(dt);if(S.shakeT>0)S.shakeT-=dt;salamanderTick(dt);tassenWackeln();S.zeit-=dt;S.spielT=(S.spielT||0)+dt;if(S.frostT>0)S.frostT-=dt;if(S.kombT>0)S.kombT-=dt;if(S.sprungT>0)S.sprungT-=dt;ladenTick();erinnerungTick();geheimTick(dt);{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);fleckenUpdate(dt);neuTick(dt);ersterSatzTick();muellTick(dt);tischKreiseUpdate();SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
   effekteUpdate(S&&S.laeuft?dt:0);
  for(let i=INFOS.length-1;i>=0;i--){INFOS[i].t-=Math.min(.05,dt||.016);if(INFOS[i].t<=0)INFOS.splice(i,1)}
  if((aufT-=dt||.016)<=0){aufT=.2;aufgabenZeigen()}
