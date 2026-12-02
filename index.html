@@ -187,11 +187,11 @@ textarea.feld{max-width:660px;min-height:96px}
 <meta name="robots" content="noindex">
 <script>try{localStorage.removeItem('mut_stamm')}catch(e){}try{if(sessionStorage.getItem('mut_stamm')!=='1')document.documentElement.classList.add('zu')}catch(e){document.documentElement.classList.add('zu')}</script>
 <style>
-html.zu body>*:not(#tor):not(.flitzer):not(script){display:none!important}
+html.zu body>*:not(#tor):not(.flitzer):not(#karteZoom):not(script){display:none!important}
 #tor{display:none}
 html.zu #tor{display:flex;position:fixed;inset:0;z-index:20;background:var(--creme,#eeebe3);flex-direction:column;align-items:center;justify-content:center;padding:24px}
 #tor .gross{width:min(72vw,420px);transition:opacity 1.1s ease,transform 1.1s ease}
-#tor.weg .gross{opacity:0;transform:scale(.92)}
+#tor.weg .gross{opacity:1;transform:translateY(-4vh) scale(.62)}
 #tor .psst{position:absolute;left:0;right:0;top:44%;text-align:center;font:800 clamp(18px,4.5vw,26px)/1.2 Archivo,Arial,sans-serif;font-stretch:118%;opacity:0;transition:opacity .9s ease .3s;padding:0 20px}
 #tor .psst small{display:block;font:600 14px/1.4 Archivo,Arial,sans-serif;color:#55534d;margin-top:8px;font-stretch:100%}
 #tor.weg .psst{opacity:1}
@@ -203,12 +203,33 @@ html.zu #tor{display:flex;position:fixed;inset:0;z-index:20;background:var(--cre
 #tor input{font:600 16px Archivo,Arial,sans-serif;padding:8px 10px;border:2px solid #1d1d1b;border-radius:8px;width:170px;background:#fff}
 #tor form button{font:800 14px Archivo,Arial,sans-serif;padding:9px 14px;border:2px solid #1d1d1b;border-radius:18px;background:var(--gelb,#f3cc3b);cursor:pointer}
 #tor .falsch{font-size:13px;color:#c93327}#tor .falsch:empty{display:none}
+#tor .vk{text-align:center;opacity:0;transition:opacity .9s ease .4s;margin-top:-2vh;font-family:Archivo,Arial,sans-serif;max-width:340px}
+#tor.weg .vk{opacity:1}
+#tor .vk .wer{font:700 15px/1.3 Archivo,Arial,sans-serif;color:#55534d;margin:0 0 12px}
+#tor .vk .zeit{font:900 clamp(22px,6vw,30px)/1.1 Archivo,Arial,sans-serif;font-stretch:115%;margin:0}
+#tor .vk .ort{font:700 16px Archivo,Arial,sans-serif;margin:4px 0 14px}
+#tor .vk .kn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#tor .vk .kn a,#tor .vk .kn button{font:800 14px Archivo,Arial,sans-serif;padding:10px 16px;border:2px solid #1d1d1b;border-radius:20px 8px 20px 8px;background:#fff;color:#1d1d1b;text-decoration:none;box-shadow:3px 3px 0 #1d1d1b;cursor:pointer}
+#tor .vk .kn a.gelb{background:var(--gelb,#f3cc3b)}
+#tor .vk .keine{font:700 13.5px Archivo,Arial,sans-serif;margin:16px 0 0;background:#1d1d1b;color:#eeebe3;display:inline-block;padding:6px 12px;transform:rotate(-1.5deg)}
+#tor .passknopf{display:none}#tor .passknopf.an{display:inline-flex}
+#karteZoom{position:fixed;inset:0;z-index:40;background:rgba(29,29,27,.86);display:none;align-items:center;justify-content:center;padding:14px}
+#karteZoom.an{display:flex}#karteZoom img{max-width:100%;max-height:100%;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+#karteZoom button{position:absolute;top:14px;right:14px;font:900 18px Archivo,Arial,sans-serif;width:44px;height:44px;border-radius:50%;border:2px solid #1d1d1b;background:#f3cc3b;cursor:pointer}
+@media(max-height:620px){#tor.weg .gross{transform:translateY(-6vh) scale(.45)}}
 @media(prefers-reduced-motion:reduce){#tor .gross{transition:none}}
 </style>
 </head>
 <body>
 <div id="tor" aria-label="Café mutterle">
  <img class="gross" src="img/logo.png" alt="mutterle">
+ <div class="vk">
+  <p class="wer">Nachbarschaftscafé im Haus Veronika</p>
+  <p class="zeit">Mi–So 9–17 Uhr</p>
+  <p class="ort">Gänsheidestraße 49 · Stuttgart</p>
+  <div class="kn"><a class="gelb" href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">📍 Route</a><button type="button" id="karteAuf">☕ Karte ansehen</button></div>
+  <p class="keine">Keine Reservierung – einfach vorbeikommen.</p>
+ </div>
  <div class="unten">
   <a class="passknopf" href="pass.html">🎫 Mein Stempelpass <span class="passstand">Jeder 10. Kaffee gratis</span></a>
   <button class="stamm" type="button" id="stammknopf" aria-label="Zugang für Stammgäste">🔒 Stammgäste</button>
@@ -217,8 +238,11 @@ html.zu #tor{display:flex;position:fixed;inset:0;z-index:20;background:var(--cre
   <span class="recht"><a href="impressum.html#impressum">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></span>
  </div>
 </div>
+<div id="karteZoom" role="dialog" aria-label="Speisekarte"><button type="button" aria-label="Schließen">✕</button><img src="img/karte-1.jpg" alt="Speisekarte Café mutterle" loading="lazy"></div>
 <script>
 {const tor=document.getElementById('tor');
+ try{if(localStorage.getItem('mut_profi')==='1')tor.querySelector('.passknopf').classList.add('an')}catch(e){}
+ {const kz=document.getElementById('karteZoom');document.getElementById('karteAuf').onclick=()=>kz.classList.add('an');kz.onclick=()=>kz.classList.remove('an')}
  if(document.documentElement.classList.contains('zu')){setTimeout(()=>{tor.classList.add('weg');setTimeout(()=>{window.__torBereit=true},700)},1900)}
  const f=document.getElementById('stammform'),inp=document.getElementById('stammcode'),fehl=document.getElementById('stammfalsch');
  document.getElementById('stammknopf').onclick=()=>{f.classList.add('an');document.getElementById('stammknopf').style.display='none';inp.focus()};
