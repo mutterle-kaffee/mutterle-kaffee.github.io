@@ -967,7 +967,8 @@ function gastBanner(html){const b=document.createElement('div');b.className='gas
 const ELISE=[76,75,76,75,76,71,74,72,69,0,60,64,69,71,0,64,68,71,72,0,64,76,75,76,75,76,71,74,72,69,0,60,64,69,71,0,64,72,71,69,0,0];
 function musikLeise(an){if(!MUS||!AC)return;MUS.gain.setTargetAtTime(an?.07:(musikAn?.32:0),AC.currentTime,.3)}
 function geheimTick(dt){
- if(S.geheimT!=null&&S.geheimT<900&&S.gastStart!=null&&(S.geheimT-=dt)<=0){if(S.geheimTyp==='stamm'&&(phase()===3||S.gaeste.filter(x=>['kommt','schlange','zahlt'].includes(x.zustand)).length>=3||S.chor)){S.geheimT=8;return}S.geheimT=999;if(S.geheimTyp==='stamm')stammgastKommt();else kritikerKommt()}
+ if(S.gastStart!=null&&S.stammT<900&&(S.stammT-=dt)<=0){if(phase()===3||S.gaeste.filter(x=>['kommt','schlange','zahlt'].includes(x.zustand)).length>=3||S.chor)S.stammT=8;else{S.stammT=999;stammgastKommt()}}
+ if(S.gastStart!=null&&S.kritT<900&&(S.kritT-=dt)<=0){if(S.chor||S.stamm&&['kommt','spielt','duett'].includes(S.stamm.zustand))S.kritT=8;else{S.kritT=999;kritikerKommt()}}
  const st=S.stamm;if(st&&st.blase){if(!st.blase.userData.w0){st.blase.userData.w0=st.blase.scale.x;st.blase.userData.h0=st.blase.scale.y}stammBlase(st)}if(st&&st.zustand!=='gast'){const m=st.mesh;
   if(st.zustand==='kommt'){animiere(m,true,dt);if(npcGehen(st,dt,70)){st.zustand='spielt';st.t=25;st.i=0;st.nt=0;st.sprT=0;m.rotation.y=Math.PI/2;musikLeise(true)}}
   else if(st.zustand==='spielt'||st.zustand==='duett'){animiere(m,false,dt);const u=m.userData;u.arme[0].rotation.x=-1.3+Math.sin(performance.now()/90)*.15;u.arme[1].rotation.x=-1.3-Math.sin(performance.now()/110)*.15;
@@ -1167,7 +1168,7 @@ function hudTour(){const hb={bottom:$('hud').getBoundingClientRect().bottom+64},
  S.laeuft=false;S.tour=true;const weg=()=>{dim.remove();box.remove();S.tour=false;S.laeuft=true;try{localStorage.setItem('mut_paul_tour','1')}catch(e){}};$('tourlos').onclick=weg;dim.onclick=weg}
 function introEnde(){if(!INTRO)return;INTRO=null;document.body.classList.remove('imintro');$('intro').hidden=true;bahn.position.x=-400;S.bahnX=null;S.ofen='fertig';S.ofenT=45;ofenUpdate();S.laeuft=true;S.spawn=999;kameraSetzen(true);
  try{audio();AC.resume()}catch(e){}[988,1319,988,1319].forEach((f,i)=>setTimeout(()=>ton(f,.22,'triangle',.07),120+i*170));
- S.geheimTyp=tagesgastTyp();S.geheimT=Math.random()<.67?zufall(40,150):999;
+ S.stammT=zufall(60,240);S.kritT=zufall(260,470);
  S.neu.ofen=0;neu('ofen','Ding! Der Käsekuchen ist fertig – lauf in die Küche zum Ofen (gelber Ring) und hol ihn raus',true);S.neu.start=1;
  let gesehen=false;try{gesehen=localStorage.getItem('mut_paul_tour')==='1'}catch(e){}if(!gesehen)hudTour()}
 $('intropass').addEventListener('pointerdown',e=>e.stopPropagation());$('introtb').addEventListener('pointerdown',e=>e.stopPropagation());
