@@ -461,7 +461,7 @@ const EIN=[[-90,612],[20,606],[20,330],[52,328]];
 let S;
 function neuesSpiel(){
  // alte Figuren weg
- if(S){S.gaeste.forEach(g=>{sc.remove(g.mesh);if(g.blase)sc.remove(g.blase);(g.teller||[]).forEach(m=>sc.remove(m))});S.stapelMeshes.forEach(m=>paul.remove(m));S.npc.forEach(n=>{sc.remove(n.mesh);if(n.extra)n.extra.forEach(e=>sc.remove(e))});if(S.stamm&&S.stamm.zustand!=='gast')sc.remove(S.stamm.mesh);musikLeise(false);if(muellSp)muellSp.visible=false;muellDeckel.rotation.z=0;muenzenWeg();effekte.forEach(e=>{if(e.sp)sc.remove(e.sp);if(e.mesh)sc.remove(e.mesh);if(e.extra)e.extra.forEach(m=>sc.remove(m))});effekte.length=0;bahn.position.x=-400;if(S.chor)S.chor.L.forEach(p=>sc.remove(p.mesh));if(S.schalMesh)paul.userData.koerper.remove(S.schalMesh)}
+ if(S){S.gaeste.forEach(g=>{sc.remove(g.mesh);if(g.blase)sc.remove(g.blase);(g.teller||[]).forEach(m=>sc.remove(m))});S.stapelMeshes.forEach(m=>paul.remove(m));S.npc.forEach(n=>{sc.remove(n.mesh);if(n.extra)n.extra.forEach(e=>sc.remove(e))});if(S.stamm&&S.stamm.zustand!=='gast')sc.remove(S.stamm.mesh);if(S.stamm&&S.stamm.blase){sc.remove(S.stamm.blase);sc.remove(S.stamm.ring)}musikLeise(false);if(muellSp)muellSp.visible=false;muellDeckel.rotation.z=0;muenzenWeg();effekte.forEach(e=>{if(e.sp)sc.remove(e.sp);if(e.mesh)sc.remove(e.mesh);if(e.extra)e.extra.forEach(m=>sc.remove(m))});effekte.length=0;bahn.position.x=-400;if(S.chor)S.chor.L.forEach(p=>sc.remove(p.mesh));if(S.schalMesh)paul.userData.koerper.remove(S.schalMesh)}
  PLAETZE.forEach(p=>{p.frei=true;p.dreck=[];if(p.dreckMesh){sc.remove(p.dreckMesh);p.dreckMesh=null}});
  extraSperr=[];
  S={zeit:180,laeuft:false,pause:false,sauer:0,herzen:0,gluecklich:0,
@@ -929,19 +929,22 @@ function gastBanner(html){const b=document.createElement('div');b.className='gas
 const ELISE=[76,75,76,75,76,71,74,72,69,0,60,64,69,71,0,64,68,71,72,0,64,76,75,76,75,76,71,74,72,69,0,60,64,69,71,0,64,72,71,69,0,0];
 function musikLeise(an){if(!MUS||!AC)return;MUS.gain.setTargetAtTime(an?.07:(musikAn?.32:0),AC.currentTime,.3)}
 function geheimTick(dt){
- if(S.geheimT!=null&&S.geheimT<900&&S.gastStart!=null&&(S.geheimT-=dt)<=0){S.geheimT=999;if(S.geheimTyp==='stamm')stammgastKommt();else kritikerKommt()}
- const st=S.stamm;if(st&&st.zustand!=='gast'){const m=st.mesh;
-  if(st.zustand==='kommt'){animiere(m,true,dt);if(npcGehen(st,dt,70)){st.zustand='spielt';st.t=25;st.i=0;st.nt=0;st.sprT=0;m.rotation.y=Math.PI/2;musikLeise(true);gastBanner('🎹 Der Stammgast ist da!');ton(523,.2,'triangle',.07)}}
+ if(S.geheimT!=null&&S.geheimT<900&&S.gastStart!=null&&(S.geheimT-=dt)<=0){if(S.geheimTyp==='stamm'&&(phase()===3||S.gaeste.filter(x=>['kommt','schlange','zahlt'].includes(x.zustand)).length>=3||S.chor)){S.geheimT=8;return}S.geheimT=999;if(S.geheimTyp==='stamm')stammgastKommt();else kritikerKommt()}
+ const st=S.stamm;if(st&&st.blase){if(!st.blase.userData.w0){st.blase.userData.w0=st.blase.scale.x;st.blase.userData.h0=st.blase.scale.y}stammBlase(st)}if(st&&st.zustand!=='gast'){const m=st.mesh;
+  if(st.zustand==='kommt'){animiere(m,true,dt);if(npcGehen(st,dt,70)){st.zustand='spielt';st.t=25;st.i=0;st.nt=0;st.sprT=0;m.rotation.y=Math.PI/2;musikLeise(true)}}
   else if(st.zustand==='spielt'||st.zustand==='duett'){animiere(m,false,dt);const u=m.userData;u.arme[0].rotation.x=-1.3+Math.sin(performance.now()/90)*.15;u.arme[1].rotation.x=-1.3-Math.sin(performance.now()/110)*.15;
    if((st.nt-=dt)<=0){st.nt=.22;const n=ELISE[st.i%ELISE.length];st.i++;if(n){ton(hz(n),.35,'triangle',.09);if(st.zustand==='duett'){ton(hz(n-12),.35,'sine',.07);ton(hz(n+4),.3,'triangle',.04)}if(st.i%3===0)sprechen(m.position.x+zufall(-10,10),m.position.z+zufall(-6,6),st.i%2?'♫':'♪','#4a65b5',1.1,'#fff')}}
-   if(st.zustand==='spielt'){st.t-=dt;if((st.sprT-=dt)<=0){st.sprT=8;sprechen2(m.position.x,m.position.z,'Komm, Paul,','wir spielen vierhändig! 🎹',3.5)}
-    if(st.t<=0){sprechen(m.position.x,m.position.z,'Na gut, dann allein 😊','#fff',2.2);stammSetzen()}}}}
+   if(st.zustand==='spielt'){st.t-=dt;    if(st.t<=0){sprechen(m.position.x,m.position.z,'Na gut, dann allein 😊','#fff',2.2);stammSetzen()}}}}
  const k=S.gaeste.find(g=>g.kritiker&&['kommt','schlange','zumPlatz','sitzt'].includes(g.zustand));
  if(k){if(S.npc.some(n=>n.typ==='toy'||n.typ==='schrei')||S.muell==='stinkt')k.stoer=(k.stoer||0)+dt;if((k._sch=(k._sch??3)-dt)<=0&&k.mesh){k._sch=6;sprechen(k.mesh.position.x,k.mesh.position.z,'✍️','#fff',1.2)}}}
 function stammgastKommt(){if(S.stamm)return;const m=person({kleid:'#2f5d50',hose:'#3a3330',haar:'#d9d5ce',s:1.05});const u=m.userData;
  const b=kug(6.4,M('#b8323a'),0,4.6,-.4,u.kopf);b.scale.set(1.05,.42,1.05);kug(1.2,M('#b8323a'),0,7.4,-.4,u.kopf);zyl(5.4,5.6,2.6,M('#f3cc3b'),0,17.5,0,u.koerper);
- m.position.set(EIN[0][0],0,EIN[0][1]);S.stamm={mesh:m,zustand:'kommt',weg:EIN.map(p=>p.slice()).concat([[120,170],[200,110],[256,40]])};S.stammDa=true}
-function stammSetzen(){const st=S.stamm;musikLeise(false);const frei_=PLAETZE.filter(p=>p.frei);if(!frei_.length){st.t=6;return}const p=wahl(frei_);
+ m.position.set(EIN[0][0],0,EIN[0][1]);const bl=sprite(190,40,c=>{c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=5;c.fillStyle='#f3cc3b';c.beginPath();c.roundRect(2,2,186,32,10);c.fill();c.shadowColor='transparent';c.strokeStyle='#1d1d1b';c.lineWidth=2;c.stroke();c.fillStyle='#1d1d1b';c.beginPath();c.moveTo(88,34);c.lineTo(95,40);c.lineTo(102,34);c.fill();c.font='900 12px Archivo';c.textAlign='center';c.fillText('Ey Paul, na? 😊',95,16);c.font='800 11px Archivo';c.fillText('Komm, wir spielen vierhändig! 🎹',95,29)},.7);bl.renderOrder=14;bl.visible=false;
+ const ri=new THREE.Mesh(new THREE.RingGeometry(9,12,32),new THREE.MeshBasicMaterial({color:'#f3cc3b',transparent:true,opacity:.8,depthWrite:false}));ri.rotation.x=-Math.PI/2;sc.add(ri);
+ S.stamm={mesh:m,zustand:'kommt',weg:EIN.map(p=>p.slice()).concat([[140,300],[160,250],[165,195],[200,120],[256,40]]),blase:bl,ring:ri};S.stammDa=true;gastBanner('🎹 Der Stammgast kommt!');ton(523,.2,'triangle',.07)}
+function stammBlase(st){const m=st.mesh,an=st.zustand==='kommt'&&st.weg.length<=5||st.zustand==='spielt';st.blase.visible=an;if(an){const k=1+Math.sin(performance.now()/160)*.04;const sp_=st.zustand==='spielt';st.blase.position.set(m.position.x-(sp_?20:0),(sp_?44:66)+Math.abs(Math.sin(performance.now()/220))*2,m.position.z+(sp_?30:0));st.blase.scale.set(st.blase.userData.w0*k,st.blase.userData.h0*k,1)}
+ st.ring.visible=st.zustand==='kommt'||st.zustand==='spielt'||st.zustand==='duett';if(st.ring.visible){st.ring.position.set(m.position.x,.7,m.position.z);st.ring.material.opacity=.55+.3*Math.sin(performance.now()/180)}}
+function stammSetzen(){const st=S.stamm;musikLeise(false);if(st.blase){sc.remove(st.blase);sc.remove(st.ring);st.blase=null}const frei_=PLAETZE.filter(p=>p.frei);if(!frei_.length){st.t=6;return}const p=wahl(frei_);
  const g={art:'stamm',zustand:'zumPlatz',mesh:st.mesh,geduld:1,bestellung:['kaffee','kuchen'],weg:[[200,110],p.via,[p.x,p.z]]};S.nrZ=(S.nrZ||0)%99+1;g.nr=S.nrZ;g.blase=sprite(72,40,()=>{},.62);g._bt=0;p.frei=false;g.platz=p;S.gaeste.push(g);st.zustand='gast';
  sprechen2(st.mesh.position.x,st.mesh.position.z,'Wie immer, Paul! 😊','Cappuccino & Käsekuchen',3)}
 function duettFertig(){const st=S.stamm;if(!st)return;['♪','♫','♪','♫','♪'].forEach((n,i)=>setTimeout(()=>sprechen(262+zufall(-18,18),50+zufall(-14,14),n,'#f3cc3b',1.3,'#1d1d1b'),i*120));
