@@ -194,6 +194,7 @@ function kameraSetzen(sofort,dt){let z=zoomWert;if(INTRO){const t=INTRO.t,e=x=>x
  const vw=BASIS.vw/z,vh=BASIS.vh/z;
  cam.left=-vw/2;cam.right=vw/2;cam.top=vh/2;cam.bottom=-vh/2;cam.updateProjectionMatrix();
  let tx=170,tz=BASIS.zz;if(S&&z<=1.05){tx=170+(S.px-170)*.18;tz=BASIS.zz+(S.pz-300)*.12}if(z>1.05&&S){tx=S.chorT>0?128:S.px;tz=S.chorT>0?300:S.pz-16;const hx=vw/2,hz=vh/2/Math.sin(ANG);tx=2*hx>=360?170:Math.max(-10+hx,Math.min(385-hx,tx));tz=2*hz>=720?280:Math.max(-320+hz,Math.min(640-hz,tz))}
+ if(S&&!(S.chorT>0)){const hx=vw/2,hz=vh/2/Math.sin(ANG),mx=hx*.68,mz=hz*.68;tx=Math.max(S.px-mx,Math.min(S.px+mx,tx));tz=Math.max(S.pz-16-mz,Math.min(S.pz-16+mz,tz))}
  if(S&&S.szene&&S.szene.ph==='kommt'&&!INTRO){const q=S.szene.g.mesh.position,qx=Math.max(q.x,60),qz=Math.min(q.z,420);if(z>1.05){const hx=vw/2,hz=vh/2/Math.sin(ANG);tx=2*hx>=360?170:Math.max(-10+hx,Math.min(385-hx,qx));tz=2*hz>=720?280:Math.max(-320+hz,Math.min(640-hz,qz))}else{tx=170+(qx-170)*.6;tz=BASIS.zz+(qz-300)*.6}}
  if(S&&S.dialog&&S.neuZiel&&STATION[S.neuZiel]&&!INTRO){const st=STATION[S.neuZiel];if(z>1.05){const hx=vw/2,hz=vh/2/Math.sin(ANG);tx=2*hx>=360?170:Math.max(-10+hx,Math.min(385-hx,st.x));tz=2*hz>=720?280:Math.max(-320+hz,Math.min(640-hz,st.z+30))}else{tx=170+(st.x-170)*.5;tz=BASIS.zz+(st.z-300)*.5}}
  if(S&&S.ruhe){tx+=S.ruhe.ox;tz+=S.ruhe.oz}
