@@ -409,7 +409,7 @@ const HANDICON={kaffee:'☕',avo:'🥑',kuchen:'🍰',keks:'🍪',dreck:'🍽️
 const NAME={kaffee:'☕',avo:'🥑',kuchen:'🍰',keks:'🍪',dreck:'🍽',dtasse:'🍽',blech:'🎂'};
 
 /* =================================================================== Begehbarkeit (Paul) */
-const BODEN=[[85,4,295,140],[215,4,292,225],[68,140,175,410],[175,140,292,180],[196,196,236,375],[175,370,250,410],[236,330,256,372],[250,240,326,361],[68,410,217,547],[4,284,68,372]];
+const BODEN=[[85,4,295,140],[215,4,292,225],[68,140,175,410],[175,140,292,180],[196,196,236,375],[175,370,250,410],[236,330,256,372],[250,240,326,361],[68,410,217,547],[4,284,68,372],[-3,370,43,602],[-70,597,210,626]];
 let extraSperr=[];
 const R=5;
 function frei(x,z){let im=false;for(const b of BODEN)if(x>=b[0]+R&&x<=b[2]-R&&z>=b[1]+R&&z<=b[3]-R){im=true;break}
@@ -430,10 +430,11 @@ function frei(x,z){let im=false;for(const b of BODEN)if(x>=b[0]+R&&x<=b[2]-R&&z>
  // Fußmatte mit Schriftzug am offenen Eingang
  {const t=tex(256,96,(c,w,h)=>{c.fillStyle='#4a65b5';c.fillRect(0,0,w,h);c.strokeStyle='#f3cc3b';c.lineWidth=8;c.strokeRect(6,6,w-12,h-12);c.fillStyle='#f4f1ea';c.textAlign='center';c.font='900 52px Archivo,sans-serif';c.fillText('mutterle',w/2,66)});const m=new THREE.Mesh(new THREE.PlaneGeometry(28,10.5),new THREE.MeshStandardMaterial({map:t,roughness:.95}));m.rotation.x=-Math.PI/2;m.position.set(20,1.6,388);m.renderOrder=1;sc.add(m);tapReg(trefferBox(34,6,18,20,3,388),matteTipp)}
  // Kreidetafel vor dem Eingang: „Richtig guter Kaffee“
- {const g=new THREE.Group();g.position.set(46,0,398);g.scale.setScalar(1.7);sc.add(g);const tafelT=tex(256,320,(c,w,h)=>{c.fillStyle='#2b2f2c';c.fillRect(0,0,w,h);c.strokeStyle='#8a6a48';c.lineWidth=14;c.strokeRect(0,0,w,h);c.fillStyle='#f4f1ea';c.textAlign='center';c.font='bold 46px Archivo,sans-serif';c.fillText('Richtig',w/2,95);c.fillText('guter',w/2,150);c.fillStyle='#f3cc3b';c.font='bold 54px Archivo,sans-serif';c.fillText('Kaffee',w/2,215);c.font='48px sans-serif';c.fillText('☕',w/2,282)});
+ {const g=new THREE.Group();g.position.set(46,0,398);g.scale.setScalar(1.7);sc.add(g);tapReg(trefferBox(22,26,14,46,12,398),()=>karteAuf());const tafelT=tex(256,320,(c,w,h)=>{c.fillStyle='#2b2f2c';c.fillRect(0,0,w,h);c.strokeStyle='#8a6a48';c.lineWidth=14;c.strokeRect(0,0,w,h);c.fillStyle='#f4f1ea';c.textAlign='center';c.font='bold 46px Archivo,sans-serif';c.fillText('Richtig',w/2,95);c.fillText('guter',w/2,150);c.fillStyle='#f3cc3b';c.font='bold 54px Archivo,sans-serif';c.fillText('Kaffee',w/2,215);c.font='48px sans-serif';c.fillText('☕',w/2,282)});
   const b=new THREE.Mesh(new THREE.PlaneGeometry(16,20),new THREE.MeshStandardMaterial({map:tafelT,roughness:.9}));b.position.set(0,10.5,1.6);b.rotation.x=-.16;g.add(b);
   const r1=box(17,21,.8,M('#8a6a48'),0,0,.9,g);r1.rotation.x=-.16;r1.position.z=1;const r2=box(17,21,.8,M('#8a6a48'),0,0,-.9,g);r2.rotation.x=.16;r2.position.z=-1.2}
  // Fahrradständer hinter den Couches, cremefarbenes Fahrrad
+ sperr(24,474,60,500);
  {const g=new THREE.Group();g.position.set(42,0,486);g.rotation.y=.45;g.scale.setScalar(1.2);sc.add(g);const st=M('#9aa1a6',{metalness:.7,roughness:.3});for(let i=0;i<4;i++){const u=new THREE.Mesh(new THREE.TorusGeometry(5,.6,6,16,Math.PI),st);u.position.set(-15+i*10,0,0);g.add(u)}
   const rad=new THREE.Group();rad.position.set(-5,0,2.5);g.add(rad);const cr=M('#efe3c8',{roughness:.45}),rf=M('#2a2a2a');
   [-8,8].forEach(x=>{const w=new THREE.Mesh(new THREE.TorusGeometry(5,.55,8,24),rf);w.position.set(x,5.4,0);rad.add(w)});
@@ -1135,6 +1136,8 @@ function pinnwandTick(dt){const d=Math.hypot(S.px-33,S.pz-296);if(d>42)S.pwSperr
 function pinnwandAuf(){if(!S.laeuft)return;S.laeuft=false;S.dialog=true;const d=document.createElement('div');d.className='zieldlg';
  d.innerHTML='<div class="k"><h2>📌 Pinnwand</h2><p>🍰 <b>Heute in der Vitrine:</b> Käsekuchen</p><p>👵 <b>15 Uhr:</b> Seniorennachmittag – gern mit Rollator</p>'+(passOffen()?'<p>🎫 <b>Stempelpass:</b> Jeder 10. Kaffee geht aufs Haus</p>':'')+'<p>🔓 <b>Geheimnis der Woche:</b> „'+WG_INFO[WG].h+'“'+(S.wgOk?' <b>– gelüftet ✓</b>':(passOffen()?' Wer’s löst, bekommt einen Zusatz-Stempel.':' Wer’s löst, hat was gut.'))+'</p><button class="knopf" id="pwzu">▶ Weiter</button></div>';
  document.body.appendChild(d);$('pwzu').onclick=()=>{d.remove();S.dialog=false;S.laeuft=true}}
+function karteAuf(){if(!S.laeuft)return;S.laeuft=false;S.dialog=true;const d=document.createElement('div');d.className='kzoom';d.innerHTML='<button type="button" aria-label="Schließen">✕</button><img src="img/karte-1.jpg" alt="Speisekarte Café mutterle">';d.onclick=()=>{d.remove();S.dialog=false;S.laeuft=true};document.body.appendChild(d)}
+function karteTick(){const d=Math.hypot(S.px-38,S.pz-398);if(d>30)S.kaSperre=false;if(S.kaSperre||d>14)return;S.kaSperre=true;karteAuf()}
 function tassenWackeln(){const an=S.bahnX!==null&&S.bahnX>-160&&S.bahnX<420,t=performance.now();tassenMaschine.children.forEach((m,i)=>{m.rotation.z=an?Math.sin(t/35+i*1.7)*.12:0});vitrineStuecke.forEach((m,i)=>{m.rotation.z=an?Math.sin(t/40+i)*.06:0});if(an&&(S._wk=(S._wk||0)-.016)<=0){S._wk=.5;ton(2400+Math.random()*400,.03,'sine',.015)}}
 // Latte Art
 const ART_NAME={herz:'Herz',rosetta:'Rosetta',tulpe:'Tulpe',schwan:'Schwan! 🦢',logo:'mutterle-Logo! ✨',klecks:'Klecks 😅'};
@@ -1415,7 +1418,7 @@ let letzt=performance.now();
 let testTempo=1;function loop(t){const dt=Math.min(.05,(t-letzt)/1000)*testTempo;letzt=t;if(INTRO&&S)introTick(dt);
  if(S&&S.laeuft&&S.chorT>0){S.chorT-=dt;chorTick(dt);animiere(paul,false,dt);if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}
  else if(S&&S.laeuft&&S.flashT>0){flashTick(dt);if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}
- else if(S&&S.laeuft){chorTick(dt);brilleTick();giessTick(dt);flowTick(dt);turmWackel(ablageBerg);turmWackel(spuelBerg);pinnwandTick(dt);if(S.shakeT>0)S.shakeT-=dt;salamanderTick(dt);tassenWackeln();S.zeit-=dt;S.spielT=(S.spielT||0)+dt;if(S.frostT>0)S.frostT-=dt;if(S.kombT>0)S.kombT-=dt;if(S.sprungT>0)S.sprungT-=dt;ladenTick();erinnerungTick();geheimTick(dt);{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);fleckenUpdate(dt);neuTick(dt);ersterSatzTick();muellTick(dt);tischKreiseUpdate();SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
+ else if(S&&S.laeuft){chorTick(dt);brilleTick();giessTick(dt);flowTick(dt);turmWackel(ablageBerg);turmWackel(spuelBerg);pinnwandTick(dt);karteTick();if(S.shakeT>0)S.shakeT-=dt;salamanderTick(dt);tassenWackeln();S.zeit-=dt;S.spielT=(S.spielT||0)+dt;if(S.frostT>0)S.frostT-=dt;if(S.kombT>0)S.kombT-=dt;if(S.sprungT>0)S.sprungT-=dt;ladenTick();erinnerungTick();geheimTick(dt);{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);fleckenUpdate(dt);neuTick(dt);ersterSatzTick();muellTick(dt);tischKreiseUpdate();SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
   effekteUpdate(S&&S.laeuft?dt:0);
  for(let i=INFOS.length-1;i>=0;i--){INFOS[i].t-=Math.min(.05,dt||.016);if(INFOS[i].t<=0)INFOS.splice(i,1)}
  if((aufT-=dt||.016)<=0){aufT=.2;aufgabenZeigen()}
