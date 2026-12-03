@@ -1040,7 +1040,10 @@ function paulUpdate(dt){
  const rast=st0&&(st0==='ablage'?m<=.15:m<=.6)&&(nutzbar(st0)||S.aktiv===st0&&S.prog>0||st0==='ablage'&&S.ablageModus!=='nehmen'&&!sauberH());if(st0!=='ablage')S.ablageModus=null;
  if(S.schwungT>0)S.schwungT-=dt;const V=(S.langsam?80:145)*Math.max(S.schwungT>0?S.schwungF:1,S.schubT>0?1.3:1)*(S.muell==='stinkt'&&!(S.flowT>0)&&inWolke(S.px,S.pz)?.8:1)*(S.stapel.length>12&&!(S.flowT>0)?.9:1),laufen=S.stopp<=0&&m>.15&&!rast;S.drueck=m>.15;if(laufen&&S.schubT>0)S.schubT-=dt;S.stopp-=dt;S.stillT=m>.15&&!rast?0:(S.stillT||0)+dt;
  if(rast){const s=STATION[st0],k=Math.min(1,dt*10),nx=S.px+(s.x-S.px)*k,nz=S.pz+(s.z-S.pz)*k;if(frei(nx,S.pz))S.px=nx;if(frei(S.px,nz))S.pz=nz}
- if(laufen){for(let k=0;k<4;k++){const nx=S.px+ix*V*dt/4,nz=S.pz+iz*V*dt/4;if(frei(nx,S.pz))S.px=nx;if(frei(S.px,nz))S.pz=nz}paul.rotation.y=Math.atan2(ix,iz)}
+ if(laufen){for(let k=0;k<4;k++){const sx=ix*V*dt/4,sz=iz*V*dt/4,nx=S.px+sx,nz=S.pz+sz;let okx=frei(nx,S.pz),okz=false;if(okx)S.px=nx;if(frei(S.px,nz)){S.pz=nz;okz=true}
+  // Ecken-Gleiten: an einer Kante hängen bleiben vermeiden – seitlich um bis zu 15 Einheiten ausweichen
+  if(!okz&&Math.abs(iz)>.35&&Math.abs(sz)>0){for(const d of [1.5,3,4.5,6,7.5,9,10.5,12,13.5,15]){const r=frei(S.px+d,nz),l=frei(S.px-d,nz);if(r||l){const dir=r&&l?(Math.sign(ix)||(S.px>190&&S.px<260&&S.pz>180&&S.pz<420?Math.sign(216-S.px):1)||1):r?1:-1,st=Math.min(d,Math.abs(sz)*1.2);if(frei(S.px+dir*st,S.pz))S.px+=dir*st;break}}}
+  if(!okx&&Math.abs(ix)>.35&&Math.abs(sx)>0){for(const d of [1.5,3,4.5,6,7.5]){const r=frei(nx,S.pz+d),l=frei(nx,S.pz-d);if(r||l){const dir=r&&l?Math.sign(iz)||1:r?1:-1,st=Math.min(d,Math.abs(sx)*1.2);if(frei(S.px,S.pz+dir*st))S.pz+=dir*st;break}}}}paul.rotation.y=Math.atan2(ix,iz)}
  paul.position.set(S.px,0,S.pz);animiere(paul,laufen,dt*(laufen?1.35:1),S.stapel.length>0);
  if(S.sprungT>0){const k=1-S.sprungT;paul.position.y=Math.max(0,Math.sin(Math.min(1,k/.6)*Math.PI))*9;paul.userData.arme[0].rotation.x=-2.9;paul.userData.arme[0].rotation.z=.2}else paul.userData.arme[0].rotation.z=0;
  paulZiel.position.set(S.px,.6,S.pz);stapelWackel(Math.min(dt,.05));
