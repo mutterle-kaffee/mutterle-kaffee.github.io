@@ -840,7 +840,12 @@ function spielzeug(pos,opt){opt=opt||{};const o=pos||wahl(SPIELZEUG_ORTE.filter(
 // Erster Gast: Mama mit Kind – Kind hüpft, flitzt, lässt 2 Spielzeuge fallen (eins räumt die Mama weg)
 function begleitKind(mama){const m=person({kleid:wahl(['#e06b4f','#3fae4f','#f3cc3b','#5b9bd5']),haar:wahl(['#e0b45a','#4a3527','#8b5a2b']),s:.62});m.position.set(mama.mesh.position.x-10,0,mama.mesh.position.z);sc.add(m);S.npc.push({typ:'bkind',mesh:m,mama,t:999,phase:'folgt',spT:0,hopT:0,kreisT:0,ziel:null})}
 const THEKE=(x,z)=>x>170&&x<256&&z>176&&z<380;
-function bkindZiel(n){const p=n.mesh.position;for(let k=0;k<30;k++){const a=Math.random()*6.28,l=zufall(25,70),z=[p.x+Math.cos(a)*l,p.z+Math.sin(a)*l];if(!frei(z[0],z[1])||THEKE(z[0],z[1])||z[0]<60||z[1]>460)continue;let ok=true;for(let t=.1;t<1;t+=.1){const px=p.x+(z[0]-p.x)*t,pz=p.z+(z[1]-p.z)*t;if(!frei(px,pz)||THEKE(px,pz)){ok=false;break}}if(ok)return z}return [p.x,p.z]}
+function bkindZiel(n){const p=n.mesh.position;for(let k=0;k<30;k++){const a=Math.random()*6.28,l=zufall(30,90),z=[p.x+Math.cos(a)*l,p.z+Math.sin(a)*l];if(!frei(z[0],z[1])||THEKE(z[0],z[1])||z[0]<60||z[1]>460)continue;let ok=true;for(let t=.1;t<1;t+=.1){const px=p.x+(z[0]-p.x)*t,pz=p.z+(z[1]-p.z)*t;if(!frei(px,pz)||THEKE(px,pz)){ok=false;break}}if(ok)return z}return [p.x,p.z]}
+function toben(k,km,dt){const p=km.position;k.tobT=(k.tobT||0)+dt;
+ if(k.hupfT>0){k.hupfT-=dt;p.y=Math.abs(Math.sin(k.tobT*9))*7;animiere(km,false,dt*3);if(k.hupfT<=0)p.y=0;return}
+ if(k.kreisT>0){k.kreisT-=dt;k.kw=(k.kw||0)+dt*4.5;const nx=k.kz[0]+Math.cos(k.kw)*10,nz=k.kz[1]+Math.sin(k.kw)*10;if(frei(nx,nz)&&!THEKE(nx,nz)){km.rotation.y=Math.atan2(nx-p.x,nz-p.z);p.x=nx;p.z=nz}else k.kreisT=0;p.y=Math.abs(Math.sin(k.tobT*9))*2.5;animiere(km,true,dt*1.6);return}
+ if(!k.ziel||Math.hypot(k.ziel[0]-p.x,k.ziel[1]-p.z)<4){const r=Math.random();if(k.ziel&&r<.22){k.kreisT=zufall(1.2,2.2);k.kz=[p.x-10,p.z];k.kw=0;k.ziel=null;return}if(k.ziel&&r<.42){k.hupfT=zufall(1,1.6);k.ziel=null;return}k.ziel=bkindZiel({mesh:km})}
+ const dx=k.ziel[0]-p.x,dz=k.ziel[1]-p.z,d=Math.hypot(dx,dz)||1,nx=p.x+dx/d*88*dt,nz=p.z+dz/d*88*dt;if(frei(nx,nz)&&!THEKE(nx,nz)){p.x=nx;p.z=nz}else k.ziel=null;km.rotation.y=Math.atan2(dx,dz);p.y=Math.abs(Math.sin(k.tobT*12))*1.5;animiere(km,true,dt*1.7)}
 function bkindTick(n,dt){const p=n.mesh.position,ma=n.mama,mp=ma.mesh&&ma.mesh.position;n.t=999;n.hopT+=dt;
  const hops=()=>{n.mesh.userData.koerper.position.y=Math.abs(Math.sin(n.hopT*9))*3.2};
  if(n.phase!=='geht'&&(!mp||!S.gaeste.includes(ma)||!['kommt','schlange','zahlt','zumPlatz','sitzt','isst'].includes(ma.zustand))){n.phase='geht';n.weg=[[110,300],[52,328],[20,330],[20,606]]}
@@ -848,18 +853,12 @@ function bkindTick(n,dt){const p=n.mesh.position,ma=n.mama,mp=ma.mesh&&ma.mesh.p
  if(n.phase==='folgt'){const zx=mp.x-9,zz=mp.z+8,dx=zx-p.x,dz=zz-p.z,d=Math.hypot(dx,dz);if(d>3){const v=Math.min(d,80*dt);p.x+=dx/d*v;p.z+=dz/d*v;n.mesh.rotation.y=Math.atan2(dx,dz);animiere(n.mesh,true,dt*1.4)}hops();
   if(ma.zustand==='sitzt'||ma.zustand==='isst'){n.phase='spielt';n.ziel=null}return}
  n.spT+=dt;
- if((n.rumsCD=(n.rumsCD||0)-dt)<=0&&S.stopp<=0&&!(S.flowT>0)&&Math.hypot(S.px-p.x,S.pz-p.z)<13){n.rumsCD=3;if(S.stapel.length){const t=fallenLassen(Math.min(S.stapel.length>12?5:S.stapel.length>6?3:2,S.stapel.length));tipp('Rums! Kind angerempelt – '+t)}S.stopp=.7;n.ziel=null;n.kreisT=0}
+ if((n.rumsCD=(n.rumsCD||0)-dt)<=0&&S.stopp<=0&&!(S.flowT>0)&&Math.hypot(S.px-p.x,S.pz-p.z)<13){n.rumsCD=3;if(S.stapel.length){const t=fallenLassen(Math.min(S.stapel.length>12?5:S.stapel.length>6?3:2,S.stapel.length));tipp('Rums! Kind angerempelt – '+t)}S.stopp=.7;n.ziel=null;n.kreisT=0;n.hupfT=0;n.mesh.position.y=0}
  if(n.spT>=3&&!n.toy1){const o=[mp.x+12,mp.z+12];const pos=frei(o[0],o[1])&&!THEKE(o[0],o[1])?o:[p.x,p.z];n.toy1=spielzeug(pos,{still:true,t:1e9});ploppen(pos[0],20,pos[1],true);sprechen(mp.x,mp.z,'Vorsicht, Stolperfalle! Das räumen wir weg.','#fff',2.6);n.toy1T=2.4}
  if(n.toy1T>0&&(n.toy1T-=dt)<=0){if(n.toy1&&n.toy1.t>0){n.toy1.t=0;plopp();ploppen(n.toy1.x,30,n.toy1.z,true)}sprechen(p.x,p.z,'Okiii 🙈','#fff',1.6)}
  if(n.spT>=12&&!n.toy2&&!n.zumToy){const orte=[[200,160],[120,140],[255,90],[110,230]].filter(o=>frei(o[0],o[1])&&Math.hypot(o[0]-S.px,o[1]-S.pz)>30);if(orte.length){n.zumToy=orte[0];n.weg=pfad([p.x,p.z],orte[0])||[orte[0].slice()];n.kreisT=0}}
  if(n.zumToy&&!n.toy2){if(npcGehen(n,dt,60)){n.toy2=spielzeug(n.zumToy,{t:1e9});sprechen(p.x,p.z,'Huch!','#fff',1.2);n.ziel=null}animiere(n.mesh,true,dt*1.4);hops();return}
- if(n.kreisT>0){n.kreisT-=dt;n.kw=(n.kw||0)+dt*4;const nx=n.kz[0]+Math.cos(n.kw)*9,nz=n.kz[1]+Math.sin(n.kw)*9;if(frei(nx,nz)){n.mesh.rotation.y=Math.atan2(nx-p.x,nz-p.z);p.x=nx;p.z=nz}animiere(n.mesh,true,dt*1.4);hops();return}
- if(!n.ziel||Math.hypot(n.ziel[0]-p.x,n.ziel[1]-p.z)<4){
-  if(Math.random()<.35){n.kreisT=zufall(1.2,2);n.kz=[p.x-9,p.z];n.kw=0;n.ziel=null;return}
-  n.ziel=bkindZiel(n)}
- const dx=n.ziel[0]-p.x,dz=n.ziel[1]-p.z,d=Math.hypot(dx,dz)||1,nx=p.x+dx/d*60*dt,nz=p.z+dz/d*60*dt;
- if(frei(nx,nz)&&!THEKE(nx,nz)){p.x=nx;p.z=nz}else n.ziel=null;
- n.mesh.rotation.y=Math.atan2(dx,dz);animiere(n.mesh,true,dt*1.4);hops()}
+ toben(n,n.mesh,dt)}
 
 function schreiKind(){const besetzt=S.gaeste.filter(g=>g.zustand==='sitzt'||g.zustand==='isst');if(!besetzt.length)return false;const g=wahl(besetzt);
  const x=g.mesh.position.x+10,z=g.mesh.position.z+8;const m=person({kleid:wahl(['#3fae4f','#f3cc3b','#e06b4f']),haar:wahl(['#4a3527','#e0b45a']),s:.6});m.position.set(x,0,z);
@@ -1204,13 +1203,12 @@ const TOY2_ORTE=[[200,160],[120,140],[110,230]];
 function szKindTick(Z,dt){const k=Z.k;if(!k)return;const km=k.mesh,p=km.position,gm=Z.g.mesh;k.hopT+=dt;const hops=h=>{km.userData.koerper.position.y=Math.abs(Math.sin(k.hopT*9))*(h||3)};
  if(Z.ph==='kommt'){const r=gm.rotation.y;p.x=gm.position.x+Math.cos(r)*8;p.z=gm.position.z-Math.sin(r)*8;km.rotation.y=r;animiere(km,true,dt);const a=km.userData.arme;if(a&&a[1])a[1].rotation.z=.5;return}
  if(km.userData.arme&&km.userData.arme[1])km.userData.arme[1].rotation.z=0;
- if(Z.ph==='reden'){if(Z.t<1.5){hops(2.4);return}k.kw=(k.kw||0)+dt*3.2;const cx=gm.position.x+2,cz=gm.position.z+16,nx=cx+Math.cos(k.kw)*9,nz=cz+Math.sin(k.kw)*9;km.rotation.y=Math.atan2(nx-p.x,nz-p.z);p.x=nx;p.z=nz;animiere(km,true,dt*1.4);hops();return}
+ if(Z.ph==='reden'){if(Z.t%4<1.6){p.y=Math.abs(Math.sin(k.hopT*9))*7;animiere(km,false,dt*3);return}k.kw=(k.kw||0)+dt*4.5;const cx=gm.position.x+2,cz=gm.position.z+16,nx=cx+Math.cos(k.kw)*9,nz=cz+Math.sin(k.kw)*9;km.rotation.y=Math.atan2(nx-p.x,nz-p.z);p.x=nx;p.z=nz;p.y=Math.abs(Math.sin(k.hopT*9))*2.5;animiere(km,true,dt*1.6);return}
+ if(Z.ph!=='raus'&&Z.ph!=='karte'&&Z.ph!=='frage'&&Z.ph!=='zurPw'&&Z.ph!=='pinnwand')p.y=0;
  if(Z.ph==='teddy')return;
  if(Z.ph==='rein'){if(k.weg&&k.weg.length){if(npcGehen(k,dt,75)&&k.toyZiel&&!Z.toy2){Z.toy2=spielzeug(k.toyZiel,{still:true,t:1e9,art:'auto'});sprechen(p.x,p.z,'Huch!','#fff',1.2)}animiere(km,true,dt*1.4);hops();return}}
- // flitzt im Café herum
- if(!k.ziel||Math.hypot(k.ziel[0]-p.x,k.ziel[1]-p.z)<4)k.ziel=bkindZiel({mesh:km});
- const dx=k.ziel[0]-p.x,dz=k.ziel[1]-p.z,d=Math.hypot(dx,dz)||1,nx=p.x+dx/d*60*dt,nz=p.z+dz/d*60*dt;if(frei(nx,nz)&&!THEKE(nx,nz)){p.x=nx;p.z=nz}else k.ziel=null;km.rotation.y=Math.atan2(dx,dz);animiere(km,true,dt*1.4);hops()}
-function szKindUebergabe(Z,skip){const k=Z.k;if(!k)return;if(Z.teddy&&Z.teddy.t>0)Z.teddy.t=0;if(skip&&Z.ph!=='rein')k.mesh.position.set(70,0,330);if(!Z.toy2){const o=TOY2_ORTE.find(o=>frei(o[0],o[1]))||TOY2_ORTE[0];Z.toy2=spielzeug(o,{still:true,t:1e9,art:'auto'})}k.mesh.userData.koerper.position.y=0;
+ toben(k,km,dt)}
+function szKindUebergabe(Z,skip){const k=Z.k;if(!k)return;if(Z.teddy&&Z.teddy.t>0)Z.teddy.t=0;if(skip&&Z.ph!=='rein')k.mesh.position.set(70,0,330);if(!Z.toy2){const o=TOY2_ORTE.find(o=>frei(o[0],o[1]))||TOY2_ORTE[0];Z.toy2=spielzeug(o,{still:true,t:1e9,art:'auto'})}k.mesh.userData.koerper.position.y=0;k.mesh.position.y=0;
  S.npc.push({typ:'bkind',mesh:k.mesh,mama:Z.gobj,t:999,phase:'spielt',spT:20,hopT:0,kreisT:0,ziel:null,toy1:{t:0},toy2:Z.toy2,rumsCD:3})}
 
 function szeneEnde(skip){const Z=S.szene;if(!Z)return;(S.szBl||[]).forEach(b=>b.el.remove());S.szBl=[];document.querySelectorAll('.kzoom,.zieldlg').forEach(e=>e.remove());const sk=$('szskip');if(sk)sk.remove();if(!Z.gast){Z.g.mesh.position.set(52,0,328);szGastRein()}szKindUebergabe(Z,skip);S.szene=null;S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;spielLos()}
