@@ -1104,7 +1104,7 @@ function gastBanner(html){const b=document.createElement('div');b.className='gas
 const ELISE=[76,75,76,75,76,71,74,72,69,0,60,64,69,71,0,64,68,71,72,0,64,76,75,76,75,76,71,74,72,69,0,60,64,69,71,0,64,72,71,69,0,0];
 function musikLeise(an){if(!MUS||!AC)return;MUS.gain.setTargetAtTime(an?.07:(musikAn?.32:0),AC.currentTime,.3)}
 function geheimTick(dt){kritikerTick(dt);wgTick(dt);
- if(S.gastStart!=null&&S.stammT<900&&(S.stammT-=dt)<=0){if(phase()===3||S.gaeste.filter(x=>['kommt','schlange','zahlt'].includes(x.zustand)).length>=3||S.chor)S.stammT=8;else{S.stammT=999;stammgastKommt()}}
+ if(S.gastStart!=null&&S.stammT<900){const wart=S.gaeste.filter(x=>['kommt','schlange','zahlt'].includes(x.zustand)).length,retter=(S.spielT||0)>=150&&wart>=4&&!S.chor;if(retter||(S.stammT-=dt)<=0){if(S.chor)S.stammT=8;else{S.stammT=999;stammgastKommt();if(retter)spaeter(1400,()=>{const st=S.stamm;if(st&&st.mesh)sprechen2(st.mesh.position.x,st.mesh.position.z,'Paul, du brauchst Hilfe!','Ich pack mit an 💪',2.6)})}}}
  if(S.gastStart!=null&&S.kritT<900&&(S.kritT-=dt)<=0){if(S.chor||S.stamm&&['kommt','spielt','duett'].includes(S.stamm.zustand))S.kritT=8;else{S.kritT=999;kritikerKommt()}}
  const st=S.stamm;if(st&&st.blase){if(!st.blase.userData.w0){st.blase.userData.w0=st.blase.scale.x;st.blase.userData.h0=st.blase.scale.y}stammBlase(st)}if(st&&st.zustand!=='gast'){const m=st.mesh;
   if(st.zustand==='kommt'){animiere(m,true,dt);if(npcGehen(st,dt,70)){st.zustand='spielt';st.t=st.aufgabe==='brille'?38:28;st.i=0;st.nt=0;st.sprT=0;m.rotation.y=Math.PI/2;musikLeise(true);if(st.aufgabe==='brille')brilleVerstecken()}}
@@ -1513,7 +1513,7 @@ function introEnde(){if(!INTRO)return;if(WG==='taktstock'&&!S.wgOk)stockLegen();
  let szGes=false;try{szGes=localStorage.getItem('mut_szene')==='1'}catch(e){}if(!S.ohneSzene){try{localStorage.setItem('mut_szene','1')}catch(e){}szeneStart(szGes);return}spielLos()}
 function spielLos(){S.laeuft=true;{let n=0;try{n=+localStorage.getItem('mut_schichten')||0;localStorage.setItem('mut_schichten',n+1)}catch(e){}S.lern=n<3;S.lernBlass=n===2}
  try{audio();AC.resume()}catch(e){}[988,1319,988,1319].forEach((f,i)=>setTimeout(()=>ton(f,.22,'triangle',.07),120+i*170));
- S.stammT=zufall(60,240);S.kritT=zufall(260,470);
+ S.stammT=zufall(190,410);S.kritT=zufall(260,470);
  S.neu.ofen=0;neu('ofen','Ding! Der Käsekuchen ist fertig. Der Ofen 🔥 steht rechts in der Küche – lauf hin und hol ihn raus.',false,'ofen',true);S.neu.start=1;
  let gesehen=false;try{gesehen=localStorage.getItem('mut_paul_tour')==='1'}catch(e){}if(!gesehen)hudTour()}
 $('intropass').addEventListener('pointerdown',e=>e.stopPropagation());$('introtb').addEventListener('pointerdown',e=>e.stopPropagation());
