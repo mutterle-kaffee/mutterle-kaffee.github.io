@@ -190,6 +190,7 @@ function kameraSetzen(sofort,dt){let z=zoomWert;if(INTRO){const t=INTRO.t,e=x=>x
  const vw=BASIS.vw/z,vh=BASIS.vh/z;
  cam.left=-vw/2;cam.right=vw/2;cam.top=vh/2;cam.bottom=-vh/2;cam.updateProjectionMatrix();
  let tx=170,tz=BASIS.zz;if(S&&z<=1.05){tx=170+(S.px-170)*.18;tz=BASIS.zz+(S.pz-300)*.12}if(z>1.05&&S){tx=S.chorT>0?128:S.px;tz=S.chorT>0?300:S.pz-16;const hx=vw/2,hz=vh/2/Math.sin(ANG);tx=2*hx>=360?170:Math.max(-10+hx,Math.min(385-hx,tx));tz=2*hz>=720?280:Math.max(-80+hz,Math.min(640-hz,tz))}
+ if(S&&S.szene&&S.szene.ph==='kommt'&&!INTRO){const q=S.szene.g.mesh.position,qx=Math.max(q.x,60),qz=Math.min(q.z,420);if(z>1.05){const hx=vw/2,hz=vh/2/Math.sin(ANG);tx=2*hx>=360?170:Math.max(-10+hx,Math.min(385-hx,qx));tz=2*hz>=720?280:Math.max(-80+hz,Math.min(640-hz,qz))}else{tx=170+(qx-170)*.6;tz=BASIS.zz+(qz-300)*.6}}
  if(S&&S.dialog&&S.neuZiel&&STATION[S.neuZiel]&&!INTRO){const st=STATION[S.neuZiel];if(z>1.05){const hx=vw/2,hz=vh/2/Math.sin(ANG);tx=2*hx>=360?170:Math.max(-10+hx,Math.min(385-hx,st.x));tz=2*hz>=720?280:Math.max(-80+hz,Math.min(640-hz,st.z+30))}else{tx=170+(st.x-170)*.5;tz=BASIS.zz+(st.z-300)*.5}if(neuPfeil){neuPfeil.visible=true;neuPfeil.position.set(st.x,48,st.z)}}
  if(sofort){camX=tx;camZ=tz}else{const k=Math.min(1,(dt||.016)*(S&&S.dialog?3:6));camX+=(tx-camX)*k;camZ+=(tz-camZ)*k}
  const sh=S&&S.shakeT>0?S.shakeT*7:0,ox=sh?(Math.random()-.5)*sh:0,oz=sh?(Math.random()-.5)*sh:0;cam.position.set(camX+ox,Math.sin(ANG)*1200,camZ+oz+Math.cos(ANG)*1200);cam.lookAt(camX+ox,0,camZ+oz)}
@@ -1200,10 +1201,10 @@ function karteAuf(){if(!S.laeuft)return;S.laeuft=false;S.dialog=true;karteOverla
 function paulGeh(dt,v){v=v||145;const z=S.szW[0];if(!z){animiere(paul,false,dt);return true}const dx=z[0]-S.px,dz=z[1]-S.pz,d=Math.hypot(dx,dz),st=(v||66)*dt;if(d<=st){S.px=z[0];S.pz=z[1];S.szW.shift()}else{S.px+=dx/d*st;S.pz+=dz/d*st;paul.rotation.y=Math.atan2(dx,dz)}paul.position.set(S.px,0,S.pz);animiere(paul,true,dt);return !S.szW.length}
 function szSag(wer,t,d){(S.szBl||[]).forEach(b=>b.el.remove());const el=document.createElement('div');el.className='szb '+wer;el.innerHTML='<b>'+(wer==='p'?'Paul':wer==='k'?'Kind':'Papa')+'</b><span></span><i></i>';el.querySelector('span').textContent=t;document.body.appendChild(el);S.szBl=[{el,wer,bis:performance.now()+(d||2.6)*1000}];szBlasenPos()}
 function szBlasenPos(){if(!S.szene)return;const now=performance.now();S.szBl=(S.szBl||[]).filter(b=>{if(now>b.bis){b.el.remove();return false}const m=b.wer==='p'?paul:b.wer==='k'?S.szene.k.mesh:S.szene.g.mesh,[ax,ay]=welt2bild(m.position.x,58,m.position.z),w=b.el.offsetWidth,h=b.el.offsetHeight;let x=Math.max(8,Math.min(innerWidth-w-8,ax-w/2)),y=Math.max(70,ay-h-14);b.el.style.left=x+'px';b.el.style.top=y+'px';b.el.querySelector('i').style.left=Math.max(14,Math.min(w-14,ax-x))+'px';return true})}
-function szeneStart(skipOk){const m=person({kleid:'#c96f4a',haar:'#4a3527'});m.position.set(20,0,382);const g={mesh:m,weg:[[52,328],[158,318]]};const km=person({kleid:'#f3cc3b',hose:'#5b9bd5',haar:'#e0b45a',s:.62});km.position.set(28,0,388);sc.add(km);S.szene={g,k:{mesh:km,hopT:0},ph:'kommt',t:0};S.szW=[];S.szBl=[];
+function szeneStart(skipOk){const m=person({kleid:'#c96f4a',haar:'#4a3527'});m.position.set(20,0,470);const g={mesh:m,weg:[[20,400],[20,345],[52,328],[158,318]]};const km=person({kleid:'#f3cc3b',hose:'#5b9bd5',haar:'#e0b45a',s:.62});km.position.set(10,0,476);sc.add(km);S.szene={g,k:{mesh:km,hopT:0},ph:'kommt',t:0};S.szW=[];S.szBl=[];
  if(skipOk){const h=document.createElement('div');h.id='szskip';h.textContent='Überspringen ›';h.onclick=()=>szeneEnde(true);document.body.appendChild(h)}}
 function szeneTick(dt){const Z=S.szene,g=Z.g,gm=g.mesh;Z.t+=dt;szBlasenPos();szKindTick(Z,dt);
- if(Z.ph==='kommt'){animiere(paul,false,dt);paul.rotation.y=-Math.PI/2;if(npcGehen(g,dt,110)){Z.ph='reden';Z.t=0;gm.rotation.y=Math.PI/2}}
+ if(Z.ph==='kommt'){animiere(paul,false,dt);paul.rotation.y=-Math.PI/2;if(npcGehen(g,dt,75)){Z.ph='reden';Z.t=0;gm.rotation.y=Math.PI/2}}
  else if(Z.ph==='reden'){animiere(gm,false,dt);animiere(paul,false,dt);const T=[[0,'g','Paul! Du hast ja wieder offen! 😃'],[2.8,'p','Ja, sorry – ich war krank. Jetzt bin ich wieder da! ☕'],[5.8,'g','Hast du ’ne Speisekarte für mich?'],[8.4,'p','Klar, komm mit – die steht draußen!']];
   T.forEach(([t0,w,txt],i)=>{if(Z.t>=t0&&!(Z['s'+i])){Z['s'+i]=1;szSag(w,txt,i===3?2.2:2.7)}});
   if(Z.t>=10.6){Z.ph='raus';S.szW=wegGlatt([S.px,S.pz],[[32,402]]);g.weg=wegGlatt([gm.position.x,gm.position.z],[[22,418]])}}
@@ -1223,7 +1224,7 @@ function szGastRein(){const Z=S.szene;if(!Z||Z.gast)return;Z.gast=1;const gm=Z.g
 const TOY2_ORTE=[[200,160],[120,140],[110,230]];
 function toyWeg(ty){ty.t=0;if(ty.mesh)sc.remove(ty.mesh);(ty.extra||[]).forEach(e=>sc.remove(e));S.npc=S.npc.filter(n=>n!==ty)}
 function szKindTick(Z,dt){const k=Z.k;if(!k)return;const km=k.mesh,p=km.position,gm=Z.g.mesh;k.hopT+=dt;const hops=h=>{km.userData.koerper.position.y=Math.abs(Math.sin(k.hopT*9))*(h||3)};
- if(Z.ph==='kommt'){const r=gm.rotation.y;p.x=gm.position.x+Math.cos(r)*8;p.z=gm.position.z-Math.sin(r)*8;km.rotation.y=r;animiere(km,true,dt);const a=km.userData.arme;if(a&&a[1])a[1].rotation.z=.5;return}
+ if(Z.ph==='kommt'){const r=gm.rotation.y;p.x=gm.position.x-Math.cos(r)*11-Math.sin(r)*3;p.z=gm.position.z+Math.sin(r)*11-Math.cos(r)*3;km.rotation.y=r;animiere(km,true,dt);const a=km.userData.arme;if(a&&a[1])a[1].rotation.z=.5;return}
  if(km.userData.arme&&km.userData.arme[1])km.userData.arme[1].rotation.z=0;
  if(Z.ph==='reden'){if(Z.t%4<1.6){p.y=Math.abs(Math.sin(k.hopT*9))*7;animiere(km,false,dt*3);return}k.kw=(k.kw||0)+dt*4.5;const cx=gm.position.x+2,cz=gm.position.z+16,nx=cx+Math.cos(k.kw)*9,nz=cz+Math.sin(k.kw)*9;km.rotation.y=Math.atan2(nx-p.x,nz-p.z);p.x=nx;p.z=nz;p.y=Math.abs(Math.sin(k.hopT*9))*2.5;animiere(km,true,dt*1.6);return}
  if(Z.ph!=='raus'&&Z.ph!=='karte'&&Z.ph!=='frage'&&Z.ph!=='zurPw'&&Z.ph!=='pinnwand'&&Z.ph!=='rein')p.y=0;
