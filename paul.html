@@ -1265,10 +1265,14 @@ function salamanderTipp(){if(!SALA||!SALA.visible||S.salaOk)return;if(WG==='sala
 function salamanderTick(dt){if(!SALA)return;SALA.visible=!!S.salaDa;if(!S.salaDa)return;const t=(S.spielT||0)*.12,O=[[26,530],[-14,452],[58,606],[-30,580]][(S.salaOrt||0)%4];SALA.position.set(O[0]+Math.cos(t)*14,0,O[1]+Math.sin(t*1.3)*10);SALA.rotation.y=-t+Math.PI/2}
 // Bestenliste-Brett im Gang (neben Raum der Stille): kurz davor stehen → Liste öffnen, Spiel pausiert
 function blTick(dt){const d=Math.hypot(S.px-280,S.pz+160);if(d>30)S.blSperre=false;if(S.blSperre||d>12){S._blT=0;return}S._blT=(S._blT||0)+dt;if(S._blT>.45){S.blSperre=true;S._blT=0;blAuf()}}
-function blAuf(){if(!S.laeuft)return;S.laeuft=false;S.dialog=true;const d=document.createElement('div');d.className='zieldlg';d.innerHTML='<div class="k pwk"><h2>🏆 Bestenliste</h2><div class="beste" id="online"><div class="reiter"><button class="an" data-l="woche">Woche</button><button data-l="allzeit">Allzeit</button></div><ol id="olist"><li class="lade">Lade …</li></ol><small class="hinweis" id="oplatz"></small></div><button class="knopf" id="blzu">▶ Weiter</button></div>';document.body.appendChild(d);
- document.querySelectorAll('#online .reiter button').forEach(b=>b.onclick=()=>{ONLtab=b.dataset.l;onlineZeigen()});ONLtab='woche';try{ONLname=localStorage.getItem('mut_paul_name')||''}catch(e){ONLname=''}
- apiTop(ONLname).then(r=>{ONL=r&&r.ok?r:null;onlineZeigen()}).catch(()=>{ONL=null;onlineZeigen()});
- $('blzu').onclick=()=>{d.remove();S.dialog=false;S.laeuft=true}}
+function blAuf(){if(!S.laeuft)return;S.laeuft=false;S.dialog=true;const d=document.createElement('div');d.className='zieldlg';d.innerHTML='<div class="k pwk"><h2>🏆 Bestenliste</h2><div class="beste"><div class="reiter"><button class="an" data-l="woche">Woche</button><button data-l="allzeit">Allzeit</button></div><ol><li class="lade">Lade …</li></ol><small class="hinweis"></small></div><button class="knopf">▶ Weiter</button></div>';document.body.appendChild(d);
+ // eigene Darstellung nur in diesem Fenster (keine doppelten IDs mit Endkarte), mit Zeitlimit
+ const ol=d.querySelector('ol'),hw=d.querySelector('.hinweis'),bt=d.querySelectorAll('.reiter button');let daten=null,tab='woche',fertig=false;let me='';try{me=(localStorage.getItem('mut_paul_name')||'').toLowerCase()}catch(e){}
+ const zeig=()=>{bt.forEach(b=>b.classList.toggle('an',b.dataset.l===tab));if(!daten){ol.innerHTML='<li class="lade">'+(fertig?'Bestenliste gerade nicht erreichbar':'Lade …')+'</li>';return}const L=(daten[tab]||[]).slice(0,10);ol.innerHTML=L.length?L.map(e=>'<li'+(e.name.toLowerCase()===me?' class="neu"':'')+'><span>'+escH(e.name)+'</span>'+(e.k?'<small class="krs" title="Kritiker">'+'★'.repeat(e.k)+'</small>':'')+'<b>'+e.p+' 😊</b></li>').join(''):'<li class="lade">Noch leer – sei die/der Erste!</li>';hw.textContent=tab==='woche'?'Die Wochenliste startet jeden Mittwoch neu.':'Beste Ergebnisse aller Zeiten'};
+ bt.forEach(b=>b.onclick=()=>{tab=b.dataset.l;zeig()});zeig();
+ const zl=setTimeout(()=>{fertig=true;zeig()},9000);
+ apiTop(me).then(r=>{clearTimeout(zl);fertig=true;daten=r&&r.ok?r:null;zeig()}).catch(()=>{clearTimeout(zl);fertig=true;zeig()});
+ d.querySelector('.knopf').onclick=()=>{clearTimeout(zl);d.remove();S.dialog=false;S.laeuft=true}}
 function pinnwandTick(dt){const d=Math.hypot(S.px-33,S.pz-296);if(d>42)S.pwSperre=false;if(S.pwSperre||d>17||S.pz>304){S._pwT=0;return}S._pwT=(S._pwT||0)+dt;if(S._pwT>.45){S.pwSperre=true;S._pwT=0;pinnwandAuf()}}
 function pinnwandAuf(){if(!S.laeuft)return;S.laeuft=false;S.dialog=true;pinnwandOverlay(()=>{S.dialog=false;S.laeuft=true})}
 function pinnwandOverlay(zu){const d=document.createElement('div');d.className='zieldlg';
