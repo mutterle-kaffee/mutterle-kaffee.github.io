@@ -1391,7 +1391,7 @@ function vaseBauen(t){if(t.vg){sc.remove(t.vg);t.vg=null}const V=vasen()[t.k];co
  g.scale.setScalar(1.35);sc.add(g);t.vg=g;t.vase=!!(V&&frisch)}
 function vasenAlle(){tischListe().forEach(t=>{if(t.x<260&&t.z<400)vaseBauen(t)})}
 function gartenTick(dt){const G=S._G||(S._G=garten2());if(!S._Gt||performance.now()-S._Gt>1000){S._Gt=performance.now();const neu=gartenWachsen(G);if(!BEET3G||neu.some(Boolean)||S._Gnass!==((G.nass||0)>Date.now())){S._Gnass=(G.nass||0)>Date.now();beetBauen(G);neu.forEach((n,i)=>{if(n){const [x,z]=plotPos(i);ploppen(x,20,z,true)}})}garten2Speichern(G)}
- if(!S._vasenInit){S._vasenInit=1;vasenAlle()}
+ if(!S._vasenInit){S._vasenInit=1;vasenAlle();dekoBauen()}
  FALTER.forEach((f,k)=>{const t=performance.now()/1000+f.userData.ph;f.position.set(96+Math.sin(t*.7+k)*20,16+Math.sin(t*2)*3,-140+Math.cos(t*.5+k*2)*50);const w=Math.sin(t*18)*.9;f.userData.l.rotation.z=w;f.userData.r.rotation.z=-w});
  const imBeet=S.px>58&&S.px<124&&S.pz>BEET3.z0-24&&S.pz<BEET3.z0+BEET3.n*BEET3.dz+6;
  if(S.werkzeug==='kanne'&&imBeet&&!((G.nass||0)>Date.now()+60000)){S._giT=(S._giT||0)+dt;if(WZHAND)WZHAND.rotation.z=-.6;if((S._trT=(S._trT||0)-dt)<=0){S._trT=.08;const r=paul.rotation.y;tropfen(S.px+Math.sin(r)*10,S.pz+Math.cos(r)*10)}if(S._giT>.9){S._giT=0;G.nass=Date.now()+5*60000;const heute=new Date().toISOString().slice(0,10);G.tage=(G.tage||[]).filter(d=>(Date.now()-Date.parse(d))<4*864e5);if(!G.tage.includes(heute))G.tage.push(heute);garten2Speichern(G);beetBauen(G);S.gegossen=1;herz('Beet gegossen');sprechen(S.px,S.pz,praechtig(G)?'Gieß, gieß 💧 – so gepflegt blüht’s prächtig!':'Gieß, gieß 💧 – jetzt wächst’s doppelt so schnell!','#fff',2.4);try{ton(700,.2,'sine',.04)}catch(e){}}}else{S._giT=0;if(WZHAND&&S.werkzeug==='kanne')WZHAND.rotation.z=0}
@@ -1400,7 +1400,7 @@ function gartenTick(dt){const G=S._G||(S._G=garten2());if(!S._Gt||performance.no
  if(imBeet&&(S.werkzeug!=='kanne'||(G.nass||0)>Date.now()+60000)&&!S.blume){let best=-1,bd=99;aktivePlots(G).forEach((pl,i)=>{const [x,z]=plotPos(i);const d=Math.hypot(S.px-x,S.pz-z);if(stufe(pl)>=4&&d<bd){bd=d;best=i}});if(best>=0&&bd<20){const s_=G.p[best].s;G.p[best]={s:sorteZufall(G),g:0};const alt=gStufe(G);G.ernte=(G.ernte||0)+1;garten2Speichern(G);beetBauen(G);blumeHand(s_);plopp();
   const so=(()=>{try{return JSON.parse(localStorage.getItem('mut_sorten')||'[]')}catch(e){return []}})();if(!so.includes(s_)){so.push(s_);try{localStorage.setItem('mut_sorten',JSON.stringify(so))}catch(e){}if(so.length===Object.keys(SORTEN).length)spaeter(1200,()=>abzeichen('🌸 Alle Sorten gezogen – Gärtner-Abzeichen!'))}
   sprechen(S.px,S.pz,(SORTEN[s_].selten?'Wow, selten! ':'')+SORTEN[s_].n+' gepflückt – ab in eine Vase!','#fff',2.4);if(gStufe(G)>alt)spaeter(900,()=>abzeichen('🌷 Garten Stufe '+gStufe(G)+': '+GSTUFEN[gStufe(G)-1][1]+'!'))}}
- if(S.blume){if(S.stapel.length){blumeHand(null)}else{const t=tischListe().find(x=>x.vg&&!x.vase&&Math.hypot(S.px-x.x,S.pz-x.z)<20)||tischListe().find(x=>x.vg&&Math.hypot(S.px-x.x,S.pz-x.z)<14);if(t){const V=vasen();V[t.k]={s:S.blume,t:Date.now()};vasenSpeichern(V);blumeHand(null);vaseBauen(t);ploppen(t.x,26,t.z,true);herz('Tisch geschmückt');sprechen(S.px,S.pz,wahl(['Wie hübsch! 💐','So schön! 🌷','Das freut die Gäste 💐']),'#fff',1.8)}}}}
+ if(S.blume&&dekoStellen()){}else if(S.blume){if(S.stapel.length){blumeHand(null)}else{const t=tischListe().find(x=>x.vg&&!x.vase&&Math.hypot(S.px-x.x,S.pz-x.z)<20)||tischListe().find(x=>x.vg&&Math.hypot(S.px-x.x,S.pz-x.z)<14);if(t){const V=vasen();V[t.k]={s:S.blume,t:Date.now()};vasenSpeichern(V);blumeHand(null);vaseBauen(t);ploppen(t.x,26,t.z,true);herz('Tisch geschmückt');sprechen(S.px,S.pz,wahl(['Wie hübsch! 💐','So schön! 🌷','Das freut die Gäste 💐']),'#fff',1.8)}}}}
 function abzeichen(txt){const b=document.createElement('div');b.className='konfetti';let h='';for(let i=0;i<26;i++)h+='<i style="left:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*.5)+'s;background:'+wahl(['#f3cc3b','#e0533d','#4a65b5','#3fae4f','#ff8fbf'])+'"></i>';b.innerHTML=h+'<div class="kf-t">'+txt+'</div>';document.body.appendChild(b);try{[1047,1319,1568].forEach((f,i)=>setTimeout(()=>ton(f,.2,'triangle',.05),i*130))}catch(e){}setTimeout(()=>b.remove(),3200)}
 // ===== Jahreszeiten-Blumen, legendäre mutterle-Rose, Teilen-Karte, Stempel-Brett am Garten =====
 SORTEN.christrose={f:'#f4f1ea',n:'Christrose ❄️',saison:[11,0,1],selten:1};SORTEN.krokus={f:'#8a6bd1',n:'Krokus 🌸',saison:[2,3],selten:1};SORTEN.mohn={f:'#e2402a',n:'Mohn 🌺',saison:[5,6,7],selten:1};SORTEN.aster={f:'#b06ad9',n:'Aster 🍂',saison:[8,9,10],selten:1};
@@ -1448,6 +1448,19 @@ function fundTick(dt){if(S.fundT!=null&&S.vorOffen){if((S.fundT-=dt)<=0){S.fundT
    if(f.length>=8&&!fundFertig()){try{localStorage.setItem('mut_fund_fertig','1')}catch(e){}spaeter(3800,()=>{abzeichen('🏅 Ehrenmitglied im Haus Veronika!');try{neuerGast(true);neuerGast(true)}catch(e){}sprechen(S.px,S.pz,'Alle Erinnerungen gefunden – danke, Haus Veronika! 💛','#f3cc3b',3.4)})}}}
  else if(F.ph==='dank'){animiere(F.m,false,dt);if((F.t-=dt)<=0){F.ph='geht';F.weg=[[120,300],[74,254],[44,252],[38,214],[14,214]]}}
  else if(F.ph==='geht'){if(laufe(F.m,F.weg,dt,30)){dingTon();sc.remove(F.m);S.fund=null}}}
+// ===== Blumen-Deko: großer Strauß am Eingang (3 schönste) + kleine Vase links neben der Espressomaschine =====
+const DEKO_ORT={eingang:[16,330],bar:[200,212]};let DEKOG={};
+function deko(){try{return JSON.parse(localStorage.getItem('mut_deko')||'{}')}catch(e){return {}}}
+function dekoSpeichern(D){try{localStorage.setItem('mut_deko',JSON.stringify(D))}catch(e){}}
+function dekoBauen(){const D=deko();['eingang','bar'].forEach(w=>{if(DEKOG[w])sc.remove(DEKOG[w]);const g=new THREE.Group();const o=DEKO_ORT[w];g.position.set(o[0],0,o[1]);const L=(D[w]||[]).filter(x=>Date.now()-x.t<4*864e5);
+ if(w==='eingang'){box(10,14,10,M('#8a5a35'),0,0,0,g);box(12,1.4,12,M('#b07a45'),0,14,0,g);zyl(3.6,2.6,9,new THREE.MeshStandardMaterial({color:'#4a65b5',roughness:.3}),0,15.4,0,g,16);zyl(3.8,3.8,.8,M('#f3cc3b'),0,21,0,g,16);
+  const pos=[[0,0,0],[-2.6,-.6,1.2],[2.6,-.4,-1]];L.slice(0,3).forEach((x,i)=>{const u=new THREE.Group();blumeMesh(x.s,4,u,0,0,0,true);u.scale.setScalar(1.45);u.position.set(pos[i][0],23+pos[i][1],pos[i][2]);u.rotation.z=(i-1)*.28;g.add(u)});
+  for(let k=0;k<5;k++)kug(1.3,M('#3f9a5e'),Math.cos(k*1.3)*3,23.5+(k%2),Math.sin(k*1.3)*3,g);
+  if(!L.length){const sp=sprite(150,20,c=>textMalen(c,150,'💐 Platz für deine 3 schönsten Blumen','#fff','#1d1d1b'),.45);sp.position.set(0,34,0);g.add(sp)}else{const sp=sprite(90,20,c=>textMalen(c,90,'💐 Mein Strauß','#f3cc3b','#1d1d1b'),.45);sp.position.set(0,46,0);g.add(sp)}}
+ else{zyl(1.5,1.2,4.5,new THREE.MeshStandardMaterial({color:'#e9dcc2',roughness:.4}),0,16,0,g,12);if(L.length){const u=new THREE.Group();blumeMesh(L[0].s,4,u,0,0,0);u.scale.setScalar(.75);u.position.y=19;g.add(u);const u2=new THREE.Group();blumeMesh(L[0].s,4,u2,0,0,0);u2.scale.setScalar(.6);u2.position.set(1.2,19,.8);u2.rotation.z=-.35;g.add(u2)}else{for(let k=0;k<3;k++){zyl(.2,.2,5,M('#8a9a7a'),Math.cos(k*2)*.5,19,Math.sin(k*2)*.5,g,4);kug(.7,M('#c9c2b3'),Math.cos(k*2)*.7,24,Math.sin(k*2)*.7,g)}}}
+ sc.add(g);DEKOG[w]=g})}
+function dekoStellen(){if(!S.blume)return false;for(const w of ['eingang','bar']){const o=DEKO_ORT[w];if(Math.hypot(S.px-o[0],S.pz-o[1])<18){const D=deko();let L=(D[w]||[]).filter(x=>Date.now()-x.t<4*864e5);const neu={s:S.blume,t:Date.now()};
+  if(w==='eingang'){L.push(neu);L.sort((a,b)=>seltenheit(b.s)-seltenheit(a.s)||b.t-a.t);L=L.slice(0,3)}else L=[neu];D[w]=L;dekoSpeichern(D);blumeHand(null);dekoBauen();ploppen(o[0],30,o[1],true);herz(w==='eingang'?'Strauß am Eingang':'Blumen an der Bar');sprechen(S.px,S.pz,w==='eingang'?wahl(['Was für ein Strauß! 💐','Das sieht jeder, der reinkommt 😍']):'Hübsch an der Bar 🌷','#fff',2);return true}}return false}
 // Kleine Gedanken beim Entdecken (einmal pro Schicht, nur vor der Öffnung)
 const GEDANKEN=[[256,-270,'Schöne Aussicht heute.'],[30,190,'Da oben wohnen die Senioren.'],[264,63,'Ein kleines Ständchen? 🎹'],[216,210,'Erst mal einen für mich ☕'],[300,-110,'Hier ist es schön ruhig.'],[0,560,'Frische Luft! 🌤️']];
 function gedankenTick(){if(!S.vorOffen)return;S.gedacht=S.gedacht||{};GEDANKEN.forEach((g,i)=>{if(S.gedacht[i])return;if(Math.hypot(S.px-g[0],S.pz-g[1])<18){S.gedacht[i]=1;sprechen(S.px,S.pz,g[2],'#fff',2.4)}})}
@@ -1487,19 +1500,28 @@ function bodenTick(dt){const besen=S.werkzeug==='besen';if(besen&&WZHAND){const 
   if(S._schieb.length){if(mv<.25){S._still=(S._still||0)+dt}else S._still=0;if(S._still>.35||S._schieb.length>=14){const n=S._schieb.length;S._schieb.forEach(b=>sc.remove(b.g));S._schieb=[];S._still=0;ploppen(fx,10,fz,true);try{ton(520,.1,'sine',.05);setTimeout(()=>ton(780,.12,'sine',.05),90)}catch(e){}sprechen(fx,fz,'🧹 '+n+' Krümel weg!','#fff',1.2);S.gefegt=(S.gefegt||0)+n;if(!S.boden.length)setTimeout(()=>{if(S&&!S.boden.length)sprechen(S.px,S.pz,'Boden blitzt! ✨','#f3cc3b',1.8)},400)}}}
  else if(S._schieb&&S._schieb.length){S._schieb.forEach(b=>{b.g.scale.setScalar(1);S.boden.push(b)});S._schieb=[]}
  if(!besen&&S.vorOffen&&!S._besenTipp&&S.boden.length>=6&&S.boden.some(b=>Math.hypot(S.px-b.x,S.pz-b.z)<14)){S._besenTipp=1;sprechen(S.px,S.pz,'Krümel überall … der Besen hängt beim Mülleimer 🧹','#fff',2.6)}
- if(S.vorOffen&&(S._kruT=(S._kruT??25)-dt)<=0){S._kruT=zufall(18,30);if(S.boden.length<30){const o=wahl(BODEN_FREI);bodenKruemel(o[0]+zufall(-10,10),o[1]+zufall(-10,10),zufall(2,4)|0)}}}
+ if(S.boden.length&&S.boden.length<=4){const p=1+Math.abs(Math.sin(performance.now()/250))*.35;S.boden.forEach(b=>b.g.scale.setScalar(p))}}
 function tropfen(x,z){S._tr=S._tr||[];if(S._tr.length>24)return;for(let i=0;i<3;i++){const m=kug(.6,M('#7fc4f0'),x+zufall(-3,3),14+zufall(0,4),z+zufall(-3,3));S._tr.push({m,v:0})}}
 function tropfenTick(dt){if(!S._tr)return;S._tr.slice().forEach(t=>{t.v+=dt*60;t.m.position.y-=t.v*dt;if(t.m.position.y<1){sc.remove(t.m);S._tr.splice(S._tr.indexOf(t),1)}})}
 function sauberStart(){S.papier=3;papierMalen();if(Math.random()<.5)try{wcVerdrecken(Math.random()<.5?0:1)}catch(e){}tischListe().forEach(t=>{if(t.x<260&&t.z<400&&Math.random()<.7)tischSchmutzig(t,zufall(1,3)|0)});for(let i=0;i<8;i++){const o=wahl(BODEN_FREI);bodenKruemel(o[0]+zufall(-8,8),o[1]+zufall(-8,8),zufall(2,4)|0)}}
 function sauberTick(dt){if(!S._sauberInit){S._sauberInit=1;verfallStart()}werkzeugTick();wischTick(dt);bodenTick(dt);tropfenTick(dt)}
 // ===== Papierkram an der Kasse + WC-Mülleimer =====
-const PAPIER=[187,412];let PAPG=null,PAPSP=null;
+const PAPIER=[164,436];let PAPG=null,PAPSP=null;
 const PAPIER_TXT=['Formular zur Beantragung eines Formulars ✍️','Rechnung bezahlt. Konto weint. 😅','Kassenbuch: stimmt auf den Cent! 🎉','Lieferschein abgezeichnet ✔️','Antrag auf Genehmigung des Antrags 📎','Rundfunkbeitrag … schon wieder 📻','Steuerkram – Augen zu und durch 🙈','Quittung abgeheftet 🗂️','Werbung. Ab ins Altpapier ♻️','Brief vom Amt: alles gut 😮‍💨'];
-function papierMalen(){if(PAPG){sc.remove(PAPG);PAPG=null}const n=S.papier||0;if(!n){if(PAPSP)PAPSP.visible=false;return}const g=new THREE.Group();g.position.set(PAPIER[0]-4,12,PAPIER[1]+16);box(10,.6,7,M('#3a3a3a'),9,0,0,g);const lid=box(10,6.5,.5,M('#2a2a2a'),9,.6,-3.4,g);lid.rotation.x=-.25;box(8.6,5.4,.1,M('#7fb6e0'),9,1.2,-3.1,g).rotation.x=-.25;for(let i=0;i<n;i++){const b=box(8,.6,10,M(i%3===2?'#f3e7c4':'#ffffff'),(i%2?.6:-.5),i*.7,(i%3-1)*.4,g);b.rotation.y=(i%4-1.5)*.08}sc.add(g);PAPG=g;
- if(!PAPSP){PAPSP=sprite(70,20,()=>{},.5);sc.add(PAPSP)}PAPSP.visible=true;PAPSP.position.set(PAPIER[0]-4,24+n*.7,PAPIER[1]+16);neuMalen(PAPSP,c=>textMalen(c,70,'📄 '+n,'#fff','#1d1d1b'))}
-function papierDazu(n){if(!S.vorOffen)return;S.papier=Math.min(10,(S.papier||0)+(n||1));papierMalen()}
-function papierTick(dt){if(!S.papier)return;const mv=Math.hypot(S.px-(S._ppx??S.px),S.pz-(S._ppz??S.pz));S._ppx=S.px;S._ppz=S.pz;
- if(Math.hypot(S.px-PAPIER[0],S.pz-PAPIER[1])<13&&mv<.6&&!S.stapel.length){S._paT=(S._paT||0)+dt;if(S._paT>.9){S._paT=0;S.papier--;papierMalen();try{ton(180,.07,'square',.05);setTimeout(()=>ton(140,.05,'square',.04),70)}catch(e){}sprechen(S.px,S.pz,wahl(PAPIER_TXT),'#fff',1.6);if(!S.papier){herz('Papierkram erledigt');setTimeout(()=>sprechen(S.px,S.pz,'Feierabend fürs Büro! 🙆','#f3cc3b',2.2),900)}}}else S._paT=0}
+function papierMalen(){if(PAPG){sc.remove(PAPG);PAPG=null}const n=S.papier||0;const g=new THREE.Group();g.position.set(184,12,436);
+ // Stuhl links vom Berg
+ const h=M('#b07a45'),dk=M('#7a5232');box(8,1.2,8,h,-20,-6,0,g);box(1.2,9,8,h,-24,-5,0,g);[[-3,-3],[3,-3],[-3,3],[3,3]].forEach(([a,b])=>box(.9,6,.9,dk,-20+a,-12,b,g));
+ // Laptop
+ box(10,.6,7,M('#3a3a3a'),9,0,-12,g);const lid=box(10,6.5,.5,M('#2a2a2a'),9,.6,-15.4,g);lid.rotation.x=-.25;box(8.6,5.4,.1,M('#7fb6e0'),9,1.2,-15.1,g).rotation.x=-.25;
+ for(let i=0;i<n*2;i++){const b=box(12,1.6,14,M(i%4===3?'#f3e7c4':i%4===1?'#eef3f7':'#ffffff'),Math.sin(i*1.7)*1.4,i*1.75,Math.cos(i*2.3)*1.2,g);b.rotation.y=Math.sin(i*3.1)*.25}
+ if(n>=6)[[-9,0,6],[8,0,9],[-6,0,-9]].forEach(([x,y,z],k)=>{const b=box(9,.4,11,M('#ffffff'),x,y,z,g);b.rotation.y=k*.8});
+ sc.add(g);PAPG=g;if(!PAPSP){PAPSP=sprite(140,20,()=>{},.5);sc.add(PAPSP)}PAPSP.visible=n>0;PAPSP.position.set(178,28+n*3.4,436);if(n>0)neuMalen(PAPSP,c=>textMalen(c,140,'📄 '+n+' Blätter – hinsetzen ✍️','#fff','#1d1d1b'))}
+function papierDazu(n){if(!S.vorOffen)return;S.papier=Math.min(14,(S.papier||0)+(n||1));papierMalen()}
+const PAPSTUHL=[164,436];
+function papierTick(dt){const k=paul.userData.koerper;const d=Math.hypot(S.px-PAPSTUHL[0],S.pz-PAPSTUHL[1]);const sitzt=!!S.papier&&d<10&&S.vorOffen;
+ if(sitzt){S.stopp=Math.max(S.stopp||0,.1);k.position.y=-3;const a=paul.userData.arme[1];a.rotation.x=-1+Math.sin(performance.now()/120)*.25;if(!S._paSag){S._paSag=1;sprechen(S.px,S.pz,'So, ran an den Papierkram … ✍️','#fff',1.6)}S._paT=(S._paT||0)+dt;
+  if(S._paT>.8){S._paT=0;S.papier--;papierMalen();try{ton(180,.07,'square',.05);setTimeout(()=>ton(140,.05,'square',.04),70)}catch(e){}ploppen(184,24+(S.papier||0)*3.4,436,true);sprechen(S.px,S.pz,wahl(PAPIER_TXT),'#fff',1.5);if(!S.papier){a.rotation.x=0;herz('Papierkram erledigt');setTimeout(()=>sprechen(S.px,S.pz,'Feierabend fürs Büro! 🙆','#f3cc3b',2.2),900)}}}
+ else{if(S._paSitz)k.position.y=0;S._paT=0;if(d>16)S._paSag=0}S._paSitz=sitzt}
 let WCEIMER=false;function wcEimerBauen(){if(WCEIMER)return;WCEIMER=true;WC_T.forEach(z=>{zyl(2.6,2.2,6,M('#9aa1a8'),358,0,z+11);zyl(2.8,2.8,.6,M('#7d848b'),358,6,z+11)})}
 // ===== Verfall bei Abwesenheit + Techniker =====
 const DEFEKT_ORT={ofen:[304,272],spuele:[316,304]};let DEFSP=null,TECH=null;
@@ -1507,12 +1529,12 @@ function abwesendStunden(){let l=0;try{l=+localStorage.getItem('mut_letzter')||0
 function letzterMerken(){try{localStorage.setItem('mut_letzter',String(Date.now()))}catch(e){}}
 function verfallStart(){const h=abwesendStunden();S._abwesend=h;if(S.vorOffen){S.herzen=S.herzenStart||0;try{hud()}catch(e){}}
  // Tische
- const T=tischListe().filter(t=>t.x<260&&t.z<400);const anteil=h>=48?.8:h>=12?.65:h>=2?.5:.35,maxL=h>=24?3:h>=4?2:1;T.forEach(t=>{if(Math.random()<anteil){t.lvl=0;tischSchmutzig(t,1+Math.floor(Math.random()*maxL))}});
+ const T=tischListe().filter(t=>t.x<260&&t.z<400);const anteil=h<1?0:h>=24?.7:h>=4?.5:.3,maxL=h>=24?3:h>=4?2:1;T.forEach(t=>{if(Math.random()<anteil){t.lvl=0;tischSchmutzig(t,1+Math.floor(Math.random()*maxL))}});
  // Boden, Papier, Müll, WC
- const nb=Math.round(14+Math.min(16,h*1.5));for(let i=0;i<nb;i++){const o=wahl(BODEN_FREI);bodenKruemel(o[0]+zufall(-10,10),o[1]+zufall(-10,10),zufall(2,4)|0)}
- S.papier=Math.min(10,2+Math.floor(h/6));papierMalen();
- if(h>=24)try{muellStinkt()}catch(e){}
- if(h>=12){try{wcVerdrecken(0);wcVerdrecken(1)}catch(e){}}else if(h>=2&&Math.random()<.6)try{wcVerdrecken(Math.random()<.5?0:1)}catch(e){}
+ const nb=Math.min(BODEN_FREI.length,Math.round(h<1?5:8+Math.min(8,h*.8)));BODEN_FREI.slice().sort(()=>Math.random()-.5).slice(0,nb).forEach(o=>bodenKruemel(o[0]+zufall(-3,3),o[1]+zufall(-3,3),zufall(2,4)|0))
+ S.papier=Math.min(14,6+Math.floor(h/3));papierMalen();
+ if(h>=.5||Math.random()<.8)try{muellStinkt()}catch(e){}
+ if(h>=12){try{wcVerdrecken(0);wcVerdrecken(1)}catch(e){}}else if(h>=.5||Math.random()<.85)try{wcVerdrecken(Math.random()<.5?0:1)}catch(e){}
  if(Math.random()<(h>=72?1:.45)){S.defekt=Math.random()<.5?'ofen':'spuele';defektZeigen()}
  if(h>=6)spaeter(1500,()=>{if(S.laeuft||S.vorOffen)sprechen(S.px,S.pz,'Oh je, hier war lange keiner … 🙈','#fff',2.8)})}
 function defektZeigen(){if(DEFSP){sc.remove(DEFSP);DEFSP=null}if(!S.defekt)return;const o=DEFEKT_ORT[S.defekt];DEFSP=sprite(150,22,c=>textMalen(c,150,(S.defekt==='ofen'?'💨 Ofen':'💧 Spüle')+' kaputt – reparieren 🔧','#d9352b','#fff'),.6);DEFSP.position.set(o[0],44,o[1]);sc.add(DEFSP)}
