@@ -1743,7 +1743,7 @@ function farben(){return gLS('mut_farben',['#fbfaf7','#4a65b5','#1d1d1b','#7a4a2
 function gardOffen(){try{return localStorage.getItem('mut_garderobe')==='1'}catch(e){return false}}
 function paulOutfit(){const O=outfit(),u=paul.userData,ko=u.koerper,kp=u.kopf;PAULOF.forEach(m=>m.parent&&m.parent.remove(m));PAULOF=[];
  if(!PAULMAT){PAULMAT=new THREE.MeshStandardMaterial({color:O.shirt,roughness:.8});const b=ko.children.find(c=>c.geometry&&c.geometry.type==='CapsuleGeometry');if(b)b.material=PAULMAT;u.arme.forEach(ag=>{if(ag.children[0])ag.children[0].material=PAULMAT})}
- PAULMAT.color.set(O.shirt);const ap=ko.children.find(c=>c.geometry&&c.geometry.type==='CylinderGeometry'&&c.geometry.parameters&&c.geometry.parameters.openEnded);
+ PAULMAT.color.set(O.shirt);kp.children.forEach(c=>{if(c.material&&c.material.color&&c.material.color.getHexString()==='f0cf6a'&&c.position.y>3)c.visible=!O.kopf});const ap=ko.children.find(c=>c.geometry&&c.geometry.type==='CylinderGeometry'&&c.geometry.parameters&&c.geometry.parameters.openEnded);
  const col=id=>(O.f&&O.f[id])||gTeil(id).f,mat=id=>new THREE.MeshStandardMaterial({color:col(id),roughness:.6}),add=(m)=>{PAULOF.push(m);return m};
  if(ap){ap.visible=O.ober==='schuerze'||O.ober==='latz';if(ap.visible){ap.material=new THREE.MeshStandardMaterial({color:col(O.ober),side:THREE.DoubleSide,roughness:.7})}}
  const k=O.kopf;if(k){const m=mat(k);if(k==='roester'){const a=add(kug(6.7,m,0,2.8,-.4,kp));a.scale.set(1,.62,1);add(zyl(6.4,6.6,1.8,m,0,.6,-.3,kp,16));add(kug(1.7,m,0,7.1,-.4,kp))}
@@ -1769,23 +1769,36 @@ function garderobeBauen(){if(GARD_INIT)return;GARD_INIT=true;wand(292,-262,352,-
   box(26,.3,18,M('#e9dcc2'),324,0,-231,g)}
  SPERR.push([346,-241,354,-221]);SPERR.push([298,-262,344,-254]);SPERR.push([300,-214,312,-202]);
  GARDSP=sprite(110,20,()=>{},.55);GARDSP.position.set(282,34,-230);sc.add(GARDSP);if(gardOffen())neuMalen(GARDSP,c=>textMalen(c,110,'👕 Garderobe','#fff','#4a65b5'));else{neuMalen(GARDSP,c=>textMalen(c,110,'🔒 Garderobe','#fff','#1d1d1b'));extraSperr.push(GARDSPERR)}paulOutfit()}
-function garderobeTick(dt){garderobeBauen();if(!gardOffen())return;const d=Math.hypot(S.px-SPIEGEL[0],S.pz-SPIEGEL[1]);if(d>22)S.gardSperre=false;if(S.gardSperre||d>11){S._gdT=0;return}S._gdT=(S._gdT||0)+dt;if(S._gdT>.5){S.gardSperre=true;S._gdT=0;garderobeAuf()}}
-function garderobeAuf(){if(!S.laeuft)return;S.laeuft=false;S.dialog=true;let ziel='shirt',wahlB=[];const d=document.createElement('div');d.className='zieldlg';document.body.appendChild(d);
- const btn=(id,inner,an,st)=>'<button data-a="'+id+'" style="margin:3px;padding:6px 8px;border:2px solid #1d1d1b;border-radius:10px;background:'+(an?'#f3cc3b':'#fff')+';font:700 12px Archivo,sans-serif;cursor:pointer;'+(st||'')+'">'+inner+'</button>';
- const malen=()=>{const O=outfit(),own=kleider(),F=farben();
-  let an='';GSLOTS.forEach(([sl,nm])=>{const its=GARD_TEILE.filter(t=>t.slot===sl&&own.includes(t.id));an+='<p style="margin:6px 0 2px"><b>'+nm+'</b></p>'+btn('w:'+sl+':','–',!O[sl])+its.map(t=>btn('w:'+sl+':'+t.id,t.e+' '+t.n,O[sl]===t.id)).join('')});
-  const zs=[['shirt','👕 Shirt']].concat(GSLOTS.filter(([sl])=>O[sl]).map(([sl])=>[O[sl],gTeil(O[sl]).e+' '+gTeil(O[sl]).n]));if(!zs.find(z=>z[0]===ziel))ziel='shirt';
-  const fa='<p style="margin:4px 0">'+zs.map(([id,nm])=>btn('z:'+id,nm,ziel===id)).join('')+'</p><p style="margin:4px 0">'+F.map((h,i)=>'<button data-a="f:'+i+'" aria-label="Farbe" style="width:30px;height:30px;margin:3px;border-radius:50%;border:3px solid #1d1d1b;background:'+h+';cursor:pointer"></button>').join('')+'</p>';
-  const K=S.blumen||[];const mi=K.length?'<p style="margin:4px 0"><small>Bis zu 2 Blumen aus deiner Hand wählen – sie werden verbraucht.</small></p><p>'+K.map((k,i)=>btn('m:'+i,blumeEmoji(k)+' '+blumeName(k),wahlB.includes(i),'font-size:11px')).join('')+'</p>'+(wahlB.length?'<p>'+btn('mix','🎨 Mischen',false,'background:#c8f0d0')+' <span style="display:inline-block;width:26px;height:26px;border-radius:50%;border:2px solid #1d1d1b;vertical-align:middle;background:'+farbeMischen(wahlB.map(i=>K[i]))+'"></span></p>':''):'<p><small>Pflück Blumen im Garten – daraus mischst du hier Farben.</small></p>';
-  d.innerHTML='<div class="k pwk" style="max-height:90vh;overflow-y:auto;position:relative"><button data-a="zu" aria-label="Schließen" style="position:absolute;right:12px;top:10px;border:0;background:none;font-size:24px;cursor:pointer">✕</button><h2>👕 Garderobe</h2><div class="mmcafe"><p style="margin:0"><b>Anziehen</b></p>'+an+'</div><div class="mmcafe" style="margin-top:10px"><p style="margin:0"><b>Färben</b></p>'+fa+'</div><div class="mmcafe" style="margin-top:10px"><p style="margin:0"><b>🎨 Farbe mischen</b></p>'+mi+'</div><button class="knopf" data-a="zu" style="margin-top:8px">✓ Fertig</button></div>';
-  d.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;const O=outfit();
-   if(a==='zu'){d.remove();S.dialog=false;S.laeuft=true;return}
-   if(a.startsWith('w:')){const [,sl,id]=a.split(':');O[sl]=id||null;gSet('mut_outfit',O);paulOutfit();plopp()}
-   else if(a.startsWith('z:'))ziel=a.slice(2);
-   else if(a.startsWith('f:')){const h=farben()[+a.slice(2)];if(ziel==='shirt')O.shirt=h;else{O.f=O.f||{};O.f[ziel]=h}gSet('mut_outfit',O);paulOutfit();plopp()}
-   else if(a.startsWith('m:')){const i=+a.slice(2);if(wahlB.includes(i))wahlB=wahlB.filter(x=>x!==i);else if(wahlB.length<2)wahlB.push(i)}
-   else if(a==='mix'){const K=S.blumen;const neu=farbeMischen(wahlB.map(i=>K[i]));wahlB.sort((x,y)=>y-x).forEach(i=>K.splice(i,1));wahlB=[];blumeSync();const F=farben();if(!F.includes(neu)){F.push(neu);if(F.length>24)F.splice(6,1);gSet('mut_farben',F)}try{[660,880,1100].forEach((f,i)=>setTimeout(()=>ton(f,.15,'sine',.05),i*90))}catch(e){}}
+function garderobeTick(dt){garderobeBauen();try{farbtopfTick(dt)}catch(e){}if(!gardOffen())return;const d=Math.hypot(S.px-SPIEGEL[0],S.pz-SPIEGEL[1]);if(d>22)S.gardSperre=false;if(S.gardSperre||d>11){S._gdT=0;return}S._gdT=(S._gdT||0)+dt;if(S._gdT>.5){S.gardSperre=true;S._gdT=0;garderobeAuf()}}
+// ===== Garderobe v2: Farben am Farbtopf sammeln, Fenster als Leiste unten =====
+const FARBNAME={rose:'Rosenrot',tulpe:'Tulpenrot',sonne:'Sonnengelb',lavendel:'Lavendel',margerite:'Margeritenweiß',pfingst:'Pfingstrosa',kornblume:'Kornblumenblau',nelke:'Nelkenpink',dahlie:'Dahlienorange',vergiss:'Himmelblau',flieder:'Flieder',gerbera:'Koralle',hortensie:'Hortensienblau',ringel:'Ringelorange',glocke:'Glockenblau',stief:'Veilchenlila',zinnie:'Zinnienrot',lupine:'Lupinenlila',kamille:'Kamillenweiß',orchidee:'Orchidee',regenbogen:'Regenbogenrot',blaurose:'Königsblau',sternblume:'Sternengelb',christrose:'Schneeweiß',krokus:'Krokuslila',mohn:'Mohnrot',aster:'Asternlila',mutterle:'mutterle-Gold'};
+const FARB_BASIS=[['#fbfaf7','Weiß'],['#4a65b5','mutterle-Blau'],['#1d1d1b','Espresso-Schwarz']];
+const FARBTOPF=[306,-208];let FARBSP=null;
+function farbSorten(){return gLS('mut_farbsorten',[])}
+function farbListe(){return FARB_BASIS.concat(farbSorten().filter(k=>SORTEN[k]).map(k=>[k==='mutterle'?'#ffc81e':SORTEN[k].f,FARBNAME[k]||blumeName(k)]))}
+function farbtopfTick(dt){if(!FARBSP){FARBSP=sprite(170,20,c=>textMalen(c,170,'🎨 Farbtopf: Blume rein = neue Farbe','#fff','#9b7fd6'),.4);FARBSP.position.set(FARBTOPF[0],24,FARBTOPF[1]);sc.add(FARBSP)}FARBSP.visible=gardOffen();if(!gardOffen()||!S.blume||S.werkzeug)return;if(Math.hypot(S.px-FARBTOPF[0],S.pz-FARBTOPF[1])>17)return;const so=S.blume;
+ if(farbSorten().includes(so)){if(!S._ftH){S._ftH=1;spaeter(4000,()=>{if(S)S._ftH=0});sprechen(S.px,S.pz,'„'+(FARBNAME[so]||blumeName(so))+'“ hast du schon – tipp auf Paul für die nächste Blume','#fff',2.4)}return}
+ ablageStelle(FARBTOPF[0],FARBTOPF[1],dt,()=>{const L=farbSorten();L.push(so);gSet('mut_farbsorten',L);S.blumen.shift();blumeSync();for(let i=0;i<6;i++)ploppen(FARBTOPF[0]+zufall(-4,4),10,FARBTOPF[1]+zufall(-4,4),true);try{[523,784,1047].forEach((f,i)=>setTimeout(()=>ton(f,.15,'sine',.05),i*90))}catch(e){}abzeichen('🎨 Neue Farbe: '+(FARBNAME[so]||blumeName(so))+'!')},'#9b7fd6')}
+function garderobeAuf(){if(!S.laeuft)return;S.laeuft=false;S.dialog=true;const zAlt=zoomWert;zoomWert=2.8;if(S._blHand)S._blHand.visible=false;if(WZHAND)WZHAND.visible=false;try{zoomText()}catch(e){}let tab='kopf';const d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;pointer-events:none';document.body.appendChild(d);
+ const TABS=[['kopf','🧢'],['augen','👓'],['hals','🧣'],['ober','🦺'],['extra','📌'],['shirt','👕']];
+ const malen=()=>{const O=outfit(),own=kleider(),F=farbListe();let karten='',ziel=null,zName='';
+  if(tab==='shirt'){ziel='shirt';zName='Shirt';karten='<div style="padding:10px;font:700 13px Archivo">👕 Pauls Shirt – wähl unten eine Farbe</div>'}
+  else{const alle=GARD_TEILE.filter(t=>t.slot===tab);alle.forEach(t=>{const has=own.includes(t.id),an=O[tab]===t.id;karten+=has?'<button data-a="w:'+t.id+'" style="flex:0 0 84px;height:92px;margin:4px;border-radius:14px;border:'+(an?'4px solid #f3cc3b':'2px solid #1d1d1b')+';background:'+(an?'#fff3c4':'#fff')+';font:700 11px Archivo;cursor:pointer"><b style="display:block;font-size:30px">'+t.e+'</b>'+t.n+'</button>':'<div style="flex:0 0 84px;height:92px;margin:4px;border-radius:14px;border:2px dashed #b9b2a3;background:#f1efe8;color:#888780;font:700 11px Archivo;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:26px">?</b>per Paket</div>'});
+   if(O[tab]){ziel=O[tab];zName=gTeil(O[tab]).n}}
+  const cur=ziel==='shirt'?O.shirt:ziel?((O.f&&O.f[ziel])||gTeil(ziel).f):null;
+  const dots=ziel?F.map(([h,n],i)=>'<button data-a="f:'+i+'" title="'+n+'" style="flex:0 0 34px;width:34px;height:34px;margin:4px;border-radius:50%;border:'+(h===cur?'4px solid #f3cc3b':'3px solid #1d1d1b')+';background:'+h+';cursor:pointer"></button>').join('')+'<div style="flex:0 0 auto;margin:4px 6px;font:700 11px Archivo;color:#5f5e5a;align-self:center">+ mehr Farben am 🎨 Farbtopf</div>':'<div style="font:700 12px Archivo;color:#5f5e5a;padding:6px">Erst ein Teil anziehen, dann färben.</div>';
+  d.innerHTML='<div style="pointer-events:auto;width:min(520px,100%);background:#fff;border:3px solid #1d1d1b;border-bottom:0;border-radius:22px 22px 0 0;padding:12px 12px 16px;box-shadow:0 -4px 0 rgba(0,0,0,.15);touch-action:pan-x pan-y">'
+   +'<div style="display:flex;gap:6px;justify-content:space-between">'+TABS.map(([k,e])=>'<button data-a="t:'+k+'" style="flex:1;height:44px;border-radius:12px;border:2px solid #1d1d1b;background:'+(tab===k?'#f3cc3b':'#fff')+';font-size:22px;cursor:pointer">'+e+'</button>').join('')+'</div>'
+   +'<div style="display:flex;overflow-x:auto;margin-top:8px;touch-action:pan-x">'+karten+'</div>'
+   +'<div style="font:800 13px Archivo;margin:6px 4px 0">'+(zName?'Farbe für: '+zName:'')+'</div><div style="display:flex;overflow-x:auto;touch-action:pan-x">'+dots+'</div>'
+   +'<button data-a="zu" style="width:100%;margin-top:8px;height:46px;border-radius:14px;border:3px solid #1d1d1b;background:#f3cc3b;font:900 17px Archivo;cursor:pointer">✓ Fertig</button></div>';
+  d.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,O=outfit();
+   if(a==='zu'){d.remove();S.dialog=false;S.laeuft=true;zoomWert=zAlt;if(S._blHand)S._blHand.visible=true;if(WZHAND)WZHAND.visible=true;try{zoomText()}catch(e){}return}
+   if(a.startsWith('t:'))tab=a.slice(2);
+   else if(a.startsWith('w:')){const id=a.slice(2);O[tab]=O[tab]===id&&tab!=='ober'?null:id;gSet('mut_outfit',O);paulOutfit();plopp()}
+   else if(a.startsWith('f:')){const h=farbListe()[+a.slice(2)][0];const zl=tab==='shirt'?'shirt':O[tab];if(zl==='shirt')O.shirt=h;else if(zl){O.f=O.f||{};O.f[zl]=h}gSet('mut_outfit',O);paulOutfit();plopp()}
    malen()})};malen()}
+
 function vorEreignisse(dt){const t=S.vorT;
  // kleine Dinge laufen nebenher (eigener Takt)
  if(S.kleinT==null)S.kleinT=20;if((S.kleinT-=dt)<=0){S.kleinT=zufall(18,28);const K=[];if((S.stellen||[]).filter(x=>x.art!=='fund').length<2)K.push('pflanze');if(typeof kleinExtra==='function')kleinExtra(K);const e=K.length?wahl(K):null;if(e)stelleNeu(e)}
