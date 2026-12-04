@@ -479,8 +479,8 @@ const HANDICON={kaffee:'☕',avo:'🥑',kuchen:'🍰',keks:'🍪',dreck:'🍽️
 const NAME={kaffee:'☕',avo:'🥑',kuchen:'🍰',keks:'🍪',dreck:'🍽',dtasse:'🍽',blech:'🎂'};
 
 /* =================================================================== Begehbarkeit (Paul) */
-const BODEN=[[122,-223,216,-57],[212,-132,230,-106],[58,-223,122,-57],[284,-136,336,-84],[226,-296,288,4],[8,178,61,276],[56,242,74,266],[290,132,364,173],[290,181,364,221],[252,222,280,244],[85,4,295,140],[215,4,292,225],[68,140,175,410],[175,140,292,180],[196,196,236,375],[175,370,250,410],[236,330,256,372],[250,240,326,361],[68,410,217,547],[4,284,68,372],[-3,370,43,602],[-70,597,210,626]];
-[[150,-185],[150,-130],[150,-75],[192,-160],[192,-100]].forEach(([x,z])=>SPERR.push([x-15,z-13,x+15,z+13]));[[128,-215],[208,-62],[128,-62],[208,-215]].forEach(([x,z])=>SPERR.push([x-6,z-6,x+6,z+6]));SPERR.push([80,-206,112,-62]);
+const BODEN=[[122,-223,216,-57],[212,-132,230,-106],[26,-223,122,-57],[284,-136,336,-84],[226,-296,288,4],[8,178,61,276],[56,242,74,266],[290,132,364,173],[290,181,364,221],[252,222,280,244],[85,4,295,140],[215,4,292,225],[68,140,175,410],[175,140,292,180],[196,196,236,375],[175,370,250,410],[236,330,256,372],[250,240,326,361],[68,410,217,547],[4,284,68,372],[-3,370,43,602],[-70,597,210,626]];
+[[150,-185],[150,-130],[150,-75],[192,-160],[192,-100]].forEach(([x,z])=>SPERR.push([x-15,z-13,x+15,z+13]));[[128,-215],[208,-62],[128,-62],[208,-215]].forEach(([x,z])=>SPERR.push([x-6,z-6,x+6,z+6]));[104,76,48].forEach(x=>SPERR.push([x-4.5,-206,x+4.5,-74]));
 
 let extraSperr=[];
 const R=5;
@@ -1357,7 +1357,7 @@ function stellenTick(dt){if(!S.stellen)return;const mv=Math.hypot(S.px-(S._spx??
   if(d<16&&mv<.6){if(st.prog===0)sprechen(S.px,S.pz,st.art==='kruemel'?'Wisch, wisch 🧽':'Gieß, gieß 💧','#fff',1.4);if(st.art==='pflanze')tropfen(st.x,st.z);st.prog+=dt;if(st.prog>=1.3){weg();herz(st.art==='kruemel'?'Tisch sauber':'Pflanze gegossen');ploppen(st.x,30,st.z,true)}}else st.prog=0})}
 // ===== Garten links von der Terrasse: 3 Reihen, Stufen über lange Zeit, echte Zeit =====
 const SORTEN={tulpe:{f:'#e0533d',n:'Tulpe 🌷'},rose:{f:'#c8202e',n:'Rose 🌹'},sonne:{f:'#f3cc3b',n:'Sonnenblume 🌻',gross:1},lavendel:{f:'#9b7fd6',n:'Lavendel 💜',ähre:1},margerite:{f:'#ffffff',n:'Margerite 🌼'},pfingst:{f:'#ff8fbf',n:'Pfingstrose ✨',gross:1,selten:1},kornblume:{f:'#4a7fd6',n:'Kornblume 💙'},nelke:{f:'#e86a9a',n:'Nelke 🩷'},dahlie:{f:'#f08a2a',n:'Dahlie 🧡',gross:1},vergiss:{f:'#8fc3f0',n:'Vergissmeinnicht 🩵',dolde:1},flieder:{f:'#c9a3e8',n:'Flieder 💐',dolde:1},orchidee:{f:'#d46ad9',n:'Orchidee 🪷',selten:1,gross:1},regenbogen:{f:'#e0533d',n:'Regenbogen-Tulpe 🌈',selten:1,bunt:1}};
-const BEET3={reihenX:[106,96,86],z0:-196,dz:16,n:8};const STUFE_S=45;
+const BEET3={reihenX:[104,76,48],z0:-196,dz:16,n:8};const STUFE_S=45;
 const GSTUFEN=[[0,'Start'],[10,'2. Reihe + Zaun'],[30,'3. Reihe + Bank'],[60,'Rosenbogen'],[100,'Vogelhaus'],[200,'Schmetterlinge']];
 function gStufe(G){let st=1;GSTUFEN.forEach((x,i)=>{if((G.ernte||0)>=x[0])st=i+1});return st}
 function reihenAnz(G){const s=gStufe(G);return s>=3?3:s>=2?2:1}
@@ -1384,10 +1384,11 @@ function beetBauen(G){if(BEET3G)sc.remove(BEET3G);const g=new THREE.Group();cons
  if(gs>=2){const wx=[BEET3.reihenX[R-1]-8,BEET3.reihenX[0]+8],z1=BEET3.z0-12,z2=BEET3.z0+BEET3.n*BEET3.dz-4,w=M('#f4efe6');for(let z=z1;z<=z2;z+=6)box(1,6,1,w,wx[0],0,z,g);box(.8,.8,z2-z1,w,wx[0],4.5,(z1+z2)/2,g);for(let x=wx[0];x<=wx[1];x+=6){box(1,6,1,w,x,0,z1,g)}box(wx[1]-wx[0],.8,.8,w,(wx[0]+wx[1])/2,4.5,z1,g)}
  if(gs>=3){const b=M('#8a5a35');box(14,1.4,6,b,72,6,-60,g);box(14,6,1.2,b,72,7,-62.5,g);[[-6,-2],[6,-2],[-6,2],[6,2]].forEach(([a,c])=>box(1,6,1,M('#5b3d26'),72+a,0,-60+c,g))}
  if(gs>=4){const ro=M('#c8202e'),gr_=M('#3f9a5e');for(let k=0;k<=10;k++){const a=k/10*Math.PI;const x=96+Math.cos(a)*14,y=Math.sin(a)*18;kug(1.3,gr_,x,y,BEET3.z0-16,g);if(k%2===0)kug(1.1,ro,x,y+1.2,BEET3.z0-16,g)}}
- if(gs>=5){zyl(.6,.6,16,M('#7a5232'),70,0,-140,g,6);box(7,6,7,M('#d9a066'),70,16,-140,g);const d=new THREE.Mesh(new THREE.ConeGeometry(6,4,4),M('#c8202e'));d.position.set(70,24,-140);d.rotation.y=Math.PI/4;g.add(d)}
+ if(gs>=5){zyl(.6,.6,16,M('#7a5232'),34,0,-68,g,6);box(7,6,7,M('#d9a066'),34,16,-68,g);const d=new THREE.Mesh(new THREE.ConeGeometry(6,4,4),M('#c8202e'));d.position.set(34,24,-68);d.rotation.y=Math.PI/4;g.add(d)}
+ {const B1=M('#3f8a3a'),B2=M('#5aa84c');let k=0;for(let z=-236;z<=-52;z+=20){kug(13+(k%3)*2,B1,12,6,z,g);if(k%2)kug(8,B2,18,14,z+6,g);k++}for(let x=12;x<=230;x+=20){kug(13+(k%3)*2,B1,x,6,-238,g);if(k%2)kug(8,B2,x+6,14,-232,g);k++}}
  sc.add(g);BEET3G=g;
  if(gs>=6&&!FALTER.length){for(let k=0;k<3;k++){const f=new THREE.Group();const c=M(wahl(['#f3cc3b','#ff8fbf','#7fc4f0']));const l=box(2.4,.2,1.6,c,-1.2,0,0,f),r=box(2.4,.2,1.6,c,1.2,0,0,f);f.userData={l,r,ph:k*2};sc.add(f);FALTER.push(f)}}
- if(!BEET3SP){BEET3SP=sprite(190,20,()=>{},.5);BEET3SP.position.set(96,32,BEET3.z0-14);sc.add(BEET3SP)}beetSchild(G)}
+ if(!BEET3SP){BEET3SP=sprite(190,20,()=>{},.5);BEET3SP.position.set(76,32,BEET3.z0-16);sc.add(BEET3SP)}beetSchild(G)}
 function beetSchild(G){if(!BEET3SP)return;const A=aktivePlots(G),bl=A.filter(pl=>stufe(pl)>=4).length,rest=Math.max(0,Math.ceil(((G.nass||0)-60000-Date.now())/1000));const t=rest>0?'💧 wieder gießen in '+Math.floor(rest/60)+':'+String(rest%60).padStart(2,'0'):'💧 Jetzt gießen!';const txt='🌷 Stufe '+gStufe(G)+' · '+bl+' blühen · '+t;if(BEET3SP._t===txt)return;BEET3SP._t=txt;neuMalen(BEET3SP,c=>textMalen(c,190,txt,rest>0?'#fff':'#3f9a5e',rest>0?'#1d1d1b':'#fff'))}
 function blumeHand(sorte){if(S._blHand){S._blHand.parent&&S._blHand.parent.remove(S._blHand)}S._blHand=null;S.blume=sorte||null;if(!sorte)return;const g=new THREE.Group();blumeMesh(sorte,4,g,0,0,0,true);g.scale.setScalar(1.35);g.position.set(0,-10,4);paul.userData.arme[0].add(g);S._blHand=g}
 function vasen(){try{return JSON.parse(localStorage.getItem('mut_vasen')||'{}')}catch(e){return {}}}
@@ -1401,7 +1402,7 @@ function gartenTick(dt){const G=S._G||(S._G=garten2());if(!S._Gt||performance.no
  if(!S._vasenInit){S._vasenInit=1;vasenAlle();dekoBauen()}
  {const tn=performance.now();RIPE.forEach((u,k)=>{u.rotation.z=Math.sin(tn/700+k)*.07;u.scale.setScalar((u.userData.bs||2.1)*(1+.035*Math.sin(tn/520+k*1.7)));if(u.userData.hl)u.userData.hl.material.opacity=.2+.12*Math.sin(tn/520+k*1.7)})}if(BEET3SP)BEET3SP.visible=!!S.vorOffen;
  FALTER.forEach((f,k)=>{const t=performance.now()/1000+f.userData.ph;f.position.set(96+Math.sin(t*.7+k)*20,16+Math.sin(t*2)*3,-140+Math.cos(t*.5+k*2)*50);const w=Math.sin(t*18)*.9;f.userData.l.rotation.z=w;f.userData.r.rotation.z=-w});
- const imBeet=S.px>58&&S.px<124&&S.pz>BEET3.z0-24&&S.pz<BEET3.z0+BEET3.n*BEET3.dz+6;
+ const imBeet=S.px>30&&S.px<124&&S.pz>BEET3.z0-24&&S.pz<BEET3.z0+BEET3.n*BEET3.dz+6;
  if(S.werkzeug==='kanne'&&imBeet&&!((G.nass||0)>Date.now()+60000)){S._giT=(S._giT||0)+dt;S._giesst=true;if((S._trT=(S._trT||0)-dt)<=0){S._trT=.08;const r=paul.rotation.y;tropfen(S.px+Math.sin(r)*10,S.pz+Math.cos(r)*10)}if(S._giT>.9){S._giT=0;G.nass=Date.now()+5*60000;const heute=new Date().toISOString().slice(0,10);G.tage=(G.tage||[]).filter(d=>(Date.now()-Date.parse(d))<4*864e5);if(!G.tage.includes(heute))G.tage.push(heute);garten2Speichern(G);beetBauen(G);S.gegossen=1;herz('Beet gegossen');sprechen(S.px,S.pz,praechtig(G)?'Gieß, gieß 💧 – so gepflegt blüht’s prächtig!':'Gieß, gieß 💧 – jetzt wächst’s doppelt so schnell!','#fff',2.4);try{ton(700,.2,'sine',.04)}catch(e){}}}else{S._giT=0;if(WZHAND&&S.werkzeug==='kanne')WZHAND.rotation.z=0}
  if(S.werkzeug==='kanne'&&S.stellen)S.stellen.filter(st=>st.art==='pflanze').forEach(st=>{if(Math.hypot(S.px-st.x,S.pz-st.z)<16){st.prog=Math.max(st.prog,1.2)}});
  // pflücken (Kanne muss weg, wenn Beet noch durstig)
