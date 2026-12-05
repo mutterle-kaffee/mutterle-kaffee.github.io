@@ -632,7 +632,20 @@ function note(n,t,d,vol,typ){const o=AC.createOscillator(),g=AC.createGain(),f=A
  const att=typ==='pfeife'?.03:.012;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);
  o.connect(f);f.connect(g);g.connect(MUS);o.start(t);o.stop(t+d+.05);
  if(typ==='marimba'){const o2=AC.createOscillator(),g2=AC.createGain();o2.type='sine';o2.frequency.value=hz(n)*4;g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(vol*.35,t+.005);g2.gain.exponentialRampToValueAtTime(.0001,t+.09);o2.connect(g2);g2.connect(MUS);o2.start(t);o2.stop(t+.12)}}
-function musikPlanen(){if(!AC)return;const bpm=S&&S.flowT>0?160:S&&S.rush?136:124,b=60/bpm;
+/* Chill-Musik vor der Öffnung: langsamer, jazzig-warm, E-Piano, leises Knistern, ab und zu Vögel (eigene Komposition) */
+const CHILL=[[48,[64,67,71,74]],[45,[64,67,72,76]],[50,[65,69,72,76]],[43,[65,71,74,77]],[41,[64,67,69,76]],[52,[62,67,71,74]],[50,[65,69,72,76]],[43,[62,65,71,74]]];
+let KNISTB=null;function rauschBuf(){if(KNISTB)return KNISTB;const n=AC.sampleRate*.03,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,6);KNISTB=b;return b}
+function eNote(n,t,d,vol){const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=2000;o.type='sine';o2.type='triangle';o.frequency.value=hz(n);o2.frequency.value=hz(n)*1.004;const g2=AC.createGain();g2.gain.value=.25;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(vol*.35,t+.25);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(MUS);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
+function knistern(t){const s_=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=1800;s_.buffer=rauschBuf();g.gain.value=.012+Math.random()*.012;s_.connect(f);f.connect(g);g.connect(MUS);s_.start(t)}
+function vogel(t){for(let k=0;k<(2+Math.floor(Math.random()*3));k++){const o=AC.createOscillator(),g=AC.createGain(),t0=t+k*.13,f0=2400+Math.random()*900;o.type='sine';o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f0*1.35,t0+.06);o.frequency.exponentialRampToValueAtTime(f0*.9,t0+.1);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.018,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+.11);o.connect(g);g.connect(MUS);o.start(t0);o.stop(t0+.13)}}
+function chillPlanen(){const b=60/84;while(musikT<AC.currentTime+1.4){const k=musikTakt%8,[bass,ak]=CHILL[k],t=musikT,sw=b*.62;
+  note(bass,t,b*1.7,.075,'bass');note(bass+7,t+2*b,b*1.4,.06,'bass');
+  ak.forEach((n,i)=>eNote(n,t+i*.012,b*3,.02));if(Math.random()<.7)ak.slice(1).forEach((n,i)=>eNote(n,t+2*b+sw*.5+i*.01,b*1.1,.012));
+  const sk=[72,74,76,79,81,84];const anz=k%2?2:3;let pos=[0,1,1.5,2.5,3,3.5].sort(()=>Math.random()-.5).slice(0,anz).sort((x,y)=>x-y);if(musikTakt%16>=12)pos=[];pos.forEach(p=>{const sw2=p%1?b*.12:0;eNote(wahl(sk),t+p*b+sw2,b*1.3,.028)});
+  for(let q=0;q<5;q++)knistern(t+Math.random()*b*4);
+  if(musikTakt%4===3&&Math.random()<.35)vogel(t+b*(1+Math.random()*2));
+  musikT+=b*4;musikTakt++}}
+function musikPlanen(){if(!AC)return;const chill=!!(S&&S.vorOffen);if(S&&S._musModus!==chill){const erst=S._musModus===undefined;S._musModus=chill;musikTakt=0;if(!erst&&MUS){const t=AC.currentTime;MUS.gain.cancelScheduledValues(t);MUS.gain.setValueAtTime(MUS.gain.value,t);MUS.gain.linearRampToValueAtTime(0,t+.35);MUS.gain.linearRampToValueAtTime(musikAn?.32:0,t+1.4)}musikT=AC.currentTime+(erst?.1:.5)}if(chill){if(musikT<AC.currentTime+.05)musikT=AC.currentTime+.1;chillPlanen();return}const bpm=S&&S.flowT>0?160:S&&S.rush?136:124,b=60/bpm;
  if(musikT<AC.currentTime+.05){musikT=AC.currentTime+.1}// hing der Browser? Nicht nachholen, sonst knackst es
  while(musikT<AC.currentTime+1.2){const k=musikTakt%8,[bass,ak]=AKK[k],t=musikT,runde=Math.floor(musikTakt/8)%2;
   // Hüpfender Bass: Grundton – Oktave – Quinte
