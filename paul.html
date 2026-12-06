@@ -602,6 +602,8 @@ AUF_IN=[48,348];AUF_AUS=[46,398];
   const zettel=(x,y,r,f,t1,t2)=>{c.save();c.translate(x,y);c.rotate(r);c.fillStyle=f;c.fillRect(-48,-30,96,60);c.fillStyle='#1d1d1b';c.textAlign='center';c.font='bold 15px Archivo,sans-serif';c.fillText(t1,0,-4);c.font='13px Archivo,sans-serif';c.fillText(t2,0,15);c.fillStyle='#d9352b';c.beginPath();c.arc(0,-24,4,0,7);c.fill();c.restore()};
   zettel(62,50,-.06,'#f3cc3b','Heute','Käsekuchen 🍰');zettel(170,48,.05,'#a0bccf','15 Uhr','Senioren-Nachm.');(()=>{let pr=false;try{pr=localStorage.getItem('mut_profi')==='1'}catch(e){}if(pr)zettel(80,124,.04,'#fff','Stempelpass','10. Kaffee gratis');else zettel(80,124,.04,'#fff','Frisch','gepresste Säfte 🍊')})();zettel(214,122,-.05,'#f6c9d6',WG_INFO[WG].z[0],WG_INFO[WG].z[1])});
   const m=new THREE.Mesh(new THREE.PlaneGeometry(26,16),new THREE.MeshStandardMaterial({map:t,roughness:.9}));m.position.set(33,12,284.2);sc.add(m);tapReg(trefferBox(36,26,14,33,12,288),pinnwandAuf)}
+ // Menükarte als Tafel draußen an der Wand rechts vom Eingang
+ {try{const t=new THREE.TextureLoader().load('img/karte-1.jpg');t.colorSpace=THREE.SRGBColorSpace;box(20,22,.8,M('#7a5a3e'),51,0,378.7);const m=new THREE.Mesh(new THREE.PlaneGeometry(15,20.6),new THREE.MeshStandardMaterial({map:t,roughness:.9}));m.position.set(51,11,379.3);sc.add(m);tapReg(trefferBox(22,24,10,51,11,382),()=>karteAuf())}catch(e){}}
  // Bubenbad-Salamander (versteckt im Gras)
  {const g=new THREE.Group();g.position.set(26,0,536);sc.add(g);const sw=M('#1d1d1b',{roughness:.4}),ge=M('#f2c318',{roughness:.5});box(9,1.6,2.6,sw,0,1,0,g);box(3,1.6,2.6,sw,5.6,1.1,0,g);box(5,1,1.2,sw,-6.5,.8,0,g);[[-2.6,1.8],[2.6,1.8],[-2.6,-1.8],[2.6,-1.8]].forEach(([a,b])=>box(1,1,1.8,sw,a,.5,b*1.2,g));[[-3,0],[0,.6],[2.5,-.5],[5.8,0],[-5.5,0]].forEach(([a,b])=>box(1.6,.4,1.2,ge,a,1.9,b,g));
   g.scale.setScalar(1.4);tapReg(trefferBox(18,8,12,0,2,0,g),salamanderTipp);SALA=g}
@@ -2630,7 +2632,7 @@ function szeneTick(dt){const Z=S.szene,g=Z.g,gm=g.mesh;Z.t+=dt;szBlasenPos();szK
  if(Z.ph==='kommt'){animiere(paul,false,dt);paul.rotation.y=-Math.PI/2;if(npcGehen(g,dt,75)){Z.ph='reden';Z.t=0;gm.rotation.y=Math.PI/2}}
  else if(Z.ph==='reden'){animiere(gm,false,dt);animiere(paul,false,dt);const T=[[0,'g','Paul! Du hast ja wieder offen! 😃'],[2.8,'p','Klar! Komm rein ☕'],[5.8,'g','Hast du ’ne Speisekarte für mich?'],[8.4,'p','Klar, komm mit – die steht draußen!']];
   T.forEach(([t0,w,txt],i)=>{if(Z.t>=t0&&!(Z['s'+i])){Z['s'+i]=1;szSag(w,txt,i===3?2.2:2.7)}});
-  if(Z.t>=10.6){Z.ph='raus';S.szW=wegGlatt([S.px,S.pz],[[32,402]]);g.weg=wegGlatt([gm.position.x,gm.position.z],[[22,418]])}}
+  if(Z.t>=10.6){Z.ph='raus';S.szW=wegGlatt([S.px,S.pz],[[46,398]]);g.weg=wegGlatt([gm.position.x,gm.position.z],[[22,418]])}}
  else if(Z.ph==='raus'){const a=paulGeh(dt),b=npcGehen(g,dt,130);if(b)animiere(gm,false,dt);if(a&&b){Z.ph='karte';paul.rotation.y=Math.PI/2;gm.rotation.y=Math.PI/2;karteOverlay(()=>{if(S.szene){Z.ph='frage';Z.t=0;szSag('g','Und wann hast du gerade offen?',2.4)}})}}
  else if(Z.ph==='karte'||Z.ph==='pinnwand'){animiere(paul,false,dt);animiere(gm,false,dt)}
  else if(Z.ph==='frage'){animiere(paul,false,dt);animiere(gm,false,dt);if(Z.t>=2.5&&!Z.pa){Z.pa=1;szSag('p','Steht alles an der Pinnwand – komm mit!',2.2)}if(Z.t>=4.4){Z.ph='zurPw';S.szW=wegGlatt([S.px,S.pz],[[42,300]]);g.weg=wegGlatt([gm.position.x,gm.position.z],[[52,316]])}}
@@ -2658,7 +2660,7 @@ function szKindUebergabe(Z,skip){const k=Z.k;if(!k)return;if(Z.teddy&&Z.teddy.t>
  S.npc.push({typ:'bkind',mesh:k.mesh,mama:Z.gobj,t:999,phase:'spielt',spT:20,hopT:0,kreisT:0,ziel:null,toy1:{t:0},toy2:Z.toy2,rumsCD:3})}
 
 function szeneEnde(skip){const Z=S.szene;if(!Z)return;(S.szBl||[]).forEach(b=>b.el.remove());S.szBl=[];document.querySelectorAll('.kzoom,.zieldlg').forEach(e=>e.remove());const sk=$('szskip');if(sk)sk.remove();if(!Z.gast){Z.g.mesh.position.set(52,0,328);szGastRein()}szKindUebergabe(Z,skip);S.szene=null;S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;spielLos()}
-function karteTick(){const d=Math.hypot(S.px-38,S.pz-398);if(d>30)S.kaSperre=false;if(S.kaSperre||d>14||S.werkzeug==='pinsel')return;S.kaSperre=true;karteAuf()}
+function karteTick(){const d=Math.hypot(S.px-51,S.pz-394);if(d>30)S.kaSperre=false;if(S.kaSperre||d>13||!S.vorOffen||S.werkzeug==='pinsel'){S._kaT=0;return}S._kaT=(S._kaT||0)+.016;if(S._kaT>.45){S._kaT=0;S.kaSperre=true;karteAuf()}}
 function tassenWackeln(){const an=S.bahnX!==null&&S.bahnX>-160&&S.bahnX<420,t=performance.now();tassenMaschine.children.forEach((m,i)=>{m.rotation.z=an?Math.sin(t/35+i*1.7)*.12:0});vitrineStuecke.forEach((m,i)=>{m.rotation.z=an?Math.sin(t/40+i)*.06:0});if(an&&(S._wk=(S._wk||0)-.016)<=0){S._wk=.5;ton(2400+Math.random()*400,.03,'sine',.015)}}
 // Latte Art
 const ART_NAME={herz:'Herz',rosetta:'Rosetta',tulpe:'Tulpe',schwan:'Schwan! 🦢',logo:'mutterle-Logo! ✨',klecks:'Klecks 😅'};
