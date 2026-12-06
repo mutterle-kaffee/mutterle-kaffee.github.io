@@ -3075,7 +3075,7 @@ let testTempo=1;function loopSchritt(t){const dt=Math.min(.05,(t-letzt)/1000)*te
   effekteUpdate(S&&(S.laeuft||S.szene)?dt:0);if(S&&S.szene)szeneTick(dt);
  for(let i=INFOS.length-1;i>=0;i--){INFOS[i].t-=Math.min(.05,dt||.016);if(INFOS[i].t<=0)INFOS.splice(i,1)}
  if((aufT-=dt||.016)<=0){aufT=.2;aufgabenZeigen()}
- if(tippSp){tippSp.position.set(S?S.px:170,86,S?S.pz:300);tippSp.visible=performance.now()<tippSp.userData.bis&&!!(S&&S.laeuft)}
+ if(tippSp){tippSp.renderOrder=40;if(S&&Math.hypot(S.px-216,S.pz-214)<56)tippSp.position.set(S.px,6,S.pz+20);else tippSp.position.set(S?S.px:170,86,S?S.pz:300);tippSp.visible=performance.now()<tippSp.userData.bis&&!!(S&&S.laeuft)}
  if(S&&S.ruhe)ruheUpdate(dt);kameraSetzen(false,dt);if(S)try{ruhigeAnsicht();spiegelFrame()}catch(e){}r.render(sc,cam)}
 const marker=new THREE.Group();sc.add(marker);{const r=new THREE.Mesh(new THREE.RingGeometry(10,14,36),new THREE.MeshBasicMaterial({color:'#f3cc3b',transparent:true,opacity:.85}));r.rotation.x=-Math.PI/2;r.position.y=.8;marker.add(r);const p=new THREE.Mesh(new THREE.ConeGeometry(4.5,9,4),new THREE.MeshStandardMaterial({color:'#f3cc3b',emissive:'#f3cc3b',emissiveIntensity:.4}));p.rotation.x=Math.PI;p.position.y=44;p.castShadow=false;marker.add(p)}
 const markerText=sprite(130,20,()=>{},.6);let markerTextAlt='';
