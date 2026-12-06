@@ -613,10 +613,13 @@ const BODEN=[[320,336,341,364],[122,-223,216,-57],[212,-132,230,-106],[-12,-223,
 
 let extraSperr=[];
 const R=5;
+function imBoden(x,z){for(const b of BODEN)if(x>=b[0]&&x<=b[2]&&z>=b[1]&&z<=b[3])return b;return null}
 function frei(x,z){let im=false;for(const b of BODEN)if(x>=b[0]+R&&x<=b[2]-R&&z>=b[1]+R&&z<=b[3]-R){im=true;break}
- if(!im){// Übergänge zwischen Bodenflächen erlauben
-  for(const b of BODEN)if(x>=b[0]&&x<=b[2]&&z>=b[1]&&z<=b[3]){im=true;break}}
+ if(!im){// Übergänge zwischen Bodenflächen: nur dort, wo ringsum Boden ist – sonst steht Paul in der Wand
+  const b0=imBoden(x,z);im=!!b0&&!!imBoden(x-R,z)&&!!imBoden(x+R,z)&&!!imBoden(x,z-R)&&!!imBoden(x,z+R)}
  if(!im)return false;
+ {// vor Wänden, die zur Kamera zeigen, etwas mehr Abstand (nur in großen Räumen, nicht in Türen)
+  const b0=imBoden(x,z);if(b0&&b0[3]-b0[1]>40&&!imBoden(x,z+R+4))return false}
  for(const s of SPERR)if(x>s[0]-R&&x<s[2]+R&&z>s[1]-R&&z<s[3]+R)return false;
  for(const s of extraSperr)if(x>s[0]-R&&x<s[2]+R&&z>s[1]-R&&z<s[3]+R)return false;
  return true}
@@ -2053,7 +2056,7 @@ function pflEimerTick(dt){const P=S.pflEimer;if(!P)return;const m=P.m;P.t+=dt;if
 const KORB_MAX=3;let VASKN=null;
 function blumeEmoji(k){const n=SORTEN[k].n.split(' ');return n[n.length-1]}
 function blumeName(k){return SORTEN[k].n.replace(/\s*\S+$/,'')}
-function vasenZiele(){const L=[];tischListe().forEach(t=>L.push({typ:'tisch',t,x:t.x,z:t.z,r:20,plaetze:1}));L.push({typ:'bar',x:174,z:216,r:20,plaetze:3,vx:DEKO_ORT.bar[0],vz:DEKO_ORT.bar[1]});L.push({typ:'klavier',x:268,z:30,r:17,plaetze:2,vx:DEKO_ORT.klavier[0],vz:DEKO_ORT.klavier[1]});if(gartenOffen())L.push({typ:'terrasse',x:170,z:-68,r:18,plaetze:3,vx:170,vz:-68});return L}
+function vasenZiele(){const L=[];tischListe().forEach(t=>L.push({typ:'tisch',t,x:t.x,z:t.z,r:t.k==='105,460'?28:22,plaetze:1}));L.push({typ:'bar',x:174,z:216,r:20,plaetze:3,vx:DEKO_ORT.bar[0],vz:DEKO_ORT.bar[1]});L.push({typ:'klavier',x:268,z:30,r:17,plaetze:2,vx:DEKO_ORT.klavier[0],vz:DEKO_ORT.klavier[1]});if(gartenOffen())L.push({typ:'terrasse',x:170,z:-68,r:18,plaetze:3,vx:170,vz:-68});return L}
 function vaseInhalt(Z){if(Z.typ==='tisch'){const V=vasen()[Z.t.k];return V?[V.s]:[]}return (deko()[Z.typ]||[]).map(x=>x.s)}
 function vaseSetzen(Z,L){if(gartenOffen()&&!gLS('mut_vasen_tut',0)&&L.length){const vx=Z.vx??Z.x,vz=Z.vz??Z.z;try{plopp();[1047,1319,1568].forEach((f,i)=>setTimeout(()=>ton(f,.18,'sine',.05),i*80));for(let i=0;i<10;i++)ploppen(vx+zufall(-7,7),26,vz+zufall(-7,7),true);vib(25)}catch(e){}}if(Z.typ==='tisch'){const V=vasen();if(L.length)V[Z.t.k]={s:L[0],t:(V[Z.t.k]&&V[Z.t.k].s===L[0])?V[Z.t.k].t:Date.now()};else delete V[Z.t.k];vasenSpeichern(V);vaseBauen(Z.t)}else{const D=deko(),alt=D[Z.typ]||[];D[Z.typ]=L.map(s=>{const a=alt.find(x=>x.s===s);return {s,t:a?a.t:Date.now()}});dekoSpeichern(D);dekoBauen()}}
 function goldZaehler(){let n=0;tischListe().forEach(t=>{const V=vasen()[t.k];if(V&&V.s==='mutterle')n++});const D=deko();['bar','klavier','lampe'].forEach(w=>(D[w]||[]).forEach(x=>{if(x.s==='mutterle')n++}));return n}
@@ -2725,7 +2728,7 @@ function szKindUebergabe(Z,skip){const k=Z.k;if(!k)return;if(Z.teddy&&Z.teddy.t>
  S.npc.push({typ:'bkind',mesh:k.mesh,mama:Z.gobj,t:999,phase:'spielt',spT:20,hopT:0,kreisT:0,ziel:null,toy1:{t:0},toy2:Z.toy2,rumsCD:3})}
 
 function szeneEnde(skip){const Z=S.szene;if(!Z)return;(S.szBl||[]).forEach(b=>b.el.remove());S.szBl=[];document.querySelectorAll('.kzoom,.zieldlg').forEach(e=>e.remove());const sk=$('szskip');if(sk)sk.remove();if(!Z.gast){Z.g.mesh.position.set(52,0,328);szGastRein()}szKindUebergabe(Z,skip);S.szene=null;S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;spielLos()}
-function karteTick(){const d=Math.hypot(S.px-51,S.pz-394);if(d>30)S.kaSperre=false;if(S.kaSperre||d>13||!S.vorOffen||S.werkzeug==='pinsel'){S._kaT=0;return}S._kaT=(S._kaT||0)+.016;if(S._kaT>.45){S._kaT=0;S.kaSperre=true;karteAuf()}}
+function karteTick(){const d=Math.hypot(S.px-51,S.pz-394);if(d>30)S.kaSperre=false;if(S.kaSperre||d>19||!S.vorOffen||S.werkzeug==='pinsel'){S._kaT=0;return}S._kaT=(S._kaT||0)+.016;if(S._kaT>.45){S._kaT=0;S.kaSperre=true;karteAuf()}}
 function tassenWackeln(){const an=S.bahnX!==null&&S.bahnX>-160&&S.bahnX<420,t=performance.now();tassenMaschine.children.forEach((m,i)=>{m.rotation.z=an?Math.sin(t/35+i*1.7)*.12:0});vitrineStuecke.forEach((m,i)=>{m.rotation.z=an?Math.sin(t/40+i)*.06:0});if(an&&(S._wk=(S._wk||0)-.016)<=0){S._wk=.5;ton(2400+Math.random()*400,.03,'sine',.015)}}
 // Latte Art
 const ART_NAME={herz:'Herz',rosetta:'Rosetta',tulpe:'Tulpe',schwan:'Schwan! 🦢',logo:'mutterle-Logo! ✨',klecks:'Klecks 😅'};
