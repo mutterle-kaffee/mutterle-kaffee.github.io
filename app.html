@@ -112,6 +112,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 <div id="spielrahmen"><button id="spielzu">‹ Karte</button></div>
 
 <script src="js/qrcode.js"></script>
+<script src="js/sicherung.js"></script>
 <script>
 /* ====== Hier pflegst du die App ====== */
 // Läuft die Stempelkarte schon? false = Karte ist zu sehen, aber es wird noch nicht gestempelt. true = scharf.
@@ -197,11 +198,12 @@ function ohnePass(){let f='';for(let i=0;i<10;i++)f+=i>=8?'<i class="sp">🎮</i
   '<p class="sicher" style="color:var(--grau)">Kein Konto, keine E-Mail. <button id="codeauf">Ich habe schon eine Karte</button></p>'+cafeKartenHtml();
  const n=$('neu');if(n)n.onclick=()=>{n.disabled=true;n.textContent='Einen Moment …';karteStarten()};
  $('codeauf').onclick=codePopup;bindKarte();instBinden()}
+function nummerFrueh(){if(window._nrFrueh||!window.mutSicherung)return;window._nrFrueh=1;setTimeout(()=>mutSicherung.passSicher().then(id=>{if(id){ID=id;hashSetzen()}}),istApp()?300:2500)}
 function vorschau(){let f='';for(let i=0;i<10;i++)f+=i>=8?'<i class="sp">🎮</i>':'<i>'+(i+1)+'</i>';
  $('karte').innerHTML=instHtml(true).replace('Damit deine Stempel immer dabei sind','Spielen geht schon – Stempel bald')+
   '<div class="karte"><div class="kk"><div><img src="img/logo.png" alt="mutterle"><b>Stempelkarte</b></div><div class="z">0<small> / 10</small></div></div><div class="st">'+f+'</div><div class="gratis">🎁 Nach 10 Stempeln: 1 Kaffee gratis</div><div class="bald">Startet bald</div><p>Noch nicht aktiv. Bald sammelst du hier deine Stempel – zwei davon gibt’s im Spiel.</p></div>'+
   '<button class="btn hell" data-spielen>🎮 Schon mal spielen</button>';
- bindKarte();instBinden()}
+ bindKarte();instBinden();nummerFrueh()}
 function codePopup(){popup('<b class="t" style="margin-top:0">Karte holen</b><p>Gib den Notfall-Code deiner Karte ein. Er steht unter der Karte auf dem anderen Handy.</p><input id="cin" placeholder="MUT-XXXX" maxlength="8" autocomplete="off"><div class="fehler" id="cf"></div><button class="btn" id="cok">Karte holen</button><button class="btn hell" data-zu>Abbrechen</button>');
  $('cok').onclick=async()=>{const c=$('cin').value.trim();$('cf').textContent='';try{const r=await post({aktion:'pass_code',code:c});if(!r.ok){$('cf').textContent=r.fehler||'Hat nicht geklappt.';return}ID=r.id;schreibe('mut_pass_id',ID);ALT=null;popupZu();hashSetzen();laden(true)}catch(e){$('cf').textContent='Keine Verbindung – bitte nochmal.'}}}
 async function laden(poll){if(!stempelAn()){vorschau();return}if(!ID){ohnePass();return}try{const s=await holen(ID);if(!s.ok){if(s.fehler==='Pass nicht gefunden.'){ID='';schreibe('mut_pass_id','');ohnePass();return}throw 0}schreibe('mut_app_karte',JSON.stringify(s));zeigen(s)}catch(e){if(!ALT){const alt=lsJ('mut_app_karte',null);if(alt&&alt.id===ID){zeigen(alt);const p=document.createElement('p');p.className='leer';p.textContent='Ohne Verbindung – Stand vom letzten Mal.';$('karte').prepend(p)}else $('karte').innerHTML='<p class="leer">Keine Verbindung.</p><button class="btn hell" onclick="laden(true)">Nochmal versuchen</button>'}}
@@ -220,7 +222,7 @@ function neuesMalen(){const o=offenInfo();$('neues').innerHTML='<div class="gros
 /* ---- Spiel ---- */
 function spielMalen(){const tage=(lsJ('mut_tage',{n:0}).n)||0,best=Math.max(0,...lsJ('mut_paul_beste',[]).map(e=>+(e.p??e.g??e.gaeste??0)||0)),so=lsJ('mut_sorten',[]).length;
  $('spiel').innerHTML='<div class="spiel"></div><button class="btn" data-spielen>▶ Spielen</button>'+(tage||best||so?'<div class="mini"><div><b>'+tage+'</b>Tage im mutterle</div><div><b>'+(best?best+' 😊':'–')+'</b>Beste Schicht</div><div><b>'+so+'</b>Blumensorten</div></div>':'<p class="leer">Schmeiß das Café – ganz allein. '+(stempelAn()?'Wer die Schicht schafft, verdient sich einen Stempel.':'Schaffst du die ganze Schicht?')+'</p>')+'<p class="sicher" style="color:var(--grau);margin-top:12px">Dein Spielstand liegt auf diesem Handy.</p>';bindKarte()}
-function spielAuf(){const r=$('spielrahmen');if(!r.querySelector('iframe')){const f=document.createElement('iframe');f.src='paul.html';f.allow='autoplay; fullscreen';f.title='Paul allein im mutterle';r.appendChild(f)}r.classList.add('an');clearTimeout(pollT)}
+function spielAuf(){if(window.mutSicherung&&!window._sichOk){window._sichOk=1;const t=setTimeout(spielAuf,2500);mutSicherung.bereit.then(()=>{clearTimeout(t);spielAuf()});return}const r=$('spielrahmen');if(!r.querySelector('iframe')){const f=document.createElement('iframe');f.src='paul.html';f.allow='autoplay; fullscreen';f.title='Paul allein im mutterle';r.appendChild(f)}r.classList.add('an');clearTimeout(pollT)}
 $('spielzu').onclick=()=>{const r=$('spielrahmen'),f=r.querySelector('iframe');if(f)f.remove();r.classList.remove('an');spielMalen();ALT&&laden(true);if(!ALT)laden(true)};
 
 /* ---- Reiter ---- */
