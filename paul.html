@@ -600,9 +600,15 @@ function person(o){const g=new THREE.Group();const s=(o.s||1)*1.3;g.scale.set(s,
  if(o.brille){const ri=new THREE.Mesh(geo('bri',()=>new THREE.TorusGeometry(1.5,.25,6,14)),M('#333'));ri.position.set(-2.1,.6,5.9);kopf.add(ri);const r2=ri.clone();r2.position.x=2.1;kopf.add(r2)}
  g.userData={beine,arme,koerper,kopf,phase:Math.random()*6};
  return g}
-function animiere(g,lauf,dt,trage){const u=g.userData;u.phase+=dt*(lauf?13:2);const s=lauf?Math.sin(u.phase)*.6:0;
- u.beine[0].rotation.x=s;u.beine[1].rotation.x=-s;u.koerper.position.y=lauf?Math.abs(Math.sin(u.phase))*1.2:Math.sin(u.phase)*.25;
- if(trage){u.arme.forEach(a=>{a.rotation.x=-1.25})}else{u.arme[0].rotation.x=-s*.7;u.arme[1].rotation.x=s*.7}}
+function animiere(g,lauf,dt,trage){const u=g.userData;dt=Math.min(.05,dt||.016);
+ const gz=lauf?1:0;u.gang=(u.gang||0)+(gz-(u.gang||0))*Math.min(1,dt*(lauf?14:9));if(Math.abs(u.gang-gz)<.01)u.gang=gz;const G=u.gang;
+ u.phase+=dt*(2+11*G);const s=Math.sin(u.phase)*.6*G;
+ u.beine[0].rotation.x=s;u.beine[1].rotation.x=-s;u.koerper.position.y=Math.abs(Math.sin(u.phase))*1.2*G+Math.sin(u.phase)*.25*(1-G);
+ u.koerper.rotation.x=.07*G+(lauf?.07:-.1)*Math.sin(Math.PI*G);
+ u.tr=(u.tr||0)+((trage?1:0)-(u.tr||0))*Math.min(1,dt*11);if(Math.abs(u.tr-(trage?1:0))<.01)u.tr=trage?1:0;const T=u.tr,tz=-1.25+Math.sin(u.phase)*.05*G;
+ u.arme[0].rotation.x=-s*.7*(1-T)+tz*T;u.arme[1].rotation.x=s*.7*(1-T)+tz*T;
+ try{const k=u.kopf;if(k){k.rotation.y=Math.sin(u.phase*.45)*.16*(1-G);k.rotation.z=Math.sin(u.phase*.3+1)*.035*(1-G);const A=u.augen||(u.augen=[k.children[1],k.children[2]]);u.blz=(u.blz===undefined?1+Math.random()*4:u.blz)-dt;const zu=u.blz<0;if(u.blz<-.11)u.blz=1.8+Math.random()*4.2;if(A[0]&&A[1]){A[0].scale.y=A[1].scale.y=zu?.12:1}}}catch(e){}
+ if(u._ry===undefined||!isFinite(u._ry)){u._ry=u._rz=g.rotation.y}else{if(g.rotation.y!==u._ry)u._rz=g.rotation.y;let d=u._rz-u._ry;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<.02){u._ry=u._rz}else{u._ry+=d*Math.min(1,dt*16)}g.rotation.y=u._ry}}
 
 /* =================================================================== Gegenstände (für Stapel & Tische) */
 function itemMesh(typ){const g=new THREE.Group();
