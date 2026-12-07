@@ -141,7 +141,7 @@
   // Solange AUS: freundlicher Hinweis mit dem Notfall-Code statt E-Mail-Eingabe
   function bald() {
     var q = rahmen('<div class="ik" style="background:#fffdf6">🔒</div><b class="t">Kommt bald</b>' +
-      '<p>Bald sicherst du deine Karte mit deiner E-Mail oder Handynummer – ganz ohne Passwort.<br><br>Bis dahin liegt sie hier auf deinem Handy. Für den Notfall:</p>' +
+      '<p>Bald sicherst du deine Karte mit deiner E-Mail – ganz ohne Passwort.<br><br>Bis dahin liegt sie hier auf deinem Handy. Für den Notfall:</p>' +
       '<div style="background:#fff;border:2.5px dashed #1d1d1b;border-radius:14px;padding:10px;margin:0 0 6px"><small class="h" style="font:800 11px Archivo,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0">Dein Notfall-Code</small><b id="mknc" style="font:900 26px Archivo,Arial,sans-serif;letter-spacing:.06em">…</b></div>' +
       '<small class="h">Mach am besten einen Screenshot.</small><button class="b" id="mkok" style="margin-top:10px">Alles klar</button>' +
       (opt.notfall ? '<button class="l" id="mknot">Karte von einem anderen Handy holen</button>' : ''));
