@@ -6,6 +6,7 @@
 (function () {
   // AN: false = Sichern/Anmelden per E-Mail ist noch aus („bald“). Erst mit Google-Geschäftskonto auf true setzen.
   var AN = false;
+  if (!AN) { try { localStorage.removeItem('mut_konto'); } catch (e) { } }   // alte Anzeige „Gesichert mit …“ aufräumen
   var API = 'https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
   function lies(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function schreib(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
