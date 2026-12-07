@@ -223,6 +223,35 @@ html.zu #tor{display:flex;position:fixed;inset:0;z-index:20;background:var(--cre
 #tor .vk .baldneu .fo i:nth-child(5){background:#c93327;width:9px;height:18px;border-radius:18px 0 0 18px}
 #tor .vk .appknopf{display:inline-flex;flex-direction:column;align-items:center;margin-top:14px;font:900 16px Archivo,Arial,sans-serif;color:#1d1d1b;text-decoration:none;background:#fff;border:2px solid #1d1d1b;border-radius:20px 8px 20px 8px;box-shadow:3px 3px 0 #1d1d1b;padding:9px 20px}
 #tor .vk .appknopf small{font:600 12px Archivo,Arial,sans-serif;color:#55534d}
+html.zu .flitzer{display:none!important}
+#tor .zeichen{width:96px;height:88px;flex:0 0 auto;margin-bottom:16px}
+#tor .gross,#tor.weg .gross{width:min(52vw,250px);transform:none;transition:none;margin-bottom:26px}
+#tor .vk{margin-top:0}
+@media(max-height:780px){#tor .zeichen{width:70px;height:64px;margin-bottom:8px}}
+#tor .vk .zuinfo{transform:none;box-shadow:none;border-radius:20px;font-size:14px;padding:6px 14px;margin-bottom:18px}
+#tor .vk .zuinfo small{display:inline;font-size:inherit;font-weight:700}
+#tor .vk .wer{margin-bottom:16px}
+#tor .vk .ort{margin:6px 0 18px}
+#tor .vk .kn{gap:9px}
+#tor .vk .kn a,#tor .vk .kn button{border-radius:22px;box-shadow:none;padding:10px 15px;font-size:14px}
+#tor .vk .keine{transform:none;background:none;color:#1d1d1b;font-size:14.5px;margin-top:18px;padding:0}
+#tor .vk .baldneu{border:0;background:#fffdf6;border-radius:16px;margin-top:22px;padding:14px 16px}
+#tor .vk .appknopf{border-radius:22px;box-shadow:none;margin-top:12px}
+#tor .vk{max-width:350px;width:100%}
+#tor .vk .wer{margin-bottom:18px}
+#tor .vk .ort{margin:6px 0 6px}
+#tor .vk .keine{margin:0 0 20px;font:600 14.5px Archivo,Arial,sans-serif;color:#55534d}
+#tor .vk .kn{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:8px}
+#tor .vk .kn a,#tor .vk .kn button{padding:10px 15px;font-size:14.5px}
+#tor .vk .appknopf{display:flex;flex-direction:row;align-items:center;gap:12px;text-align:left;margin:22px 0 0;padding:10px 12px;background:#fffdf6;border:2px solid #1d1d1b;border-radius:18px}
+#tor .vk .appknopf svg{flex:0 0 50px;width:50px;height:50px;border-radius:12px;box-shadow:0 0 0 2px #1d1d1b}
+#tor .vk .appknopf .at{flex:1;min-width:0}
+#tor .vk .appknopf .at b{display:block;font:900 17px/1.1 Archivo,Arial,sans-serif}
+#tor .vk .appknopf .at small{display:block;font:600 12px/1.3 Archivo,Arial,sans-serif;color:#55534d;margin-top:3px}
+#tor .vk .appknopf .al{flex:0 0 auto;font:900 14px Archivo,Arial,sans-serif;background:#f3cc3b;border:2px solid #1d1d1b;border-radius:20px;padding:8px 15px}
+@media(max-width:360px){#tor .vk .kn{gap:6px}#tor .vk .kn a,#tor .vk .kn button{padding:9px 10px;font-size:13px}#tor .vk .appknopf{gap:9px;padding:9px 10px}#tor .vk .appknopf svg{flex-basis:40px;width:40px;height:40px}#tor .vk .appknopf .at b{font-size:15px;white-space:nowrap}#tor .vk .appknopf .al{padding:7px 11px;font-size:13px}}
+#tor .vk .baldneu{background:none;padding:0;margin:20px auto 0;font:700 13.5px/1.3 Archivo,Arial,sans-serif;color:#55534d;max-width:none}
+#tor .vk .baldneu small{font-weight:600;color:#8a857b}
 #tor .passknopf{display:none}#tor .passknopf.an{display:inline-flex}
 #karteZoom{position:fixed;inset:0;z-index:40;background:rgba(29,29,27,.86);display:none;align-items:center;justify-content:center;padding:14px}
 #karteZoom.an{display:flex}#karteZoom img{max-width:100%;max-height:100%;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
@@ -234,16 +263,16 @@ html.zu #tor{display:flex;position:fixed;inset:0;z-index:20;background:var(--cre
 </head>
 <body>
 <div id="tor" aria-label="Café mutterle">
+ <svg class="zeichen" viewBox="14 16 74 68" aria-hidden="true"><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a3c0d3"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></svg>
  <img class="gross" src="img/logo.png" alt="mutterle">
  <div class="vk">
-  <p class="zuinfo" id="zuinfo">Gerade leider geschlossen 😴<small>Aber Paul arbeitet trotzdem.</small></p>
   <p class="wer">Nachbarschaftscafé am Bubenbad</p>
   <p class="zeit">Mi–So 9–17 Uhr</p>
   <p class="ort">Gänsheidestraße 49 · Stuttgart</p>
-  <div class="kn"><a class="gelb" href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">📍 Route</a><button type="button" id="karteAuf">☕ Karte ansehen</button></div>
   <p class="keine">Keine Reservierung – einfach vorbeikommen.</p>
-  <p class="baldneu"><span class="fo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Hier entsteht gerade unsere neue Website.<small>Bis dahin findet ihr alles Wichtige auf dieser Seite.</small></p>
-  <a class="appknopf" href="app.html">📲 mutterle-App laden <small>Spiel schon spielbar · Stempelkarte startet bald</small></a>
+  <div class="kn"><a class="gelb" href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route</a><button type="button" id="karteAuf">Speisekarte</button><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a></div>
+  <a class="appknopf" href="app.html"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#fbf1ea"/><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a3c0d3"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></svg><span class="at"><b>mutterle-App</b><small>Jetzt spielen · Stempelkarte bald</small></span><span class="al">Laden</span></a>
+  <p class="baldneu">Hier entsteht gerade unsere neue Website.<small>Bis dahin findet ihr hier alles Wichtige.</small></p>
  </div>
  <div class="unten">
   <a class="passknopf" href="pass.html">🎫 Mein Stempelpass <span class="passstand">Jeder 10. Kaffee gratis</span></a>
