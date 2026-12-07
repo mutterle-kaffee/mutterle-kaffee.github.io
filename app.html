@@ -87,7 +87,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 .inst .k{display:flex;gap:12px;align-items:center;margin-bottom:10px}.inst .k svg{flex:0 0 54px;width:54px;height:54px;border-radius:13px;box-shadow:0 0 0 2.5px var(--ink)}.inst .k b{font:900 19px/1.1 Archivo;display:block}.inst .k small{font:700 12.5px/1.25 Archivo;color:var(--grau);display:block;margin-top:2px}
 .inst ol{margin:0 0 4px;padding:0;list-style:none;counter-reset:n}.inst li{counter-increment:n;display:flex;gap:10px;align-items:center;font:800 14.5px/1.25 Archivo;padding:7px 0;border-top:2px dashed #d8cfbd}.inst li::before{content:counter(n);flex:0 0 26px;height:26px;border-radius:50%;background:var(--gelb);border:2px solid var(--ink);font:900 13px/22px Archivo;text-align:center}
 .inst em{font-style:normal;background:var(--creme);border-radius:7px;padding:1px 7px}.inst li>span{min-width:0}
-.inst .btn{margin:6px 0 0}.inst .sp{display:block;margin:10px auto 0;border:0;background:none;font:800 12px Archivo;color:var(--grau);text-decoration:underline}
+.inst .hw{font:800 12.5px/1.3 Archivo;background:#fdf0c4;border:2px solid var(--ink);border-radius:11px;padding:7px 10px;margin:0 0 4px}.inst .btn{margin:6px 0 0}.inst .sp{display:block;margin:10px auto 0;border:0;background:none;font:800 12px Archivo;color:var(--grau);text-decoration:underline}
 .leer{text-align:center;color:var(--grau);font:700 14px Archivo;padding:18px 0}
 </style>
 </head>
@@ -221,12 +221,11 @@ function hashSetzen(){try{if(ID&&!istApp())history.replaceState(null,'','#k='+en
 function instHtml(hatKarte){if(istApp()||lese('mut_app_ohne')==='1'&&hatKarte)return '';const u=umgebung();
  const kopf='<div class="k"><svg><use href="#f"/></svg><div><b>mutterle-App laden</b><small>'+(hatKarte?'Damit deine Stempel immer dabei sind':'Hier sammelst du deine Stempel')+'</small></div></div>';let m;
  if(u.inapp)m='<ol><li><span>Oben rechts auf <em>···</em> tippen</span></li><li><span><em>'+(u.ios?'In Safari öffnen':'Im Browser öffnen')+'</em> wählen</span></li><li><span>Dort die App laden</span></li></ol>';
- else if(u.ios&&!u.safari)m='<ol><li><span>Diese Seite in <em>Safari</em> öffnen</span></li><li><span>Unten auf <em>Teilen</em> tippen</span></li><li><span><em>Zum Home-Bildschirm</em> wählen</span></li></ol>';
- else if(u.ios)m='<ol><li><span>Unten auf <em>Teilen</em> tippen <span style="font-weight:600;color:var(--grau)">(Viereck mit Pfeil)</span></span></li><li><span><em>Zum Home-Bildschirm</em> wählen</span></li><li><span><em>Hinzufügen</em> – fertig</span></li></ol>';
- else if(INST)m='<button class="btn" id="instja">App installieren</button>';
- else m='<ol><li><span>Oben rechts auf <em>⋮</em> tippen</span></li><li><span><em>App installieren</em> oder <em>Zum Startbildschirm</em> wählen</span></li></ol>';
+ else if(u.ios&&!u.safari)m='<p class="hw">Hinweis fürs iPhone: Die App lässt sich nur aus Safari laden.</p><ol><li><span>Diese Seite in <em>Safari</em> öffnen</span></li><li><span>Unten auf <em>Teilen</em> tippen</span></li><li><span><em>Zum Home-Bildschirm</em> wählen</span></li></ol>';
+ else if(u.ios)m='<p class="hw">Hinweis fürs iPhone: Apple erlaubt hier keinen Laden-Knopf. Darum diese 3 kurzen Schritte:</p><ol><li><span>Unten auf <em>Teilen</em> tippen <span style="font-weight:600;color:var(--grau)">(Viereck mit Pfeil)</span></span></li><li><span><em>Zum Home-Bildschirm</em> wählen</span></li><li><span><em>Hinzufügen</em> – fertig</span></li></ol>';
+ else m='<button class="btn" id="instja">App installieren</button><ol id="instalt" hidden><li><span>Oben rechts auf <em>⋮</em> tippen</span></li><li><span><em>App installieren</em> oder <em>Zum Startbildschirm</em> wählen</span></li></ol>';
  return '<div class="inst" id="inst">'+kopf+m+(hatKarte?'<button class="sp" id="instweg">Ausblenden</button>':'<button class="sp" id="ohneapp">Ohne App weitermachen</button>')+'</div>'}
-function instBinden(){const j=$('instja');if(j)j.onclick=async()=>{if(!INST)return;INST.prompt();try{await INST.userChoice}catch(e){}INST=null;laden(false)};
+function instBinden(){const j=$('instja');if(j)j.onclick=async()=>{if(!INST){const a=$('instalt');if(a)a.hidden=false;return}INST.prompt();try{await INST.userChoice}catch(e){}INST=null;laden(false)};
  const w=$('instweg');if(w)w.onclick=()=>{schreibe('mut_app_ohne','1');const i=$('inst');if(i)i.remove()};
  const o=$('ohneapp');if(o)o.onclick=()=>{schreibe('mut_app_ohne','1');karteStarten()}}
 async function karteStarten(){try{const r=await post({aktion:'pass_neu'});if(!r.ok)throw 0;ID=r.id;schreibe('mut_pass_id',ID);hashSetzen();laden(true)}catch(e){const f=$('nf');if(f)f.textContent='Keine Verbindung – bitte nochmal.';const n=$('neu');if(n){n.disabled=false;n.textContent='Meine Karte starten ▶'}}}
