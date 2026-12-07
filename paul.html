@@ -352,7 +352,7 @@ tisch(150,518,24,24);stuhl(142,530,Math.PI/2,STUHL[2]);stuhl(182,530,-Math.PI/2,
 pflanze(208,538,10);
 couch(82,460,52,22,'#efe6d6',Math.PI/2);box(12,3,18,M('#cf9f74'),86,8,460);sperr(65,432,94,488);
 // Couchtisch (dunkles Holz) + drei Dreibein-Hocker
-{CAFE_T.tische.push({x:98.5,z:445,w:13,d:30});box(13,1.6,30,M('#5b3a22'),105,7,460);[[-4.5,-12],[4.5,-12],[-4.5,12],[4.5,12]].forEach(([a,b])=>box(1.4,7,1.4,M('#4a2f1b'),105+a,0,460+b));sperr(99,446,111,474);[446,460,474].forEach(z=>{zyl(4.8,4.8,1.7,M('#d9b27a'),124,6.2,z,sc,18);[0,2.1,4.2].forEach(a=>zyl(.65,.65,6.4,M('#c49a62'),124+Math.cos(a)*3.1,0,z+Math.sin(a)*3.1,sc,6));sperr(120,z-4,128,z+4)})}
+{CAFE_T.tische.push({x:98.5,z:445,w:13,d:30});box(13,1.6,30,M('#5b3a22'),105,7,460);[[-4.5,-12],[4.5,-12],[-4.5,12],[4.5,12]].forEach(([a,b])=>box(1.4,7,1.4,M('#4a2f1b'),105+a,0,460+b));sperr(99,446,111,474);[446,460,474].forEach(z=>{zyl(4.8,4.8,1.7,M('#d9b27a'),124,6.2,z,sc,18);[0,2.1,4.2].forEach(a=>zyl(.65,.65,6.4,M('#c49a62'),124+Math.cos(a)*3.1,0,z+Math.sin(a)*3.1,sc,6))})}
 box(14,7,94,holzD,209,0,465);sperr(201,418,220,512);
 tisch(176,420,22,90);for(let i=0;i<3;i++)stuhl(164,434+i*31,Math.PI/2,STUHL[(i+1)%4]);
 zyl(1,1,24,M('#3a3a3a'),76,0,426);LAMPE=zyl(5,8,9,new THREE.MeshStandardMaterial({color:'#f4e7c8',emissive:'#ffdf9a',emissiveIntensity:.35}),76,22,426);sperr(71,421,81,431);
