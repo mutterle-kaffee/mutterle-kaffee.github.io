@@ -333,6 +333,10 @@ function installHinweis(s){return;if(istApp()||$('hin')||lese('mut_app_hin')==='
  h.querySelector('.ja').onclick=async()=>{if(ios){popup('<div style="display:flex;gap:12px;align-items:center;justify-content:center;margin-bottom:10px"><svg width="52" height="52" style="border-radius:12px;box-shadow:0 0 0 2px #1d1d1b"><use href="#f"/></svg><b class="t" style="margin:0;text-align:left">mutterle als App speichern</b></div><ol><li>Unten auf <em>Teilen</em> tippen (Viereck mit Pfeil)</li><li><em>Zum Home-Bildschirm</em> wählen</li><li><em>Hinzufügen</em> – fertig</li></ol><button class="btn" data-zu>Alles klar</button>')}else if(INST){INST.prompt();try{await INST.userChoice}catch(e){}INST=null;h.remove()}}}
 
 schreibe('mut_app_n',String((+lese('mut_app_n')||0)+1));
+/* ---- Alles auf neu (nur dieses Handy): 7× schnell aufs Logo oben links tippen ---- */
+function allesNeu(){try{Object.keys(localStorage).filter(k=>(k.startsWith('mut_')&&k!=='mut_reset')||k.startsWith('mutbak_')).forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}location.reload()}
+{let n=0,t=0;document.querySelectorAll('.top svg').forEach(l=>l.addEventListener('click',()=>{const j=Date.now();n=j-t<700?n+1:1;t=j;if(n<7)return;n=0;
+ popup('<div class="f">🔄</div><b class="t">Alles auf neu?</b><p>Karte, Spielstand und Einstellungen werden <b style="color:#1d1d1b">auf diesem Handy</b> gelöscht. Die App startet wie beim ersten Mal.</p><button class="btn" id="neuja" style="background:var(--rot);color:#fff">Ja, alles auf neu</button><button class="btn hell" data-zu>Abbrechen</button>');$('neuja').onclick=allesNeu}))}
 offenMalen();neuesMalen();laden(true);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
