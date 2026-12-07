@@ -4,6 +4,8 @@
  *   mutKonto.mail()  → gesicherte Adresse (gekürzt) oder ''
  */
 (function () {
+  // AN: false = Sichern/Anmelden per E-Mail ist noch aus („bald“). Erst mit Google-Geschäftskonto auf true setzen.
+  var AN = false;
   var API = 'https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
   function lies(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function schreib(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -135,8 +137,24 @@
     };
   }
 
+  // Solange AUS: freundlicher Hinweis mit dem Notfall-Code statt E-Mail-Eingabe
+  function bald() {
+    var q = rahmen('<div class="ik" style="background:#fffdf6">🔒</div><b class="t">Kommt bald</b>' +
+      '<p>Bald sicherst du deine Karte mit deiner E-Mail – ganz ohne Passwort.<br><br>Bis dahin liegt sie hier auf deinem Handy. Für den Notfall:</p>' +
+      '<div style="background:#fff;border:2.5px dashed #1d1d1b;border-radius:14px;padding:10px;margin:0 0 6px"><small class="h" style="font:800 11px Archivo,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0">Dein Notfall-Code</small><b id="mknc" style="font:900 26px Archivo,Arial,sans-serif;letter-spacing:.06em">…</b></div>' +
+      '<small class="h">Mach am besten einen Screenshot.</small><button class="b" id="mkok" style="margin-top:10px">Alles klar</button>' +
+      (opt.notfall ? '<button class="l" id="mknot">Karte von einem anderen Handy holen</button>' : ''));
+    q('#mkok').onclick = zu;
+    if (q('#mknot')) q('#mknot').onclick = function () { zu(); opt.notfall(); };
+    passId().then(function (id) {
+      if (!id) throw 0;
+      return fetch(API + '?format=json&a=pass&id=' + encodeURIComponent(id), { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); });
+    }).then(function (s) { var e = dim && dim.querySelector('#mknc'); if (e) e.textContent = s && s.code ? s.code : '–'; })
+      .catch(function () { var e = dim && dim.querySelector('#mknc'); if (e) e.textContent = 'gerade nicht erreichbar'; });
+  }
   window.mutKonto = {
-    oeffnen: function (o) { opt = o || {}; art = opt.art === 'anmelden' ? 'anmelden' : 'sichern'; schritt1(); },
-    mail: function () { return lies('mut_konto'); }
+    an: AN,
+    oeffnen: function (o) { opt = o || {}; if (!AN) { bald(); return; } art = opt.art === 'anmelden' ? 'anmelden' : 'sichern'; schritt1(); },
+    mail: function () { return AN ? lies('mut_konto') : ''; }
   };
 })();
