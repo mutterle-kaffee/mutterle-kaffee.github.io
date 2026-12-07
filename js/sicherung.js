@@ -5,7 +5,7 @@
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
   var NEUSTART = '2026-12-03h';            // muss zum Neustart-Wert (mut_reset) auf allen Seiten passen
-  var AUS = /^mut_(reset|pass_id|geraet|testmodus|qual|app_|stempel_test|bar_|stamm$)/;
+  var AUS = /^mut_(reset|pass_id|geraet|testmodus|qual|app_|stempel_test|bar_|konto|stamm$)/;
   var ALLE = 90 * 1000;                     // so oft wird höchstens gesichert, wenn sich etwas geändert hat
 
   function lies(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -132,7 +132,8 @@
     bereit: bereit,                       // Promise: true, wenn ein Stand vom Server übernommen wurde
     jetzt: function () { return sichern(true); },
     fortschritt: fortschritt,
-    passSicher: passSicher
+    passSicher: passSicher,
+    neuPruefen: function () { letzterText = ''; letzteZeit = 0; return pruefen(); }   // nach Anmelden: Karte gewechselt
   };
   // Im Spiel regelmäßig sichern; in der App nur prüfen
   if (/paul\.html/.test(location.pathname) || window.MUT_SICHERN) {

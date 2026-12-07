@@ -91,6 +91,11 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 .inst .wa{margin:0 0 6px}.inst .wa summary{font:800 12.5px Archivo;color:var(--blau,#4a65b5);text-decoration:underline;cursor:pointer;list-style:none;padding:2px 0}.inst .wa summary::-webkit-details-marker{display:none}.inst .wa summary::before{content:'ⓘ ';text-decoration:none}.inst .wa p{font:600 13px/1.4 Archivo;margin:6px 0 4px;background:var(--creme);border-radius:10px;padding:9px 11px}
 .inst .btn{margin:6px 0 0}.inst .sp{display:block;margin:10px auto 0;border:0;background:none;font:800 12px Archivo;color:var(--grau);text-decoration:underline}
 .karte{position:relative}.karte .bald{position:absolute;right:74px;top:-15px;transform:rotate(-3deg);background:var(--gelb);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);border-radius:10px;font:900 15px Archivo;padding:6px 12px;z-index:2}
+.coupon{background:var(--gelb);border:3px dashed var(--ink);border-radius:18px;padding:12px 13px;display:flex;gap:11px;margin-bottom:13px;position:relative}
+.coupon .ci{flex:0 0 46px;height:46px;border-radius:13px;background:#fffdf6;border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:23px}
+.coupon b{font:900 16px/1.15 Archivo;display:block}.coupon small{display:block;font:700 12.5px/1.3 Archivo;margin-top:2px}
+.coupon .vt{font:800 11.5px Archivo;color:#235c37;margin-top:5px}
+.coupon .cb{display:flex;gap:8px;align-items:center;margin-top:8px}.coupon .cb button{background:var(--ink);color:#fff;border:0;border-radius:99px;padding:8px 14px;font:900 13px Archivo}.coupon .cb button.sp{background:none;color:var(--ink);text-decoration:underline;padding:8px 4px;font-weight:800}
 .leer{text-align:center;color:var(--grau);font:700 14px Archivo;padding:18px 0}
 </style>
 </head>
@@ -113,6 +118,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 
 <script src="js/qrcode.js"></script>
 <script src="js/sicherung.js"></script>
+<script src="js/konto.js"></script>
 <script>
 /* ====== Hier pflegst du die App ====== */
 // Läuft die Stempelkarte schon? false = Karte ist zu sehen, aber es wird noch nicht gestempelt. true = scharf.
@@ -166,6 +172,7 @@ function bonusHtml(s){const spielFrei=Math.max(0,(s.spielMax||2)-(s.spielAufKart
  return '<div class="bonus ruhe"><span class="e">☕</span><div><b>Alle Spiel-Stempel geholt</b><small>Den Rest gibt es an der Bar – ein Stempel pro Kaffee.</small></div></div>'}
 function zeigen(s){
  if(s.id&&s.id!==ID){ID=s.id;schreibe('mut_pass_id',ID)}
+ if('mail' in s)schreibe('mut_konto',s.mail||'');
  const neu=ALT&&s.stempel.length>ALT.stempel.length&&s.karte===ALT.karte,neueKarte=ALT&&s.karte>ALT.karte,verdient=ALT&&s.offen.length>ALT.offen.length;
  const spielFrei=Math.max(0,(s.spielMax||2)-(s.spielAufKarte||0)-s.offen.length);let f='',k=0;
  for(let i=0;i<s.felder;i++){const a=s.stempel[i],oi=i-s.stempel.length;
@@ -178,31 +185,40 @@ function zeigen(s){
  const satz=s.voll?'':(!s.stempel.length&&!s.offen.length?'Dein erster Stempel wartet an der Bar.':'Noch '+rest+' bis zum Gratis-Kaffee'+(s.kaffeeHeute?' · heute schon gestempelt ✓':'.'));
  hashSetzen();$('karte').innerHTML=instHtml(true)+'<div class="karte"><div class="kk"><div><img src="img/logo.png" alt="mutterle"><b>Stempelkarte'+(s.karte>1?' '+s.karte:'')+'</b></div><div class="z">'+s.stempel.length+'<small> / '+s.felder+'</small></div></div><div class="st">'+f+'</div>'+
   (s.voll?'<div class="gratis voll">🎁 Volle Karte – dein Kaffee ist geschenkt!</div>':'<div class="gratis">🎁 Nach '+s.felder+' Stempeln: 1 Kaffee gratis</div>')+(satz?'<p>'+satz+'</p>':'')+'</div>'+
-  bonusHtml(s)+
+  kontoCoupon(s)+bonusHtml(s)+
   '<button class="qr" id="qrauf"><span class="c">'+qrSvg('https://www.mutterle-kaffee.de/bar.html?pass='+ID)+'</span><span>An der Bar zeigen – Paul stempelt.<small>Antippen zum Vergrößern</small></span></button>'+
-  '<p class="sicher">✓ Deine Karte ist gesichert · Notfall-Code <b>'+esc(s.code)+'</b><br><button id="codeauf">Karte von einem anderen Handy holen</button></p>'+
+  kontoZeile(s.code)+
   cafeKartenHtml();
  $('qrauf').onclick=()=>popup('<div class="qrg">'+qrSvg('https://www.mutterle-kaffee.de/bar.html?pass='+ID)+'</div><b class="t">An der Bar zeigen</b><p>Paul scannt den Code und stempelt.</p><button class="btn" data-zu>Fertig</button>');
- $('codeauf').onclick=codePopup;bindKarte();instBinden();
+ bindKarte();instBinden();
  if(neu||neueKarte){ton(660,.15);setTimeout(()=>ton(880,.2),120);setTimeout(()=>ton(1175,.3),240);try{navigator.vibrate&&navigator.vibrate([40,40,80])}catch(e){}}
  if(verdient){const o=offenInfo();popup('<div class="f">🎮</div><b class="t">Spiel-Stempel verdient!</b><p>Zeig deine Karte in den nächsten 7 Tagen an der Bar, dann zählt er.</p><button class="btn" data-zu>Zur Karte</button><p style="margin:0;color:#235c37">'+esc(o.lang)+'</p>');zeigTab('karte')}
  ALT=s;installHinweis(s)}
-function bindKarte(){document.querySelectorAll('[data-spielen]').forEach(b=>b.onclick=spielAuf);
+/* ---- Karte sichern / Anmelden (E-Mail-Code) ---- */
+function kontoZeile(code){const m=window.mutKonto?mutKonto.mail():'';
+ if(m)return '<p class="sicher">🔒 Gesichert mit <b style="letter-spacing:0">'+esc(m)+'</b>'+(code?'<br><span style="color:var(--grau)">Notfall-Code '+esc(code)+'</span>':'')+'</p>';
+ return '<p class="sicher" style="color:var(--grau)">🔒 <button data-konto="sichern">Karte sichern</button> · Schon eine Karte? <button data-konto="anmelden">Anmelden</button>'+(code?'<br>Notfall-Code '+esc(code):'')+'</p>'}
+function kontoCoupon(s){if(!window.mutKonto||mutKonto.mail())return '';const n=s.stempel.length+(s.karte-1)*s.felder+s.offen.length,sp=+lese('mut_konto_spaeter')||0;
+ if(n<1||(sp&&!(n>=5&&sp<5)))return '';const funf=n>=5&&sp;
+ return '<div class="coupon"><div class="ci">🔒</div><div><b>'+(funf?'Schon '+n+' Stempel! 🎉':'Verlier deine Stempel nicht')+'</b><small>'+(funf?'Sicher sie mit deiner E-Mail – dauert nur einen Moment.':'Mit deiner E-Mail ist die Karte sicher – auch bei neuem Handy.')+'</small><div class="vt">✓ Kein Passwort · ✓ Keine Werbung</div><div class="cb"><button data-konto="sichern">Karte sichern</button><button class="sp" data-spaeter="'+n+'">Später</button></div></div></div>'}
+function bindKonto(){document.querySelectorAll('[data-konto]').forEach(b=>b.onclick=()=>{if(!window.mutKonto)return;mutKonto.oeffnen({art:b.dataset.konto,notfall:codePopup,fertig:()=>{if(!$('spielrahmen').classList.contains('an')){ID=lese('mut_pass_id');laden(false);spielMalen()}}})});
+ document.querySelectorAll('[data-spaeter]').forEach(b=>b.onclick=()=>{schreibe('mut_konto_spaeter',String(Math.max(1,+b.dataset.spaeter||1)));const c=b.closest('.coupon');if(c)c.remove()})}
+function bindKarte(){bindKonto();document.querySelectorAll('[data-spielen]').forEach(b=>b.onclick=spielAuf);
  document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Wirklich?';b.style.background='#c93327';b.style.color='#fff';return}schreibe('mut_cafekarten',JSON.stringify(lsJ('mut_cafekarten',[]).filter(k=>k.id!==b.dataset.ck)));const z=b.closest('.rk');if(z)z.remove()})}
 function ohnePass(){let f='';for(let i=0;i<10;i++)f+=i>=8?'<i class="sp">🎮</i>':'<i>'+(i+1)+'</i>';
  const app=istApp(),ohne=lese('mut_app_ohne')==='1';
  const karte='<div class="karte"><div class="kk"><div><img src="img/logo.png" alt="mutterle"><b>Stempelkarte</b></div><div class="z">0<small> / 10</small></div></div><div class="st">'+f+'</div><div class="gratis">🎁 Nach 10 Stempeln: 1 Kaffee gratis</div><p>Dein erster Stempel wartet an der Bar. Zwei kannst du dir im Spiel dazuverdienen.</p></div>';
- if(app){$('karte').innerHTML=karte+'<p class="leer" id="nf">Deine Karte wird angelegt …</p><button class="btn hell" id="neu" hidden>Nochmal versuchen</button><p class="sicher" style="color:var(--grau)"><button id="codeauf">Ich habe schon eine Karte</button></p>';
-  $('neu').onclick=()=>{$('neu').hidden=true;$('nf').textContent='Deine Karte wird angelegt …';karteStarten().then(()=>{if(!ID)$('neu').hidden=false})};$('codeauf').onclick=codePopup;karteStarten().then(()=>{if(!ID){const n=$('neu');if(n)n.hidden=false}});return}
+ if(app){$('karte').innerHTML=karte+'<p class="leer" id="nf">Deine Karte wird angelegt …</p><button class="btn hell" id="neu" hidden>Nochmal versuchen</button><p class="sicher" style="color:var(--grau)">Schon eine Karte? <button data-konto="anmelden">Anmelden</button></p>';bindKonto();
+  $('neu').onclick=()=>{$('neu').hidden=true;$('nf').textContent='Deine Karte wird angelegt …';karteStarten().then(()=>{if(!ID)$('neu').hidden=false})};karteStarten().then(()=>{if(!ID){const n=$('neu');if(n)n.hidden=false}});return}
  $('karte').innerHTML=(ohne?'':instHtml(false))+karte+(ohne?'<button class="btn" id="neu">Meine Karte starten ▶</button><div class="fehler" id="nf"></div>':'')+
-  '<p class="sicher" style="color:var(--grau)">Kein Konto, keine E-Mail. <button id="codeauf">Ich habe schon eine Karte</button></p>'+cafeKartenHtml();
+  '<p class="sicher" style="color:var(--grau)">Ohne Passwort, ohne Werbung. Schon eine Karte? <button data-konto="anmelden">Anmelden</button></p>'+cafeKartenHtml();
  const n=$('neu');if(n)n.onclick=()=>{n.disabled=true;n.textContent='Einen Moment …';karteStarten()};
- $('codeauf').onclick=codePopup;bindKarte();instBinden()}
+ bindKarte();instBinden()}
 function nummerFrueh(){if(window._nrFrueh||!window.mutSicherung)return;window._nrFrueh=1;setTimeout(()=>mutSicherung.passSicher().then(id=>{if(id){ID=id;hashSetzen()}}),istApp()?300:2500)}
 function vorschau(){let f='';for(let i=0;i<10;i++)f+=i>=8?'<i class="sp">🎮</i>':'<i>'+(i+1)+'</i>';
  $('karte').innerHTML=instHtml(true).replace('Damit deine Stempel immer dabei sind','Spielen geht schon – Stempel bald')+
   '<div class="karte"><div class="kk"><div><img src="img/logo.png" alt="mutterle"><b>Stempelkarte</b></div><div class="z">0<small> / 10</small></div></div><div class="st">'+f+'</div><div class="gratis">🎁 Nach 10 Stempeln: 1 Kaffee gratis</div><div class="bald">Startet bald</div><p>Noch nicht aktiv. Bald sammelst du hier deine Stempel – zwei davon gibt’s im Spiel.</p></div>'+
-  '<button class="btn hell" data-spielen>🎮 Schon mal spielen</button>';
+  '<button class="btn hell" data-spielen>🎮 Schon mal spielen</button>'+kontoZeile('');
  bindKarte();instBinden();nummerFrueh()}
 function codePopup(){popup('<b class="t" style="margin-top:0">Karte holen</b><p>Gib den Notfall-Code deiner Karte ein. Er steht unter der Karte auf dem anderen Handy.</p><input id="cin" placeholder="MUT-XXXX" maxlength="8" autocomplete="off"><div class="fehler" id="cf"></div><button class="btn" id="cok">Karte holen</button><button class="btn hell" data-zu>Abbrechen</button>');
  $('cok').onclick=async()=>{const c=$('cin').value.trim();$('cf').textContent='';try{const r=await post({aktion:'pass_code',code:c});if(!r.ok){$('cf').textContent=r.fehler||'Hat nicht geklappt.';return}ID=r.id;schreibe('mut_pass_id',ID);ALT=null;popupZu();hashSetzen();laden(true)}catch(e){$('cf').textContent='Keine Verbindung – bitte nochmal.'}}}
@@ -221,9 +237,9 @@ function neuesMalen(){const o=offenInfo();$('neues').innerHTML='<div class="gros
 
 /* ---- Spiel ---- */
 function spielMalen(){const tage=(lsJ('mut_tage',{n:0}).n)||0,best=Math.max(0,...lsJ('mut_paul_beste',[]).map(e=>+(e.p??e.g??e.gaeste??0)||0)),so=lsJ('mut_sorten',[]).length;
- $('spiel').innerHTML='<div class="spiel"></div><button class="btn" data-spielen>▶ Spielen</button>'+(tage||best||so?'<div class="mini"><div><b>'+tage+'</b>Tage im mutterle</div><div><b>'+(best?best+' 😊':'–')+'</b>Beste Schicht</div><div><b>'+so+'</b>Blumensorten</div></div>':'<p class="leer">Schmeiß das Café – ganz allein. '+(stempelAn()?'Wer die Schicht schafft, verdient sich einen Stempel.':'Schaffst du die ganze Schicht?')+'</p>')+'<p class="sicher" style="color:var(--grau);margin-top:12px">Dein Spielstand liegt auf diesem Handy.</p>';bindKarte()}
+ $('spiel').innerHTML='<div class="spiel"></div><button class="btn" data-spielen>▶ Spielen</button>'+(tage||best||so?'<div class="mini"><div><b>'+tage+'</b>Tage im mutterle</div><div><b>'+(best?best+' 😊':'–')+'</b>Beste Schicht</div><div><b>'+so+'</b>Blumensorten</div></div>':'<p class="leer">Schmeiß das Café – ganz allein. '+(stempelAn()?'Wer die Schicht schafft, verdient sich einen Stempel.':'Schaffst du die ganze Schicht?')+'</p>')+(window.mutKonto&&mutKonto.mail()?'<p class="sicher" style="margin-top:12px">✓ Dein Spielstand ist gesichert – auch für ein neues Handy.</p>':'<p class="sicher" style="color:var(--grau);margin-top:12px">Dein Spielstand wird automatisch gesichert. Fürs neue Handy: <button data-konto="sichern">Karte sichern</button> · <button data-konto="anmelden">Anmelden</button></p>');bindKarte()}
 function spielAuf(){if(window.mutSicherung&&!window._sichOk){window._sichOk=1;const t=setTimeout(spielAuf,2500);mutSicherung.bereit.then(()=>{clearTimeout(t);spielAuf()});return}const r=$('spielrahmen');if(!r.querySelector('iframe')){const f=document.createElement('iframe');f.src='paul.html';f.allow='autoplay; fullscreen';f.title='Paul allein im mutterle';r.appendChild(f)}r.classList.add('an');clearTimeout(pollT)}
-$('spielzu').onclick=()=>{const r=$('spielrahmen'),f=r.querySelector('iframe');if(f)f.remove();r.classList.remove('an');spielMalen();ALT&&laden(true);if(!ALT)laden(true)};
+$('spielzu').onclick=()=>{ID=lese('mut_pass_id')||ID;const r=$('spielrahmen'),f=r.querySelector('iframe');if(f)f.remove();r.classList.remove('an');spielMalen();ALT&&laden(true);if(!ALT)laden(true)};
 
 /* ---- Reiter ---- */
 function zeigTab(t){document.querySelectorAll('.seite').forEach(s=>s.classList.toggle('an',s.id==='s-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('an',b.dataset.t===t));if(t==='spiel')spielMalen();if(t==='neues')neuesMalen();window.scrollTo(0,0)}
