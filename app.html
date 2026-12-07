@@ -87,7 +87,10 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 .inst .k{display:flex;gap:12px;align-items:center;margin-bottom:10px}.inst .k svg{flex:0 0 54px;width:54px;height:54px;border-radius:13px;box-shadow:0 0 0 2.5px var(--ink)}.inst .k b{font:900 19px/1.1 Archivo;display:block}.inst .k small{font:700 12.5px/1.25 Archivo;color:var(--grau);display:block;margin-top:2px}
 .inst ol{margin:0 0 4px;padding:0;list-style:none;counter-reset:n}.inst li{counter-increment:n;display:flex;gap:10px;align-items:center;font:800 14.5px/1.25 Archivo;padding:7px 0;border-top:2px dashed #d8cfbd}.inst li::before{content:counter(n);flex:0 0 26px;height:26px;border-radius:50%;background:var(--gelb);border:2px solid var(--ink);font:900 13px/22px Archivo;text-align:center}
 .inst em{font-style:normal;background:var(--creme);border-radius:7px;padding:1px 7px}.inst li>span{min-width:0}
-.inst .hw{font:800 12.5px/1.3 Archivo;background:#fdf0c4;border:2px solid var(--ink);border-radius:11px;padding:7px 10px;margin:0 0 4px}.inst .btn{margin:6px 0 0}.inst .sp{display:block;margin:10px auto 0;border:0;background:none;font:800 12px Archivo;color:var(--grau);text-decoration:underline}
+.inst .hw{font:800 12.5px/1.3 Archivo;background:#fdf0c4;border:2px solid var(--ink);border-radius:11px;padding:7px 10px;margin:0 0 4px}.inst .ic{width:22px;height:22px;vertical-align:-5px;margin:0 1px}.inst li small{display:block;font:700 12px/1.3 Archivo;color:var(--grau);margin-top:2px}.inst li small .ic{width:16px;height:16px;vertical-align:-3px}
+.inst .wa{margin:0 0 6px}.inst .wa summary{font:800 12.5px Archivo;color:var(--blau,#4a65b5);text-decoration:underline;cursor:pointer;list-style:none;padding:2px 0}.inst .wa summary::-webkit-details-marker{display:none}.inst .wa summary::before{content:'ⓘ ';text-decoration:none}.inst .wa p{font:600 13px/1.4 Archivo;margin:6px 0 4px;background:var(--creme);border-radius:10px;padding:9px 11px}
+.inst .btn{margin:6px 0 0}.inst .sp{display:block;margin:10px auto 0;border:0;background:none;font:800 12px Archivo;color:var(--grau);text-decoration:underline}
+.karte{position:relative}.karte .bald{position:absolute;right:74px;top:-15px;transform:rotate(-3deg);background:var(--gelb);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);border-radius:10px;font:900 15px Archivo;padding:6px 12px;z-index:2}
 .leer{text-align:center;color:var(--grau);font:700 14px Archivo;padding:18px 0}
 </style>
 </head>
@@ -111,6 +114,8 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 <script src="js/qrcode.js"></script>
 <script>
 /* ====== Hier pflegst du die App ====== */
+// Läuft die Stempelkarte schon? false = Karte ist zu sehen, aber es wird noch nicht gestempelt. true = scharf.
+const STEMPEL_AN=false;
 // Macht das Café gerade Pause? true = „Bald wieder offen", false = normale Öffnungszeiten (wie CAFE_PAUSE im Spiel).
 const PAUSE=true;
 // Öffnungszeiten: Wochentage (0 = Sonntag … 6 = Samstag) und Stunden.
@@ -131,6 +136,8 @@ async function post(d){const r=await fetch(API,{method:'POST',body:JSON.stringif
 async function holen(id){const r=await fetch(API+'?format=json&a=pass&id='+encodeURIComponent(id),{credentials:'omit',redirect:'follow'});return r.json()}
 function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}
 function ton(f,d){try{const A=window.__ac||(window.__ac=new (window.AudioContext||window.webkitAudioContext)()),o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,A.currentTime);g.gain.exponentialRampToValueAtTime(.08,A.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+d);o.connect(g);g.connect(A.destination);o.start();o.stop(A.currentTime+d+.05)}catch(e){}}
+try{if(/[?&]stempeltest\b/.test(location.search))localStorage.setItem('mut_stempel_test','1')}catch(e){}
+const stempelAn=()=>STEMPEL_AN||lese('mut_stempel_test')==='1';
 let ID=lese('mut_pass_id'),ALT=null,pollBis=0,pollT=null;
 try{const m=location.hash.match(/k=([^&]+)/);if(m&&!ID){ID=decodeURIComponent(m[1]);schreibe('mut_pass_id',ID)}}catch(e){}
 
@@ -190,9 +197,14 @@ function ohnePass(){let f='';for(let i=0;i<10;i++)f+=i>=8?'<i class="sp">🎮</i
   '<p class="sicher" style="color:var(--grau)">Kein Konto, keine E-Mail. <button id="codeauf">Ich habe schon eine Karte</button></p>'+cafeKartenHtml();
  const n=$('neu');if(n)n.onclick=()=>{n.disabled=true;n.textContent='Einen Moment …';karteStarten()};
  $('codeauf').onclick=codePopup;bindKarte();instBinden()}
+function vorschau(){let f='';for(let i=0;i<10;i++)f+=i>=8?'<i class="sp">🎮</i>':'<i>'+(i+1)+'</i>';
+ $('karte').innerHTML=instHtml(true).replace('Damit deine Stempel immer dabei sind','Spiel jetzt schon – die Stempelkarte startet bald')+
+  '<div class="karte"><div class="kk"><div><img src="img/logo.png" alt="mutterle"><b>Stempelkarte</b></div><div class="z">0<small> / 10</small></div></div><div class="st">'+f+'</div><div class="gratis">🎁 Nach 10 Stempeln: 1 Kaffee gratis</div><div class="bald">Startet bald</div><p>Die Stempelkarte ist noch nicht aktiv. Sobald es losgeht, sammelst du hier – zwei Stempel kannst du dir im Spiel dazuverdienen.</p></div>'+
+  '<button class="btn" data-spielen>🎮 Schon mal spielen</button>';
+ bindKarte();instBinden()}
 function codePopup(){popup('<b class="t" style="margin-top:0">Karte holen</b><p>Gib den Notfall-Code deiner Karte ein. Er steht unter der Karte auf dem anderen Handy.</p><input id="cin" placeholder="MUT-XXXX" maxlength="8" autocomplete="off"><div class="fehler" id="cf"></div><button class="btn" id="cok">Karte holen</button><button class="btn hell" data-zu>Abbrechen</button>');
  $('cok').onclick=async()=>{const c=$('cin').value.trim();$('cf').textContent='';try{const r=await post({aktion:'pass_code',code:c});if(!r.ok){$('cf').textContent=r.fehler||'Hat nicht geklappt.';return}ID=r.id;schreibe('mut_pass_id',ID);ALT=null;popupZu();hashSetzen();laden(true)}catch(e){$('cf').textContent='Keine Verbindung – bitte nochmal.'}}}
-async function laden(poll){if(!ID){ohnePass();return}try{const s=await holen(ID);if(!s.ok){if(s.fehler==='Pass nicht gefunden.'){ID='';schreibe('mut_pass_id','');ohnePass();return}throw 0}schreibe('mut_app_karte',JSON.stringify(s));zeigen(s)}catch(e){if(!ALT){const alt=lsJ('mut_app_karte',null);if(alt&&alt.id===ID){zeigen(alt);const p=document.createElement('p');p.className='leer';p.textContent='Ohne Verbindung – Stand vom letzten Mal.';$('karte').prepend(p)}else $('karte').innerHTML='<p class="leer">Keine Verbindung.</p><button class="btn hell" onclick="laden(true)">Nochmal versuchen</button>'}}
+async function laden(poll){if(!stempelAn()){vorschau();return}if(!ID){ohnePass();return}try{const s=await holen(ID);if(!s.ok){if(s.fehler==='Pass nicht gefunden.'){ID='';schreibe('mut_pass_id','');ohnePass();return}throw 0}schreibe('mut_app_karte',JSON.stringify(s));zeigen(s)}catch(e){if(!ALT){const alt=lsJ('mut_app_karte',null);if(alt&&alt.id===ID){zeigen(alt);const p=document.createElement('p');p.className='leer';p.textContent='Ohne Verbindung – Stand vom letzten Mal.';$('karte').prepend(p)}else $('karte').innerHTML='<p class="leer">Keine Verbindung.</p><button class="btn hell" onclick="laden(true)">Nochmal versuchen</button>'}}
  if(poll){pollBis=Date.now()+120000;planen()}}
 function planen(){clearTimeout(pollT);if(Date.now()<pollBis&&!document.hidden&&ID&&!$('spielrahmen').classList.contains('an'))pollT=setTimeout(()=>laden(false).then(planen),3000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){offenMalen();if(ID){pollBis=Date.now()+120000;laden(false).then(planen)}}});
@@ -207,7 +219,7 @@ function neuesMalen(){const o=offenInfo();$('neues').innerHTML='<div class="gros
 
 /* ---- Spiel ---- */
 function spielMalen(){const tage=(lsJ('mut_tage',{n:0}).n)||0,best=Math.max(0,...lsJ('mut_paul_beste',[]).map(e=>+(e.p??e.g??e.gaeste??0)||0)),so=lsJ('mut_sorten',[]).length;
- $('spiel').innerHTML='<div class="spiel"></div><button class="btn" data-spielen>▶ Spielen</button>'+(tage||best||so?'<div class="mini"><div><b>'+tage+'</b>Tage im mutterle</div><div><b>'+(best?best+' 😊':'–')+'</b>Beste Schicht</div><div><b>'+so+'</b>Blumensorten</div></div>':'<p class="leer">Schmeiß das Café – ganz allein. Wer die Schicht schafft, verdient sich einen Stempel.</p>')+'<p class="sicher" style="color:var(--grau);margin-top:12px">Dein Spielstand liegt auf diesem Handy.</p>';bindKarte()}
+ $('spiel').innerHTML='<div class="spiel"></div><button class="btn" data-spielen>▶ Spielen</button>'+(tage||best||so?'<div class="mini"><div><b>'+tage+'</b>Tage im mutterle</div><div><b>'+(best?best+' 😊':'–')+'</b>Beste Schicht</div><div><b>'+so+'</b>Blumensorten</div></div>':'<p class="leer">Schmeiß das Café – ganz allein. '+(stempelAn()?'Wer die Schicht schafft, verdient sich einen Stempel.':'Schaffst du die ganze Schicht?')+'</p>')+'<p class="sicher" style="color:var(--grau);margin-top:12px">Dein Spielstand liegt auf diesem Handy.</p>';bindKarte()}
 function spielAuf(){const r=$('spielrahmen');if(!r.querySelector('iframe')){const f=document.createElement('iframe');f.src='paul.html';f.allow='autoplay; fullscreen';f.title='Paul allein im mutterle';r.appendChild(f)}r.classList.add('an');clearTimeout(pollT)}
 $('spielzu').onclick=()=>{const r=$('spielrahmen'),f=r.querySelector('iframe');if(f)f.remove();r.classList.remove('an');spielMalen();ALT&&laden(true);if(!ALT)laden(true)};
 
@@ -218,16 +230,22 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>zeigTab(b.dat
 /* ---- App laden: steht im Browser ganz oben ---- */
 function umgebung(){const ua=navigator.userAgent||'';const ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),inapp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly/i.test(ua),safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)&&!inapp;return {ios,inapp,safari,android:/Android/i.test(ua)}}
 function hashSetzen(){try{if(ID&&!istApp())history.replaceState(null,'','#k='+encodeURIComponent(ID))}catch(e){}}
+const IC={pkt:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="7" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="17" cy="12" r="1.6"/></g></svg>',
+ teil:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.2 12 2.8l4.5 4.4M7 10.5H5.5v10.5h13V10.5H17"/></svg>',
+ plus:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M12 8v8M8 12h8"/></svg>'};
+const WARUM='<p class="hw">Am iPhone lädst du die App direkt hier in Safari – ganz ohne App Store.</p><details class="wa"><summary>Warum nicht über den App Store?</summary><p>mutterle ist eine Web-App. Apple lässt Web-Apps nur über das Teilen-Menü von Safari auf den Home-Bildschirm – das ist Apples offizieller Weg dafür. Du brauchst kein Konto, es kostet nichts, und du kannst die App jederzeit wieder löschen wie jede andere.</p></details>';
 function instHtml(hatKarte){if(istApp()||lese('mut_app_ohne')==='1'&&hatKarte)return '';const u=umgebung();
  const kopf='<div class="k"><svg><use href="#f"/></svg><div><b>mutterle-App laden</b><small>'+(hatKarte?'Damit deine Stempel immer dabei sind':'Hier sammelst du deine Stempel')+'</small></div></div>';let m;
  if(u.inapp)m='<ol><li><span>Oben rechts auf <em>···</em> tippen</span></li><li><span><em>'+(u.ios?'In Safari öffnen':'Im Browser öffnen')+'</em> wählen</span></li><li><span>Dort die App laden</span></li></ol>';
- else if(u.ios&&!u.safari)m='<p class="hw">Hinweis fürs iPhone: Die App lässt sich nur aus Safari laden.</p><ol><li><span>Diese Seite in <em>Safari</em> öffnen</span></li><li><span>Unten auf <em>Teilen</em> tippen</span></li><li><span><em>Zum Home-Bildschirm</em> wählen</span></li></ol>';
- else if(u.ios)m='<p class="hw">Hinweis fürs iPhone: Apple erlaubt hier keinen Laden-Knopf. Darum diese 3 kurzen Schritte:</p><ol><li><span>Unten auf <em>Teilen</em> tippen <span style="font-weight:600;color:var(--grau)">(Viereck mit Pfeil)</span></span></li><li><span><em>Zum Home-Bildschirm</em> wählen</span></li><li><span><em>Hinzufügen</em> – fertig</span></li></ol>';
+ else if(u.ios&&!u.safari)m=WARUM+'<ol><li><span>Diese Seite in <em>Safari</em> öffnen</span></li><li><span>Dort geht es in 3 kurzen Schritten weiter</span></li></ol>';
+ else if(u.ios){const neu26=(+((navigator.userAgent.match(/Version\/(\d+)/)||[])[1]||0))>=26;
+  m=WARUM+'<ol>'+(neu26?'<li><span>Unten rechts auf '+IC.pkt+' tippen<small>Die drei Punkte neben der Adresszeile</small></span></li><li><span>'+IC.teil+' <em>Teilen</em> wählen</span></li>':'<li><span>Unten in der Leiste auf '+IC.teil+' <em>Teilen</em> tippen<small>Das Viereck mit dem Pfeil nach oben. Nicht zu sehen? Dann erst auf '+IC.pkt+'</small></span></li>')+
+   '<li><span>Nach unten wischen und '+IC.plus+' <em>Zum Home-Bildschirm</em> wählen</span></li><li><span>Oben rechts auf <em>Hinzufügen</em> tippen<small>Fertig – mutterle liegt jetzt bei deinen Apps</small></span></li></ol>'}
  else m='<button class="btn" id="instja">App installieren</button><ol id="instalt" hidden><li><span>Oben rechts auf <em>⋮</em> tippen</span></li><li><span><em>App installieren</em> oder <em>Zum Startbildschirm</em> wählen</span></li></ol>';
  return '<div class="inst" id="inst">'+kopf+m+(hatKarte?'<button class="sp" id="instweg">Ausblenden</button>':'<button class="sp" id="ohneapp">Ohne App weitermachen</button>')+'</div>'}
 function instBinden(){const j=$('instja');if(j)j.onclick=async()=>{if(!INST){const a=$('instalt');if(a)a.hidden=false;return}INST.prompt();try{await INST.userChoice}catch(e){}INST=null;laden(false)};
  const w=$('instweg');if(w)w.onclick=()=>{schreibe('mut_app_ohne','1');const i=$('inst');if(i)i.remove()};
- const o=$('ohneapp');if(o)o.onclick=()=>{schreibe('mut_app_ohne','1');karteStarten()}}
+ const o=$('ohneapp');if(o)o.onclick=()=>{schreibe('mut_app_ohne','1');if(stempelAn())karteStarten();else laden(false)}}
 async function karteStarten(){try{const r=await post({aktion:'pass_neu'});if(!r.ok)throw 0;ID=r.id;schreibe('mut_pass_id',ID);hashSetzen();laden(true)}catch(e){const f=$('nf');if(f)f.textContent='Keine Verbindung – bitte nochmal.';const n=$('neu');if(n){n.disabled=false;n.textContent='Meine Karte starten ▶'}}}
 window.addEventListener('appinstalled',()=>{const i=$('inst');if(i)i.innerHTML='<div class="k" style="margin:0"><svg><use href="#f"/></svg><div><b>Fertig!</b><small>Öffne jetzt „mutterle“ auf deinem Startbildschirm.</small></div></div>'});
 
