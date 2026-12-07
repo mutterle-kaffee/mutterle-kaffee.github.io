@@ -270,8 +270,11 @@ const LEER={stempel:[],offen:[],felder:10,karte:1,voll:false};
 function heuteIso(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin'}).format(new Date())}catch(e){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}}
 function spielStatus(){const t=lsJ('mut_tage',{n:0})||{};if(!t.n)return ['✨ Café mutterle wartet auf dich','▶ Ab ins Café'];
  const tg=Math.round((Date.parse(heuteIso())-Date.parse(String(t.d||'').slice(0,10)))/864e5);
+ const garten=lese('mut_garten_offen')==='1';
  if(!(tg>0))return ['☕ Heute schon offen gehabt – weiter geht’s','▶ Weiterspielen'];
- return [tg===1?'🧹 Seit gestern niemand da':'🧹 Seit '+tg+' Tagen niemand da – es gibt zu tun!','▶ Weiterspielen']}
+ if(tg===1)return [garten?'🌷 Über Nacht ist im Garten was gewachsen':'🧹 Seit gestern niemand da','▶ Weiterspielen'];
+ if(tg<7)return ['🥀 Die Vasen lassen die Köpfe hängen','▶ Weiterspielen'];
+ return ['🧹 Seit '+tg+' Tagen niemand da – es gibt zu tun!','▶ Weiterspielen']}
 // Begrüßung: blendet sich oben kurz ein (bis zum ersten Spiel bzw. Stempel), einmal pro App-Start, jederzeit wegtippbar
 function halloHtml(s){const t=lsJ('mut_tage',{n:0})||{};if(t.n||(s&&(s.stempel.length||s.offen.length||s.karte>1)))return '';
  setTimeout(()=>halloZeigen(!s||!stempelAn()),900);return ''}
@@ -310,6 +313,7 @@ function spielKarteHtml(){const [st,knopf]=spielStatus();
  return '<div class="spk"><div class="bild"><span class="blase">Ich hab gehört, hier gibt’s richtig guten Kaffee! ☕</span><div class="stat">'+esc(st)+'</div></div><div class="txt"><h2>Paul allein im mutterle</h2><p class="unter">Unser Café im Kleinformat – und du schmeißt den Laden.</p><button class="los" data-spielen>'+knopf+'</button>'+
   '<p class="abs">Was dich erwartet</p><div class="pk"><div class="ic" style="background:#fff3c4">🏠</div><div><b>Wie in echt.</b> Bar, Gastraum, Klavier – findest du deinen Lieblingsplatz?</div></div>'+
   '<div class="pk"><div class="ic" style="background:#f6d2c5">🧹</div><div><b>Du wirst gebraucht.</b> Krümel, Papierkram – und die Bewohner von oben warten auf Kaffee &amp; Kuchen.</div></div>'+
+  '<div class="pk"><div class="ic" style="background:#dff0e4">⏰</div><div><b>Läuft weiter, auch wenn du weg bist.</b> Blumen wachsen, Vasen verwelken, Krümel sammeln sich – schau regelmäßig nach deinem Café.</div></div>'+
   '<p class="abs">Was du davon hast</p><div class="lohnt"><div class="lk"><div class="ic" style="background:#dbe5f6">🎁</div><div><b>Spielen lohnt sich.</b> Bis zu <u>2 von 10 Stempeln</u> holst du dir im Spiel – den Rest gibt’s für echten Kaffee.</div></div>'+
   '<div class="wg"><div><span>🏆</span><b>Schaff eine ganze Schicht</b><small>Allein bis 17 Uhr – wie Paul.</small></div><div><span>🔍</span><b>Lüfte das Wochen-Geheimnis</b><small>Was es ist? Verraten wir nicht.</small></div></div>'+
   '<p class="dann"><span class="mini"><i class="bl">🎮</i></span><span><b>Gewonnen?</b> Dein Stempel landet blass auf der Karte. Zeig ihn innerhalb von 7 Tagen an der Bar – ein Scan, und er zählt.</span></p>'+
