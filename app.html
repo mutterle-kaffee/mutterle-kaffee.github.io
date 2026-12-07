@@ -16,9 +16,9 @@
 :root{--creme:#eeebe3;--papier:#fbf1ea;--gelb:#f3cc3b;--blau:#4a65b5;--orange:#d95727;--hell:#a3c0d3;--rot:#c93327;--ink:#1d1d1b;--gruen:#3f9a5e;--grau:#6b6257}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--creme);color:var(--ink);font:16px/1.4 Archivo,Arial,sans-serif;overscroll-behavior-y:none}
+body{margin:0;touch-action:manipulation;background:var(--creme);color:var(--ink);font:16px/1.4 Archivo,Arial,sans-serif;overscroll-behavior-y:none}
 button{font-family:inherit;color:inherit;cursor:pointer}
-.seite{display:none;max-width:460px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom))}
+.seite{display:none;max-width:460px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom))}
 .seite.an{display:block}
 .top{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 12px}
 .top svg{width:36px;height:36px;border-radius:9px;box-shadow:0 0 0 2px var(--ink)}
@@ -289,7 +289,8 @@ function popupZu(){const p=$('pop');if(p)p.remove()}
 
 /* ---- Neues ---- */
 function neuesMalen(){const o=offenInfo();$('neues').innerHTML='<div class="gross'+(o.an?' offen':'')+'">'+esc(o.lang)+'<small>'+esc(o.unter)+'</small></div><h3>Neuigkeiten</h3>'+NEUES.map(n=>'<div class="news"><small>'+esc(n[0])+'</small><b>'+esc(n[1])+'</b><p>'+n[2]+'</p></div>').join('')+
- '<h3>Mehr vom mutterle</h3><div class="news"><p style="margin:0">📷 <a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a> · 🕘 <a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Aktuelle Zeiten bei Google</a></p></div>'}
+ '<h3>Mehr vom mutterle</h3><div class="news"><p style="margin:0">📷 <a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a> · 🕘 <a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Aktuelle Zeiten bei Google</a></p></div>'+
+ '<p class="leer" id="version" style="font-size:12px;padding:22px 0 6px;user-select:none;-webkit-user-select:none">mutterle-App · <a href="impressum.html" style="color:inherit">Impressum &amp; Datenschutz</a></p>';neuBinden()}
 
 /* ---- Spiel ---- */
 function spielMalen(){const tage=(lsJ('mut_tage',{n:0}).n)||0,best=Math.max(0,...lsJ('mut_paul_beste',[]).map(e=>+(e.p??e.g??e.gaeste??0)||0)),so=lsJ('mut_sorten',[]).length;
@@ -333,10 +334,10 @@ function installHinweis(s){return;if(istApp()||$('hin')||lese('mut_app_hin')==='
  h.querySelector('.ja').onclick=async()=>{if(ios){popup('<div style="display:flex;gap:12px;align-items:center;justify-content:center;margin-bottom:10px"><svg width="52" height="52" style="border-radius:12px;box-shadow:0 0 0 2px #1d1d1b"><use href="#f"/></svg><b class="t" style="margin:0;text-align:left">mutterle als App speichern</b></div><ol><li>Unten auf <em>Teilen</em> tippen (Viereck mit Pfeil)</li><li><em>Zum Home-Bildschirm</em> wählen</li><li><em>Hinzufügen</em> – fertig</li></ol><button class="btn" data-zu>Alles klar</button>')}else if(INST){INST.prompt();try{await INST.userChoice}catch(e){}INST=null;h.remove()}}}
 
 schreibe('mut_app_n',String((+lese('mut_app_n')||0)+1));
-/* ---- Alles auf neu (nur dieses Handy): 7× schnell aufs Logo oben links tippen ---- */
+/* ---- Alles auf neu (nur dieses Handy): im Reiter „Neues“ ganz unten 7× schnell auf „mutterle-App“ tippen ---- */
 function allesNeu(){try{Object.keys(localStorage).filter(k=>(k.startsWith('mut_')&&k!=='mut_reset')||k.startsWith('mutbak_')).forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}location.reload()}
-{let n=0,t=0;document.querySelectorAll('.top svg').forEach(l=>l.addEventListener('click',()=>{const j=Date.now();n=j-t<700?n+1:1;t=j;if(n<7)return;n=0;
- popup('<div class="f">🔄</div><b class="t">Alles auf neu?</b><p>Karte, Spielstand und Einstellungen werden <b style="color:#1d1d1b">auf diesem Handy</b> gelöscht. Die App startet wie beim ersten Mal.</p><button class="btn" id="neuja" style="background:var(--rot);color:#fff">Ja, alles auf neu</button><button class="btn hell" data-zu>Abbrechen</button>');$('neuja').onclick=allesNeu}))}
+let _nn=0,_nt=0;function neuBinden(){const l=$('version');if(!l)return;l.onclick=e=>{if(e.target.closest('a'))return;const j=Date.now();_nn=j-_nt<800?_nn+1:1;_nt=j;if(_nn<7)return;_nn=0;
+ popup('<div class="f">🔄</div><b class="t">Alles auf neu?</b><p>Karte, Spielstand und Einstellungen werden <b style="color:#1d1d1b">auf diesem Handy</b> gelöscht. Die App startet wie beim ersten Mal.</p><button class="btn" id="neuja" style="background:var(--rot);color:#fff">Ja, alles auf neu</button><button class="btn hell" data-zu>Abbrechen</button>');$('neuja').onclick=allesNeu}}
 offenMalen();neuesMalen();laden(true);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
