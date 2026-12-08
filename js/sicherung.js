@@ -5,6 +5,7 @@
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
   var NEUSTART = '2026-12-03h';            // muss zum Neustart-Wert (mut_reset) auf allen Seiten passen
+  try { var zn = +((JSON.parse(localStorage.getItem('mutz_k') || '{}') || {}).neustart) || 0, ln = +localStorage.getItem('mut_neu_lokal') || 0; if (zn) NEUSTART += '|' + zn; if (ln) NEUSTART += '|' + ln; } catch (e) { }   // nach einem Neustart keine alten Stände zurückholen
   var AUS = /^mut_(reset|pass_id|geraet|testmodus|qual|app_|stempel_test|bar_|konto|stamm$)/;
   var ALLE = 90 * 1000;                     // so oft wird höchstens gesichert, wenn sich etwas geändert hat
 

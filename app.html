@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- mutterle-App: Stempelkarte, Neues und Spiel. © 2026 Café mutterle, Gänsheidestraße 49, Stuttgart. -->
 <html lang="de">
-<head><script src="js/vorschau.js"></script><script>try{if(localStorage.getItem('mut_reset')!=='2026-12-03h'){Object.keys(localStorage).filter(k=>k.startsWith('mut_')&&k!=='mut_reset').forEach(k=>localStorage.removeItem(k));localStorage.setItem('mut_reset','2026-12-03h')}}catch(e){}</script>
+<head><script src="js/vorschau.js"></script><script>try{if(localStorage.getItem('mut_reset')!=='2026-12-03h'){Object.keys(localStorage).filter(k=>k.startsWith('mut_')&&k!=='mut_reset').forEach(k=>localStorage.removeItem(k));localStorage.setItem('mut_reset','2026-12-03h')}}catch(e){}</script><script>/* Spiel-Neustart aus der Zentrale (neustart) oder nur auf diesem Handy (mut_neu_lokal): Spielstand weg, Stempelkarte und Tickets bleiben */try{const B=/^mut_(reset|neustart|neu_lokal|pass_id|geraet|testmodus|qual|app_|stempel_test|bar_|konto|stamm$|cafekarten|paul_name|neu_ges|willk|br$|tage$)/,weg=()=>Object.keys(localStorage).filter(k=>k.startsWith('mut_')&&!B.test(k)).forEach(k=>localStorage.removeItem(k));let s=+localStorage.getItem('mut_neustart')||0;if(!s){s=Date.now();localStorage.setItem('mut_neustart',String(s))}const z=+((JSON.parse(localStorage.getItem('mutz_k')||'{}')||{}).neustart)||0;if(z>s){weg();localStorage.setItem('mut_neustart',String(z))}}catch(e){}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>mutterle</title>
 <meta name="robots" content="noindex">
