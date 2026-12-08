@@ -94,7 +94,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 .hin .ja{margin-left:auto;border:0;background:var(--ink);color:#fff;border-radius:99px;padding:7px 12px;font:900 12px Archivo;white-space:nowrap}.hin .nein{border:0;background:none;font:900 16px Archivo;padding:4px;color:var(--grau)}
 #spielrahmen{position:fixed;inset:0;z-index:30;background:#000;display:none}#spielrahmen.an{display:block}
 #spielrahmen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#spielzu{display:none;position:absolute;z-index:2;top:calc(54px + env(safe-area-inset-top));left:9px;height:26px;padding:0 10px;border:2px solid var(--ink);border-radius:99px;background:#fffdf6;font:900 11px Archivo;opacity:.9}
+#spielzu{display:none;position:absolute;z-index:2;top:calc(68px + env(safe-area-inset-top));left:9px;height:26px;padding:0 10px;border:2px solid var(--ink);border-radius:99px;background:#fffdf6;font:900 11px Archivo;opacity:.9}
 .tabs .nkl{display:block;white-space:nowrap;font-size:10.5px;letter-spacing:-.01em}
 .tabs button i{position:relative}.tabs #neupkt{position:absolute;left:calc(50% + 6px);top:-3px;min-width:17px;height:17px;border-radius:99px;background:var(--rot);color:#fff;border:2px solid #fffdf6;font:900 9.5px/13px Archivo;font-style:normal;text-align:center;padding:0 3px}
 .inst{background:#fffdf6;border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:13px 14px 14px;margin-bottom:13px}
@@ -263,7 +263,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 
 /* ===== App im iPhone-Stil (08.12.2026): Rahmen, Leiste, Karte. Das Spiel selbst bleibt unverändert. ===== */
 html,body{background:#f2f2f7}
-.seite{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+.seite{padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(118px + env(safe-area-inset-bottom))}
 .top{padding:2px 2px 4px}.top .toplogo{height:22px;width:auto;display:block}
 .top .chip{border:0;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.1);font:600 12.5px Archivo;padding:6px 11px}.top .chip.offen{background:#e3f8e8;color:#1f8a3b;box-shadow:none}.top .chip.zu{background:#fff1dc;color:#b35f00;box-shadow:none}
 .ititel{font:800 31px/1.08 Archivo;letter-spacing:-.4px;margin:10px 2px 0;color:#000}
@@ -370,7 +370,7 @@ const zkZ=(k,std,min,max)=>{const v=ZK[k];return typeof v==='number'&&v>=min&&v<
 (function(){try{const t=ZK.msg_text,wo=ZK.msg_wo||'beide',bis=ZK.msg_bis||'';if(typeof t!=='string'||!t.trim()||t.length>90||/[<>&"]/.test(t))return;if(wo!=='beide'&&wo!=='app')return;
  const d=new Date(),heute=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(bis&&heute>bis)return;
  const kenn=t+'|'+bis;if(localStorage.getItem('mutz_msg')===kenn)return;
- setTimeout(function(){try{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Nachricht schließen');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:60;width:min(92vw,420px);display:flex;align-items:center;gap:10px;text-align:left;background:#1d1d1b;color:#fff;border:0;border-radius:14px;padding:11px 13px;font:700 13.5px/1.35 Archivo,Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer';
+ setTimeout(function(){try{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Nachricht schließen');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 24px);z-index:60;width:min(92vw,420px);display:flex;align-items:center;gap:10px;text-align:left;background:#1d1d1b;color:#fff;border:0;border-radius:14px;padding:11px 13px;font:700 13.5px/1.35 Archivo,Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer';
   const a=document.createElement('span');a.textContent='📣';const s=document.createElement('span');s.style.flex='1';s.textContent=t;const x=document.createElement('span');x.textContent='×';x.style.cssText='opacity:.6;font-size:18px';b.append(a,s,x);
   b.onclick=function(){try{localStorage.setItem('mutz_msg',kenn)}catch(e){}b.remove()};document.body.appendChild(b)}catch(e){}},900)}catch(e){}})();
 // Stempelkarte: Start und Regeln aus der Zentrale (Bereich „Stempel und Mission“)
