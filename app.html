@@ -234,7 +234,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 .wpod span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wpod b{display:block;font:900 14px Archivo}.wpod small,.wtop small,.wich small{font:800 9px Archivo;color:#b8861f;letter-spacing:.5px}
 .wich{display:flex;align-items:center;gap:8px;margin:0 8px 8px;padding:6px 9px;background:var(--gelb);border:2.5px solid var(--ink);border-radius:11px;font:900 13px Archivo;color:var(--ink)}.wich.leer{background:#fff;border-style:dashed}
 .wich>i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:900 11px Archivo;flex:none}.wich small{display:block;color:#7a5c12}.wich>span{margin-left:auto;font:800 11px/1.15 Archivo;text-align:right}
-.wtop{padding:0 8px 6px}.wtop p{margin:0;display:flex;align-items:center;gap:6px;font:700 12px/1.2 Archivo;color:#55534d;padding:4px 8px;border-radius:8px;border:2px solid transparent}.wtop p i{font-style:normal;width:18px;flex:none;font-weight:900}.wtop p span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wtop p b{flex:none;font-weight:900;color:var(--ink)}.wtop p.du{background:var(--gelb);border-color:var(--ink);color:var(--ink);font-weight:900}.wtop em{display:block;text-align:center;font:800 10.5px Archivo;font-style:normal;color:#6b6257;padding:3px 0 1px}
+.wtop{padding:0 8px 6px}.wtop p{margin:0;display:flex;align-items:center;gap:6px;font:700 12px/1.2 Archivo;color:#55534d;padding:4px 8px;border-radius:8px;border:2px solid transparent}.wtop p i{font-style:normal;width:18px;flex:none;font-weight:900}.wtop p span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wtop p small,.wtop p b{flex:none;white-space:nowrap}.wtop p span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wtop p b{flex:none;font-weight:900;color:var(--ink)}.wtop p.du{background:var(--gelb);border-color:var(--ink);color:var(--ink);font-weight:900}.wtop em{display:block;text-align:center;font:800 10.5px Archivo;font-style:normal;color:#6b6257;padding:3px 0 1px}
 .wleer{margin:0 10px 9px;font:700 12px/1.3 Archivo;color:#6b6257}
 .wfak{display:flex;background:#f6f1e8;border-top:2.5px solid var(--ink)}.wfak.solo{border-top:0}.wfak div{flex:1;min-width:0;padding:6px 4px 5px;text-align:center;font:700 10px/1.2 Archivo;color:#55534d}.wfak div+div{border-left:2px solid #ddd5c4}.wfak b{display:block;font:900 14px/1.1 Archivo;color:var(--ink);margin-bottom:1px}
 .hz{text-decoration:none;color:#e5484d;display:inline-block;animation:hzs 1.6s ease-in-out infinite;transform-origin:50% 60%}.wkopf button.an .hz{color:#ff8a8d}
@@ -625,6 +625,26 @@ function allesNeu(){try{Object.keys(localStorage).filter(k=>(k.startsWith('mut_'
 let _nn=0,_nt=0;function neuBinden(){const l=$('version');if(!l)return;{let t=0;const aus=()=>{clearTimeout(t);t=0};l.style.webkitTouchCallout='none';l.addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;aus();t=setTimeout(()=>{location.href='zentrale.html'},2000)});['pointerup','pointerleave','pointercancel','pointermove'].forEach(n=>l.addEventListener(n,e=>{if(n!=='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>6)aus()}));l.addEventListener('contextmenu',e=>{if(!e.target.closest('a'))e.preventDefault()})}l.onclick=e=>{if(e.target.closest('a'))return;const j=Date.now();_nn=j-_nt<800?_nn+1:1;_nt=j;if(_nn<7)return;_nn=0;
  popup('<div class="f">🔄</div><b class="t">Alles auf neu?</b><p>Karte, Spielstand und Einstellungen werden <b style="color:#1d1d1b">auf diesem Handy</b> gelöscht. Die App startet wie beim ersten Mal.</p><button class="btn" id="neuja" style="background:var(--rot);color:#fff">Ja, alles auf neu</button><button class="btn hell" data-zu>Abbrechen</button>');$('neuja').onclick=allesNeu}}
 offenMalen();neuesMalen();laden(true);
+/* Vorschau aus der Zentrale (?vorschau=…): zeigt eine bestimmte Ansicht. js/vorschau.js sorgt dafür, dass nichts gespeichert oder gesendet wird. */
+if(window.__vorschau){const V=window.__vorschau,sp=(f,ms)=>setTimeout(()=>{try{f()}catch(e){console.warn('vorschau',e)}},ms),neuLaden=()=>{ALT=null;ALTSIG='';laden()},
+ nach=(f)=>{const vor=window.__vorschauPass();f(vor);window.__vpass=vor.stempel;window.__voff=vor.offen;window.__vkarte=vor.karte},
+ auf=sel=>{const e=document.querySelector(sel);if(e){if(e.tagName==='DETAILS')e.open=true;e.scrollIntoView({block:'center'})}};
+ const A={
+  a_spiel:()=>zeigTab('spiel'),
+  a_rang:()=>{zeigTab('spiel');ROFF=true;try{rangNeu()}catch(e){}sp(()=>auf('#wrg'),400)},
+  a_sogehts:()=>{zeigTab('spiel');sp(()=>auf('#spiel details.lohn2'),300)},
+  a_woche:()=>{zeigTab('spiel');sp(()=>auf('#spiel .zw,#spiel details.lohn2'),300)},
+  a_neues:()=>zeigTab('neues'),
+  a_holen:()=>codePopup(),
+  a_install:()=>sp(()=>auf('#karte details.wa'),200),
+  a_sichern:()=>sp(()=>auf('#karte .coupon'),200),
+  a_stempel:()=>{const echt=window.__vorschauPass();nach(v=>{v.stempel=v.stempel.slice(0,-1)});neuLaden();sp(()=>{window.__vpass=echt.stempel;window.__voff=echt.offen;window.__vkarte=1;laden()},1400)},
+  a_spielakt:()=>{const echt=window.__vorschauPass();window.__voff=[{art:'schicht',bis:'',tage:5}];window.__vpass=echt.stempel.filter((x,i)=>i!==echt.stempel.lastIndexOf('schicht'));neuLaden();sp(()=>{window.__voff=[];window.__vpass=echt.stempel;laden()},1400)},
+  a_gewonnen:()=>{window.__voff=[];neuLaden();sp(()=>{const d=new Date(Date.now()+6*864e5);window.__voff=[{art:'schicht',bis:String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.',tage:6}];laden()},1400)},
+  a_neuekarte:()=>{sp(()=>{window.__vpass=[];window.__vkarte=2;laden()},1400)},
+  a_ticket:()=>{try{schreibe('mut_cafekarten',JSON.stringify([{id:CAFEKARTEN[0][0]}]))}catch(e){}neuLaden();sp(()=>{auf('#karte .tick');const b=document.querySelector('#karte [data-ck]');if(b){b.click();sp(()=>b.click(),900)}},1400)}
+ };
+ if(A[V])sp(A[V],1200)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body></html>
