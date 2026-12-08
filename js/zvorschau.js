@@ -22,7 +22,7 @@
     ['a_neuekarte', 'Neue Karte', 'app', 'app', ['voll'], 'voll', ['fest eingebaut'], 0, '🔄'],
     ['a_ticket', 'Café-Ticket einlösen', 'app', 'app', MITK, 'wieder', ['Belohnungen und Tickets', 'lohn'], 0, '🙌'],
     ['a_holen', 'Karte holen (neues Handy)', 'app', 'app', ALLE, 'wieder', ['fest eingebaut'], 0, '🔑'],
-    ['a_nachricht', 'Nachricht an alle', 'app', 'app', ALLE, 'wieder', ['Nachricht an alle', 'nachricht'], 'a_karte', '💬'],
+    ['a_nachricht', 'Nachricht an alle', 'app', 'app', ALLE, 'wieder', ['Nachricht an alle', 'nachricht'], 0, '💬'],
     ['a_sogehts', 'So geht’s', 'app', 'app', ALLE, 'neu', ['Stempel aus dem Spiel', 'stempel'], 0, '❓'],
     ['a_spiel', 'Spiel-Seite', 'app', 'app', ALLE, 'wieder', ['Stempel aus dem Spiel', 'stempel'], 0, '▶️'],
     ['a_rang', 'Bestenliste', 'app', 'app', ['du', 'wieder', 'stamm'], 'stamm', ['Bestenliste', 'besten'], 0, '🏆'],

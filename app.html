@@ -628,7 +628,7 @@ offenMalen();neuesMalen();laden(true);
 /* Vorschau aus der Zentrale (?vorschau=…): zeigt eine bestimmte Ansicht. js/vorschau.js sorgt dafür, dass nichts gespeichert oder gesendet wird. */
 if(window.__vorschau){const V=window.__vorschau,sp=(f,ms)=>setTimeout(()=>{try{f()}catch(e){console.warn('vorschau',e)}},ms),neuLaden=()=>{ALT=null;ALTSIG='';laden()},
  nach=(f)=>{const vor=window.__vorschauPass();f(vor);window.__vpass=vor.stempel;window.__voff=vor.offen;window.__vkarte=vor.karte},
- auf=sel=>{const e=document.querySelector(sel);if(e){if(e.tagName==='DETAILS')e.open=true;e.scrollIntoView({block:'center'})}};
+ auf=sel=>{const e=document.querySelector(sel);if(e){if(e.tagName==='DETAILS')e.open=true;const r=e.getBoundingClientRect();window.scrollBy(0,r.top-innerHeight/2+Math.min(r.height,innerHeight*.6)/2)}};
  const A={
   a_spiel:()=>zeigTab('spiel'),
   a_rang:()=>{zeigTab('spiel');ROFF=true;try{rangNeu()}catch(e){}sp(()=>auf('#wrg'),400)},

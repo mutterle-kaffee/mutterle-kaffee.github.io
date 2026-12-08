@@ -32,10 +32,14 @@
   if (wer === 'stamm' || wer === 'voll') {
     setz(ERF); setz({ mut_willk: '1', mut_tage: J({ n: 24, d: heute, f: 9 }), mut_paul_beste: J([{ p: 31, h: 6, k: 5, d: '5.12.' }, { p: 27, h: 4, k: 4, d: '2.12.' }]), mut_taten: '18', mut_paul_name: 'Kaffeeliebhaberin Charlotte', mut_profi: '1', mut_neu_ges: '[]' });
   }
+  // Vorschau zeigt immer den Blick im Browser (nicht die installierte App), sonst fehlt z. B. der App-Hinweis
+  try { var mm = window.matchMedia; window.matchMedia = function (qq) { if (/display-mode/.test(String(qq))) return { matches: false, media: qq, addListener: function () { }, removeListener: function () { }, addEventListener: function () { }, removeEventListener: function () { }, onchange: null }; return mm.call(window, qq); }; } catch (e) { }
+  try { Object.defineProperty(navigator, 'standalone', { get: function () { return false; } }); } catch (e) { }
+  delete m.mutz_msg;
   // Einstellungen: echter Stand + Entwurf aus der Zentrale + Café zu/offen
   var K = {}; try { K = JSON.parse(ech('mutz_k') || '{}') || {}; } catch (e) { K = {}; }
   var entwurf = null; try { entwurf = window.parent && window.parent !== window && window.parent.__vorschauK; } catch (e) { }
-  var misch = function (k) { var o = {}, x; for (x in k) o[x] = k[x]; if (entwurf) for (x in entwurf) o[x] = entwurf[x]; if (cafe === 'zu') { o.zu_bis = heute; if (!o.zu_text) o.zu_text = 'Heute geschlossen'; } return o; };
+  var misch = function (k) { var o = {}, x; for (x in k) o[x] = k[x]; if (entwurf) for (x in entwurf) o[x] = entwurf[x]; if (q === 'a_nachricht') { var t = o.msg_text, ok = typeof t === 'string' && t.trim() && !(o.msg_bis && heute > o.msg_bis); if (!ok) { o.msg_text = 'Beispiel: So sieht eine Nachricht an alle aus'; o.msg_bis = ''; } o.msg_wo = 'beide'; } if (cafe === 'zu') { o.zu_bis = heute; if (!o.zu_text) o.zu_text = 'Heute geschlossen'; } return o; };
   m.mutz_k = J(misch(K));
   m.mut_reset = '2026-12-03h'; m.mut_testmodus = '1';
   var F = {
