@@ -77,7 +77,12 @@
   var antwort = function (o) { return Promise.resolve(new Response(J(o), { headers: { 'Content-Type': 'application/json' } })); };
   var f = window.fetch;
   window.fetch = function (u, o) {
-    if (o && o.method && String(o.method).toUpperCase() !== 'GET') return antwort({ ok: false, vorschau: true });
+    if (o && o.method && String(o.method).toUpperCase() !== 'GET') {
+      var d = {}; try { d = JSON.parse(o.body || '{}'); } catch (e) { }
+      // „Meine Karte starten“ beim neuen Gast: tut so, als wäre eine Karte angelegt worden (leere Karte)
+      if (d.aktion === 'pass_neu') { wer = 'erstes'; window.__vwer = wer; m.mut_pass_id = 'VORSCHAU'; return antwort({ ok: true, id: 'VORSCHAU' }); }
+      return antwort({ ok: false, vorschau: true, fehler: 'Nur Vorschau – hier wird nichts gespeichert.' });
+    }
     var url = String(u && u.url || u || '');
     if (/[?&]a=pass&/.test(url) && wer !== 'du') return wer === 'neu' ? antwort({ ok: false, fehler: 'Pass nicht gefunden.' }) : antwort(pass());
     if (/[?&]a=konfig\b/.test(url)) return f.apply(this, arguments).then(function (r) { return r.json(); }).then(function (j) { if (j && j.k) j.k = misch(j.k); return new Response(J(j), { headers: { 'Content-Type': 'application/json' } }); });
@@ -86,6 +91,7 @@
       return new Response(J(j), { headers: { 'Content-Type': 'application/json' } }); });
     return f.apply(this, arguments);
   };
+  try { document.addEventListener('click', function (e) { var a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a) return; var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; } if (u.origin !== location.origin || !/\.html$/.test(u.pathname)) return; if (/zentrale\.html$/.test(u.pathname)) { e.preventDefault(); return; } u.searchParams.set('vorschau', 'frei'); u.searchParams.set('wer', wer); u.searchParams.set('cafe', cafe); e.preventDefault(); location.href = u.toString(); }, true); } catch (e) { }
   try { navigator.sendBeacon = function () { return true; }; } catch (e) { }
   try { navigator.vibrate = function () { return true; }; } catch (e) { }
   try { if (navigator.serviceWorker) navigator.serviceWorker.register = function () { return Promise.reject(new Error('vorschau')); }; } catch (e) { }

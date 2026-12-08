@@ -581,7 +581,7 @@ function neuesMalen(){try{schreibe('mut_neu_ges',JSON.stringify(NEUES.map(neuKey
 
 /* ---- Spiel ---- */
 function spielMalen(){$('spiel').innerHTML=spielKarteHtml();bindKarte();rangBinden();bildPassen();setTimeout(bildPassen,400);rangLaden();setTimeout(()=>window._vp&&_vp(),350)}
-function spielAuf(){if(window.mutSicherung&&!window._sichOk){window._sichOk=1;const t=setTimeout(spielAuf,2500);mutSicherung.bereit.then(()=>{clearTimeout(t);spielAuf()});return}const r=$('spielrahmen');if(!r.querySelector('iframe')){const f=document.createElement('iframe');f.src='paul.html';f.allow='autoplay; fullscreen';f.title='Paul allein im mutterle';r.appendChild(f)}r.classList.add('an');clearTimeout(pollT)}
+function spielAuf(){if(window.__vorschau){try{parent.ZVspiel&&parent.ZVspiel()}catch(e){}return}if(window.mutSicherung&&!window._sichOk){window._sichOk=1;const t=setTimeout(spielAuf,2500);mutSicherung.bereit.then(()=>{clearTimeout(t);spielAuf()});return}const r=$('spielrahmen');if(!r.querySelector('iframe')){const f=document.createElement('iframe');f.src='paul.html';f.allow='autoplay; fullscreen';f.title='Paul allein im mutterle';r.appendChild(f)}r.classList.add('an');clearTimeout(pollT)}
 $('spielzu').onclick=()=>{ID=lese('mut_pass_id')||ID;const r=$('spielrahmen'),f=r.querySelector('iframe');if(f)f.remove();r.classList.remove('an');spielMalen();ALT&&laden(true);if(!ALT)laden(true)};
 
 /* ---- Reiter ---- */
