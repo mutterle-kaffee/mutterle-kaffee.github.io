@@ -40,11 +40,11 @@ function liste(k){const w=k&&k.wa_liste,o={};if(w&&typeof w==='object'&&!Array.i
 // Reihenfolge ohne Plan: leicht, mittel, schwer reihum – so folgt nie zweimal dieselbe Stufe, solange es geht.
 function reihe(L){const T=[1,2,3].map(s=>K.filter(a=>a[3]===s&&L[a[0]]!=null).map(a=>a[0])),R=[];for(let i=0;R.length<Object.keys(L).length&&i<99;i++)T.forEach(t=>{if(t[i])R.push(t[i])});return R}
 const teil=(L,st)=>{const o={};K.forEach(a=>{if(L[a[0]]!=null&&st.indexOf(a[3])>=0)o[a[0]]=L[a[0]]});return o};
-// Zwei Zusatzstempel pro Woche: Platz 1 „für alle“ (leicht oder mittel), Platz 2 „für Könner“ (schwer). Mit wa_zwei:false gibt es nur Platz 1 aus allen Stufen.
-function fuer(k,mo,slot){slot=slot===2?2:1;const L=liste(k),zwei=!(k&&k.wa_zwei===false),pl=n=>{const P=k&&k[n];return P&&typeof P==='object'&&!Array.isArray(P)?P:{}};
- const wahl=(M,wunsch)=>{let id=wunsch,geplant=true;if(!id||M[id]==null){geplant=false;const Rr=reihe(M);id=Rr[((wochenNr(mo)%Rr.length)+Rr.length)%Rr.length]}const a=info(id);return a?{id,n:M[id],w:mo,slot,ic:a[1],titel:titel(id,M[id]),stufe:a[3],stufeTxt:STUFE[a[3]],ziel:ziel(id,M[id]),geplant}:null};
- let L1=zwei?teil(L,[1,2]):L;if(!Object.keys(L1).length)L1=L;const a1=wahl(L1,pl('wa_plan')[mo]);if(slot===1)return a1;if(!zwei||!a1)return null;
- const L2=teil(L,[3]);delete L2[a1.id];if(!Object.keys(L2).length)return null;return wahl(L2,pl('wa_plan2')[mo])}
+// Zwei Spiel-Stempel pro Woche. Jeder Platz kann jede Aufgabe tragen: erst der Wochenplan (wa_plan/wa_plan2), dann die feste Wahl (wa_fest1/wa_fest2), sonst wechselt es reihum (Platz 1 leicht/mittel, Platz 2 schwer). Mit wa_zwei:false gibt es nur Platz 1.
+function fuer(k,mo,slot){slot=slot===2?2:1;const L=liste(k),zwei=!(k&&k.wa_zwei===false),pl=n=>{const P=k&&k[n];return P&&typeof P==='object'&&!Array.isArray(P)?P:{}},fest=n=>{const v=k&&k[n];return typeof v==='string'&&info(v)?v:''};
+ const wahl=(M,wunsch,ohne)=>{let id=wunsch,geplant=true;if(!id||!info(id)||id===ohne){geplant=false;const Rr=reihe(M);if(!Rr.length)return null;id=Rr[((wochenNr(mo)%Rr.length)+Rr.length)%Rr.length]}const a=info(id),n=L[id]!=null?L[id]:a[4];return {id,n,w:mo,slot,ic:a[1],titel:titel(id,n),stufe:a[3],stufeTxt:STUFE[a[3]],ziel:ziel(id,n),geplant}};
+ let L1=zwei?teil(L,[1,2]):L;if(!Object.keys(L1).length)L1=L;const a1=wahl(L1,pl('wa_plan')[mo]||fest('wa_fest1'),'');if(slot===1)return k&&k.wa_eins===false?null:a1;if(!zwei||!a1)return null;
+ let L2=teil(L,[3]);delete L2[a1.id];if(!Object.keys(L2).length){L2=Object.assign({},L);delete L2[a1.id]}return wahl(L2,pl('wa_plan2')[mo]||fest('wa_fest2'),a1.id)}
 function beide(k,d){if(!k||k.wa_an!==true)return [];try{const mo=montag(d);return [fuer(k,mo,1),fuer(k,mo,2)].filter(Boolean)}catch(e){return []}}
 function jetzt(k,d){return beide(k,d)[0]||null}
 function stand(a){try{const P=JSON.parse(localStorage.getItem('mut_wa')||'null'),q=a&&P&&P.w===a.w&&P.s?P.s[a.slot]:null;if(q&&q.id===a.id)return {c:Math.min(a.ziel,q.c||0),ok:!!q.ok}}catch(e){}return {c:0,ok:false}}
