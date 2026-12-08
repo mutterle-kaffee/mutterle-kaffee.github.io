@@ -39,8 +39,13 @@
   // Einstellungen: echter Stand + Entwurf aus der Zentrale + Café zu/offen
   var K = {}; try { K = JSON.parse(ech('mutz_k') || '{}') || {}; } catch (e) { K = {}; }
   var entwurf = null; try { entwurf = window.parent && window.parent !== window && window.parent.__vorschauK; } catch (e) { }
-  var misch = function (k) { var o = {}, x; for (x in k) o[x] = k[x]; if (entwurf) for (x in entwurf) o[x] = entwurf[x]; if (q === 'a_nachricht') { var t = o.msg_text, ok = typeof t === 'string' && t.trim() && !(o.msg_bis && heute > o.msg_bis); if (!ok) { o.msg_text = 'Beispiel: So sieht eine Nachricht an alle aus'; o.msg_bis = ''; } o.msg_wo = 'beide'; } if (cafe === 'zu') { o.zu_bis = heute; if (!o.zu_text) o.zu_text = 'Heute geschlossen'; } return o; };
+  var misch = function (k) { var o = {}, x; for (x in k) o[x] = k[x]; if (entwurf) for (x in entwurf) o[x] = entwurf[x]; if (q === 'a_nachricht') { var t = o.msg_text, ok = typeof t === 'string' && t.trim() && !(o.msg_bis && heute > o.msg_bis); if (!ok) { o.msg_text = 'Beispiel: So sieht eine Nachricht an alle aus'; o.msg_bis = ''; } o.msg_wo = 'beide'; } if (cafe === 'zu') { o.zu_bis = heute; if (!o.zu_text) o.zu_text = 'Heute geschlossen'; } else { o.pause = false; o.zu_bis = ''; var tg = Array.isArray(o.tage) ? o.tage.slice() : [3, 4, 5, 6, 0], wd = new Date().getDay(); if (tg.indexOf(wd) < 0) tg.push(wd); o.tage = tg; } return o; };
   m.mutz_k = J(misch(K));
+  // „Café offen“: liegt die echte Uhrzeit außerhalb der Öffnungszeit, tut die Vorschau so, als wäre es heute mitten am Tag
+  if (cafe === 'offen') { try { var kk = JSON.parse(m.mutz_k), von = Math.min(14, Math.max(5, Number(kk.von) || 9)), bis = Math.max(von + 1, Math.min(23, Number(kk.bis) || 17)), D0 = Date, jetzt = new D0(), h = jetzt.getHours() + jetzt.getMinutes() / 60;
+    if (h < von || h >= bis - 0.5) { var ziel = new D0(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate(), Math.min(bis - 1, von + 2), 15, 0), off = ziel.getTime() - jetzt.getTime();
+      var DD = function () { var a = Array.prototype.slice.call(arguments); if (!(this instanceof DD)) return new D0(D0.now() + off).toString(); return a.length ? new (Function.prototype.bind.apply(D0, [null].concat(a)))() : new D0(D0.now() + off); };
+      DD.prototype = D0.prototype; DD.now = function () { return D0.now() + off; }; DD.UTC = D0.UTC; DD.parse = D0.parse; window.Date = DD; } } catch (e) { } }
   m.mut_reset = '2026-12-03h'; m.mut_testmodus = '1';
   var F = {
     getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },

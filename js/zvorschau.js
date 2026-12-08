@@ -37,10 +37,10 @@
     ['g_pause', 'Pause-Menü', 'spiel', 'paul', ALLE, 'wieder', ['fest eingebaut'], 0, '⏸'],
     ['e_laden', 'Laden Schluss', 'ende', 'paul', ALLE, 'wieder', ['Die Schicht', 'schicht'], 0, '🎉'],
     ['e_kritik', 'Mit Kritiker-Sternen', 'ende', 'paul', ALLE, 'stamm', ['Ereignisse', 'ereignis'], 0, '🕵️'],
-    ['e_rekord', 'Neue Bestleistung', 'ende', 'paul', ['du', 'wieder', 'stamm', 'spielst', 'voll'], 'wieder', ['Die Schicht', 'schicht'], 0, '🏅'],
+    ['e_rekord', 'Neue Bestleistung', 'ende', 'paul', ['wieder', 'stamm', 'spielst', 'voll'], 'wieder', ['Die Schicht', 'schicht'], 0, '🏅'],
     ['e_spielst', 'Spiel-Stempel verdient', 'ende', 'paul', MITK, 'wieder', ['Stempel aus dem Spiel', 'stempel'], 0, '🎫'],
     ['e_aus', 'Schicht vorbei', 'ende', 'paul', ALLE, 'wieder', ['Die Schicht', 'schicht'], 0, '😮‍💨'],
-    ['e_knapp', 'Knapp am Rekord', 'ende', 'paul', ['du', 'wieder', 'stamm', 'spielst', 'voll'], 'wieder', ['Die Schicht', 'schicht'], 0, '🔥'],
+    ['e_knapp', 'Knapp am Rekord', 'ende', 'paul', ['wieder', 'stamm', 'spielst', 'voll'], 'wieder', ['Die Schicht', 'schicht'], 0, '🔥'],
     ['e_stop', 'Selbst beendet', 'ende', 'paul', ALLE, 'neu', ['fest eingebaut'], 0, '✋'],
     ['s_pass', 'Stempelpass-Seite', 'seite', 'pass', ALLE, 'wieder', ['Stempel aus dem Spiel', 'stempel'], 0, '🎫'],
     ['s_teil', 'Teilnahmebedingungen', 'seite', 'teilnahme', ALLE, 'neu', ['fest eingebaut'], 0, '📄']
