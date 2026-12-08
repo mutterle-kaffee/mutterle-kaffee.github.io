@@ -200,6 +200,17 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 .leer{text-align:center;color:var(--grau);font:700 14px Archivo;padding:18px 0}
 .lst{flex:none;overflow:visible;filter:drop-shadow(0 2.5px 0 rgba(29,29,27,.9))}.lst.blass{opacity:.36;filter:none}
 .rgz{flex:none;padding:3px;border-radius:50%;margin:-3px;display:flex}
+.zw .mi{flex:none;width:36px;height:36px;border-radius:11px;border:2.5px solid var(--ink);background:var(--blau);display:flex;align-items:center;justify-content:center;font-size:17px;transform:rotate(-5deg)}.zw>div>span:nth-child(2) .mi{transform:rotate(5deg)}.zw .mi.fe{background:var(--gruen);color:#fff;font-weight:900}.zw .rgz{border-radius:14px}
+.zzl .zmi{flex:none;width:24px;height:24px;border-radius:8px;border:2px dashed var(--blau);background:#e9edf8;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}.zzl .zmi.fe{border:2px solid var(--ink);background:var(--gruen);color:#fff;font-weight:900}
+.wblase small{display:flex!important;flex-wrap:wrap;gap:4px 12px;align-items:center;font:700 11.5px Archivo;color:#55534d;margin-top:5px}.wblase small span{display:inline-flex;align-items:center;gap:5px}.wblase small i{width:20px;height:20px;border-radius:6px;border:2px solid var(--ink);background:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}.wblase small i svg{width:66%;height:66%}.wblase small i.g{background:var(--blau)}
+.st i.wkx{transition:opacity .5s}.st i.wkx.wweg{opacity:0}
+.wrg{background:#fffdf6;border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:10px 11px 9px;margin:4px 0 12px}
+.wrg h5{margin:0 0 7px;display:flex;align-items:center;gap:8px;font:900 17px/1.1 Archivo;color:var(--ink)}.wrg h5 span{font:900 10px Archivo;letter-spacing:.03em;text-transform:uppercase;background:var(--blau);color:#fff;border:2px solid var(--ink);border-radius:99px;padding:2px 8px;transform:rotate(-2deg)}.wrg h5 small{margin-left:auto;font:700 11px Archivo;color:#6b6257}
+.wrg p{margin:0;display:flex;align-items:center;gap:6px;font:700 12.5px/1.2 Archivo;color:#6b6257;padding:5px 8px;border-radius:9px}.wrg p b{margin-left:auto;font-weight:900}.wrg p em{font-style:normal;color:#c9962a;font-size:10px;letter-spacing:1px}
+.wrg p.du{background:var(--gelb);border:2px solid var(--ink);color:var(--ink);font-weight:900;margin:2px -2px}.wrg p.du em{color:var(--ink)}
+.wrg .wrz{font:700 11.5px/1.3 Archivo;color:#55534d;margin:7px 2px 0}.wrg .wrz b{color:var(--gruen);font-weight:900}
+.meins.zwei{grid-template-columns:1fr 1fr}
+
 .zw{margin:2px 0 12px}.zw u{text-decoration:none;display:flex;align-items:center;gap:7px;font:700 12px/1.2 Archivo;color:#55534d;margin-bottom:9px}
 .zw u b{font:900 10.5px Archivo;letter-spacing:.03em;text-transform:uppercase;background:var(--orange);color:#fff;border:2px solid var(--ink);border-radius:99px;padding:2px 8px;white-space:nowrap}
 .zw u button{margin-left:auto;background:none;border:0;padding:4px 0 4px 8px;font:800 12px Archivo;color:var(--blau);white-space:nowrap}
@@ -338,18 +349,31 @@ function spielStatus(){const t=lsJ('mut_tage',{n:0})||{};if(!t.n)return ['✨ En
 // ---- Zusatzstempel sichtbar machen: Zeile im Reiter „Spiel“, blasse Stempel und Zeile auf der Karte, Begrüßung beim ersten Mal ----
 function zAufgaben(){try{if(WA)return WA.map(A=>({id:A.id,titel:mutWA.kurz(A.id,A.n),sub:WA.length>1?(A.slot===2?'für Könner':'für alle'):'diese Woche',st:mutWA.stempel(ZK,A.id),stand:mutWA.stand(A),ziel:A.ziel}));const L=[];if(WEG_S)L.push({id:'schicht',titel:'Ganze Schicht schaffen',sub:'jeden Tag möglich',st:Object.assign(mutWA.stempel(ZK,'schicht'),{ic:'🏆'}),stand:{c:0,ok:false},ziel:1});if(WEG_G)L.push({id:'geheimnis',titel:'Geheimnis der Woche lüften',sub:'einmal pro Woche',st:Object.assign(mutWA.stempel(ZK,'geheimnis'),{ic:'🔍'}),stand:{c:0,ok:false},ziel:1});return L}catch(e){return []}}
 function zwHtml(){const L=zAufgaben();if(!L.length||!window.mutWA)return '';const fertig=L.filter(x=>x.stand.ok).length,dran=L.some(x=>x.stand.c>0&&!x.stand.ok);
- return '<div class="zw"><u><b>Diese Woche</b>'+(fertig?fertig+' von '+L.length+' geschafft':dran?'Du bist dran!':(L.length===1?'1 Stempel':L.length+' Stempel')+' für deine Karte')+'<button type="button" id="zwso">So geht’s</button></u><div'+(L.length===1?' class="eins"':'')+'>'+L.map((x,i)=>{let s=x.stand.ok?mutWA.stSvg({form:x.st.form,farbe:'#3f9a5e',ic:'✓'},46,i?6:-6):mutWA.stSvg(x.st,46,i?6:-6);if(!x.stand.ok&&x.ziel>1&&x.stand.c>0)s='<span class="rgz" style="background:conic-gradient(var(--gruen) '+Math.round(100*x.stand.c/x.ziel)+'%,#e2ddd0 0)">'+s+'</span>';
+ return '<div class="zw"><u><b>Diese Woche</b>'+(fertig?fertig+' von '+L.length+' geschafft':dran?'Du bist dran!':(L.length===1?'1 Stempel':L.length+' Stempel')+' für deine Karte')+'<button type="button" id="zwso">So geht’s</button></u><div'+(L.length===1?' class="eins"':'')+'>'+L.map((x,i)=>{let s=x.stand.ok?'<span class="mi fe">✓</span>':'<span class="mi">'+esc(x.st.ic||'🎮')+'</span>';if(!x.stand.ok&&x.ziel>1&&x.stand.c>0)s='<span class="rgz" style="background:conic-gradient(var(--gruen) '+Math.round(100*x.stand.c/x.ziel)+'%,#e2ddd0 0)">'+s+'</span>';
   return '<span>'+s+'<span>'+esc(x.titel)+'<small'+(x.stand.ok||x.stand.c>0?' class="g"':'')+'>'+(x.stand.ok?'wartet an der Bar':x.ziel>1&&x.stand.c>0?x.stand.c+' von '+x.ziel+(x.stand.c/x.ziel>=.5?' · fast!':''):esc(x.sub))+'</small></span></span>'}).join('')+'</div></div>'}
 let KST=null,KMOD='';
-function karteExtra(){try{const s=KST,k=document.querySelector('#karte .karte.echt');if(!s||!k||!window.mutWA)return;document.querySelectorAll('#karte .zzl,#karte .wblase').forEach(e=>e.remove());const st=(s.stempel||[]).length,of=(s.offen||[]).length;
-  // Begrüßung: einmal, solange die Karte noch leer ist
-  if(!st&&!of&&lese('mut_willk')!=='1'){schreibe('mut_willk','1');const f=k.querySelector('.st i');if(f){f.insertAdjacentHTML('beforeend',mutWA.stSvg({form:'k',farbe:'#c93327',ic:'☕'},54,-8,'will'));k.classList.add('wfeder');const anker=$('flip')||k;anker.insertAdjacentHTML('afterend','<div class="wblase">Willkommen! So sieht dein erster Stempel aus.<small>10 Stempel sammeln, 1 Kaffee geschenkt. Den ersten gibt’s an der Bar.</small></div>');setTimeout(()=>{try{ton(660,.1);setTimeout(()=>ton(990,.16),110)}catch(e){}},1000);
-    setTimeout(()=>{document.querySelectorAll('#karte svg.will,#karte .wblase').forEach(e=>e.classList.add('wweg'));setTimeout(()=>{document.querySelectorAll('#karte svg.will,#karte .wblase').forEach(e=>e.remove());k.classList.remove('wfeder');karteExtra()},600)},7500)}return}
-  if(s.voll)return;const L=zAufgaben();if(!L.length)return;const platz=Math.max(0,(s.spielMax||ST_MAX)-(s.spielAufKarte||0)-of),offenA=L.filter(x=>!x.stand.ok).slice(0,platz);
-  const F=[...k.querySelectorAll('.st i')].filter(e=>!e.className&&!e.children.length&&!e.textContent);offenA.forEach((x,i)=>{if(F[i])F[i].insertAdjacentHTML('beforeend',mutWA.stSvg(x.st,44,i?6:-6,'blass'))});
-  if(!offenA.length&&!of)return;const fast=offenA.some(x=>x.ziel>1&&x.stand.c/x.ziel>=.5),mini=(of?[mutWA.stSvg({form:'k',farbe:'#3f9a5e',ic:'✓'},26,-6)]:[]).concat(offenA.map((x,i)=>mutWA.stSvg(x.st,26,i?6:-6))).slice(0,2).join('');
+const WK={bis:0};
+function karteExtra(){try{const s=KST,k=document.querySelector('#karte .karte.echt');if(!s||!k)return;document.querySelectorAll('#karte .zzl,#karte .wblase').forEach(e=>e.remove());k.querySelectorAll('.st i.ke').forEach(e=>{e.className='';e.textContent=''});
+  const st=(s.stempel||[]).length,of=(s.offen||[]).length,g=k.querySelector('.st'),anker=$('flip')||k;
+  // Begrüßung: einmal, solange die Karte noch leer ist – so füllt sich die Karte
+  const erst=!st&&!of&&lese('mut_willk')!=='1';
+  if(g&&!st&&!of&&(erst||Date.now()<WK.bis)){let n=0;
+   g.innerHTML=['v0','v1','sv','v2','v3','sv','','','',''].map(a=>{const d=erst&&a?' plopp" style="animation-delay:'+(.5+n++*.26).toFixed(2)+'s"':'"';return a==='sv'?'<i class="sv wkx'+d+'>🎮</i>':a?'<i class="v wkx'+d+'><svg><use href="#s'+a[1]+'"/></svg></i>':'<i></i>'}).join('');
+   anker.insertAdjacentHTML('afterend','<div class="wblase"'+(erst?'':' style="animation:none"')+'>Willkommen! So füllt sich deine Karte.<small><span><i><svg><use href="#s0"/></svg></i>Kaffee an der Bar</span><span><i class="g">🎮</i>im Spiel verdient</span></small></div>');
+   if(erst){schreibe('mut_willk','1');WK.bis=Date.now()+7600;setTimeout(()=>{try{ton(660,.1);setTimeout(()=>ton(990,.16),110)}catch(e){}},2000);
+    setTimeout(()=>{document.querySelectorAll('#karte .st i.wkx,#karte .wblase').forEach(e=>e.classList.add('wweg'));setTimeout(()=>{WK.bis=0;const k2=document.querySelector('#karte .karte.echt'),g2=k2&&k2.querySelector('.st');if(g2&&KST)g2.innerHTML=gitter(KST);karteExtra()},600)},7000)}
+   return}
+  if(s.voll)return;const L=zAufgaben();if(!L.length)return;const platz=Math.max(0,(s.spielMax||ST_MAX)-(s.spielAufKarte||0)-of),offenA=L.filter(x=>!x.stand.ok).slice(0,Math.min(2,platz));
+  const F=[...k.querySelectorAll('.st i')].filter(e=>!e.className&&!e.children.length&&!e.textContent);offenA.forEach((x,i)=>{if(F[i]){F[i].className='sp ke';F[i].textContent='🎮'}});
+  if(!offenA.length&&!of)return;const fast=offenA.some(x=>x.ziel>1&&x.stand.c/x.ziel>=.5);
   const txt=of?('<b>'+(of===1?'1 Stempel wartet':of+' Stempel warten')+' an der Bar.</b>'+(offenA.length?' Einer geht noch!':'')):('<b>'+(offenA.length===1?'1 Stempel':offenA.length+' Stempel')+' im Spiel zu holen</b>'+(fast?' · einer ist fast geschafft':''));
-  const anker=$('flip')||k;anker.insertAdjacentHTML('afterend','<button type="button" class="zzl"><span>'+mini+'</span><span>'+txt+'</span><em>›</em></button>');const z=document.querySelector('#karte .zzl');if(z)z.onclick=()=>zeigTab('spiel')}catch(e){}}
+  anker.insertAdjacentHTML('afterend','<button type="button" class="zzl"><i class="zmi'+(of?' fe':'')+'">'+(of?'✓':'🎮')+'</i><span>'+txt+'</span><em>›</em></button>');const z=document.querySelector('#karte .zzl');if(z)z.onclick=()=>zeigTab('spiel')}catch(e){}}
+/* ---- Wochenrang: eine Anzeige für Schicht, Kritiker und gute Taten ---- */
+let RANG=lsJ('mut_rang',null);
+function rangHtml(){const r=RANG&&RANG.r;if(!r||!r.liste||!r.liste.length)return '';const ich=(lese('mut_paul_name')||'').toLowerCase(),p=r.platz;
+ return '<div class="wrg" id="wrg"><h5>'+(p?'Platz '+p:'Wochenrang')+' <span>diese Woche</span><small>von '+r.von+'</small></h5>'+r.liste.map(e=>'<p'+(ich&&e.name.toLowerCase()===ich?' class="du"':'')+'>'+e.n+' · '+(ich&&e.name.toLowerCase()===ich?'Du':esc(e.name))+(e.k?' <em>'+'★'.repeat(Math.min(5,e.k))+'</em>':'')+'<b>'+e.pt+'</b></p>').join('')+
+  '<div class="wrz">'+(p===1?'<b>Du führst diese Woche. 👑</b>':p?'<b>Noch '+r.bis+(r.bis===1?' Punkt':' Punkte')+' bis Platz '+(p-1)+'.</b>':'<b>Diese Woche noch ohne Punkte.</b> Trag dich nach einer Schicht ein, dann stehst du hier.')+' Schicht, Kritiker und gute Taten zählen.</div></div>'}
+async function rangLaden(){try{if(RANG&&Date.now()-RANG.t<60000&&RANG.n===lese('mut_paul_name'))return;const n=lese('mut_paul_name'),r=await fetch(API+'?format=json&a=paul&name='+encodeURIComponent(n),{credentials:'omit'}).then(x=>x.json());if(!r||!r.ok)return;RANG={t:Date.now(),n:n,r:r.rang||null};schreibe('mut_rang',JSON.stringify(RANG));const e=$('wrg'),h=rangHtml();if(e)e.outerHTML=h||'<i id="wrg" hidden></i>'}catch(e){}}
 function halloHtml(){return ''}
 function gitter(s,neu){let f='',k=0;const st=s.stempel||[],of=s.offen||[];
  for(let i=0;i<s.felder;i++){const a=st[i],oi=i-st.length,n=neu&&i===st.length-1?' neu':'';
@@ -383,7 +407,7 @@ function ticketsHtml(){const K=lsJ('mut_cafekarten',[]).map(k=>CAFEKARTEN.find(c
  return '<div class="ttl">Im Spiel gewonnen <span>an der Bar zeigen</span></div>'+K.map(c=>'<div class="tick"><div class="l">'+c[1]+'</div><div class="r"><small>Aus dem Spiel</small><b>'+c[2]+'</b><span>Einfach an der Bar zeigen</span></div><button data-ck="'+c[0]+'">Eingelöst</button></div>').join('')}
 function spielKarteHtml(){const [st,knopf,ruf]=spielStatus(),alt=typeof ruf==='object';
  return '<div class="spk"><div class="bild" id="spbild"><video id="spvid" muted playsinline preload="none" aria-hidden="true"></video><i class="vplay" aria-hidden="true">▶</i><span class="blase">Ich hab gehört, hier gibt’s richtig guten Kaffee! ☕</span><div class="stat">'+esc(st)+'</div></div><div class="txt"><h2>Paul allein im mutterle</h2>'+(alt?'<p class="unter">Schön, dass du wieder da bist.</p>':'<p class="unter">Unser Café im Kleinformat – und du schmeißt den Laden.</p>')+zwHtml()+
-  '<button class="los" id="loshaupt" data-spielen>'+esc(knopf)+'</button>'+(alt?'<div class="meins"><div><svg><use href="#s0"/></svg><b>'+ruf.tage+'</b>'+(ruf.tage===1?'Tag':'Tage')+'</div><div><svg><use href="#s3"/></svg><b>'+(ruf.best?ruf.best+' 😊':'–')+'</b>Beste Schicht</div><div><svg><use href="#s4"/></svg><b>'+ruf.so+'</b>Blumensorten</div></div>':'')+
+  '<button class="los" id="loshaupt" data-spielen>'+esc(knopf)+'</button>'+(alt?(rangHtml()||'<i id="wrg" hidden></i>')+'<div class="meins zwei"><div><svg><use href="#s0"/></svg><b>'+ruf.tage+'</b>'+(ruf.tage===1?'Tag dabei':'Tage dabei')+'</div><div><svg><use href="#s3"/></svg><b>'+(ruf.best?ruf.best+' 😊':'–')+'</b>Beste Schicht</div></div>':'')+
   '<details class="lohnt lohn2 klein"'+(WEGE?'':' hidden')+'><summary><i class="g">🎮</i><span><b>'+(ST_MAX===1?'<u>1 Stempel</u>':'Bis zu <u>'+ST_MAX+' Stempel</u>')+'</b> zum Erspielen</span><em>So geht’s</em></summary>'+
   '<div class="wg">'+waBlock(1)+(WEG_S?'<div><span>🏆</span><b>Schaff eine ganze Schicht</b><small>'+SCHICHT_TXT+'</small></div>':'')+(WEG_G?'<div><span>🔍</span><b>Lüfte das Wochen-Geheimnis</b><small>Was es ist? Verraten wir nicht.</small></div>':'')+'</div>'+
   '<p class="dann"><span class="mini"><i class="bl">🎮</i></span><span><b>Gewonnen?</b> Dein Stempel landet blass auf der Karte. Zeig ihn innerhalb von '+ST_TAGE+' Tagen an der Bar – ein Scan, und er zählt.</span></p>'+
@@ -490,7 +514,7 @@ function neuesMalen(){const o=offenInfo();$('neues').innerHTML='<div class="gros
  '<p class="leer" id="version" style="font-size:12px;padding:22px 0 6px;user-select:none;-webkit-user-select:none">mutterle-App · <a href="impressum.html" style="color:inherit">Impressum &amp; Datenschutz</a></p>';neuBinden()}
 
 /* ---- Spiel ---- */
-function spielMalen(){$('spiel').innerHTML=spielKarteHtml();bindKarte();setTimeout(()=>window._vp&&_vp(),350)}
+function spielMalen(){$('spiel').innerHTML=spielKarteHtml();bindKarte();rangLaden();setTimeout(()=>window._vp&&_vp(),350)}
 function spielAuf(){if(window.mutSicherung&&!window._sichOk){window._sichOk=1;const t=setTimeout(spielAuf,2500);mutSicherung.bereit.then(()=>{clearTimeout(t);spielAuf()});return}const r=$('spielrahmen');if(!r.querySelector('iframe')){const f=document.createElement('iframe');f.src='paul.html';f.allow='autoplay; fullscreen';f.title='Paul allein im mutterle';r.appendChild(f)}r.classList.add('an');clearTimeout(pollT)}
 $('spielzu').onclick=()=>{ID=lese('mut_pass_id')||ID;const r=$('spielrahmen'),f=r.querySelector('iframe');if(f)f.remove();r.classList.remove('an');spielMalen();ALT&&laden(true);if(!ALT)laden(true)};
 
