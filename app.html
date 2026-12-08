@@ -398,7 +398,7 @@ function karteExtra(){try{const s=KST,k=document.querySelector('#karte .karte.ec
 /* ---- Wochenrang: eine Anzeige für Schicht, Kritiker und gute Taten ---- */
 let RANG=lsJ('mut_rang',null);
 let RUF=null,RTAB='s',ROFF=false;
-function rangFakten(){const F=[];if(RUF){const t=lsJ('mut_tage',{})||{};F.push(t.f>=2?['🔥 '+t.f,'Tage in Folge']:['📅 '+RUF.tage,RUF.tage===1?'Tag dabei':'Tage dabei']);F.push([RUF.best?RUF.best+' 😊':'–','beste Schicht']);const hz=Math.max(+lese('mut_taten')||0,+lese('mut_herzen')||0);F.push(['<u class="hz">♥</u> '+hz,'Herzen gesammelt'])}
+function rangFakten(){const F=[];if(RUF){const t=lsJ('mut_tage',{})||{};F.push(t.f>=2?['📅 '+t.f,'Tage in Folge']:['📅 '+RUF.tage,RUF.tage===1?'Tag dabei':'Tage dabei']);F.push([RUF.best?RUF.best+' 😊':'–','beste Schicht']);const hz=Math.max(+lese('mut_taten')||0,+lese('mut_herzen')||0);F.push(['<u class="hz">♥</u> '+hz,'gute Taten'])}
  return F}
 function rangHtml(){const r=RANG&&RANG.r,ich=(lese('mut_paul_name')||'').toLowerCase(),da=r&&r.s&&r.h&&r.s.top&&((r.s.top.length||0)+(r.h.top.length||0))>0,F=rangFakten();if(!da&&!F.length)return '';
  let h='<div class="wrg" id="wrg">';
