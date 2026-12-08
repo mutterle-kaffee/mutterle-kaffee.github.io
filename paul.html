@@ -274,7 +274,7 @@ const zkZ=(k,std,min,max)=>{const v=ZK[k];return typeof v==='number'&&v>=min&&v<
 // Schicht: einstellbar in der Zentrale (Bereich „Die Schicht“). Ohne Einstellung gelten die eingebauten Werte.
 const SCH_TEMPO=[1.5,1.22,1,.84,.7][zkZ('sch_tempo',3,1,5)-1],SCH_GEDULD=[.7,.85,1,1.25,1.6][zkZ('sch_geduld',3,1,5)-1],SCH_RUSH=Math.round(zkZ('sch_ansturm',160,60,330)/.8),SAUER_MAX=zkZ('sch_sauer',3,2,4),SCH_FLOW=zkZ('sch_flow',25,10,45);
 // Das ruhige Café und Fortschritt: einstellbar in der Zentrale
-const RC_OMA=ZK.rc_oma!==false,RC_VASE=ZK.rc_vase!==false,RC_VASE_N=zkZ('rc_vase_n',10,5,15),RC_WEG=zkZ('rc_weg',2,0,3),FO_MARKEN=ZK.fo_marken!==false;
+const RC_OMA=ZK.rc_oma!==false,RC_VASE=ZK.rc_vase!==false,RC_VASE_N=zkZ('rc_vase_n',10,5,15),RC_WEG=zkZ('rc_weg',2,0,3),FO_MARKEN=ZK.fo_marken!==false,RC_MUSIK=zkZ('rc_musik',100,20,150)/100;
 // Ereignisse: einstellbar in der Zentrale (Bereich „Ereignisse“). Stufe 0 = aus, 1 = selten, 2 = normal, 3 = oft.
 const EV_ST=(ZK.ev&&typeof ZK.ev==='object'&&!Array.isArray(ZK.ev))?ZK.ev:{},EVL=id=>{const v=EV_ST[id];return v===0||v===1||v===2||v===3?v:2},EV_TRUBEL=[0,.62,1,1.35,1.8][zkZ('ev_trubel',2,0,4)],EV_PAKET=[0,.6,1,1.5][EVL('paket')],EV_SENIOR=ZK.ev_senior!==false;
 const evJa=(k,std)=>{try{const t=ZK.ev_tag,d=new Date(),h=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(t&&typeof t==='object'&&t.d===h&&t.w===k)return true}catch(e){}return Math.random()*100<zkZ('ev_'+k,std,0,100)};
@@ -1113,7 +1113,7 @@ function hud(){zettelUpdate();klavierAnzeige();$('hud').classList.toggle('vor',!
  $('herzen').textContent='♥ '+S.herzen;for(let i=0;i<SAUER_MAX;i++)$(SLOT_ID[i]).classList.toggle('warn',S.sauer===SAUER_MAX-1&&i===SAUER_MAX-1);if(S.sauer===SAUER_MAX-1&&!S.warnGez){S.warnGez=1;tipp('Achtung – nur noch ein saurer Gast, dann ist Feierabend!',3.5)}{const f=$('froh'),t='😊 '+(S.gluecklich||0);if(f.textContent!==t){const mehr=(S.gluecklich||0)>(+f.dataset.n||0);f.dataset.n=S.gluecklich||0;f.textContent=t;if(mehr){f.classList.remove('hpuls','gruen');void f.offsetWidth;f.classList.add('hpuls','gruen');setTimeout(()=>f.classList.remove('gruen'),700)}}}
 }
 let AC=null,SFX=null,MUS=null;let musikAn=(()=>{try{return localStorage.getItem('mut_paul_musik')!=='0'}catch(e){return true}})();
-function audio(){if(AC)return AC;AC=new (window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=4;comp.connect(AC.destination);SFX=AC.createGain();SFX.gain.value=.45;SFX.connect(comp);MUS=AC.createGain();MUS.gain.value=musikAn?.32:0;MUS.connect(comp);return AC}
+function audio(){if(AC)return AC;AC=new (window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=4;comp.connect(AC.destination);SFX=AC.createGain();SFX.gain.value=.45;SFX.connect(comp);MUS=AC.createGain();MUS.gain.value=musikAn?.32*RC_MUSIK:0;MUS.connect(comp);return AC}
 function ton(f,d,typ,vol){try{audio();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=(typ==='sawtooth'||typ==='square')?'triangle':(typ||'sine');o.frequency.value=f;const v=Math.min(.06,(vol||.07)*.75);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+(d||.15)+.05);o.connect(g);g.connect(SFX);o.start(t);o.stop(t+(d||.15)+.08)}catch(e){}}
 /* Musik: fröhlicher Café-Song in C-Dur (eigene Komposition, live erzeugt) */
 const hz=n=>440*Math.pow(2,(n-69)/12);let musikT=0,musikTakt=0,musikTimer=null;
@@ -1143,7 +1143,7 @@ function chillPlanen(){const b=60/128;while(musikT<AC.currentTime+1.4){const k=m
   if(runde!==2)BMEL[k].forEach((n,i)=>{if(n)note(runde===0?n:n-12,t+i*b/2,b*.85,runde===0?.04:.03,'pfeife')});else if(k%2===0)[0,2,4].forEach(i=>eNote(ak[i%4]+12,t+i*b/2,b*1.2,.02));
   if(musikTakt%8===7&&Math.random()<.25)vogel(t+b*2);
   musikT+=b*4;musikTakt++}}
-function musikPlanen(){if(!AC)return;if(musikT<AC.currentTime-.05)musikT=AC.currentTime+.08;const chill=!!(S&&S.vorOffen);if(window._musMod!==chill){const erst=window._musMod===undefined;window._musMod=chill;musikTakt=0;if(!erst&&MUS){const t=AC.currentTime;MUS.gain.cancelScheduledValues(t);MUS.gain.setValueAtTime(MUS.gain.value,t);MUS.gain.linearRampToValueAtTime(0,t+.35);MUS.gain.linearRampToValueAtTime(musikAn?.32:0,t+1.4)}musikT=AC.currentTime+(erst?.1:.5)}if(chill){if(musikT<AC.currentTime+.05)musikT=AC.currentTime+.1;chillPlanen();return}const bpm=S&&S.flowT>0?160:S&&S.rush?136:124,b=60/bpm;
+function musikPlanen(){if(!AC)return;if(musikT<AC.currentTime-.05)musikT=AC.currentTime+.08;const chill=!!(S&&S.vorOffen);if(window._musMod!==chill){const erst=window._musMod===undefined;window._musMod=chill;musikTakt=0;if(!erst&&MUS){const t=AC.currentTime;MUS.gain.cancelScheduledValues(t);MUS.gain.setValueAtTime(MUS.gain.value,t);MUS.gain.linearRampToValueAtTime(0,t+.35);MUS.gain.linearRampToValueAtTime(musikAn?.32*RC_MUSIK:0,t+1.4)}musikT=AC.currentTime+(erst?.1:.5)}if(chill){if(musikT<AC.currentTime+.05)musikT=AC.currentTime+.1;chillPlanen();return}const bpm=S&&S.flowT>0?160:S&&S.rush?136:124,b=60/bpm;
  if(musikT<AC.currentTime+.05){musikT=AC.currentTime+.1}// hing der Browser? Nicht nachholen, sonst knackst es
  while(musikT<AC.currentTime+1.2){const k=musikTakt%8,[bass,ak]=AKK[k],t=musikT,runde=Math.floor(musikTakt/8)%2;
   // Hüpfender Bass: Grundton – Oktave – Quinte
@@ -1783,7 +1783,7 @@ function rauch(){for(let i=0;i<6;i++){const k=kug(4+Math.random()*3,M('#555',{tr
 function tagesgastTyp(){const d=new Date();return (d.getFullYear()*372+d.getMonth()*31+d.getDate())%2?'stamm':'kritiker'}
 function gastBanner(html){const b=document.createElement('div');b.className='gastbanner';b.innerHTML=html;try{const z=$('zettel'),r=z.getBoundingClientRect();let u=r.top;z.querySelectorAll('*').forEach(e=>{const q=e.getBoundingClientRect();if(q.height&&q.bottom>u&&q.bottom<innerHeight*.5)u=q.bottom});b.style.top=Math.max(70,u+10)+'px'}catch(e){}document.body.appendChild(b);setTimeout(()=>b.remove(),3600)}
 const ELISE=[76,75,76,75,76,71,74,72,69,0,60,64,69,71,0,64,68,71,72,0,64,76,75,76,75,76,71,74,72,69,0,60,64,69,71,0,64,72,71,69,0,0];
-function musikLeise(an){if(!MUS||!AC)return;MUS.gain.setTargetAtTime(an?.07:(musikAn?.32:0),AC.currentTime,.3)}
+function musikLeise(an){if(!MUS||!AC)return;MUS.gain.setTargetAtTime(an?.07:(musikAn?.32*RC_MUSIK:0),AC.currentTime,.3)}
 function geheimTick(dt){kritikerTick(dt);wgTick(dt);
  if(S.gastStart!=null&&S.stammT<900&&(S.stammT-=dt)<=0){if(S.chor)S.stammT=8;else{if(S.stamm&&S.stamm.zustand!=='fort'){S.stammT=20}else{S.stammT=999;S.stammBes=1;S.stamm=null;stammgastKommt()}}}
  if(S.gastStart!=null&&S.stammBes===1&&S.stamm&&S.stamm.zustand==='fort'&&(180-S.zeit)>=300&&!S.chor&&S.gaeste.filter(x=>['kommt','schlange','zahlt'].includes(x.zustand)).length>=4){S.stammBes=2;S.stamm=null;stammgastKommt()}
@@ -2152,6 +2152,8 @@ function gBrettAuf(){if(!S.laeuft)return;S.laeuft=false;S.dialog=true;let pro=fa
  if(pro)passStatusHolen().then(r=>{const el=$('gstempel');if(!el)return;const n=r&&r.stempel||0,m=n%10===0&&n>0?10:n%10;el.innerHTML='<p><b>🎫 Meine Stempelkarte</b></p><p style="font-size:22px;letter-spacing:2px">'+Array.from({length:10},(_,i)=>i<m?'☕':'◻️').join('')+'</p><p><small>'+(r?n+' Stempel gesammelt – der 10. Kaffee ist gratis.':'Stempel gerade nicht erreichbar')+'</small></p>'})}
 // ===== Fundsachen: selten, mit Geschichte, Erinnerungsregal, Finale =====
 const ANDENKEN={Brille:['🍯','Marmelade','Meine Brille! Die such ich seit Tagen – hier, selbstgemachte Marmelade für dich 🍯'],Schlüssel:['🧶','Häkeldeckchen','Mein Schlüssel! Ohne den komm ich nicht rein – ich hab dir ein Deckchen gehäkelt 🧶'],Handschuh:['🍪','Plätzchendose','Mein Handschuh! Zum Dank: meine berühmten Plätzchen 🍪'],Schal:['🕯️','Kerze','Mein Lieblingsschal! Hier, eine Kerze für dein Fenster 🕯️'],Hörgerät:['📻','altes Radio','WIE BITTE? … Ach, mein Hörgerät! Nimm mein altes Radio, ich hör eh nix 😄📻'],Gebiss:['😁','Lachen','Mein Gebiss! Jetzt kann ich wieder Kuchen essen 😁 – nimm mein schönstes Lachen!'],Foto:['📷','Foto vom Haus','Mein Foto! Hier, ein altes Bild von unserem Haus für dich 📷'],Ring:['💌','Brief','Mein Ehering! Danke, Junge … hier, ein Brief von meinem Mann – den sollst du lesen 💌']};
+// Fundsachen: Name des Andenkens und Satz der Besitzerin aus der Zentrale
+try{const A=ZK.andenken;if(A&&typeof A==='object')for(const k in ANDENKEN){const a=A[k];if(Array.isArray(a)&&a.length===2&&zkOk(a[0])&&a[0].length<=24&&zkOk(a[1])&&a[1].length<=120){ANDENKEN[k][1]=a[0];ANDENKEN[k][2]=a[1]}}}catch(e){}
 const REGAL=[73,214];let REGALG=null;const REGALSCH=[null,null];
 function regalBauen(){if(REGALG)sc.remove(REGALG);const g=new THREE.Group();g.position.set(REGAL[0],0,REGAL[1]);const h=M('#8a5a35');[2,10,18,26].forEach(y=>box(8,1.2,32,h,0,y,0,g));box(8,29,1.2,h,0,0,-16,g);box(8,29,1.2,h,0,0,16,g);box(.8,29,32,M('#6b3d24'),-3.8,0,0,g);sc.add(g);REGALG=g;
  REGALSCH[0]=null}
@@ -3606,7 +3608,7 @@ if(!/(^|\.)mutterle-kaffee\.(de|github\.io)$|^localhost$|^127\.0\.0\.1$|^$/.test
 // Browser erlauben Ton erst nach dem ersten Tippen – dann Musik nachstarten
 addEventListener('pointerdown',()=>{try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}},true);
 function musikKnopf(){$('musik').textContent=musikAn?'🎵':'🔇'}musikKnopf();
-$('musik').onclick=()=>{musikAn=!musikAn;try{localStorage.setItem('mut_paul_musik',musikAn?'1':'0')}catch(e){}musikKnopf();try{audio();if(AC.state!=='running')AC.resume();MUS.gain.setTargetAtTime(musikAn?.32:0,AC.currentTime,.2);if(musikAn&&S&&S.laeuft&&!musikTimer)musikStart()}catch(e){}};
+$('musik').onclick=()=>{musikAn=!musikAn;try{localStorage.setItem('mut_paul_musik',musikAn?'1':'0')}catch(e){}musikKnopf();try{audio();if(AC.state!=='running')AC.resume();MUS.gain.setTargetAtTime(musikAn?.32*RC_MUSIK:0,AC.currentTime,.2);if(musikAn&&S&&S.laeuft&&!musikTimer)musikStart()}catch(e){}};
 $('zoom').onclick=()=>{zoomWert=zoomWert<1.3?1.55:zoomWert<1.9?2.2:1;zoomText()};
 function zoomText(){$('zoomtxt').textContent=zoomWert<1.3?'ganz':zoomWert<1.9?'nah':'näher'}
 canvas.addEventListener('wheel',e=>{if(e.target&&e.target.closest&&e.target.closest('.zieldlg,.k,#garddlg'))return;e.preventDefault();zoomWert=Math.max(1,Math.min(2.6,zoomWert*(e.deltaY<0?1.1:1/1.1)));zoomText()},{passive:false});
