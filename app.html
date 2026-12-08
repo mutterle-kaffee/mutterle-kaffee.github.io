@@ -283,7 +283,7 @@ function offenMalen(){const o=offenInfo();document.querySelectorAll('[data-offen
 
 /* ---- Karte ---- */
 const SP_ART={ziel:['🎯','Tagesziel-Stempel'],schicht:['⏰','Ganze-Schicht-Stempel'],geheimnis:['🔓','Wochen-Geheimnis-Stempel'],top10:['🏆','Top-10-Stempel']};
-const CAFEKARTEN=[['hf','🙌','High Five mit Paul'],['hf2','🙌🙌','Doppeltes High Five'],['rezept','🍰','Paul verrät ein Kuchenrezept']];
+const CAFEKARTEN=(()=>{const STD=[['hf','🙌','High Five mit Paul'],['hf2','🙌🙌','Doppeltes High Five'],['rezept','🍰','Paul verrät ein Kuchenrezept']];try{const L=ZK.karten;if(Array.isArray(L)&&L.length&&L.every(k=>k&&typeof k.id==='string'&&typeof k.e==='string'&&typeof k.t==='string'))return L.map(k=>[k.id,zEsc(k.e),zEsc(k.t)])}catch(e){}return STD})();
 function cafeKartenHtml(){const K=lsJ('mut_cafekarten',[]).map(k=>CAFEKARTEN.find(c=>c[0]===k.id)).filter(Boolean);if(!K.length)return '';
  return '<h3>Deine Karten fürs Café</h3>'+K.map(c=>'<div class="rk"><div class="l">'+c[1]+'</div><div class="r"><small>Aus dem Spiel</small><b>'+c[2]+'</b><span>Paul an der Bar zeigen</span></div><button data-ck="'+c[0]+'">Eingelöst</button></div>').join('')}
 function bonusHtml(s){const spielFrei=Math.max(0,(s.spielMax||2)-(s.spielAufKarte||0)-s.offen.length),o=offenInfo();

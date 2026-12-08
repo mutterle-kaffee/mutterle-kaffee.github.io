@@ -1485,7 +1485,10 @@ function hilfeOma(px,pz,text){let p;if(px!==undefined)p=[px,pz];else for(let k=0
 // ===== Tägliche Überraschung: einmal am Tag bringt der Paketbote ein besonderes Paket =====
 const UEB_POS=[198,392];let UEBG=null,UEBDIM=null;
 // Karten zum Einlösen im echten Café: [Kennung, Zeichen, Text, Seltenheit, Gewicht]
-const CAFEKARTEN=[['hf','🙌','High Five mit Paul an der Bar',1,6],['hf2','🙌🙌','Doppeltes High Five mit Paul',2,3],['rezept','🍰','Paul verrät dir ein Kuchenrezept',3,1]];
+const CAFEKARTEN_STD=[['hf','🙌','High Five mit Paul an der Bar',1,6],['hf2','🙌🙌','Doppeltes High Five mit Paul',2,3],['rezept','🍰','Paul verrät dir ein Kuchenrezept',3,1]];
+// aus der Zentrale: [Kennung, Zeichen, Text, Seltenheit, Gewicht, wird verteilt?]
+const CAFEKARTEN=(()=>{try{const L=ZK.karten;if(!Array.isArray(L)||!L.length||L.length>8)return CAFEKARTEN_STD;const o=[];for(const k of L){if(!k||!/^[a-z0-9]{2,16}$/.test(k.id||'')||!zkOk(k.e)||k.e.length>8||!zkOk(k.t)||k.t.length>50||![1,2,3].includes(k.r)||!(k.w>=1&&k.w<=10))return CAFEKARTEN_STD;o.push([k.id,k.e,k.t,k.r,Math.round(k.w),k.an!==false])}return CAFEKARTEN_STD.every(a=>o.some(b=>b[0]===a[0]))?o:CAFEKARTEN_STD}catch(e){return CAFEKARTEN_STD}})();
+const UEB_W=(()=>{const v=ZK.ueb_w;return Array.isArray(v)&&v.length===4&&v.every(x=>typeof x==='number'&&x>=0&&x<=100)&&v.reduce((a,b)=>a+b,0)>0?v:[55,30,12,3]})(),UEB_GOLD=zkZ('ueb_gold',7,3,30),UEB_PITY=zkZ('ueb_pity',3,1,10),UEB_DREI=zkZ('ueb_drei',25,0,100)/100,UEB_KARTE=zkZ('ueb_karte',8,0,30)/100;
 function uebSt(){const h=heuteStr();let U=gLS('mut_ueb',{});if(U.d!==h){U={d:h,st:0,n:U.n||0,p:U.p||0};gSet('mut_ueb',U)}return U}
 function uebFrei(){try{return !!gLS('mut_intro_fertig',0)}catch(e){return false}}
 function uebLiegt(){try{return uebFrei()&&uebSt().st===1}catch(e){return false}}
@@ -1501,8 +1504,8 @@ function uebHinstellen(still){if(UEBG){sc.remove(UEBG);UEBG=null}const U=uebSt()
  const lab=sprite(150,22,c=>textMalen(c,150,'🎁 Tägliche Überraschung','#1d1d1b','#f3cc3b'),.45);sc.remove(lab);lab.position.set(0,34,0);lab.renderOrder=13;g.add(lab);
  tapReg(trefferBox(30,30,26,0,12,0,g),()=>uebTap());g.userData={k,lab,glow,rays,t:0,taps:0,hopT:1,fT:0,auf:0,aufT:0};sc.add(g);UEBG=g;
  if(!still){try{pling()}catch(e){}spaeter(700,()=>{try{if(S&&S.vorOffen)sprechen(UEB_POS[0],UEB_POS[1],'🎁 Deine tägliche Überraschung!','#f3cc3b',2.6)}catch(e){}})}}
-function uebInhalt(){const U=uebSt(),N=U.n||0,gold=(N+1)%7===0,erst=N===0,pity=(U.p||0)>=3,mon=new Date().getMonth();const W=a=>{let r=Math.random()*a.reduce((x,y)=>x+y,0);for(let i=0;i<a.length;i++){if((r-=a[i])<0)return i}return 0};
- let top=gold?(Math.random()<.4?3:2):W([55,30,12,3]);if((erst||pity)&&top<2)top=2;const anz=gold||Math.random()<.25?3:2,R=[top];for(let i=1;i<anz;i++)R.push(Math.min(top,W([70,25,5])));
+function uebInhalt(){const U=uebSt(),N=U.n||0,gold=(N+1)%UEB_GOLD===0,erst=N===0,pity=(U.p||0)>=UEB_PITY,mon=new Date().getMonth();const W=a=>{let r=Math.random()*a.reduce((x,y)=>x+y,0);for(let i=0;i<a.length;i++){if((r-=a[i])<0)return i}return 0};
+ let top=gold?(Math.random()<.4?3:2):W(UEB_W);if((erst||pity)&&top<2)top=2;const anz=gold||Math.random()<UEB_DREI?3:2,R=[top];for(let i=1;i<anz;i++)R.push(Math.min(top,W([70,25,5])));
  const own=kleider(),frei=gardOffen()?GARD_TEILE.filter(t=>!t.basis&&!own.includes(t.id)&&(!t.q||t.q==='paket')&&(t.saison==null||t.saison===mon)):[],ben=[];
  const kleid=r=>{let P=frei.filter(t=>(t.r||0)===r&&!ben.includes(t.id));if(!P.length&&r>0){const Q=frei.filter(t=>(t.r||0)<r&&!ben.includes(t.id));if(Q.length){const mx=Math.max(...Q.map(t=>t.r||0));P=Q.filter(t=>(t.r||0)===mx)}}if(!P.length)return null;const t=wahl(P);ben.push(t.id);return {art:'Kleidung',r:t.r||0,e:t.e,n:t.n,ziel:GARD_TUER,gib:()=>{const o=kleider();if(!o.includes(t.id)){o.push(t.id);gSet('mut_kleider',o);neuMarken(t.id);gSet('mut_kleid_erst',1)}}}};
  const samen=r=>{if(!gartenOffen())return null;if(r>=2){const k=r>=3?2:1;return {art:'Garten',r,e:'🌱',n:k>1?'2 goldene Samen':'Goldener Samen',ziel:[60,-190],gib:()=>{try{localStorage.setItem('mut_gsamen',String(goldSamen()+k))}catch(e){}}}}
@@ -1512,7 +1515,7 @@ function uebInhalt(){const U=uebSt(),N=U.n||0,gold=(N+1)%7===0,erst=N===0,pity=(
  const MK={kleid,samen,flasche},L=[];let letzte=null;R.forEach((r,i)=>{let ord=['kleid','samen','flasche'];if(!(i===0&&erst))ord.sort(()=>Math.random()-.5);ord=ord.filter(t=>t!==letzte).concat(letzte?[letzte]:[]);for(const t of ord){const x=MK[t](r);if(x){L.push(x);letzte=t;break}}});
  if(!L.length)L.push({art:'Garten',r:1,e:'🌱',n:'Goldener Samen',ziel:[60,-190],gib:()=>{try{localStorage.setItem('mut_gsamen',String(goldSamen()+1))}catch(e){}}});
  // selten: eine Karte, die man im echten Café bei Paul einlöst (jede Sorte höchstens einmal in der Hand)
- try{const K=gLS('mut_cafekarten',[]);if(Math.random()<.08){const C=CAFEKARTEN.filter(c=>!K.some(k=>k.id===c[0]));if(C.length){const w=[];C.forEach(c=>{for(let i=0;i<c[4];i++)w.push(c)});const c=wahl(w);L.push({art:'Im Café',r:c[3],e:c[1],n:c[2],cafe:1,ziel:[33,296],gib:()=>{const K2=gLS('mut_cafekarten',[]);if(!K2.some(k=>k.id===c[0])){K2.push({id:c[0],d:heuteStr()});gSet('mut_cafekarten',K2)}}})}}}catch(e){}
+ try{const K=gLS('mut_cafekarten',[]);if(Math.random()<UEB_KARTE){const C=CAFEKARTEN.filter(c=>c[5]!==false&&!K.some(k=>k.id===c[0]));if(C.length){const w=[];C.forEach(c=>{for(let i=0;i<c[4];i++)w.push(c)});const c=wahl(w);L.push({art:'Im Café',r:c[3],e:c[1],n:c[2],cafe:1,ziel:[33,296],gib:()=>{const K2=gLS('mut_cafekarten',[]);if(!K2.some(k=>k.id===c[0])){K2.push({id:c[0],d:heuteStr()});gSet('mut_cafekarten',K2)}}})}}}catch(e){}
  return L.sort((a,b)=>a.r-b.r)}
 function uebTap(){const g=UEBG;if(!g||!S||S.dialog||!S.laeuft)return;const D=g.userData;if(D.auf)return;if(!S.vorOffen){tipp('🎁 Das Paket wartet bis nach der Schicht',2);return}if(Math.hypot(S.px-UEB_POS[0],S.pz-UEB_POS[1])>95){sprechen(S.px,S.pz,'Erst hinlaufen 🎁','#fff',1.6);return}
  D.taps++;D.hop={t:0,h:5+D.taps*5,d:.42};try{ton([523,659,784][D.taps-1],.16,'triangle',.07);vib(18+D.taps*14)}catch(e){}
