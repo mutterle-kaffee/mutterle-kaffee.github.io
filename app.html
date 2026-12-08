@@ -319,6 +319,21 @@ html,body{background:#f2f2f7}
 .pop .f{border:0!important}
 input{border:0!important;background:#f2f2f7!important;border-radius:12px!important}
 .seite{overflow-x:clip}
+
+.rueck .cd{display:inline-block;background:#fff;color:var(--ink);border-radius:7px;padding:3px 7px;font:900 12px/1.2 Archivo;letter-spacing:.06em}
+.rueck .rf{display:grid;grid-template-columns:repeat(5,14px);gap:5px 6px;margin-top:12px}
+.rueck .rf svg{width:15px;height:15px}.rueck .rf i{width:14px;height:14px;box-sizing:border-box;border:1.5px dashed #8a857b;border-radius:3px}
+/* Logo-Formen mit Sinn: Karte = Kreis, Spiel = Dreieck, Neues = Quadrat */
+.ititel .fm{width:.5em;height:.5em;margin-left:.2em;vertical-align:.08em}
+h3 .fm{width:13px;height:13px;margin-right:6px;vertical-align:-1px}
+.newsz .pin .fm,#neues .nf .fm{width:20px;height:20px}
+.newsz .pin,#neues .nf{flex:0 0 34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#e6ecf6}
+#neues .news{display:flex;gap:12px;align-items:flex-start}
+#neues .news .nt{flex:1;min-width:0}
+#neues .news a{color:inherit;text-decoration:underline;text-decoration-color:#f3cc3b;text-decoration-thickness:3px;text-underline-offset:2px;text-decoration-skip-ink:none}
+#neues .mehr{display:flex;gap:9px;flex-wrap:wrap;margin:0 2px}
+#neues .mehr a{display:inline-flex;align-items:center;gap:7px;background:#fff;border-radius:99px;padding:9px 15px;font:800 14px Archivo;color:var(--ink);text-decoration:none}
+#neues .mehr .fm{width:13px;height:13px}
 </style>
 </head>
 <body>
@@ -347,9 +362,9 @@ input{border:0!important;background:#f2f2f7!important;border-radius:12px!importa
 <symbol id="s4" viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="30" fill="#4a65b5"/></symbol>
 </defs></svg>
 
-<main class="seite an" id="s-karte"><div class="top"><img class="toplogo" src="img/logo.png" alt="mutterle"><span class="chip" data-offen></span></div><h1 class="ititel" id="kt">Meine Stempelkarte</h1><p class="iunter" id="ku">Tipp auf die Karte – hinten ist dein Code für die Bar.</p><div id="karte"><p class="leer">Lade deine Karte …</p></div></main>
-<main class="seite" id="s-neues"><div class="top"><img class="toplogo" src="img/logo.png" alt="mutterle"><span class="chip" data-offen></span></div><h1 class="ititel">Neues</h1><p class="iunter">Was gerade im mutterle los ist.</p><div id="neues"></div></main>
-<main class="seite" id="s-spiel"><div class="top"><img class="toplogo" src="img/logo.png" alt="mutterle"><span class="chip" data-offen></span></div><h1 class="ititel" style="margin-bottom:14px">Spiel</h1><div id="spiel"></div></main>
+<main class="seite an" id="s-karte"><div class="top"><img class="toplogo" src="img/logo.png" alt="mutterle"><span class="chip" data-offen></span></div><h1 class="ititel" id="kt">Meine Stempelkarte<svg class="fm" aria-hidden="true"><use href="#s1"/></svg></h1><p class="iunter" id="ku">Tipp auf die Karte – hinten ist dein Code für die Bar.</p><div id="karte"><p class="leer">Lade deine Karte …</p></div></main>
+<main class="seite" id="s-neues"><div class="top"><img class="toplogo" src="img/logo.png" alt="mutterle"><span class="chip" data-offen></span></div><h1 class="ititel">Neues<svg class="fm" aria-hidden="true"><use href="#s4"/></svg></h1><p class="iunter">Was gerade im mutterle los ist.</p><div id="neues"></div></main>
+<main class="seite" id="s-spiel"><div class="top"><img class="toplogo" src="img/logo.png" alt="mutterle"><span class="chip" data-offen></span></div><h1 class="ititel" style="margin-bottom:14px">Spiel<svg class="fm" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 3L37 20L8 37Z" fill="#f3cc3b"/></svg></h1><div id="spiel"></div></main>
 
 <nav class="tabs"><button class="an" data-t="karte"><i><svg viewBox="0 0 36 26" width="31" height="22" aria-hidden="true" style="vertical-align:-3px"><defs><linearGradient id="tkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3d9e6"/><stop offset="1" stop-color="#9dbccf"/></linearGradient></defs><path d="M3 5.5A3 3 0 0 1 6 2.5H30A3 3 0 0 1 33 5.5V9.6A3.4 3.4 0 0 0 33 16.4V20.5A3 3 0 0 1 30 23.5H6A3 3 0 0 1 3 20.5V16.4A3.4 3.4 0 0 0 3 9.6Z" fill="url(#tkg)" stroke="#5f879f" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.5 4.5V21.5" stroke="#5f879f" stroke-width="1.5" stroke-dasharray="2.2 2.2" stroke-linecap="round"/><path d="M22.5 8.2l1.5 3.1 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5Z" fill="#ffffff" stroke="#5f879f" stroke-width="1" stroke-linejoin="round"/></svg></i><span class="nkl">Karte</span></button><button class="mitte gelb" id="navspiel" data-t="spiel" aria-label="Spiel ansehen"><span class="rund">▶</span>Spiel</button><button data-t="neues"><i><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" style="vertical-align:-3px"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" fill="#4a65b5" stroke="#1d1d1b" stroke-width="1.8"/></svg><em id="neupkt" hidden></em></i>Neues</button></nav>
 <div id="spielrahmen"><button id="spielzu">‹ Stempelkarte</button></div>
@@ -427,7 +442,7 @@ function offenMalen(){const o=offenInfo();document.querySelectorAll('[data-offen
 const SP_ART={ziel:['🎯','Tagesziel-Stempel'],schicht:['⏰','Ganze-Schicht-Stempel'],geheimnis:['🔓','Wochen-Geheimnis-Stempel'],top10:['🏆','Top-10-Stempel'],aktion:['🎯','Spiel-Stempel der Woche'],aktion2:['🏅','Spiel-Stempel der Woche']};
 const CAFEKARTEN=(()=>{const STD=[['hf','🙌','High Five mit Paul'],['hf2','🙌🙌','Doppeltes High Five'],['rezept','🍰','Paul verrät ein Kuchenrezept']];try{const L=ZK.karten;if(Array.isArray(L)&&L.length&&L.every(k=>k&&typeof k.id==='string'&&typeof k.e==='string'&&typeof k.t==='string'))return L.map(k=>[k.id,zEsc(k.e),zEsc(k.t)])}catch(e){}return STD})();
 function cafeKartenHtml(){const K=lsJ('mut_cafekarten',[]).map(k=>CAFEKARTEN.find(c=>c[0]===k.id)).filter(Boolean);if(!K.length)return '';
- return '<h3>Deine Karten fürs Café</h3>'+K.map(c=>'<div class="rk"><div class="l">'+c[1]+'</div><div class="r"><small>Aus dem Spiel</small><b>'+c[2]+'</b><span>Paul an der Bar zeigen</span></div><button data-ck="'+c[0]+'">Eingelöst</button></div>').join('')}
+ return '<h3><svg class="fm" aria-hidden="true"><use href="#s1"/></svg>Deine Karten fürs Café</h3>'+K.map(c=>'<div class="rk"><div class="l">'+c[1]+'</div><div class="r"><small>Aus dem Spiel</small><b>'+c[2]+'</b><span>Paul an der Bar zeigen</span></div><button data-ck="'+c[0]+'">Eingelöst</button></div>').join('')}
 function bonusHtml(s){const spielFrei=Math.max(0,(s.spielMax||2)-(s.spielAufKarte||0)-s.offen.length),o=offenInfo();
  if(s.voll)return '<div class="bonus gelb"><span class="e">🎁</span><div><b>Dein Kaffee ist geschenkt!</b><small>Zeig deinen Code an der Bar'+(o.an?' · '+o.kurz:'')+'</small></div></div>';
  if(s.offen.length){const t=Math.min(...s.offen.map(x=>x.tage!=null?x.tage:7)),e=s.offen.find(x=>(x.tage!=null?x.tage:7)===t)||s.offen[0];
@@ -517,7 +532,7 @@ function karteHtml(s,modus,neu){if(modus!=='vorschau'){KST=s;KMOD=modus}const n=
  else if(s.kaffeeHeute&&!s.voll)h+='<p class="wart ok">✓ Heute schon gestempelt</p>';
  if(live){const q=qrSvg(qrUrl());
   h+='<div class="ecke" aria-hidden="true"><span>'+q+'</span></div></div>'+
-   '<div class="karte rueck"><div class="qrbig">'+q+'</div><div class="tx"><img src="img/logo.png" alt=""><b>An der Bar zeigen</b><div class="c">'+esc(s.code||'')+'</div>'+
+   '<div class="karte rueck"><div class="qrbig">'+q+'</div><div class="tx"><img src="img/logo.png" alt=""><b>An der Bar zeigen</b><div class="c"><span class="cd">'+esc(s.code||'')+'</span></div><div class="rf" aria-label="'+(s.stempel||[]).length+' von 10 Stempeln">'+(()=>{let k=0;return Array.from({length:10},(x,i)=>{const a=(s.stempel||[])[i];return a==='kaffee'?'<svg viewBox="0 0 48 48"><g fill="'+HS_F[k%5][0]+'">'+HS_F[k++%5][1]+'</g></svg>':a?'<svg viewBox="0 0 48 48">'+HS_PAD+'</svg>':'<i></i>'}).join('')})()+'</div>'+
    (s.offen.length?'<span class="sp">🎮 '+(s.offen.length>1?s.offen.length+' Spiel-Stempel werden':'Spiel-Stempel wird')+' aktiviert</span>':'')+'</div><div class="ok" id="ok"></div>';
   return '<div class="flip" id="flip" role="button" aria-label="Karte umdrehen und an der Bar zeigen"><div class="inner">'+h+'</div></div></div>'}
  else if(modus==='vorschau'){const q=qrSvg('https://www.mutterle-kaffee.de/');
@@ -539,13 +554,13 @@ function spielKarteHtml(){const [st,knopf,ruf]=spielStatus(),alt=typeof ruf==='o
   '<p class="fuss2">Sonst verfällt der Stempel. Spielen kannst du immer. <a href="teilnahme.html">Alle Regeln</a></p></details>'+
   (alt?'':  KURZ_HTML)+
   (alt?'':'<p class="sich">Dein Spielstand wird automatisch gesichert.</p>')+'</div></div>'}
-function regelnHtml(){return '<div class="rg"><h3>Stempel aus dem Spiel 🎮</h3><p class="lead">'+(WEGE?'<b>'+(ST_MAX===1?'1':'Bis zu '+ST_MAX)+' von 10 Stempeln</b> kannst du dir erspielen. Den Rest gibt’s für echten Kaffee.':'Gerade gibt es keine Stempel aus dem Spiel. Alle 10 gibt’s für echten Kaffee.')+'</p>'+
+function regelnHtml(){return '<div class="rg"><h3><svg class="fm" aria-hidden="true"><use href="#s0"/></svg>Stempel aus dem Spiel</h3><p class="lead">'+(WEGE?'<b>'+(ST_MAX===1?'1':'Bis zu '+ST_MAX)+' von 10 Stempeln</b> kannst du dir erspielen. Den Rest gibt’s für echten Kaffee.':'Gerade gibt es keine Stempel aus dem Spiel. Alle 10 gibt’s für echten Kaffee.')+'</p>'+
  '<div class="wege">'+waBlock(0)+(WEG_S?'<div class="w"><span class="wi" style="background:#f3cc3b">🏆</span><div><b>Schaff eine ganze Schicht</b><span>'+SCHICHT_TXT+'</span></div></div>':'')+(WEG_G?'<div class="w"><span class="wi" style="background:#a3c0d3">🔍</span><div><b>Lüfte das Wochen-Geheimnis</b><span>Was es ist? Verraten wir nicht.</span></div></div>':'')+'</div>'+
  '<p class="so">Und dann?</p><ol class="schritte"><li><span class="nr">1</span><div><b>Gewonnen?</b> Dein Stempel landet auf der Karte – noch ein bisschen blass.<span class="mini"><i class="bl">'+hsSpiel(1)+'</i></span></div></li><li><span class="nr">2</span><div><b>Innerhalb von '+ST_TAGE+' Tagen an der Bar zeigen.</b> Ein Scan, und er zählt.<span class="mini"><i class="vo">'+hsSpiel(2)+'</i></span></div></li></ol>'+
  '<p class="fuss">Sonst verfällt er. Spielen kannst du immer. <a href="teilnahme.html">Alle Regeln</a></p></div>'+
  '<div class="paket"><span>📦</span><p>Und manchmal bringt der Paketbote etwas mit, das du nur bei Paul einlösen kannst. 🤫</p></div>'}
-function newsHtml(){const n=NEUES[0];return n?'<button class="newsz" data-tab="neues"><span class="pin">📌</span><span><b>'+esc(n[1])+'</b><small>Neu im mutterle</small></span><i>›</i></button>':''}
-function seiteUnten(){return ticketsHtml()+newsHtml()+'<div class="formen" aria-hidden="true"><svg><use href="#s0"/></svg><svg><use href="#s1"/></svg><svg><use href="#s2"/></svg><svg><use href="#s4"/></svg><svg><use href="#s3"/></svg></div>'}
+function newsHtml(){const n=NEUES[0];return n?'<button class="newsz" data-tab="neues"><span class="pin"><svg class="fm" aria-hidden="true"><use href="#s4"/></svg></span><span><b>'+esc(n[1])+'</b><small>Neu im mutterle</small></span><i>›</i></button>':''}
+function seiteUnten(){return ticketsHtml()+newsHtml()}
 /* ---- Drehbare Karte + Stempel-Moment ---- */
 let UM=false,ALTSIG='';
 function flipBinden(){const f=$('flip');if(!f)return;if(UM)f.classList.add('um');
@@ -563,7 +578,7 @@ function stempelMoment(text,dann){const f=$('flip'),ok=$('ok');if(!f||!ok){dann(
  requestAnimationFrame(()=>{ok.classList.add('an');f.classList.remove('wumms');void f.offsetWidth;f.classList.add('wumms')});
  setTimeout(()=>{ton(660,.12);setTimeout(()=>ton(880,.16),110);setTimeout(()=>ton(1319,.3),230);try{navigator.vibrate&&navigator.vibrate([30,30,90])}catch(e){}},420);
  setTimeout(()=>{f.classList.remove('hebt');void f.offsetWidth;f.classList.add('hebt');f.classList.remove('um');UM=false;setTimeout(dann,650)},2900)}
-function zeigen(s){try{$('kt').textContent='Meine Stempelkarte';$('ku').textContent='Tipp auf die Karte – hinten ist dein Code für die Bar.'}catch(e){}
+const FM0='<svg class="fm" aria-hidden="true"><use href="#s1"/></svg>';function zeigen(s){try{$('kt').innerHTML='Meine Stempelkarte'+FM0;$('ku').textContent='Tipp auf die Karte – hinten ist dein Code für die Bar.'}catch(e){}
  if(s.id&&s.id!==ID){ID=s.id;schreibe('mut_pass_id',ID)}
  if('mail' in s)schreibe('mut_konto',s.mail||'');
  const sig=JSON.stringify([s.stempel,s.offen,s.karte,s.voll,s.kaffeeHeute,s.code,s.mail]);
@@ -612,7 +627,7 @@ function bindKarte(){impuls();karteExtra();{const zs=$('zwso');if(zs)zs.onclick=
    if(!z.classList.contains('tick')||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){weg();return}
    b.remove();z.insertAdjacentHTML('beforeend','<em class="tst">Eingelöst</em>');z.classList.add('riss');setTimeout(()=>{rissTon();try{navigator.vibrate&&navigator.vibrate([25,40,60])}catch(e){}},480);setTimeout(()=>{try{ton(784,.12)}catch(e){}},1080);setTimeout(()=>{z.style.height=z.offsetHeight+'px';z.classList.add('zu');requestAnimationFrame(()=>{z.style.height='0px'});setTimeout(weg,520)},2700)}})
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>zeigTab(b.dataset.tab))}
-function ohnePass(){try{$('kt').textContent='Willkommen im mutterle';$('ku').textContent='Sammle Stempel für Kaffee – und erspiel dir Extra-Stempel.'}catch(e){}const app=istApp(),ohne=lese('mut_app_ohne')==='1',karte=halloHtml(null)+karteHtml(LEER,'ohne');
+function ohnePass(){try{$('kt').innerHTML='Willkommen im mutterle'+FM0;$('ku').textContent='Sammle Stempel für Kaffee – und erspiel dir Extra-Stempel.'}catch(e){}const app=istApp(),ohne=lese('mut_app_ohne')==='1',karte=halloHtml(null)+karteHtml(LEER,'ohne');
  if(app){$('karte').innerHTML=karte+'<p class="leer" id="nf">Deine Karte wird angelegt …</p><button class="btn hell" id="neu" hidden>Nochmal versuchen</button><p class="sicher" style="color:var(--grau)">Schon eine Karte? <button data-konto="anmelden">Anmelden</button></p>'+seiteUnten();bindKarte();
   $('neu').onclick=()=>{$('neu').hidden=true;$('nf').textContent='Deine Karte wird angelegt …';karteStarten().then(()=>{if(!ID)$('neu').hidden=false})};karteStarten().then(()=>{if(!ID){const n=$('neu');if(n)n.hidden=false}});return}
  $('karte').innerHTML=(ohne?'':instHtml(false))+karte+(ohne?'<button class="btn" id="neu">Meine Karte starten ▶</button><div class="fehler" id="nf"></div>':'')+
@@ -636,8 +651,9 @@ function popupZu(){const p=$('pop');if(p)p.remove()}
 
 /* ---- Neues ---- */
 const neuKey=n=>String(n[1]).slice(0,60);function neuPunkt(){try{const g=lsJ('mut_neu_ges',[]),n=NEUES.filter(x=>g.indexOf(neuKey(x))<0).length,e=$('neupkt');if(e){e.hidden=!n;e.textContent=n?String(n):''}}catch(e){}}
-function neuesMalen(){try{schreibe('mut_neu_ges',JSON.stringify(NEUES.map(neuKey)));neuPunkt()}catch(e){}const o=offenInfo();$('neues').innerHTML='<div class="gross'+(o.an?' offen':'')+'">'+esc(o.lang)+'<small>'+esc(o.unter)+'</small></div><h3>Neuigkeiten</h3>'+NEUES.map(n=>'<div class="news"><small>'+esc(n[0])+'</small><b>'+esc(n[1])+'</b><p>'+n[2]+'</p></div>').join('')+
- '<h3>Mehr vom mutterle</h3><div class="news"><p style="margin:0">📷 <a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a> · 🕘 <a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Aktuelle Zeiten bei Google</a></p></div>'+
+function neuForm(t){t=String(t||'').toLowerCase();return /aktuell/.test(t)?[2,'#fbe3d8','#d95727']:/gut zu wissen/.test(t)?[1,'#e3edf3','#4a6f8c']:/aktion/.test(t)?[0,'#fbf1cf','#9a7a0c']:/^neu/.test(t)?[4,'#e6ecf6','#4a65b5']:[3,'#f8e0dd','#c93327']}
+function neuesMalen(){try{schreibe('mut_neu_ges',JSON.stringify(NEUES.map(neuKey)));neuPunkt()}catch(e){}const o=offenInfo();$('neues').innerHTML='<div class="gross'+(o.an?' offen':'')+'">'+esc(o.lang)+'<small>'+esc(o.unter)+'</small></div><h3><svg class="fm" aria-hidden="true"><use href="#s4"/></svg>Neuigkeiten</h3>'+NEUES.map((n,j)=>{const [k,c,f]=neuForm(n[0]);return '<div class="news"><span class="nf" style="background:'+c+'"><svg class="fm" aria-hidden="true"><use href="#s'+k+'"/></svg></span><div class="nt"><small style="color:'+f+'">'+esc(n[0])+'</small><b>'+esc(n[1])+'</b><p>'+n[2]+'</p></div></div>'}).join('')+
+ '<h3><svg class="fm" aria-hidden="true"><use href="#s3"/></svg>Mehr vom mutterle</h3><div class="mehr"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">📷 Instagram</a><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">🕘 Zeiten bei Google</a></div>'+
  '<p class="leer" id="version" style="font-size:12px;padding:22px 0 6px;user-select:none;-webkit-user-select:none">mutterle-App · <a href="impressum.html" style="color:inherit">Impressum &amp; Datenschutz</a></p>';neuBinden()}
 
 /* ---- Spiel ---- */
