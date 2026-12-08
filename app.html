@@ -198,6 +198,23 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 .ecke.zu span svg{filter:blur(1.5px)}
 .rueck .c{line-height:1.35}
 .leer{text-align:center;color:var(--grau);font:700 14px Archivo;padding:18px 0}
+.lst{flex:none;overflow:visible;filter:drop-shadow(0 2.5px 0 rgba(29,29,27,.9))}.lst.blass{opacity:.36;filter:none}
+.rgz{flex:none;padding:3px;border-radius:50%;margin:-3px;display:flex}
+.zw{margin:2px 0 12px}.zw u{text-decoration:none;display:flex;align-items:center;gap:7px;font:700 12px/1.2 Archivo;color:#55534d;margin-bottom:9px}
+.zw u b{font:900 10.5px Archivo;letter-spacing:.03em;text-transform:uppercase;background:var(--orange);color:#fff;border:2px solid var(--ink);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.zw u button{margin-left:auto;background:none;border:0;padding:4px 0 4px 8px;font:800 12px Archivo;color:var(--blau);white-space:nowrap}
+.zw>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.zw>div.eins{grid-template-columns:1fr}
+.zw>div>span{display:flex;align-items:center;gap:9px;min-width:0;font:900 13px/1.15 Archivo;color:var(--ink);overflow-wrap:break-word}
+.zw small{display:block;font:700 10.5px/1.2 Archivo;color:#6b6257;margin-top:2px}.zw small.g{color:var(--gruen)}
+.lohn2.klein{border:0;box-shadow:none;background:none;margin:0}.lohn2.klein>summary{display:none}.lohn2.klein[open]{background:#fff3c4;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);margin:0 0 11px;padding:8px 10px}
+.zzl{display:flex;align-items:center;gap:9px;width:100%;margin:-3px 0 12px;padding:6px 4px;background:none;border:0;font:700 12.5px/1.3 Archivo;color:#55534d;text-align:left}
+.zzl>span:first-child{display:flex;flex:none}.zzl>span:first-child svg+svg{margin-left:-8px}.zzl b{color:var(--ink);font-weight:900}.zzl em{margin-left:auto;font-style:normal;font-weight:900;color:var(--ink)}
+.karte .st i{position:relative}.karte .st i>svg.lst{position:absolute;left:50%;top:50%;margin:-22px 0 0 -22px}
+.karte .st i>svg.will{margin:-27px 0 0 -27px;z-index:3;animation:wknall .5s cubic-bezier(.2,1.6,.4,1) .5s both}.karte.wfeder{animation:wfed .28s ease-out 1s}
+@keyframes wknall{0%{transform:scale(2.6) rotate(-30deg);opacity:0}55%{opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}@keyframes wfed{40%{transform:translateY(4px)}}
+.wblase{margin:-2px 0 12px;background:#fffdf6;border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:9px 12px;font:800 13px/1.35 Archivo;position:relative;animation:wbl .4s ease-out 1.3s both}.wblase:before{content:"";position:absolute;left:38px;top:-9px;width:14px;height:14px;background:#fffdf6;border-left:2.5px solid var(--ink);border-top:2.5px solid var(--ink);transform:rotate(45deg)}.wblase small{display:block;font:600 11.5px Archivo;color:#55534d;margin-top:2px}
+@keyframes wbl{from{opacity:0;transform:translateY(8px)}}.wweg{opacity:0!important;transition:opacity .5s}
+@media (prefers-reduced-motion:reduce){.karte .st i>svg.will,.wblase,.karte.wfeder{animation:none}}
 </style>
 </head>
 <body>
@@ -318,6 +335,21 @@ function spielStatus(){const t=lsJ('mut_tage',{n:0})||{};if(!t.n)return ['✨ En
  if(tg===1)return garten?['🌷 Im Garten ist was gewachsen','▶ Ab ins Café',mein]:['🧹 Seit gestern niemand da','▶ Ab ins Café',mein];
  if(tg<7)return ['🥀 Deine Blumen welken','▶ Ab ins Café',mein];
  return ['🧹 Seit '+tg+' Tagen niemand da','▶ Ab ins Café',mein]}
+// ---- Zusatzstempel sichtbar machen: Zeile im Reiter „Spiel“, blasse Stempel und Zeile auf der Karte, Begrüßung beim ersten Mal ----
+function zAufgaben(){try{if(WA)return WA.map(A=>({id:A.id,titel:mutWA.kurz(A.id,A.n),sub:WA.length>1?(A.slot===2?'für Könner':'für alle'):'diese Woche',st:mutWA.stempel(ZK,A.id),stand:mutWA.stand(A),ziel:A.ziel}));const L=[];if(WEG_S)L.push({id:'schicht',titel:'Ganze Schicht schaffen',sub:'jeden Tag möglich',st:Object.assign(mutWA.stempel(ZK,'schicht'),{ic:'🏆'}),stand:{c:0,ok:false},ziel:1});if(WEG_G)L.push({id:'geheimnis',titel:'Geheimnis der Woche lüften',sub:'einmal pro Woche',st:Object.assign(mutWA.stempel(ZK,'geheimnis'),{ic:'🔍'}),stand:{c:0,ok:false},ziel:1});return L}catch(e){return []}}
+function zwHtml(){const L=zAufgaben();if(!L.length||!window.mutWA)return '';const fertig=L.filter(x=>x.stand.ok).length,dran=L.some(x=>x.stand.c>0&&!x.stand.ok);
+ return '<div class="zw"><u><b>Diese Woche</b>'+(fertig?fertig+' von '+L.length+' geschafft':dran?'Du bist dran!':(L.length===1?'1 Stempel':L.length+' Stempel')+' für deine Karte')+'<button type="button" id="zwso">So geht’s</button></u><div'+(L.length===1?' class="eins"':'')+'>'+L.map((x,i)=>{let s=x.stand.ok?mutWA.stSvg({form:x.st.form,farbe:'#3f9a5e',ic:'✓'},46,i?6:-6):mutWA.stSvg(x.st,46,i?6:-6);if(!x.stand.ok&&x.ziel>1&&x.stand.c>0)s='<span class="rgz" style="background:conic-gradient(var(--gruen) '+Math.round(100*x.stand.c/x.ziel)+'%,#e2ddd0 0)">'+s+'</span>';
+  return '<span>'+s+'<span>'+esc(x.titel)+'<small'+(x.stand.ok||x.stand.c>0?' class="g"':'')+'>'+(x.stand.ok?'wartet an der Bar':x.ziel>1&&x.stand.c>0?x.stand.c+' von '+x.ziel+(x.stand.c/x.ziel>=.5?' · fast!':''):esc(x.sub))+'</small></span></span>'}).join('')+'</div></div>'}
+let KST=null,KMOD='';
+function karteExtra(){try{const s=KST,k=document.querySelector('#karte .karte.echt');if(!s||!k||!window.mutWA)return;document.querySelectorAll('#karte .zzl,#karte .wblase').forEach(e=>e.remove());const st=(s.stempel||[]).length,of=(s.offen||[]).length;
+  // Begrüßung: einmal, solange die Karte noch leer ist
+  if(!st&&!of&&lese('mut_willk')!=='1'){schreibe('mut_willk','1');const f=k.querySelector('.st i');if(f){f.insertAdjacentHTML('beforeend',mutWA.stSvg({form:'k',farbe:'#c93327',ic:'☕'},54,-8,'will'));k.classList.add('wfeder');const anker=$('flip')||k;anker.insertAdjacentHTML('afterend','<div class="wblase">Willkommen! So sieht dein erster Stempel aus.<small>10 Stempel sammeln, 1 Kaffee geschenkt. Den ersten gibt’s an der Bar.</small></div>');setTimeout(()=>{try{ton(660,.1);setTimeout(()=>ton(990,.16),110)}catch(e){}},1000);
+    setTimeout(()=>{document.querySelectorAll('#karte svg.will,#karte .wblase').forEach(e=>e.classList.add('wweg'));setTimeout(()=>{document.querySelectorAll('#karte svg.will,#karte .wblase').forEach(e=>e.remove());k.classList.remove('wfeder');karteExtra()},600)},7500)}return}
+  if(s.voll)return;const L=zAufgaben();if(!L.length)return;const platz=Math.max(0,(s.spielMax||ST_MAX)-(s.spielAufKarte||0)-of),offenA=L.filter(x=>!x.stand.ok).slice(0,platz);
+  const F=[...k.querySelectorAll('.st i')].filter(e=>!e.className&&!e.children.length&&!e.textContent);offenA.forEach((x,i)=>{if(F[i])F[i].insertAdjacentHTML('beforeend',mutWA.stSvg(x.st,44,i?6:-6,'blass'))});
+  if(!offenA.length&&!of)return;const fast=offenA.some(x=>x.ziel>1&&x.stand.c/x.ziel>=.5),mini=(of?[mutWA.stSvg({form:'k',farbe:'#3f9a5e',ic:'✓'},26,-6)]:[]).concat(offenA.map((x,i)=>mutWA.stSvg(x.st,26,i?6:-6))).slice(0,2).join('');
+  const txt=of?('<b>'+(of===1?'1 Stempel wartet':of+' Stempel warten')+' an der Bar.</b>'+(offenA.length?' Einer geht noch!':'')):('<b>'+(offenA.length===1?'1 Stempel':offenA.length+' Stempel')+' im Spiel zu holen</b>'+(fast?' · einer ist fast geschafft':''));
+  const anker=$('flip')||k;anker.insertAdjacentHTML('afterend','<button type="button" class="zzl"><span>'+mini+'</span><span>'+txt+'</span><em>›</em></button>');const z=document.querySelector('#karte .zzl');if(z)z.onclick=()=>zeigTab('spiel')}catch(e){}}
 function halloHtml(){return ''}
 function gitter(s,neu){let f='',k=0;const st=s.stempel||[],of=s.offen||[];
  for(let i=0;i<s.felder;i++){const a=st[i],oi=i-st.length,n=neu&&i===st.length-1?' neu':'';
@@ -330,8 +362,8 @@ function gitterVorschau(){const erst=lese('mut_pv')!=='1';if(erst)schreibe('mut_
  return F.map((a,i)=>{const st=erst&&a&&a!=='sp'?' style="animation-delay:'+(.5+k++*.22).toFixed(2)+'s"':'',kl=erst&&a&&a!=='sp'?' plopp':'';
   return a==='sv'?'<i class="sv pv zeig'+kl+'"'+st+'>🎮</i>':a==='sp'?'<i class="sp pv">🎮</i>':a?'<i class="v pv'+kl+'"'+st+'><svg><use href="#s'+a[1]+'"/></svg></i>':'<i></i>'}).join('')}
 function qrUrl(){return 'https://www.mutterle-kaffee.de/bar.html?pass='+ID}
-function karteHtml(s,modus,neu){const n=s.stempel.length,rest=s.felder-n,live=modus==='live',dreh=live||modus==='vorschau';
- let h='<div class="karte'+(dreh?' vorn':'')+'">'+(modus==='vorschau'&&!dreh?'<div class="bald">Startet bald</div>':'')+'<div class="kk"><div><img src="img/logo.png" alt="mutterle"><b>Stempelkarte'+(s.karte>1?' '+s.karte:'')+'</b></div>'+(modus==='vorschau'?'<div class="z pv"><em>Beispiel</em>5<small> / '+s.felder+'</small></div>':'<div class="z">'+n+'<small> / '+s.felder+'</small></div>')+'</div><div class="st">'+(modus==='vorschau'?gitterVorschau():gitter(s,neu))+'</div>';
+function karteHtml(s,modus,neu){if(modus!=='vorschau'){KST=s;KMOD=modus}const n=s.stempel.length,rest=s.felder-n,live=modus==='live',dreh=live||modus==='vorschau';
+ let h='<div class="karte'+(dreh?' vorn':'')+(modus!=='vorschau'?' echt':'')+'">'+(modus==='vorschau'&&!dreh?'<div class="bald">Startet bald</div>':'')+'<div class="kk"><div><img src="img/logo.png" alt="mutterle"><b>Stempelkarte'+(s.karte>1?' '+s.karte:'')+'</b></div>'+(modus==='vorschau'?'<div class="z pv"><em>Beispiel</em>5<small> / '+s.felder+'</small></div>':'<div class="z">'+n+'<small> / '+s.felder+'</small></div>')+'</div><div class="st">'+(modus==='vorschau'?gitterVorschau():gitter(s,neu))+'</div>';
  h+=s.voll?'<div class="gratis voll">🎁 Volle Karte – dein Kaffee ist geschenkt!</div>':'<div class="kfuss"><span>'+(modus==='vorschau'?'10 Stempel':'Noch '+rest+' Kaffee')+'</span><div class="bar"><i style="width:'+(modus==='vorschau'?50:Math.round(n/s.felder*100))+'%"></i></div><span>☕ geschenkt</span></div>';
  if(s.offen.length){const t=Math.min(...s.offen.map(x=>x.tage!=null?x.tage:7)),e=s.offen.find(x=>(x.tage!=null?x.tage:7)===t)||s.offen[0];
   h+='<p class="wart">⏳ '+(s.offen.length>1?s.offen.length+' Spiel-Stempel warten':'Dein Spiel-Stempel wartet')+' – '+(t<=0?'heute noch':'bis '+esc(e.bis))+' an der Bar zeigen</p>'}
@@ -350,9 +382,9 @@ function karteHtml(s,modus,neu){const n=s.stempel.length,rest=s.felder-n,live=mo
 function ticketsHtml(){const K=lsJ('mut_cafekarten',[]).map(k=>CAFEKARTEN.find(c=>c[0]===k.id)).filter(Boolean);if(!K.length)return '';
  return '<div class="ttl">Im Spiel gewonnen <span>an der Bar zeigen</span></div>'+K.map(c=>'<div class="tick"><div class="l">'+c[1]+'</div><div class="r"><small>Aus dem Spiel</small><b>'+c[2]+'</b><span>Einfach an der Bar zeigen</span></div><button data-ck="'+c[0]+'">Eingelöst</button></div>').join('')}
 function spielKarteHtml(){const [st,knopf,ruf]=spielStatus(),alt=typeof ruf==='object';
- return '<div class="spk"><div class="bild" id="spbild"><video id="spvid" muted playsinline preload="none" aria-hidden="true"></video><i class="vplay" aria-hidden="true">▶</i><span class="blase">Ich hab gehört, hier gibt’s richtig guten Kaffee! ☕</span><div class="stat">'+esc(st)+'</div></div><div class="txt"><h2>Paul allein im mutterle</h2>'+(alt?'<p class="unter">Schön, dass du wieder da bist.</p><div class="meins"><div><svg><use href="#s0"/></svg><b>'+ruf.tage+'</b>'+(ruf.tage===1?'Tag':'Tage')+'</div><div><svg><use href="#s3"/></svg><b>'+(ruf.best?ruf.best+' 😊':'–')+'</b>Beste Schicht</div><div><svg><use href="#s4"/></svg><b>'+ruf.so+'</b>Blumensorten</div></div>':'<p class="unter">Unser Café im Kleinformat – und du schmeißt den Laden.</p>')+
-  '<button class="los" id="loshaupt" data-spielen>'+esc(knopf)+'</button>'+
-  '<details class="lohnt lohn2"'+(WEGE?'':' hidden')+'><summary><i class="g">🎮</i><span><b>'+(ST_MAX===1?'<u>1 Stempel</u>':'Bis zu <u>'+ST_MAX+' Stempel</u>')+'</b> zum Erspielen</span><em>So geht’s</em></summary>'+
+ return '<div class="spk"><div class="bild" id="spbild"><video id="spvid" muted playsinline preload="none" aria-hidden="true"></video><i class="vplay" aria-hidden="true">▶</i><span class="blase">Ich hab gehört, hier gibt’s richtig guten Kaffee! ☕</span><div class="stat">'+esc(st)+'</div></div><div class="txt"><h2>Paul allein im mutterle</h2>'+(alt?'<p class="unter">Schön, dass du wieder da bist.</p>':'<p class="unter">Unser Café im Kleinformat – und du schmeißt den Laden.</p>')+zwHtml()+
+  '<button class="los" id="loshaupt" data-spielen>'+esc(knopf)+'</button>'+(alt?'<div class="meins"><div><svg><use href="#s0"/></svg><b>'+ruf.tage+'</b>'+(ruf.tage===1?'Tag':'Tage')+'</div><div><svg><use href="#s3"/></svg><b>'+(ruf.best?ruf.best+' 😊':'–')+'</b>Beste Schicht</div><div><svg><use href="#s4"/></svg><b>'+ruf.so+'</b>Blumensorten</div></div>':'')+
+  '<details class="lohnt lohn2 klein"'+(WEGE?'':' hidden')+'><summary><i class="g">🎮</i><span><b>'+(ST_MAX===1?'<u>1 Stempel</u>':'Bis zu <u>'+ST_MAX+' Stempel</u>')+'</b> zum Erspielen</span><em>So geht’s</em></summary>'+
   '<div class="wg">'+waBlock(1)+(WEG_S?'<div><span>🏆</span><b>Schaff eine ganze Schicht</b><small>'+SCHICHT_TXT+'</small></div>':'')+(WEG_G?'<div><span>🔍</span><b>Lüfte das Wochen-Geheimnis</b><small>Was es ist? Verraten wir nicht.</small></div>':'')+'</div>'+
   '<p class="dann"><span class="mini"><i class="bl">🎮</i></span><span><b>Gewonnen?</b> Dein Stempel landet blass auf der Karte. Zeig ihn innerhalb von '+ST_TAGE+' Tagen an der Bar – ein Scan, und er zählt.</span></p>'+
   '<p class="paket2">📦 Und manchmal bringt der Paketbote etwas mit, das du nur bei Paul einlösen kannst. 🤫</p>'+
@@ -427,7 +459,7 @@ function impuls(){if(window._imp)return;window._imp=1;const t=lsJ('mut_tage',{n:
  if(wartet||!t.n)return; // 1) Etwas wartet an der Bar – das steht schon oben. 3) Neue bekommen die Brücke unter der Karte.
  const [st]=spielStatus(),kurz=st.startsWith('🌷')?'🌷 Im Garten ist was los':st.startsWith('🥀')?'🥀 Deine Blumen brauchen dich':st.startsWith('🧹')?'🧹 Es gibt zu tun':'';if(!kurz)return;setTimeout(()=>{const sch=document.querySelector('.spk .stat'),sr=sch&&sch.getBoundingClientRect();if($('spielrahmen').classList.contains('an')||(sr&&sr.height&&sr.top<innerHeight-80))return;const d=document.createElement('div');d.id='impuls';d.className='impuls';d.textContent=kurz;d.onclick=()=>{impulsWeg();zeigTab('spiel')};document.body.appendChild(d);setTimeout(impulsWeg,5000)},1200)}
 function brueckeHtml(){const t=lsJ('mut_tage',{n:0})||{};let n=+lese('mut_br')||0;if(!window._brz){window._brz=1;n++;schreibe('mut_br',String(n))}return t.n||n>4?'':'<button class="bruecke" id="bruecke"><i>🎮</i><span><b>Den blauen Stempel gibt’s ohne Kaffee</b> – erspiel ihn dir</span><em>›</em></button>'}
-function bindKarte(){impuls();{const b=$('bruecke');if(b)b.onclick=()=>{schreibe('mut_br','99');zeigTab('spiel')}}bindKonto();vorschauBinden();festBinden();document.querySelectorAll('[data-spielen]').forEach(b=>b.onclick=spielAuf);
+function bindKarte(){impuls();karteExtra();{const zs=$('zwso');if(zs)zs.onclick=()=>{const d=document.querySelector('#spiel details.lohn2');if(d){d.open=!d.open;if(d.open)d.scrollIntoView({block:'nearest',behavior:'smooth'})}}}{const b=$('bruecke');if(b)b.onclick=()=>{schreibe('mut_br','99');zeigTab('spiel')}}bindKonto();vorschauBinden();festBinden();document.querySelectorAll('[data-spielen]').forEach(b=>b.onclick=spielAuf);
  document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Wirklich?';b.style.background='#c93327';b.style.color='#fff';return}schreibe('mut_cafekarten',JSON.stringify(lsJ('mut_cafekarten',[]).filter(k=>k.id!==b.dataset.ck)));const z=b.closest('.rk,.tick');if(z){const t=z.previousElementSibling;z.remove();if(t&&t.classList.contains('ttl')&&!(t.nextElementSibling&&t.nextElementSibling.classList.contains('tick')))t.remove()}})
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>zeigTab(b.dataset.tab))}
 function ohnePass(){const app=istApp(),ohne=lese('mut_app_ohne')==='1',karte=halloHtml(null)+karteHtml(LEER,'ohne');
@@ -458,7 +490,7 @@ function neuesMalen(){const o=offenInfo();$('neues').innerHTML='<div class="gros
  '<p class="leer" id="version" style="font-size:12px;padding:22px 0 6px;user-select:none;-webkit-user-select:none">mutterle-App · <a href="impressum.html" style="color:inherit">Impressum &amp; Datenschutz</a></p>';neuBinden()}
 
 /* ---- Spiel ---- */
-function spielMalen(){$('spiel').innerHTML=spielKarteHtml()+'<div class="formen" aria-hidden="true"><svg><use href="#s0"/></svg><svg><use href="#s1"/></svg><svg><use href="#s2"/></svg><svg><use href="#s4"/></svg><svg><use href="#s3"/></svg></div>';bindKarte();setTimeout(()=>window._vp&&_vp(),350)}
+function spielMalen(){$('spiel').innerHTML=spielKarteHtml();bindKarte();setTimeout(()=>window._vp&&_vp(),350)}
 function spielAuf(){if(window.mutSicherung&&!window._sichOk){window._sichOk=1;const t=setTimeout(spielAuf,2500);mutSicherung.bereit.then(()=>{clearTimeout(t);spielAuf()});return}const r=$('spielrahmen');if(!r.querySelector('iframe')){const f=document.createElement('iframe');f.src='paul.html';f.allow='autoplay; fullscreen';f.title='Paul allein im mutterle';r.appendChild(f)}r.classList.add('an');clearTimeout(pollT)}
 $('spielzu').onclick=()=>{ID=lese('mut_pass_id')||ID;const r=$('spielrahmen'),f=r.querySelector('iframe');if(f)f.remove();r.classList.remove('an');spielMalen();ALT&&laden(true);if(!ALT)laden(true)};
 
