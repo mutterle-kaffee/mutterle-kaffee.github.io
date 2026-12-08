@@ -36,6 +36,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .st i.sv.zeig{animation:wackel 1.2s ease 1.9s 2}@keyframes wackel{20%{rotate:-9deg;scale:1.12}50%{rotate:7deg;scale:1.12}80%{rotate:-3deg}}
 .formen{display:flex;justify-content:center;gap:11px;margin:22px 0 4px}.formen svg{width:20px;height:20px}
 .spk .sich{font:600 11.5px Archivo;color:#6b675f;margin:9px 0 0;text-align:center}
+.tabs .mitte.an::after{display:none!important}.tabs .mitte.an .rund{background:#fffdf6}
 .tabs button.an::after{content:'';display:block;width:28px;height:4px;border-radius:4px;background:var(--gelb);margin:3px auto 0;box-shadow:inset 0 0 0 1.5px var(--ink)}
 .karte{background:var(--papier);border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:13px 14px 12px;margin-bottom:13px}
 .kk{display:flex;justify-content:space-between;align-items:flex-start}
@@ -148,6 +149,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 .tick .r{padding:9px 10px;flex:1;min-width:0}.tick small{font:800 10px Archivo;letter-spacing:.1em;text-transform:uppercase;color:#a8731a;display:block}.tick b{font:900 15px/1.15 Archivo;display:block;margin:1px 0 2px}.tick span{font:600 11.5px Archivo;color:#55534d}
 .tick button{align-self:center;margin-right:10px;background:#fffdf6;border:2.5px solid var(--ink);border-radius:99px;padding:6px 10px;font:900 12px Archivo;white-space:nowrap}
 .spk{background:#fffdf6;border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);overflow:hidden;margin-top:4px}
+.spk .bild{height:230px}
 .spk .bild{height:200px;background:#c9c3b8 url(img/spiel-karte.jpg) 30% 62%/cover;border-bottom:3px solid var(--ink);position:relative}
 .spk .stat{position:absolute;left:12px;bottom:-16px;z-index:2;background:var(--orange);color:#fff;border:2.5px solid var(--ink);border-radius:20px;font:900 12.5px Archivo;padding:6px 12px;box-shadow:0 3px 0 var(--ink);max-width:calc(100% - 24px)}
 .spk .txt{padding:25px 15px 15px}.spk h2{font:900 22px/1.05 Archivo;font-stretch:112%;margin:0}.spk .unter{font:600 13.5px/1.35 Archivo;color:#55534d;margin:4px 0 12px}
@@ -227,7 +229,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 <main class="seite" id="s-neues"><div class="top"><svg><use href="#f"/></svg><span class="chip" data-offen></span></div><div id="neues"></div></main>
 <main class="seite" id="s-spiel"><div class="top"><svg><use href="#f"/></svg><span class="chip" data-offen></span></div><div id="spiel"></div></main>
 
-<nav class="tabs"><button class="an" data-t="karte"><i>🎫</i>Karte</button><button class="mitte" id="navspiel" aria-label="Spielen"><span class="rund">▶</span>Spielen</button><button data-t="neues"><i>📌</i>Neues</button></nav>
+<nav class="tabs"><button class="an" data-t="karte"><i>🎫</i>Karte</button><button class="mitte gelb" id="navspiel" data-t="spiel" aria-label="Spiel ansehen"><span class="rund">▶</span>Spiel</button><button data-t="neues"><i>📌</i>Neues</button></nav>
 <div id="spielrahmen"><button id="spielzu">‹ Karte</button></div>
 
 <script src="js/qrcode.js"></script>
@@ -342,7 +344,7 @@ function regelnHtml(){return '<div class="rg"><h3>Stempel aus dem Spiel 🎮</h3
  '<p class="fuss">Sonst verfällt er. Spielen kannst du immer. <a href="teilnahme.html">Alle Regeln</a></p></div>'+
  '<div class="paket"><span>📦</span><p>Und manchmal bringt der Paketbote etwas mit, das du nur bei Paul einlösen kannst. 🤫</p></div>'}
 function newsHtml(){const n=NEUES[0];return n?'<button class="newsz" data-tab="neues"><span class="pin">📌</span><span><b>'+esc(n[1])+'</b><small>Neu im mutterle</small></span><i>›</i></button>':''}
-function seiteUnten(){return ticketsHtml()+spielKarteHtml()+newsHtml()+'<div class="formen" aria-hidden="true"><svg><use href="#s0"/></svg><svg><use href="#s1"/></svg><svg><use href="#s2"/></svg><svg><use href="#s4"/></svg><svg><use href="#s3"/></svg></div>'}
+function seiteUnten(){return ticketsHtml()+newsHtml()+'<div class="formen" aria-hidden="true"><svg><use href="#s0"/></svg><svg><use href="#s1"/></svg><svg><use href="#s2"/></svg><svg><use href="#s4"/></svg><svg><use href="#s3"/></svg></div>'}
 /* ---- Drehbare Karte + Stempel-Moment ---- */
 let UM=false,ALTSIG='';
 function flipBinden(){const f=$('flip');if(!f)return;if(UM)f.classList.add('um');
@@ -388,28 +390,23 @@ function vorschauBinden(){const b=$('spbild'),v=$('spvid');if(!b||!v||b._vb)retu
  // Video läuft einmal, danach wieder das Anfangsbild. Antippen: läuft es, zurück zum Bild – sonst noch mal abspielen.
  const aus=()=>{b.classList.remove('spielt');try{v.pause();v.currentTime=0}catch(x){}};
  const an=()=>{if(!v.src)v.src='img/teaser-2.mp4';try{v.currentTime=.9}catch(x){}const p=v.play();if(p&&p.then)p.then(()=>b.classList.add('spielt')).catch(()=>{});else b.classList.add('spielt')};
- v.addEventListener('ended',aus);
+ v.addEventListener('ended',aus);window._vaus=aus;
  b.addEventListener('click',()=>{clearTimeout(b._t);b.classList.contains('spielt')?aus():an()});b.addEventListener('contextmenu',e=>e.preventDefault());
  document.addEventListener('visibilitychange',()=>{if(document.hidden)aus()});
  const still=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData)}catch(e){return false}})();
  if(!('IntersectionObserver' in window))return;
  // Von selbst startet das Video erst, wenn jemand zur Spielkarte gescrollt hat und das Bild ganz zu sehen ist.
  const sicht=()=>{const r=b.getBoundingClientRect(),h=innerHeight-70;return r.height?Math.max(0,Math.min(r.bottom,h)-Math.max(r.top,0))/r.height:0};
- const pruef=()=>{const a=sicht();if(a>=.95&&scrollY>40){if(!still&&!b._einmal){b._einmal=1;b._t=setTimeout(an,400)}}else if(a<.5){clearTimeout(b._t);if(b.classList.contains('spielt'))aus()}};
+ const pruef=()=>{const a=sicht();if(a>=.95){if(!still&&!b._einmal){b._einmal=1;b._t=setTimeout(an,400)}}else if(a<.5){clearTimeout(b._t);if(b.classList.contains('spielt'))aus()}};
  if(window._vp)removeEventListener('scroll',_vp);window._vp=pruef;addEventListener('scroll',pruef,{passive:true})}
-function festBinden(){const h=$('loshaupt');let f=$('festlos');if(!h||!('IntersectionObserver' in window)){if(f)f.classList.remove('da');return}
- if(!f){f=document.createElement('button');f.id='festlos';f.className='festlos';f.onclick=()=>{f.classList.remove('da');spielAuf()};document.body.appendChild(f);
-  document.querySelector('nav.tabs').addEventListener('click',()=>setTimeout(()=>window._festP&&_festP(),60))}
- f.textContent=h.textContent;
- window._festP=()=>{const k=$('karte'),hh=$('loshaupt'),zu=k&&k.offsetParent!==null&&hh&&hh.getBoundingClientRect().bottom<0&&!$('spielrahmen').classList.contains('an');f.classList.toggle('da',!!zu);const r=hh&&hh.getBoundingClientRect(),sicht=k&&k.offsetParent!==null&&r&&r.height&&r.bottom>0&&r.top<innerHeight-70;$('navspiel').classList.toggle('gelb',!sicht)};
- if(window._festIo)_festIo.disconnect();window._festIo=new IntersectionObserver(()=>_festP());_festIo.observe(h);_festP();if(!window._festS){window._festS=1;let t=0;addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>window._festP&&_festP(),90)},{passive:true})}}
+function festBinden(){}
 function impulsWeg(){const i=$('impuls');if(i){i.classList.add('weg');setTimeout(()=>i.remove(),300)}}
 function impuls(){if(window._imp)return;window._imp=1;const t=lsJ('mut_tage',{n:0})||{};
  const wartet=document.querySelector('.karte p.wart:not(.ok)')||document.querySelector('.tick');
  if(wartet||!t.n)return; // 1) Etwas wartet an der Bar – das steht schon oben. 3) Neue bekommen die Brücke unter der Karte.
- const [st]=spielStatus(),kurz=st.startsWith('🌷')?'🌷 Im Garten ist was los':st.startsWith('🥀')?'🥀 Deine Blumen brauchen dich':st.startsWith('🧹')?'🧹 Es gibt zu tun':'';if(!kurz)return;setTimeout(()=>{const sch=document.querySelector('.spk .stat'),sr=sch&&sch.getBoundingClientRect();if($('spielrahmen').classList.contains('an')||(sr&&sr.height&&sr.top<innerHeight-80))return;const d=document.createElement('div');d.id='impuls';d.className='impuls';d.textContent=kurz;d.onclick=()=>{impulsWeg();spielAuf()};document.body.appendChild(d);setTimeout(impulsWeg,5000)},1200)}
-function brueckeHtml(){const t=lsJ('mut_tage',{n:0})||{};return t.n?'':'<button class="bruecke" id="bruecke"><i>🎮</i><span><b>Den blauen Stempel gibt’s ohne Kaffee</b> – erspiel ihn dir</span><em>›</em></button>'}
-function bindKarte(){impuls();{const b=$('bruecke');if(b)b.onclick=()=>{const k=document.querySelector('.spk');if(k)k.scrollIntoView({behavior:'smooth',block:'start'})}}bindKonto();vorschauBinden();festBinden();document.querySelectorAll('[data-spielen]').forEach(b=>b.onclick=spielAuf);
+ const [st]=spielStatus(),kurz=st.startsWith('🌷')?'🌷 Im Garten ist was los':st.startsWith('🥀')?'🥀 Deine Blumen brauchen dich':st.startsWith('🧹')?'🧹 Es gibt zu tun':'';if(!kurz)return;setTimeout(()=>{const sch=document.querySelector('.spk .stat'),sr=sch&&sch.getBoundingClientRect();if($('spielrahmen').classList.contains('an')||(sr&&sr.height&&sr.top<innerHeight-80))return;const d=document.createElement('div');d.id='impuls';d.className='impuls';d.textContent=kurz;d.onclick=()=>{impulsWeg();zeigTab('spiel')};document.body.appendChild(d);setTimeout(impulsWeg,5000)},1200)}
+function brueckeHtml(){const t=lsJ('mut_tage',{n:0})||{};let n=+lese('mut_br')||0;if(!window._brz){window._brz=1;n++;schreibe('mut_br',String(n))}return t.n||n>4?'':'<button class="bruecke" id="bruecke"><i>🎮</i><span><b>Den blauen Stempel gibt’s ohne Kaffee</b> – erspiel ihn dir</span><em>›</em></button>'}
+function bindKarte(){impuls();{const b=$('bruecke');if(b)b.onclick=()=>{schreibe('mut_br','99');zeigTab('spiel')}}bindKonto();vorschauBinden();festBinden();document.querySelectorAll('[data-spielen]').forEach(b=>b.onclick=spielAuf);
  document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Wirklich?';b.style.background='#c93327';b.style.color='#fff';return}schreibe('mut_cafekarten',JSON.stringify(lsJ('mut_cafekarten',[]).filter(k=>k.id!==b.dataset.ck)));const z=b.closest('.rk,.tick');if(z){const t=z.previousElementSibling;z.remove();if(t&&t.classList.contains('ttl')&&!(t.nextElementSibling&&t.nextElementSibling.classList.contains('tick')))t.remove()}})
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>zeigTab(b.dataset.tab))}
 function ohnePass(){const app=istApp(),ohne=lese('mut_app_ohne')==='1',karte=halloHtml(null)+karteHtml(LEER,'ohne');
@@ -440,14 +437,13 @@ function neuesMalen(){const o=offenInfo();$('neues').innerHTML='<div class="gros
  '<p class="leer" id="version" style="font-size:12px;padding:22px 0 6px;user-select:none;-webkit-user-select:none">mutterle-App · <a href="impressum.html" style="color:inherit">Impressum &amp; Datenschutz</a></p>';neuBinden()}
 
 /* ---- Spiel ---- */
-function spielMalen(){const tage=(lsJ('mut_tage',{n:0}).n)||0,best=Math.max(0,...lsJ('mut_paul_beste',[]).map(e=>+(e.p??e.g??e.gaeste??0)||0)),so=lsJ('mut_sorten',[]).length;
- $('spiel').innerHTML='<div class="spiel"></div><button class="btn" data-spielen>▶ Spielen</button>'+(tage||best||so?'<div class="mini"><div><b>'+tage+'</b>Tage im mutterle</div><div><b>'+(best?best+' 😊':'–')+'</b>Beste Schicht</div><div><svg><use href="#s4"/></svg><b>'+so+'</b>Blumensorten</div></div>':'<p class="leer">Schmeiß das Café – ganz allein. '+(stempelAn()?'Wer die Schicht schafft, verdient sich einen Stempel.':'Schaffst du die ganze Schicht?')+'</p>')+(!window.mutKonto||!mutKonto.an?'<p class="sicher" style="color:var(--grau);margin-top:12px">Dein Spielstand wird automatisch gesichert.</p>':mutKonto.mail()?'<p class="sicher" style="margin-top:12px">✓ Dein Spielstand ist gesichert – auch für ein neues Handy.</p>':'<p class="sicher" style="color:var(--grau);margin-top:12px">Dein Spielstand wird automatisch gesichert. Fürs neue Handy: <button data-konto="sichern">Karte sichern</button> · <button data-konto="anmelden">Anmelden</button></p>');bindKarte()}
+function spielMalen(){$('spiel').innerHTML=spielKarteHtml()+'<div class="formen" aria-hidden="true"><svg><use href="#s0"/></svg><svg><use href="#s1"/></svg><svg><use href="#s2"/></svg><svg><use href="#s4"/></svg><svg><use href="#s3"/></svg></div>';bindKarte();setTimeout(()=>window._vp&&_vp(),350)}
 function spielAuf(){if(window.mutSicherung&&!window._sichOk){window._sichOk=1;const t=setTimeout(spielAuf,2500);mutSicherung.bereit.then(()=>{clearTimeout(t);spielAuf()});return}const r=$('spielrahmen');if(!r.querySelector('iframe')){const f=document.createElement('iframe');f.src='paul.html';f.allow='autoplay; fullscreen';f.title='Paul allein im mutterle';r.appendChild(f)}r.classList.add('an');clearTimeout(pollT)}
 $('spielzu').onclick=()=>{ID=lese('mut_pass_id')||ID;const r=$('spielrahmen'),f=r.querySelector('iframe');if(f)f.remove();r.classList.remove('an');spielMalen();ALT&&laden(true);if(!ALT)laden(true)};
 
 /* ---- Reiter ---- */
-function zeigTab(t){document.querySelectorAll('.seite').forEach(s=>s.classList.toggle('an',s.id==='s-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('an',b.dataset.t===t));if(t==='spiel')spielMalen();if(t==='neues')neuesMalen();window.scrollTo(0,0);window._festP&&_festP()}
-document.querySelectorAll('.tabs button[data-t]').forEach(b=>b.onclick=()=>zeigTab(b.dataset.t));$('navspiel').onclick=()=>{impulsWeg();spielAuf()};
+function zeigTab(t){document.querySelectorAll('.seite').forEach(s=>s.classList.toggle('an',s.id==='s-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('an',b.dataset.t===t));if(t==='spiel')spielMalen();if(t==='neues')neuesMalen();window.scrollTo(0,0);if(t!=='spiel'&&window._vaus)_vaus();}
+document.querySelectorAll('.tabs button[data-t]').forEach(b=>b.onclick=()=>zeigTab(b.dataset.t));$('navspiel').onclick=()=>{impulsWeg();zeigTab('spiel')};
 
 /* ---- App laden: steht im Browser ganz oben ---- */
 function umgebung(){const ua=navigator.userAgent||'';const ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),inapp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly/i.test(ua),safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)&&!inapp;return {ios,inapp,safari,android:/Android/i.test(ua)}}
