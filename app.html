@@ -350,7 +350,10 @@ let ID=lese('mut_pass_id'),ALT=null,pollBis=0,pollT=null;
 try{const m=location.hash.match(/k=([^&]+)/);if(m&&!ID){ID=decodeURIComponent(m[1]);schreibe('mut_pass_id',ID)}}catch(e){}
 
 /* ---- Öffnungs-Hinweis ---- */
-function offenInfo(){if(PAUSE)return {an:false,kurz:'Gerade Pause',lang:'Gerade Pause – bald wieder offen',unter:tageText()+' · '+VON+'–'+BIS+' Uhr · Gänsheidestraße 49'};
+const ZU_BIS=typeof ZK.zu_bis==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(ZK.zu_bis)?ZK.zu_bis:'',ZU_TEXT=typeof ZK.zu_text==='string'&&ZK.zu_text.trim()&&ZK.zu_text.length<=60&&!/[<>&"]/.test(ZK.zu_text)?ZK.zu_text:'Heute geschlossen';
+function zuAktiv(){return !!ZU_BIS&&heuteIso()<=ZU_BIS}
+function offenInfo(){if(zuAktiv()){const N=['So','Mo','Di','Mi','Do','Fr','Sa'],t=ZU_BIS.split('-').map(Number);let d=new Date(t[0],t[1]-1,t[2]+1);for(let i=0;i<14&&!TAGE.includes(d.getDay());i++)d.setDate(d.getDate()+1);const h=heuteIso().split('-').map(Number),diff=Math.round((d-new Date(h[0],h[1]-1,h[2]))/864e5),wann=diff===1?'Morgen':N[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.';return {an:false,kurz:wann+' wieder offen',lang:ZU_TEXT+' – '+(diff===1?'morgen':'ab '+wann)+' wieder offen',unter:tageText()+' · '+VON+'–'+BIS+' Uhr · Gänsheidestraße 49'}}
+ if(PAUSE)return {an:false,kurz:'Gerade Pause',lang:'Gerade Pause – bald wieder offen',unter:tageText()+' · '+VON+'–'+BIS+' Uhr · Gänsheidestraße 49'};
  let wt=0,h=0;try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',weekday:'short',hour:'numeric',hour12:false}).formatToParts(new Date());wt=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.find(x=>x.type==='weekday').value);h=+p.find(x=>x.type==='hour').value}catch(e){const d=new Date();wt=d.getDay();h=d.getHours()}
  const N=['So','Mo','Di','Mi','Do','Fr','Sa'],heute=TAGE.includes(wt),unter=tageText()+' · '+VON+'–'+BIS+' Uhr · Gänsheidestraße 49';
  if(heute&&h>=VON&&h<BIS)return {an:true,kurz:'Heute offen bis '+BIS+' Uhr',lang:'Heute offen bis '+BIS+' Uhr',unter};
