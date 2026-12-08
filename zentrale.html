@@ -206,6 +206,17 @@ details.hf summary{color:var(--ib)}details.hf summary::before{border-color:var(-
 #znav button{border-radius:99px;padding:6px 0 5px;color:#3a3a3c;font:600 11px Archivo;max-width:none}
 #znav button svg{opacity:1}#znav button.an{background:rgba(0,0,0,.08);color:#000}#znav button.an:after{display:none}
 #toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+
+/* Eine Leiste zum Veröffentlichen für alles */
+.fuss .zwei,.fuss>p.hin,.entw,#fvor{display:none!important}
+.fuss{position:static;background:none;padding:6px 0 0;margin-top:0}
+#pleiste{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:21;max-width:496px;margin:0 auto;display:flex;align-items:center;gap:8px;background:var(--ib);color:#fff;border-radius:22px;padding:8px 8px 8px 14px;box-shadow:0 6px 20px rgba(10,108,255,.35)}
+#pleiste .pl-t{flex:1;min-width:0;text-align:left;border:0;background:none;color:#fff;font:600 14.5px/1.2 Archivo;padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pleiste .pl-t small{display:block;font:500 12px Archivo;opacity:.8}
+#pleiste .pl-a,#pleiste .pl-v{flex:none;border:0;border-radius:99px;font:600 14.5px Archivo;padding:9px 14px}
+#pleiste .pl-a{background:rgba(255,255,255,.22);color:#fff;padding:9px 12px}
+#pleiste .pl-v{background:#fff;color:var(--ib)}
+body.mitleiste #app{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -525,6 +536,15 @@ function zahlenMalen(){const Z=(D.zahlen||[]).slice(),heute=tagStr(new Date()),s
  {const B=[['1. Tag',16],['2 bis 7 Tage',17],['8 bis 30 Tage',18],['über 30 Tage',19]],mx=Math.max(1,...B.map(x=>su(T30,x[1])));
   h+='<h3>Wie lange sind die Spieler schon dabei? · 30 Tage</h3><div class="karte">'+B.map(x=>{const v=su(T30,x[1]);return '<div class="stz" style="padding:5px 0"><span style="flex:none;width:118px">'+x[0]+'</span><div style="flex:1;height:12px;background:#e8e3d8;border-radius:99px;overflow:hidden"><div style="height:100%;width:'+Math.round(100*v/mx)+'%;background:var(--blau)"></div></div><b style="width:34px;text-align:right">'+v+'</b></div>'}).join('')+'</div>'}
  h+='<p class="hin" style="text-align:center">Die Rohzahlen stehen in deiner Google-Tabelle im Blatt „Zentrale-Zahlen“.</p>';app.innerHTML=h}
+function leisteMalen(){let l=$('pleiste');const off=D&&D.rolle!=='lesen'?Object.keys(E).filter(k=>!gleich(E[k],D.k&&k in D.k?D.k[k]:STD[k])):[];
+ if(!off.length){if(l)l.remove();document.body.classList.remove('mitleiste');return}
+ if(!l){l=document.createElement('div');l.id='pleiste';document.body.appendChild(l)}document.body.classList.add('mitleiste');
+ const txt=off.length===1?(NAME[off[0]]||off[0]):off.length+' Änderungen',sig=off.join(',');if(l.dataset.sig===sig)return;l.dataset.sig=sig;
+ l.innerHTML='<button class="pl-t" id="plw">'+esc(txt)+'<small>noch nicht online</small></button><button class="pl-a" id="plauge" aria-label="So sehen es Gäste">👁</button><button class="pl-v" id="plveroe">Veröffentlichen</button>';
+ $('plw').onclick=()=>{if(confirm('Noch nicht veröffentlicht:\n'+off.map(k=>'• '+(NAME[k]||k)).join('\n')+'\n\nAlles verwerfen?')){E={};malen()}};
+ $('plauge').onclick=()=>{try{ZV.blatt(SEITE,SEITE==='texte'?TAB:'')}catch(e){}};
+ $('plveroe').onclick=()=>{const w={};off.forEach(k=>w[k]=E[k]);speichern(w,'Veröffentlicht ✓')}}
+['input','change','click'].forEach(n=>document.addEventListener(n,()=>setTimeout(()=>{try{leisteMalen()}catch(e){}},0)));
 function knopfStand(keys){const n=Object.keys(geaendert(keys)).length;$('verw').disabled=!n;$('veroe').disabled=!n;{const sp=$('fspaet');if(sp)sp.hidden=!n}const k=document.querySelector('.kopf');if(k&&!k.querySelector('.pill')&&entwurf())k.insertAdjacentHTML('beforeend','<span class="pill gelb r">Entwurf</span>')}
 function werteMalen(){const keys=['tage','von','bis'],t=wert('tage');
  const std=n=>{let o='';for(let i=n[0];i<=n[1];i++)o+='<option value="'+i+'"'+(i===n[2]?' selected':'')+'>'+i+':00</option>';return o};
@@ -564,7 +584,7 @@ const HILFE_TXT=[
 function hilfeMalen(){let h=kopf('So geht’s',1)+'<div class="karte">'+HILFE.map((f,i)=>'<details class="frage"><summary>'+f[0]+'</summary><ol>'+f[1].map(x=>'<li>'+x+'</li>').join('')+'</ol><button data-zeig="'+i+'">Zeig mir die Stelle ›</button></details>').join('')+'</div><h3>Gut zu wissen</h3><div class="karte">'+HILFE_TXT.map(f=>'<details class="frage"><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>').join('')+'</div>';
  app.innerHTML=h;document.querySelectorAll('[data-zeig]').forEach(b=>b.onclick=()=>{const f=HILFE[+b.dataset.zeig];SEITE=f[2];if(f[3]){if(f[2]==='garten')GTAB=f[3];else TAB=f[3]}window.scrollTo(0,0);malen()})}
 function malen(){if(!D)return;(NEUS[SEITE]?NEUS[SEITE]:SEITE==='texte'?texteMalen:SEITE==='werte'?werteMalen:SEITE==='hilfe'?hilfeMalen:SEITE==='bohnen'?bohnenMalen:SEITE==='garten'?gartenMalen:SEITE==='lohn'?lohnMalen:SEITE==='aktion'?aktionMalen:SEITE==='zahlen'?zahlenMalen:startMalen)();
- try{navMalen()}catch(e){}try{ZV.knopf('start')}catch(e){}document.querySelectorAll('[data-heim]').forEach(b=>b.onclick=()=>{if(entwurf()&&SEITE!=='start'&&!confirm('Der Entwurf ist noch nicht veröffentlicht. Trotzdem zur Übersicht? Er bleibt erhalten, bis du die Seite schließt.'))return;BER='heute';SEITE='start';BEDIT=-1;window.scrollTo(0,0);malen()});document.querySelectorAll('[data-auge]').forEach(b=>b.onclick=()=>{try{ZV.blatt(SEITE,SEITE==='texte'?TAB:'')}catch(e){}});try{const k=SEITE+'|'+BER+'|'+(SEITE==='stempel'?NTAB.st:SEITE==='texte'?TAB:'');if(!window._zpop){const s_=history.state;if(!s_||s_.k!==k){const o={k,S:SEITE,B:BER,N:NTAB.st,T:TAB};if(s_&&s_.k)history.pushState(o,'');else history.replaceState(o,'')}}}catch(e){}document.querySelectorAll('[data-geh]').forEach(b=>b.onclick=()=>{if(b.dataset.geh==='start'&&entwurf()&&!confirm('Der Entwurf ist noch nicht veröffentlicht. Trotzdem zurück? Er bleibt erhalten, bis du die Seite schließt.'))return;SEITE=b.dataset.geh;BEDIT=-1;window.scrollTo(0,0);malen()})}
+ try{navMalen()}catch(e){}try{leisteMalen()}catch(e){}try{ZV.knopf('start')}catch(e){}document.querySelectorAll('[data-heim]').forEach(b=>b.onclick=()=>{if(entwurf()&&SEITE!=='start'&&!confirm('Der Entwurf ist noch nicht veröffentlicht. Trotzdem zur Übersicht? Er bleibt erhalten, bis du die Seite schließt.'))return;BER='heute';SEITE='start';BEDIT=-1;window.scrollTo(0,0);malen()});document.querySelectorAll('[data-auge]').forEach(b=>b.onclick=()=>{try{ZV.blatt(SEITE,SEITE==='texte'?TAB:'')}catch(e){}});try{const k=SEITE+'|'+BER+'|'+(SEITE==='stempel'?NTAB.st:SEITE==='texte'?TAB:'');if(!window._zpop){const s_=history.state;if(!s_||s_.k!==k){const o={k,S:SEITE,B:BER,N:NTAB.st,T:TAB};if(s_&&s_.k)history.pushState(o,'');else history.replaceState(o,'')}}}catch(e){}document.querySelectorAll('[data-geh]').forEach(b=>b.onclick=()=>{if(b.dataset.geh==='start'&&entwurf()&&!confirm('Der Entwurf ist noch nicht veröffentlicht. Trotzdem zurück? Er bleibt erhalten, bis du die Seite schließt.'))return;SEITE=b.dataset.geh;BEDIT=-1;window.scrollTo(0,0);malen()})}
 window.addEventListener('popstate',e=>{const s_=e.state;if(!s_||!D)return;window._zpop=1;try{SEITE=s_.S;BER=s_.B;if(s_.N)NTAB.st=s_.N;if(s_.T)TAB=s_.T;BEDIT=-1;ZUDLG=false;malen()}finally{window._zpop=0}});
 window.addEventListener('beforeunload',e=>{if(D&&entwurf()){e.preventDefault();e.returnValue=''}});
 /* ===== Erweiterung: neue Bereiche ===== */
