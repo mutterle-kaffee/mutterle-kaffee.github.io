@@ -47,7 +47,9 @@ a{color:var(--blau)}
 <h2>5. Spiel-Stempel (Gewinnspiel mit Werbecharakter)</h2>
 <p>Im kostenlosen Browserspiel „Paul allein im mutterle“ kannst du zusätzliche Stempel gewinnen. Ein Kauf ist dafür nicht nötig.</p>
 <ul>
- <li id="tbweg"><b>🏆 Ganze Schicht oder 🔍 Wochen-Geheimnis:</b> Wer im Spiel die ganze Schicht bis 17 Uhr schafft und dabei 5 Sterne vom Kritiker bekommt oder das Geheimnis der Woche lüftet, erhält einen Spiel-Stempel – höchstens einen pro Tag, das Geheimnis höchstens einmal pro Woche.</li>
+ <li id="tbweg"><b>🎯 Tagesziel:</b> Im Spiel gibt es jeden Tag ein Tagesziel (eine bestimmte Zahl glücklicher Gäste in einer Schicht). Wer es schafft, erhält einen Spiel-Stempel – höchstens einen pro Tag.</li>
+ <li id="tbwa" hidden></li>
+ <li>Wie viele Spiel-Stempel höchstens auf eine Karte zählen (derzeit <span data-k="max">2</span>), kann sich für besondere Aktionen ändern. Änderungen kündigen wir vorher im Café und in der App an.</li>
  <li>Gewonnene Spiel-Stempel liegen zunächst „blass“ (offen) auf der Karte. Sie müssen innerhalb von <span data-k="tage">7</span> Tagen an der Bar aktiviert werden – ein Scan genügt –, sonst verfallen sie. Höchstens 2 Spiel-Stempel können gleichzeitig offen sein; neue gibt es erst nach dem Aktivieren.</li>
  <li>Pro Karte zählen höchstens <span data-k="max">2</span> von 10 Stempeln aus dem Spiel. Die übrigen Stempel gibt es nur für gekaufte Kaffees. Ein weiterer Spiel-Stempel zählt automatisch auf der nächsten Karte.</li>
  <li>Die Bestenliste im Spiel ist nur zum Spaß – dafür gibt es keine Stempel.</li>
@@ -74,9 +76,10 @@ a{color:var(--blau)}
 (function(){function setze(k){if(!k||typeof k!=='object')return;var tage=[3,7,14].indexOf(k.st_tage)>=0?k.st_tage:7,max=typeof k.st_max==='number'&&k.st_max>=1&&k.st_max<=4?Math.round(k.st_max):2,st=typeof k.st_sterne==='number'&&k.st_sterne>=0&&k.st_sterne<=5?Math.round(k.st_sterne):5,s=k.st_schicht!==false,g=k.st_geheim!==false;
  document.querySelectorAll('[data-k=tage]').forEach(function(e){e.textContent=tage});document.querySelectorAll('[data-k=max]').forEach(function(e){e.textContent=max});
  var w=document.getElementById('tbweg'),ks=document.getElementById('tbkurz'),sch='die ganze Schicht bis 17 Uhr schafft'+(st?' und dabei '+st+(st===1?' Stern':' Sterne')+' vom Kritiker bekommt':'');
- if(!(k&&k.wa_an===true)){w.innerHTML='Zurzeit werden im Spiel keine Stempel vergeben.';ks.textContent='';return}
- if(k&&k.wa_an===true){w.hidden=false;w.innerHTML='<b>🎯 Spiel-Stempel der Woche:</b> Im Spiel gibt es jede Woche '+(k.wa_zwei===false?'eine Aufgabe':'bis zu zwei Aufgaben')+'. Wer eine Aufgabe schafft, erhält dafür einen Spiel-Stempel – je Aufgabe höchstens einen pro Woche. Die Aufgaben können von Woche zu Woche wechseln. Welche gerade gelten, steht im Spiel und in der App.';return}
- w.innerHTML='<b>'+(s?'🏆 Ganze Schicht':'')+(s&&g?' oder ':'')+(g?'🔍 Wochen-Geheimnis':'')+':</b> Wer im Spiel '+(s?sch:'')+(s&&g?' oder ':'')+(g?'das Geheimnis der Woche lüftet':'')+', erhält einen Spiel-Stempel – höchstens einen pro Tag'+(g?', das Geheimnis höchstens einmal pro Woche':'')+'.'}
+ var tz=k.tz_stempel!==false,wa=k.wa_an===true,a=document.getElementById('tbwa');
+ if(!tz&&!wa){w.innerHTML='Zurzeit werden im Spiel keine Stempel vergeben.';a.hidden=true;ks.textContent='';return}
+ w.hidden=!tz;if(tz)w.innerHTML='<b>🎯 Tagesziel:</b> Im Spiel gibt es jeden Tag ein Tagesziel (eine bestimmte Zahl glücklicher Gäste in einer Schicht). Wer es schafft, erhält einen Spiel-Stempel – höchstens einen pro Tag.';
+ a.hidden=!wa;if(wa)a.innerHTML='<b>🗓 Aufgabe der Woche:</b> Im Spiel gibt es jede Woche '+(k.wa_zwei===false?'eine Aufgabe':'eine Aufgabe (oder bis zu zwei)')+'. Wer eine schafft, erhält einen Spiel-Stempel – je Aufgabe höchstens einen pro Woche. Welche gerade gilt, steht im Spiel und in der App.'}
  try{setze(JSON.parse(localStorage.getItem('mutz_k')||'{}'))}catch(e){}
  try{fetch('https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec?format=json&a=konfig',{credentials:'omit',redirect:'follow'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok)setze(j.k)}).catch(function(){})}catch(e){}})();</script>
 </body></html>
