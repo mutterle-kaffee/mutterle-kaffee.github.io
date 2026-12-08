@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#eeebe3">
+<title>Zentrale · mutterle</title>
+<link rel="icon" href="img/logo.png">
+<style>
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin-standard-normal.woff2) format('woff2-variations')}
+:root{--creme:#eeebe3;--gelb:#f3cc3b;--blau:#4a65b5;--orange:#d95727;--hell:#a3c0d3;--rot:#c93327;--ink:#1d1d1b;--gruen:#3f9a5e;--grau:#6b6257;--weiss:#fffdf6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--creme);font-family:Archivo,Arial,sans-serif;color:var(--ink)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.band{height:5px;background:linear-gradient(90deg,#f3cc3b 0 20%,#a3c0d3 20% 40%,#d95727 40% 60%,#c93327 60% 80%,#4a65b5 80% 100%);position:sticky;top:0;z-index:5}
+#app{max-width:520px;margin:0 auto;padding:0 16px calc(28px + env(safe-area-inset-bottom));min-height:100vh}
+.kopf{padding:14px 0 10px;display:flex;align-items:center;gap:10px;min-height:56px}
+.kopf img{height:22px}.kopf b{font:900 18px Archivo;font-stretch:110%}.kopf .r{margin-left:auto}
+.zur{border:0;background:none;font:800 14px Archivo;padding:6px 4px 6px 0}
+.pill{display:inline-block;font:800 12px Archivo;border:2px solid var(--ink);border-radius:99px;padding:4px 11px;background:var(--weiss);box-shadow:0 2.5px 0 var(--ink);white-space:nowrap}
+.pill.ok{background:var(--gruen);color:#fff}.pill.gelb{background:var(--gelb)}.pill.rot{background:var(--rot);color:#fff}
+.karte{background:var(--weiss);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:12px 13px;margin-bottom:12px}
+h3{font:900 13px Archivo;letter-spacing:.04em;text-transform:uppercase;color:var(--grau);margin:16px 2px 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kach{text-align:left;background:var(--weiss);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:11px 12px;font:900 14.5px Archivo;position:relative;min-height:78px}
+.kach small{display:block;font:600 11.5px/1.3 Archivo;color:var(--grau);margin-top:3px}
+.kach svg{width:20px;height:20px;display:block;margin-bottom:6px}
+.kach.aus{opacity:.5;box-shadow:none;border-style:dashed;cursor:default}
+.kach .bald{position:absolute;right:8px;top:8px;font:800 10px Archivo;background:var(--gelb);border:2px solid var(--ink);border-radius:99px;padding:1px 7px}
+.kach:not(.aus):active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.zl{display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 13px Archivo;padding:7px 0;border-top:1.5px solid rgba(29,29,27,.1)}
+.zl:first-child{border:0}.zl span{color:var(--grau);font-weight:600;text-align:right}
+.zl button{border:2px solid var(--ink);background:var(--weiss);border-radius:99px;font:800 11.5px Archivo;padding:3px 9px;margin-left:6px;white-space:nowrap}
+.btn{display:block;width:100%;text-align:center;font:900 15px Archivo;border:2.5px solid var(--ink);border-radius:14px;padding:12px 8px;background:var(--gelb);box-shadow:0 4px 0 var(--ink)}
+.btn.w{background:var(--weiss)}.btn.b{background:var(--blau);color:#fff}.btn[disabled]{opacity:.45;cursor:default}
+.zwei{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}.zwei.g{grid-template-columns:1fr 1fr}
+label{display:block;font:800 12px Archivo;color:var(--grau);margin:12px 0 4px}
+label i{font-style:normal;font-weight:600;float:right}
+input[type=text],input[type=password],textarea,select{width:100%;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:10px 11px;font:700 15px/1.35 Archivo;outline:0;-webkit-appearance:none;appearance:none}
+textarea{resize:none;min-height:74px}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px var(--hell)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;font:800 14.5px Archivo;padding:4px 0}
+.sw small{display:block;font:600 12px/1.3 Archivo;color:var(--grau);margin-top:2px}
+.tog{flex:none;width:50px;height:28px;border-radius:99px;border:2px solid var(--ink);background:#d9d4c8;position:relative;padding:0}
+.tog::after{content:'';position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);transition:left .15s}
+.tog.an{background:var(--gruen)}.tog.an::after{left:24px}
+.tabs{display:flex;gap:6px;margin:2px 0 12px;flex-wrap:wrap}
+.tabs button{font:800 12.5px Archivo;border:2px solid var(--ink);border-radius:99px;padding:5px 12px;background:var(--weiss);box-shadow:0 2.5px 0 var(--ink)}
+.tabs button.an{background:var(--ink);color:#fff}.tabs button[disabled]{opacity:.45;box-shadow:none;border-style:dashed;cursor:default}
+.tage{display:flex;gap:5px}.tage button{flex:1;border:2px solid var(--ink);border-radius:10px;background:#fff;font:800 13px Archivo;padding:8px 0}
+.tage button.an{background:var(--gelb);box-shadow:0 2.5px 0 var(--ink)}
+.zettel{background:#fbe58a;border:2px solid var(--ink);border-radius:6px;padding:11px 13px;font:600 13px/1.4 Archivo;transform:rotate(-1.2deg);box-shadow:0 3px 0 var(--ink);margin:4px 6px 10px}
+.zettel b{display:block;font:900 15px Archivo;margin-bottom:5px}
+.zettel .ch{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}.zettel .ch span{font:800 11px Archivo;border:1.5px solid var(--ink);border-radius:99px;padding:1px 8px;background:#fff8d6}
+.zettel.blau{background:#cfe0ea;transform:rotate(1deg)}
+.hin{font:600 12px/1.4 Archivo;color:var(--grau);margin:10px 2px 0}
+.lock{min-height:calc(100vh - 5px);display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 14px}
+.lock img{height:40px;margin:0 auto 22px}
+.fehl{font:800 13px Archivo;color:var(--rot);min-height:18px;margin:8px 0 0}
+input[type=range]{width:100%;accent-color:var(--blau);height:28px}
+.neu{border:2px solid var(--ink);border-radius:14px;background:#fff;padding:4px 11px 11px;margin-bottom:10px;position:relative}
+.neu .weg{position:absolute;right:8px;top:8px;border:0;background:none;font:800 12px Archivo;color:var(--rot)}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;font:800 13.5px Archivo;padding:10px 16px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+#toast.an{opacity:1;transform:translate(-50%,0)}#toast.rot{background:var(--rot)}
+details.hf{margin:-2px 2px 10px}details.hf summary{list-style:none;display:inline-flex;align-items:center;gap:6px;font:800 12.5px Archivo;color:var(--blau);cursor:pointer}details.hf summary::-webkit-details-marker{display:none}details.hf summary::before{content:'?';display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:2px solid var(--blau);font:900 12px Archivo}details.hf[open] summary::before{content:'×'}details.hf p{font:600 13px/1.45 Archivo;background:#e6eef3;border:2px solid var(--hell);border-radius:12px;padding:9px 11px;margin:7px 0 0}
+.fh{font:600 11.5px/1.35 Archivo;color:var(--grau);margin:4px 2px 0}
+.kach.breit{grid-column:1/-1;min-height:0;display:flex;align-items:center;gap:10px}.kach.breit svg{margin:0;flex:none}.kach.breit small{margin:0}
+.frage{border-top:1.5px solid rgba(29,29,27,.1);padding:10px 0}.frage:first-child{border:0;padding-top:2px}.frage summary{list-style:none;font:900 14.5px Archivo;cursor:pointer;display:flex;justify-content:space-between;gap:10px}.frage summary::-webkit-details-marker{display:none}.frage summary::after{content:'+';font-weight:900}.frage[open] summary::after{content:'–'}.frage ol{margin:8px 0 8px;padding-left:20px;font:600 13.5px/1.5 Archivo}.frage p{font:600 13.5px/1.5 Archivo;margin:8px 0}.frage button{border:2px solid var(--ink);background:var(--gelb);border-radius:99px;font:800 12.5px Archivo;padding:5px 12px;box-shadow:0 2.5px 0 var(--ink)}
+.sicher{font:700 12.5px/1.4 Archivo;background:#e3f1e6;border:2px solid var(--gruen);border-radius:12px;padding:8px 11px;margin:0 0 12px}
+.fuss{position:sticky;bottom:0;background:linear-gradient(transparent,var(--creme) 22%);padding:16px 0 calc(12px + env(safe-area-inset-bottom));margin-top:8px}
+</style>
+</head>
+<body>
+<div class="band"></div>
+<div id="app"></div>
+<div id="toast"></div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
+// So ist das Spiel ohne Zentrale eingestellt (die eingebauten Werte).
+const STD={pause:true,tage:[3,4,5,6,0],von:9,bis:17,pw_titel:'Bald wieder offen ☕',
+ pw_text:'Gerade macht das mutterle Pause. Für die Bewohner von oben bin ich trotzdem da – und hier im Spiel steht die Tür für euch offen. 🎮',
+ pw_warum:'Im mutterle gibt’s nur mich: vorne Theke, hinten Küche, abends Papierkram – und sogar dieses Spiel.\n\nBin ich krank, fehlt die Milch oder streikt die Kühlung, bleibt die Tür eben zu. Dafür kommt alles mit Herz. Und bald auch Verstärkung. 💛',
+ neues:[['Aktuell','Bald wieder offen ☕','Gerade macht das mutterle Pause. Den Neustart verrate ich zuerst auf Instagram.'],['Gut zu wissen','Warum manchmal zu?','Im mutterle gibt’s nur mich: vorne Theke, hinten Küche, abends Papierkram. Bin ich krank oder streikt die Kühlung, bleibt die Tür eben zu. Dafür kommt alles mit Herz.']],
+ tz_min:11,tz_spanne:5,trag:20};
+const NAME={pause:'Café-Pause',tage:'Öffnungstage',von:'Öffnet um',bis:'Schließt um',pw_titel:'Pinnwand: Überschrift',pw_text:'Pinnwand: Text',pw_warum:'Pinnwand: Warum manchmal zu?',neues:'Neuigkeiten in der App',tz_min:'Tagesziel',tz_spanne:'Tagesziel-Spanne',trag:'Was Paul tragen kann'};
+const WT=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const $=id=>document.getElementById(id),app=$('app');
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+let TOKEN=(()=>{try{const j=JSON.parse(localStorage.getItem('mutz_token')||'null');return j&&j.bis>Date.now()?j.t:''}catch(e){return ''}})();
+let D=null,E={},SEITE='start',TAB='pinnwand',LAEDT=false;
+const wert=k=>k in E?E[k]:(D&&D.k&&k in D.k?D.k[k]:STD[k]);
+const gleich=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const entwurf=()=>Object.keys(E).some(k=>!gleich(E[k],D&&D.k&&k in D.k?D.k[k]:STD[k]));
+function toast(t,rot){const e=$('toast');e.textContent=t;e.className='an'+(rot?' rot':'');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',rot?4200:2400)}
+async function api(d){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({token:TOKEN},d)),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow'});const j=await r.json();
+ if(j&&j.abgemeldet){TOKEN='';try{localStorage.removeItem('mutz_token')}catch(e){}D=null;E={};loginMalen('Bitte neu anmelden.')}return j}
+function tageText(t){const o=[1,2,3,4,5,6,0].filter(x=>t.includes(x));if(!o.length)return '–';if(o.length===7)return 'Täglich';
+ const pos=o.map(x=>[1,2,3,4,5,6,0].indexOf(x));let lauf=true;for(let i=1;i<pos.length;i++)if(pos[i]!==pos[i-1]+1)lauf=false;
+ return lauf&&o.length>2?WT[o[0]]+'–'+WT[o[o.length-1]]:o.map(x=>WT[x]).join(', ')}
+function zeitText(ms){if(!ms)return '';const d=new Date(ms),h=new Date(),tag=864e5,dn=Math.floor((new Date(h.getFullYear(),h.getMonth(),h.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/tag);
+ const uhr=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return dn<=0?'heute, '+uhr:dn===1?'gestern, '+uhr:d.getDate()+'.'+(d.getMonth()+1)+'., '+uhr}
+
+/* ---- Anmelden ---- */
+function loginMalen(meld){app.innerHTML='<div class="lock"><img src="img/logo.png" alt="mutterle"><div class="karte" style="padding:18px 16px"><b style="font:900 20px Archivo">Kommandozentrale</b><p style="font:600 13px Archivo;color:var(--grau);margin:4px 0 12px">Nur für Paul</p><form id="lf"><input type="password" id="pw" autocomplete="current-password" placeholder="Passwort" style="text-align:center"><p class="fehl" id="lfehl">'+esc(meld||'')+'</p><button class="btn" id="lb">Öffnen</button></form></div><p class="hin">Du bleibst auf diesem Gerät 30 Tage angemeldet.</p></div>';
+ $('lf').onsubmit=async e=>{e.preventDefault();const pw=$('pw').value;if(!pw){$('lfehl').textContent='Passwort eingeben.';return}$('lb').disabled=true;$('lb').textContent='Einen Moment …';
+  try{const j=await api({aktion:'z_login',passwort:pw});if(j.ok){TOKEN=j.token;try{localStorage.setItem('mutz_token',JSON.stringify({t:TOKEN,bis:Date.now()+30*864e5}))}catch(e){}laden()}else{$('lfehl').textContent=j.fehler||'Das hat nicht geklappt.';$('lb').disabled=false;$('lb').textContent='Öffnen'}}
+  catch(err){$('lfehl').textContent='Keine Verbindung. Nochmal versuchen.';$('lb').disabled=false;$('lb').textContent='Öffnen'}}}
+async function laden(){app.innerHTML='<div class="lock"><img src="img/logo.png" alt="mutterle"><p class="hin" style="font-size:14px">Lade …</p></div>';
+ try{const j=await api({aktion:'z_lesen'});if(j.ok){D=j;malen()}else if(!j.abgemeldet)loginMalen(j.fehler)}catch(e){loginMalen('Keine Verbindung. Nochmal versuchen.')}}
+
+/* ---- Speichern ---- */
+async function speichern(werte,gut){if(LAEDT)return;LAEDT=true;document.querySelectorAll('.btn.b').forEach(b=>{b.disabled=true;b.textContent='Speichere …'});
+ try{const j=await api({aktion:'z_setzen',werte});if(j.ok){D=j;Object.keys(werte).forEach(k=>delete E[k]);toast(gut||'Veröffentlicht ✓')}else if(!j.abgemeldet)toast(j.fehler||'Nicht gespeichert.',true)}catch(e){toast('Keine Verbindung – nichts geändert.',true)}
+ LAEDT=false;if(TOKEN)malen()}
+async function zurueck(zeile){if(LAEDT)return;if(!confirm('Diesen Wert wieder auf den Stand davor setzen?'))return;LAEDT=true;
+ try{const j=await api({aktion:'z_zurueck',zeile});if(j.ok){D=j;E={};toast('Zurückgesetzt ✓')}else if(!j.abgemeldet)toast(j.fehler||'Das ging nicht.',true)}catch(e){toast('Keine Verbindung – nichts geändert.',true)}
+ LAEDT=false;if(TOKEN)malen()}
+function geaendert(keys){const w={};keys.forEach(k=>{if(k in E&&!gleich(E[k],D.k&&k in D.k?D.k[k]:STD[k]))w[k]=E[k]});return w}
+
+const hf=(titel,text)=>'<details class="hf"><summary>'+titel+'</summary><p>'+text+'</p></details>';
+/* ---- Seiten ---- */
+function kopf(titel,zur){return '<div class="kopf">'+(zur?'<button class="zur" data-geh="start">‹ Zentrale</button>':'<img src="img/logo.png" alt="mutterle">')+'<b>'+titel+'</b>'+(zur?(entwurf()?'<span class="pill gelb r">Entwurf</span>':''):('<span class="pill r '+(D.fehlerN?'rot">● '+D.fehlerN+' Fehler':'ok">● Alles läuft')+'</span>'))+'</div>'}
+function fuss(keys){const n=Object.keys(geaendert(keys)).length;return '<div class="fuss"><div class="zwei"><button class="btn w" id="verw"'+(n?'':' disabled')+'>Verwerfen</button><button class="btn b" id="veroe"'+(n?'':' disabled')+'>Veröffentlichen</button></div><p class="hin" style="text-align:center">Gäste sehen die Änderung erst nach „Veröffentlichen“ – und beim nächsten Öffnen von Spiel oder App.</p></div>'}
+function fussBinden(keys){$('verw').onclick=()=>{keys.forEach(k=>delete E[k]);malen()};$('veroe').onclick=()=>speichern(geaendert(keys))}
+function logText(l){let v='';try{const n=l.neu===''?STD[l.k]:JSON.parse(l.neu);v=l.k==='pause'?(n?'Pause an':'Café offen'):l.k==='tage'?tageText(n):typeof n==='number'?String(n):''}catch(e){}return (NAME[l.k]||l.k)+(v?' → '+v:'')}
+function startMalen(){const p=wert('pause');
+ let h=kopf('Zentrale')+'<div class="karte"><div class="zl"><b>Café im Spiel und in der App</b><span>'+(p?'Pause · „'+esc(wert('pw_titel'))+'“':'offen')+'</span></div><div class="zl"><b>Öffnungszeiten</b><span>'+tageText(wert('tage'))+' · '+wert('von')+'–'+wert('bis')+' Uhr</span></div><div class="zl"><b>Tagesziel</b><span>'+wert('tz_min')+' bis '+(wert('tz_min')+wert('tz_spanne')-1)+' glückliche Gäste</span></div><div class="zl"><b>Fehler im Spiel, 7 Tage</b><span>'+(D.fehlerN||0)+'</span></div></div>';
+ if(D.fehler&&D.fehler.length)h+='<div class="karte" style="border-color:var(--rot)">'+D.fehler.map(f=>'<div class="zl"><b style="font-weight:700">'+esc(f.x)+'</b><span>'+zeitText(f.t)+'</span></div>').join('')+'<p class="hin">Schick mir diese Meldung im Chat – ich schaue nach.</p></div>';
+ h+='<p class="sicher">Hier kann nichts kaputtgehen: Jede Änderung nimmst du unten bei „Zuletzt geändert“ mit einem Tipp zurück.</p>';
+ h+='<h3>Schnell erledigt</h3><div class="zwei"><button class="btn w" id="qpause" style="font-size:14px">'+(p?'Café öffnen':'Pause einschalten')+'</button><button class="btn" id="qnews" style="font-size:14px">+ Nachricht schreiben</button></div>';
+ h+='<h3>Bereiche</h3><div class="grid"><button class="kach" data-geh="texte"><svg viewBox="0 0 16 16"><ellipse cx="8" cy="8" rx="8" ry="7" fill="#f3cc3b"/></svg>Texte<small>Pinnwand und Neuigkeiten</small></button><button class="kach" data-geh="werte"><svg viewBox="0 0 16 16"><path d="M0 2H16L8 15Z" fill="#d95727"/></svg>Spielwerte<small>Pause, Zeiten, Tagesziel</small></button><div class="kach aus"><svg viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" fill="#4a65b5"/></svg>Bohnenschrank<span class="bald">bald</span><small>Bohnen und Fotos</small></div><div class="kach aus"><svg viewBox="0 0 16 16"><path d="M14 0A8 8 0 0 0 14 16Z" fill="#c93327"/></svg>Garten und Farben<span class="bald">bald</span><small>Blumen, Mischtopf</small></div><button class="kach breit" data-geh="hilfe"><svg viewBox="0 0 16 16"><rect y="4" width="16" height="8" fill="#a3c0d3"/></svg><span>So geht’s<small>Kurze Anleitungen zum Nachschlagen</small></span></button></div>';
+ h+='<h3>Zuletzt geändert</h3>'+hf('Was ist das?','Hier steht jede Änderung, die du veröffentlicht hast. „zurück“ stellt den Wert wieder so ein, wie er davor war. Das geht auch Tage später.')+'<div class="karte">'+(D.log&&D.log.length?D.log.slice(0,6).map(l=>'<div class="zl"><b>'+esc(logText(l))+'</b><span>'+zeitText(l.t)+'<button data-zur="'+l.z+'">zurück ↩</button></span></div>').join(''):'<p class="hin" style="margin:2px 0">Noch nichts geändert. Das Spiel läuft mit den eingebauten Werten.</p>')+'</div>';
+ h+='<p class="hin" style="text-align:center;margin-top:18px"><button class="zur" id="abm" style="color:var(--grau)">Abmelden</button></p>';
+ app.innerHTML=h;
+ $('qpause').onclick=()=>{if(confirm(p?'Café im Spiel und in der App als „offen“ zeigen?':'Pause einschalten? Spiel und App zeigen dann „'+wert('pw_titel')+'“.'))speichern({pause:!p},p?'Café ist offen ✓':'Pause ist an ✓')};
+ $('qnews').onclick=()=>{SEITE='texte';TAB='neues';const n=wert('neues').map(x=>x.slice());if(n.length<6){n.unshift(['Neu','','']);E.neues=n}malen();const f=document.querySelector('[data-n="0-1"]');if(f)f.focus()};
+ $('abm').onclick=()=>{TOKEN='';try{localStorage.removeItem('mutz_token')}catch(e){}D=null;E={};loginMalen()};
+ document.querySelectorAll('[data-zur]').forEach(b=>b.onclick=()=>zurueck(+b.dataset.zur))}
+function feld(k,label,max,area,hin){const v=wert(k);return '<label>'+label+'<i id="z_'+k+'">'+String(v).length+'/'+max+'</i></label>'+(area?'<textarea data-k="'+k+'" maxlength="'+max+'" rows="'+area+'">'+esc(v)+'</textarea>':'<input type="text" data-k="'+k+'" maxlength="'+max+'" value="'+esc(v)+'">')+(hin?'<p class="fh">'+hin+'</p>':'')}
+function zettelHtml(){const p=wert('pause');return '<div class="zettel"><b>'+esc(p?wert('pw_titel'):'Wir haben offen ☕')+'</b><div class="ch"><span>'+tageText(wert('tage'))+'</span><span>'+wert('von')+'–'+wert('bis')+' Uhr</span><span>Gänsheidestr. 49</span></div>'+(p?esc(wert('pw_text')):'<i style="color:var(--grau)">Ohne Pause steht hier kein Text.</i>')+'</div><div class="zettel blau"><b>Warum manchmal zu?</b>'+esc(wert('pw_warum')).replace(/\n+/g,'<br><br>')+'</div>'}
+function texteMalen(){let h=kopf('Texte',1)+'<div class="tabs"><button data-tab="pinnwand" class="'+(TAB==='pinnwand'?'an':'')+'">Pinnwand</button><button data-tab="neues" class="'+(TAB==='neues'?'an':'')+'">Neuigkeiten</button><button disabled>Dialoge · bald</button><button disabled>Sprüche · bald</button></div>';
+ let keys;
+ if(TAB==='pinnwand'){keys=['pw_titel','pw_text','pw_warum'];
+  h+='<div class="karte">'+hf('Wofür ist die Pinnwand?','Im Spiel hängt sie links neben dem Eingang. Wer hinläuft, sieht zwei Zettel: den gelben mit den Öffnungszeiten und den blauen „Warum manchmal zu?“. Überschrift und Text auf dem gelben Zettel erscheinen nur, solange Pause ist. Pause und Zeiten stellst du unter „Spielwerte“ ein.')+''+feld('pw_titel','Überschrift bei Pause',40,0,'Die große Zeile auf dem gelben Zettel. Steht auch in der Übersicht der App.')+feld('pw_text','Text bei Pause',260,4,'Ein, zwei Sätze, warum zu ist und wann es weitergeht.')+feld('pw_warum','Blauer Zettel: Warum manchmal zu?',420,6,'Bleibt immer hängen, auch wenn offen ist. Eine Leerzeile macht einen neuen Absatz.')+'</div><h3>So sieht’s im Spiel aus</h3><div id="vor">'+zettelHtml()+'</div>'}
+ else{keys=['neues'];const n=wert('neues');
+  h+=''+hf('Wofür sind die Neuigkeiten?','Sie stehen in der App im Reiter „Neues“. Die oberste erscheint zusätzlich als kleine Zeile auf der Karten-Seite. Oben steht das Neueste. Es geht nur Text, keine Links. Höchstens 6 – alte einfach löschen.')+n.map((x,i)=>'<div class="neu"><button class="weg" data-weg="'+i+'">Löschen</button><label>Kleines Etikett · z. B. „Aktuell“ oder „Ab Mittwoch“</label><input type="text" data-n="'+i+'-0" maxlength="24" value="'+esc(x[0])+'" placeholder="Aktuell"><label>Überschrift</label><input type="text" data-n="'+i+'-1" maxlength="60" value="'+esc(x[1])+'" placeholder="Wir haben wieder offen"><label>Text</label><textarea data-n="'+i+'-2" maxlength="400" rows="3" placeholder="Ab Mittwoch gibt es wieder Kaffee.">'+esc(x[2])+'</textarea></div>').join('')+(n.length<6?'<button class="btn w" id="nplus">+ Neuigkeit</button>':'<p class="hin">Mehr als 6 gehen nicht – lösch erst eine alte.</p>')}
+ h+=fuss(keys);app.innerHTML=h;fussBinden(keys);
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;malen()});
+ document.querySelectorAll('[data-k]').forEach(f=>f.oninput=()=>{E[f.dataset.k]=f.value;const z=$('z_'+f.dataset.k);if(z)z.textContent=f.value.length+'/'+f.maxLength;const v=$('vor');if(v)v.innerHTML=zettelHtml();knopfStand(keys)});
+ const nSetz=fn=>{const n=wert('neues').map(x=>x.slice());fn(n);E.neues=n};
+ document.querySelectorAll('[data-n]').forEach(f=>f.oninput=()=>{const [i,j]=f.dataset.n.split('-').map(Number);nSetz(n=>{n[i][j]=f.value});knopfStand(keys)});
+ document.querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>{nSetz(n=>n.splice(+b.dataset.weg,1));malen()});
+ if($('nplus'))$('nplus').onclick=()=>{nSetz(n=>n.unshift(['Neu','','']));malen()}}
+function knopfStand(keys){const n=Object.keys(geaendert(keys)).length;$('verw').disabled=!n;$('veroe').disabled=!n;const k=document.querySelector('.kopf');if(k&&!k.querySelector('.pill')&&entwurf())k.insertAdjacentHTML('beforeend','<span class="pill gelb r">Entwurf</span>')}
+function werteMalen(){const keys=['pause','tage','von','bis','tz_min','tz_spanne','trag'],p=wert('pause'),t=wert('tage'),mn=wert('tz_min'),sp=wert('tz_spanne');
+ const std=n=>{let o='';for(let i=n[0];i<=n[1];i++)o+='<option value="'+i+'"'+(i===n[2]?' selected':'')+'>'+i+' Uhr</option>';return o};
+ let h=kopf('Spielwerte',1)+'<h3 style="margin-top:4px">Café</h3>'+hf('Was bewirkt das?','„Pause“ schaltet Spiel und App auf „Bald wieder offen“ um – die Pinnwand im Spiel und die Anzeige oben in der App. Tage und Uhrzeiten stehen auf der Pinnwand, und die App rechnet damit aus, ob gerade offen ist. Am Spiel selbst ändert das nichts: Eine Schicht läuft immer von 9 bis 17 Uhr.')+'<div class="karte"><div class="sw"><div>Café macht Pause<small>Spiel und App zeigen „'+esc(wert('pw_titel'))+'“ statt der Öffnungszeiten.</small></div><button class="tog'+(p?' an':'')+'" id="tpause" aria-label="Pause"></button></div><label>Öffnungstage</label><div class="tage">'+[1,2,3,4,5,6,0].map(d=>'<button data-tag="'+d+'" class="'+(t.includes(d)?'an':'')+'">'+WT[d]+'</button>').join('')+'</div><div class="zwei g"><div><label>Öffnet um</label><select id="von">'+std([5,14,wert('von')])+'</select></div><div><label>Schließt um</label><select id="bis">'+std([12,23,wert('bis')])+'</select></div></div><p class="hin">Gilt für die Pinnwand im Spiel und für „Jetzt geöffnet“ in der App. Die Schicht im Spiel selbst läuft weiter von 9 bis 17 Uhr.</p></div>';
+ h+='<h3>Spiel</h3>'+hf('Was bewirkt das?','Das Tagesziel ist die Zahl glücklicher Gäste, die man in einer Schicht schaffen soll. Es ist jeden Tag für alle gleich und schwankt ein wenig, damit es spannend bleibt. „Tragen“ ist, wie viele Tassen und Teller Paul auf einmal stapeln kann. Wenn Spieler sagen, es ist zu schwer: Tagesziel runter oder Tragen hoch.')+'<div class="karte"><label>Tagesziel: mindestens <i id="l_min">'+mn+' Gäste</i></label><input type="range" id="tzmin" min="5" max="30" step="1" value="'+mn+'"><label>Wie stark es von Tag zu Tag schwankt <i id="l_sp"></i></label><input type="range" id="tzsp" min="1" max="10" step="1" value="'+sp+'"><p class="hin" id="tzinfo"></p><label>Was Paul gleichzeitig tragen kann <i id="l_trag">'+wert('trag')+' Teile</i></label><input type="range" id="trag" min="8" max="30" step="1" value="'+wert('trag')+'"><p class="hin">Eingebaut sind 11 bis 15 Gäste und 20 Teile. Mehr Gäste = schwerer, mehr tragen = leichter.</p></div>';
+ h+=fuss(keys);app.innerHTML=h;fussBinden(keys);
+ const info=()=>{const a=wert('tz_min'),b=wert('tz_spanne');$('l_min').textContent=a+' Gäste';$('l_sp').textContent=b===1?'gar nicht':'um bis zu '+(b-1);$('tzinfo').textContent=b===1?'Jeden Tag braucht man '+a+' glückliche Gäste.':'Je nach Tag braucht man '+a+' bis '+(a+b-1)+' glückliche Gäste.';$('l_trag').textContent=wert('trag')+' Teile';knopfStand(keys)};info();
+ $('tpause').onclick=()=>{E.pause=!wert('pause');malen()};
+ document.querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{const d=+b.dataset.tag;let n=wert('tage').slice();if(n.includes(d)){if(n.length===1){toast('Mindestens ein Tag muss bleiben.',true);return}n=n.filter(x=>x!==d)}else n.push(d);E.tage=n;malen()});
+ $('von').onchange=()=>{E.von=+$('von').value;knopfStand(keys)};$('bis').onchange=()=>{E.bis=+$('bis').value;knopfStand(keys)};
+ $('tzmin').oninput=()=>{E.tz_min=+$('tzmin').value;info()};$('tzsp').oninput=()=>{E.tz_spanne=+$('tzsp').value;info()};$('trag').oninput=()=>{E.trag=+$('trag').value;info()}}
+const HILFE=[
+ ['Wie schreibe ich eine Neuigkeit?',['Auf der Startseite „+ Nachricht schreiben“ tippen.','Überschrift und Text eintragen.','„Veröffentlichen“ tippen.'],'texte','neues'],
+ ['Wie öffne oder schließe ich das Café?',['Auf der Startseite „Café öffnen“ oder „Pause einschalten“ tippen.','Die Rückfrage bestätigen.','Fertig – Spiel und App stellen um.'],'start',''],
+ ['Wie ändere ich die Öffnungszeiten?',['„Spielwerte“ öffnen.','Tage antippen, Uhrzeiten wählen.','„Veröffentlichen“ tippen.'],'werte',''],
+ ['Wie ändere ich den Text an der Pinnwand?',['„Texte“ öffnen, oben „Pinnwand“.','Text ändern – unten siehst du gleich, wie es im Spiel aussieht.','„Veröffentlichen“ tippen.'],'texte','pinnwand'],
+ ['Wie mache ich eine Änderung rückgängig?',['Zur Startseite gehen.','Unten bei „Zuletzt geändert“ den Eintrag suchen.','„zurück“ tippen und bestätigen.'],'start',''],
+ ['Das Spiel ist zu schwer oder zu leicht – was tun?',['„Spielwerte“ öffnen.','Tagesziel kleiner = leichter. Tragen größer = leichter.','„Veröffentlichen“ tippen.'],'werte','']];
+const HILFE_TXT=[
+ ['Wann sehen Gäste meine Änderung?','Nicht sofort. Spiel und App holen sich Neues beim Öffnen im Hintergrund und zeigen es beim nächsten Start. Wer heute schon gespielt hat, sieht es also meist erst beim übernächsten Öffnen. Auf deinem eigenen Handy: Spiel oder App zweimal hintereinander öffnen.'],
+ ['Was bedeutet „Entwurf“?','Du hast etwas geändert, aber noch nicht veröffentlicht. Gäste sehen davon nichts. „Verwerfen“ wirft es weg, „Veröffentlichen“ schaltet es frei.'],
+ ['Oben steht „Fehler“ – was tun?','Dann hat das Spiel bei jemandem gehakt und es von selbst gemeldet. Auf der Startseite steht die Meldung. Schick sie mir im Chat, ich schaue nach. An deinen Einstellungen liegt es fast nie.'],
+ ['Ich habe mein Passwort vergessen','Das Passwort steht bei Google in den Einstellungen des Skripts (Eigenschaft ZENTRALE_PASSWORT). Dort kannst du es ansehen oder ändern. Die Schritte stehen im Dokument „Kommandozentrale – Anleitung“ in deinem Drive.'],
+ ['Was geht hier noch nicht?','Bohnenschrank, Garten und Farben, Dialoge und Sprüche kommen als Nächstes. Neue Räume, Möbel oder Figuren gehen nur mit Programmierung – dafür schreibst du mir.']];
+function hilfeMalen(){let h=kopf('So geht’s',1)+'<div class="karte">'+HILFE.map((f,i)=>'<details class="frage"><summary>'+f[0]+'</summary><ol>'+f[1].map(x=>'<li>'+x+'</li>').join('')+'</ol><button data-zeig="'+i+'">Zeig mir die Stelle ›</button></details>').join('')+'</div><h3>Gut zu wissen</h3><div class="karte">'+HILFE_TXT.map(f=>'<details class="frage"><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>').join('')+'</div>';
+ app.innerHTML=h;document.querySelectorAll('[data-zeig]').forEach(b=>b.onclick=()=>{const f=HILFE[+b.dataset.zeig];SEITE=f[2];if(f[3])TAB=f[3];window.scrollTo(0,0);malen()})}
+function malen(){if(!D)return;(SEITE==='texte'?texteMalen:SEITE==='werte'?werteMalen:SEITE==='hilfe'?hilfeMalen:startMalen)();
+ document.querySelectorAll('[data-geh]').forEach(b=>b.onclick=()=>{if(b.dataset.geh==='start'&&entwurf()&&!confirm('Der Entwurf ist noch nicht veröffentlicht. Trotzdem zurück? Er bleibt erhalten, bis du die Seite schließt.'))return;SEITE=b.dataset.geh;window.scrollTo(0,0);malen()})}
+window.addEventListener('beforeunload',e=>{if(D&&entwurf()){e.preventDefault();e.returnValue=''}});
+if(TOKEN)laden();else loginMalen();
+</script>
+</body>
+</html>

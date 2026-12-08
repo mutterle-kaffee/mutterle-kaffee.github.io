@@ -240,16 +240,23 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 // Läuft die Stempelkarte schon? false = Karte ist zu sehen, aber es wird noch nicht gestempelt. true = scharf.
 const STEMPEL_AN=false;
 // Macht das Café gerade Pause? true = „Bald wieder offen", false = normale Öffnungszeiten (wie CAFE_PAUSE im Spiel).
-const PAUSE=true;
+const ZK=(()=>{try{const j=JSON.parse(localStorage.getItem('mutz_k')||'{}');return j&&typeof j==='object'?j:{}}catch(e){return {}}})();
+const PAUSE=typeof ZK.pause==='boolean'?ZK.pause:true;
 // Öffnungszeiten: Wochentage (0 = Sonntag … 6 = Samstag) und Stunden.
-const TAGE=[3,4,5,6,0],VON=9,BIS=17;
+const zkZ=(k,std,min,max)=>{const v=ZK[k];return typeof v==='number'&&v>=min&&v<=max?Math.round(v):std};
+const TAGE=Array.isArray(ZK.tage)&&ZK.tage.length&&ZK.tage.every(t=>t>=0&&t<=6)?ZK.tage:[3,4,5,6,0],VON=zkZ('von',9,5,14),BIS=Math.max(zkZ('bis',17,12,23),VON+1);
+function tageText(){const WT=['So','Mo','Di','Mi','Do','Fr','Sa'],o=[1,2,3,4,5,6,0].filter(x=>TAGE.includes(x));if(o.length===7)return 'Täglich';const p=o.map(x=>[1,2,3,4,5,6,0].indexOf(x));let lauf=true;for(let i=1;i<p.length;i++)if(p[i]!==p[i-1]+1)lauf=false;return lauf&&o.length>2?WT[o[0]]+'–'+WT[o[o.length-1]]:o.map(x=>WT[x]).join(', ')}
 // Neuigkeiten: oben steht das Neueste. [Zeitangabe, Überschrift, Text]
-const NEUES=[
+const NEUES_STD=[
  ['Aktuell','Bald wieder offen ☕','Gerade macht das mutterle Pause. Den Neustart verrate ich zuerst auf <a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a>.'],
  ['Gut zu wissen','Warum manchmal zu?','Im mutterle gibt’s nur mich: vorne Theke, hinten Küche, abends Papierkram. Bin ich krank oder streikt die Kühlung, bleibt die Tür eben zu. Dafür kommt alles mit Herz.']
 ];
+// Neuigkeiten aus der Kommandozentrale ersetzen die eingebauten (dort nur Text, deshalb hier sicher gemacht).
+const zEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const NEUES=Array.isArray(ZK.neues)&&ZK.neues.every(n=>Array.isArray(n)&&typeof n[1]==='string')?ZK.neues.slice(0,6).map(n=>[String(n[0]||''),String(n[1]),zEsc(String(n[2]||''))]):NEUES_STD;
 /* ===================================== */
 const API='https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
+setTimeout(()=>{try{fetch(API+'?format=json&a=konfig',{credentials:'omit',redirect:'follow'}).then(r=>r.json()).then(j=>{if(j&&j.ok&&j.k&&typeof j.k==='object')localStorage.setItem('mutz_k',JSON.stringify(j.k))}).catch(()=>{})}catch(e){}},1500);
 const $=id=>document.getElementById(id);
 const lese=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},schreibe=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const lsJ=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
@@ -265,9 +272,9 @@ let ID=lese('mut_pass_id'),ALT=null,pollBis=0,pollT=null;
 try{const m=location.hash.match(/k=([^&]+)/);if(m&&!ID){ID=decodeURIComponent(m[1]);schreibe('mut_pass_id',ID)}}catch(e){}
 
 /* ---- Öffnungs-Hinweis ---- */
-function offenInfo(){if(PAUSE)return {an:false,kurz:'Gerade Pause',lang:'Gerade Pause – bald wieder offen',unter:'Mi–So · 9–17 Uhr · Gänsheidestraße 49'};
+function offenInfo(){if(PAUSE)return {an:false,kurz:'Gerade Pause',lang:'Gerade Pause – bald wieder offen',unter:tageText()+' · '+VON+'–'+BIS+' Uhr · Gänsheidestraße 49'};
  let wt=0,h=0;try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',weekday:'short',hour:'numeric',hour12:false}).formatToParts(new Date());wt=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.find(x=>x.type==='weekday').value);h=+p.find(x=>x.type==='hour').value}catch(e){const d=new Date();wt=d.getDay();h=d.getHours()}
- const N=['So','Mo','Di','Mi','Do','Fr','Sa'],heute=TAGE.includes(wt),unter='Mi–So · '+VON+'–'+BIS+' Uhr · Gänsheidestraße 49';
+ const N=['So','Mo','Di','Mi','Do','Fr','Sa'],heute=TAGE.includes(wt),unter=tageText()+' · '+VON+'–'+BIS+' Uhr · Gänsheidestraße 49';
  if(heute&&h>=VON&&h<BIS)return {an:true,kurz:'Heute offen bis '+BIS+' Uhr',lang:'Heute offen bis '+BIS+' Uhr',unter};
  if(heute&&h<VON)return {an:false,kurz:'Heute ab '+VON+' Uhr',lang:'Heute ab '+VON+' Uhr offen',unter};
  let n=wt;for(let i=1;i<=7;i++){n=(wt+i)%7;if(TAGE.includes(n))break}
