@@ -258,6 +258,7 @@ const NEUES_Z=Array.isArray(ZK.neues)&&ZK.neues.every(n=>Array.isArray(n)&&typeo
 const NEUES=AKT.filter(x=>typeof x.name==='string'&&x.name.trim()).map(x=>['Aktion · bis '+x.bis.slice(8,10)+'.'+x.bis.slice(5,7)+'.','🎉 '+String(x.name).slice(0,30),zEsc(String(x.text||'').slice(0,200))]).concat(NEUES_Z);
 /* ===================================== */
 const API='https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
+setTimeout(()=>{try{if(navigator.webdriver||navigator.doNotTrack==='1'||localStorage.getItem('mut_testmodus')==='1')return;const d=new Date(),h=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(localStorage.getItem('mutz_za')===h)return;fetch(API,{method:'POST',body:JSON.stringify({aktion:'zaehl',q:'app'}),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow'}).then(r=>r.json()).then(j=>{if(j&&j.ok)localStorage.setItem('mutz_za',h)}).catch(()=>{})}catch(e){}},5000);
 setTimeout(()=>{try{fetch(API+'?format=json&a=konfig',{credentials:'omit',redirect:'follow'}).then(r=>r.json()).then(j=>{if(j&&j.ok&&j.k&&typeof j.k==='object')localStorage.setItem('mutz_k',JSON.stringify(j.k))}).catch(()=>{})}catch(e){}},1500);
 const $=id=>document.getElementById(id);
 const lese=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},schreibe=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};

@@ -3457,6 +3457,11 @@ function effekteUpdate(dt){for(let i=effekte.length-1;i>=0;i--){const e=effekte[
 
 /* =================================================================== Ablauf */
 const API='https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
+// Anonyme Zählung: einmal am Tag eine Meldung ohne Namen, ohne Geräte-Kennung – nur grobe Stufen. Im Testmodus und bei „Do Not Track“ wird nicht gezählt.
+setTimeout(()=>{try{if(navigator.webdriver||navigator.doNotTrack==='1'||localStorage.getItem('mut_testmodus')==='1')return;const d=new Date(),h=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),alt=localStorage.getItem('mutz_zt')||'';if(alt===h)return;
+ let bt=0;try{bt=+(JSON.parse(localStorage.getItem('mut_tage')||'{}').n)||0}catch(e){}let r='neu';if(alt){const n=Math.round((Date.parse(h)-Date.parse(alt))/864e5);r=n<=1?'g':n<=7?'w':'l'}else if(bt>1)r='l';
+ let g=0;try{if(gartenOffen())g=gStufe(garten2())}catch(e){}
+ fetch(API,{method:'POST',body:JSON.stringify({aktion:'zaehl',q:'spiel',r,g,t:bt<=1?'a':bt<=7?'b':bt<=30?'c':'d',fg:gartenOffen()?1:0,fk:gardOffen()?1:0,fm:localStorage.getItem('mut_mal_offen')?1:0}),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow'}).then(r=>r.json()).then(j=>{if(j&&j.ok)localStorage.setItem('mutz_zt',h)}).catch(()=>{})}catch(e){}},6000);
 setTimeout(()=>{try{fetch(API+'?format=json&a=konfig',{credentials:'omit',redirect:'follow'}).then(r=>r.json()).then(async j=>{if(!(j&&j.ok&&j.k&&typeof j.k==='object'))return;const B=Array.isArray(j.k.bohnen)?j.k.bohnen:[],brauch=B.map(b=>String(b&&b.bild||'')).filter(x=>/^z:[a-z0-9]{2,16}:\d+$/.test(x));
  for(const x of brauch){try{if(localStorage.getItem('mutz_b_'+x))continue;const r=await fetch(API+'?format=json&a=bild&id='+encodeURIComponent(x),{credentials:'omit',redirect:'follow'}).then(r=>r.json());if(r&&r.ok&&typeof r.d==='string'&&r.d.indexOf('data:image/jpeg;base64,')===0&&r.d.length<260000)localStorage.setItem('mutz_b_'+x,r.d)}catch(e){}}
  try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.indexOf('mutz_b_')===0&&!brauch.includes(k.slice(7)))localStorage.removeItem(k)}}catch(e){}
