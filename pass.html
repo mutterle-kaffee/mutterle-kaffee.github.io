@@ -91,6 +91,7 @@ input{font:700 16px Archivo;padding:9px 12px;border:2px solid var(--ink);border-
 const API='https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
 const $=id=>document.getElementById(id);
 setTimeout(()=>{const r2=$('regelspiel');if(r2&&VORAB)r2.textContent='🎮 Extra-Stempel im Spiel: pro Tag 1× für die ganze Schicht oder das Wochen-Geheimnis. Höchstens 2 offen, innerhalb von 7 Tagen an der Bar aktivieren – höchstens 2 pro Karte.'},0);
+const PASS_START=false; // Stempelkarte noch nicht gestartet: neue Pässe gibt es hier erst ab dem Start (bestehende laufen weiter)
 const lese=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},schreibe=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function geraetId(){let g=lese('mut_geraet');if(!g){g=Math.random().toString(36).slice(2,12)+Date.now().toString(36);schreibe('mut_geraet',g)}return g}
 async function post(d){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({geraet:geraetId()},d)),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow'});return r.json()}
@@ -136,6 +137,7 @@ function zeigen(s){
  ALT=s}
 function ohnePass(){$('inhalt').innerHTML='<div class="karte" style="text-align:center"><p style="margin:0 0 6px;font:800 17px Archivo">Noch kein Stempelpass auf diesem Handy</p><p style="font-size:14px;color:#55534d;margin:0">Kein Konto, keine E-Mail – nur ein Code auf deinem Handy.</p><div class="zwei"><button id="neu" style="background:var(--gelb)">🆕 Neu hier<small>Pass anlegen</small></button><button id="habe" style="background:var(--papier)">🔑 Hab schon einen<small>Notfall-Code eingeben</small></button></div><div class="fehler" id="nf"></div><div id="codebox" hidden><input id="cin" placeholder="MUT-XXXX" maxlength="8"><button class="knopf hell" id="cok">Pass holen</button><div class="fehler" id="cf"></div></div></div>';
  $('habe').onclick=()=>{$('codebox').hidden=false;$('cin').focus()};
+ if(!PASS_START&&!/[?&]test=1(&|$)/.test(location.search)){const n=$('neu');n.disabled=true;n.innerHTML='🔒 Startet bald<small>Die Stempelkarte kommt</small>';n.style.background='var(--papier)';n.style.opacity='.65';n.style.cursor='default';return}
  $('neu').onclick=async()=>{$('neu').disabled=true;try{const r=await post({aktion:'pass_neu'});if(!r.ok)throw 0;ID=r.id;schreibe('mut_pass_id',ID);laden(true)}catch(e){$('nf').textContent='Keine Verbindung – bitte nochmal.';$('neu').disabled=false}};
  $('cok').onclick=wiederherstellen}
 async function wiederherstellen(){const c=$('cin').value.trim();$('cf').textContent='';try{const r=await post({aktion:'pass_code',code:c});if(!r.ok){$('cf').textContent=r.fehler||'Hat nicht geklappt.';return}ID=r.id;schreibe('mut_pass_id',ID);ALT=null;laden(true)}catch(e){$('cf').textContent='Keine Verbindung – bitte nochmal.'}}

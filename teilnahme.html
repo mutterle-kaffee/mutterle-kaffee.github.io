@@ -12,7 +12,7 @@ body{margin:0;background:var(--creme);color:var(--ink);font:16px/1.6 Archivo,Ari
 .logo{height:44px;display:block}
 nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
 nav a.zur{font:800 14px Archivo;color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:18px;padding:5px 12px;background:var(--papier)}
-h1{font:800 30px/1.08 Archivo;font-stretch:122%;margin:30px 0 6px;text-transform:uppercase}
+h1{font:800 30px/1.08 Archivo;font-size:clamp(17px,5.6vw,30px);font-stretch:122%;margin:30px 0 6px;text-transform:uppercase;overflow-wrap:anywhere}
 h2{font:800 19px/1.2 Archivo;margin:30px 0 6px}
 p,li{margin:6px 0}
 ul{padding-left:20px}
@@ -20,7 +20,7 @@ a{color:var(--blau)}
 .box{background:var(--papier);padding:14px 18px;margin:14px 0;border-left:6px solid var(--gelb)}
 .klein{font-size:14px;color:#55534d}
 </style></head><body><div class="wrap">
-<nav><a href="./"><img class="logo" src="img/logo.png" alt="mutterle"></a><a class="zur" href="pass.html">🎫 Zum Stempelpass</a></nav>
+<nav><a href="./"><img class="logo" src="img/logo.png" alt="mutterle"></a><a class="zur" id="zp" href="pass.html" hidden>🎫 Zum Stempelpass</a></nav>
 <h1>Teilnahmebedingungen</h1>
 <p class="klein">Digitaler Stempelpass und Spiel-Stempel aus „Paul allein im mutterle“ · Stand: 7. Dezember 2026</p>
 
@@ -69,4 +69,5 @@ a{color:var(--blau)}
 
 <h2>8. Datenschutz</h2>
 <p>Welche Daten wir für Stempelpass, Spiel und Bestenliste verarbeiten, steht in unserer <a href="impressum.html#datenschutz">Datenschutzerklärung</a> (Punkte 4 und 4a).</p>
-</div></body></html>
+</div><script>try{if(localStorage.getItem('mut_pass_id'))document.getElementById('zp').hidden=false}catch(e){}</script>
+</body></html>
