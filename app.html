@@ -239,7 +239,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 .wfak{display:flex;background:#f6f1e8;border-top:2.5px solid var(--ink)}.wfak.solo{border-top:0}.wfak div{flex:1;min-width:0;padding:6px 4px 5px;text-align:center;font:700 10px/1.2 Archivo;color:#55534d}.wfak div+div{border-left:2px solid #ddd5c4}.wfak b{display:block;font:900 14px/1.1 Archivo;color:var(--ink);margin-bottom:1px}
 .hz{text-decoration:none;color:#e5484d;display:inline-block;animation:hzs 1.6s ease-in-out infinite;transform-origin:50% 60%}.wkopf button.an .hz{color:#ff8a8d}
 @keyframes hzs{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.32)}24%{transform:scale(1.05)}32%{transform:scale(1.22)}}
-@media (prefers-reduced-motion:reduce){.hz{animation:none}}
+@media (prefers-reduced-motion:reduce){.hz,.poch{animation:none}}
 #spiel .spk.alt .bild{height:120px;aspect-ratio:auto}
 @media (max-height:700px){#spiel .spk.alt .txt h2{font-size:20px}#spiel .spk.alt .unter{display:none}#spiel .spk.alt .zw small{display:none}#spiel .spk.alt .zw{margin-bottom:8px}#spiel .spk.alt .los{padding:11px;margin-bottom:9px}.wpod small{display:none}.wfak div{padding:4px 2px 3px}}
 @media (max-width:350px){.wkopf b{display:none}.wkopf{justify-content:flex-end}}
@@ -334,6 +334,10 @@ h3 .fm{width:13px;height:13px;margin-right:6px;vertical-align:-1px}
 #neues .mehr{display:flex;gap:9px;flex-wrap:wrap;margin:0 2px}
 #neues .mehr a{display:inline-flex;align-items:center;gap:7px;background:#fff;border-radius:99px;padding:9px 15px;font:800 14px Archivo;color:var(--ink);text-decoration:none}
 #neues .mehr .fm{width:13px;height:13px}
+
+.fm.sp{transform:scaleX(-1)}
+.poch{text-decoration:none;display:inline-block;animation:hzs 1.6s ease-in-out infinite;transform-origin:50% 60%}
+.wblase{position:absolute!important;left:0;right:0;z-index:6;margin:10px 0 0!important}
 </style>
 </head>
 <body>
@@ -468,15 +472,15 @@ function zwHtml(){const L=zAufgaben();if(!L.length||!window.mutWA)return '';cons
   return '<span>'+s+'<span>'+esc(x.titel)+'<small'+(x.stand.ok||x.stand.c>0?' class="g"':'')+'>'+(x.stand.ok?'wartet an der Bar':x.ziel>1&&x.stand.c>0?x.stand.c+' von '+x.ziel+(x.stand.c/x.ziel>=.5?' · fast!':''):esc(x.sub))+'</small></span></span>'}).join('')+'</div></div>'}
 let KST=null,KMOD='';
 const WK={bis:0};
-function karteExtra(){try{const s=KST,k=document.querySelector('#karte .karte.echt');if(!s||!k)return;document.querySelectorAll('#karte .zzl,#karte .wblase').forEach(e=>e.remove());k.querySelectorAll('.st i.ke').forEach(e=>{e.className='';e.innerHTML=''});
+function karteExtra(){try{const s=KST,k=document.querySelector('#karte .karte.echt');if(!s||!k)return;document.querySelectorAll('#karte .zzl,#karte .wblase,#karte .wplatz:not(.geht)').forEach(e=>e.remove());k.querySelectorAll('.st i.ke').forEach(e=>{e.className='';e.innerHTML=''});
   const st=(s.stempel||[]).length,of=(s.offen||[]).length,g=k.querySelector('.st'),anker=$('flip')||k;
   // Begrüßung: einmal, solange die Karte noch leer ist – so füllt sich die Karte
   const erst=!st&&!of&&lese('mut_willk')!=='1';
   if(g&&!st&&!of&&(erst||Date.now()<WK.bis)){let n=0;
    g.innerHTML=['v0','v1','sv','v2','v3','sv','v4','','',''].map((a,i)=>{const d=erst&&a?' plopp" style="animation-delay:'+(.5+n++*.3).toFixed(2)+'s"':'"';return a==='sv'?'<i class="sv wkx'+d+'>'+hsSpiel(i)+'</i>':a?'<i class="v wkx'+d+'>'+hsKaffee(+a[1],i)+'</i>':'<i></i>'}).join('');
-   anker.insertAdjacentHTML('afterend','<div class="wblase"'+(erst?'':' style="animation:none"')+'>Willkommen! So füllt sich deine Karte.<small><span><i>'+hsKaffee(0,4)+'</i>Kaffee an der Bar</span><span><i>'+hsSpiel(1)+'</i>im Spiel verdient</span></small></div>');
+   (()=>{const pa=anker.parentElement;if(pa&&getComputedStyle(pa).position==='static')pa.style.position='relative'})();anker.insertAdjacentHTML('afterend','<div class="wblase"'+(erst?'':' style="animation:none"')+'>Willkommen! So füllt sich deine Karte.<small><span><i>'+hsKaffee(0,4)+'</i>Kaffee an der Bar</span><span><i>'+hsSpiel(1)+'</i>im Spiel verdient</span></small></div>');{const wb=document.querySelector('#karte .wblase');if(wb)wb.insertAdjacentHTML('afterend','<div class="wplatz" aria-hidden="true" style="height:'+(wb.offsetHeight+16)+'px"></div>')}
    if(erst){schreibe('mut_willk','1');WK.bis=Date.now()+7600;setTimeout(()=>{try{ton(660,.1);setTimeout(()=>ton(990,.16),110)}catch(e){}},2000);
-    setTimeout(()=>{document.querySelectorAll('#karte .st i.wkx,#karte .wblase').forEach(e=>e.classList.add('wweg'));setTimeout(()=>{WK.bis=0;const k2=document.querySelector('#karte .karte.echt'),g2=k2&&k2.querySelector('.st');if(g2&&KST)g2.innerHTML=gitter(KST);karteExtra()},600)},7000)}
+    setTimeout(()=>{document.querySelectorAll('#karte .st i.wkx,#karte .wblase').forEach(e=>e.classList.add('wweg'));setTimeout(()=>{WK.bis=0;const pl=document.querySelector('#karte .wplatz');if(pl)pl.classList.add('geht');const k2=document.querySelector('#karte .karte.echt'),g2=k2&&k2.querySelector('.st');if(g2&&KST)g2.innerHTML=gitter(KST);karteExtra();if(pl){const z=document.querySelector('#karte .zzl'),cs=z&&getComputedStyle(z),H=z?z.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom):0;pl.style.height=Math.max(0,pl.offsetHeight-H)+'px';void pl.offsetHeight;pl.style.transition='height .45s ease';pl.style.height='0px';setTimeout(()=>pl.remove(),520)}},600)},7000)}
    return}
   if(s.voll)return;const L=zAufgaben();if(!L.length)return;const platz=Math.max(0,(s.spielMax||ST_MAX)-(s.spielAufKarte||0)-of),offenA=L.filter(x=>!x.stand.ok),n=platz;
   const F=[...k.querySelectorAll('.st i')].filter(e=>!e.className&&!e.children.length&&!e.textContent);for(let i=0;i<n;i++)if(F[i]){F[i].className='sp ke';F[i].innerHTML=hsSpiel(i+3)}
@@ -486,7 +490,7 @@ function karteExtra(){try{const s=KST,k=document.querySelector('#karte .karte.ec
 /* ---- Wochenrang: eine Anzeige für Schicht, Kritiker und gute Taten ---- */
 let RANG=lsJ('mut_rang',null);
 let RUF=null,RTAB='s',ROFF=false;
-function rangFakten(){const F=[];if(RUF){const t=lsJ('mut_tage',{})||{};F.push(t.f>=2?['📅 '+t.f,'Tage in Folge']:['📅 '+RUF.tage,RUF.tage===1?'Tag dabei':'Tage dabei']);F.push([RUF.best?RUF.best+' 😊':'–','beste Schicht']);const hz=Math.max(+lese('mut_taten')||0,+lese('mut_herzen')||0);F.push(['<u class="hz">♥</u> '+hz,'gute Taten'])}
+function rangFakten(){const F=[];if(RUF){const t=lsJ('mut_tage',{})||{};F.push(t.f>=2?['<u class="poch">📅</u> '+t.f,'Tage in Folge']:['<u class="poch">📅</u> '+RUF.tage,RUF.tage===1?'Tag dabei':'Tage dabei']);F.push([RUF.best?RUF.best+' <u class="poch">😊</u>':'–','beste Schicht']);const hz=Math.max(+lese('mut_taten')||0,+lese('mut_herzen')||0);F.push(['<u class="hz">♥</u> '+hz,'gute Taten'])}
  return F}
 function rangHtml(){const r=RANG&&RANG.r,ich=(lese('mut_paul_name')||'').toLowerCase(),da=r&&r.s&&r.h&&r.s.top&&((r.s.top.length||0)+(r.h.top.length||0))>0,F=rangFakten();if(!da&&!F.length)return '';
  let h='<div class="wrg" id="wrg">';
@@ -651,9 +655,9 @@ function popupZu(){const p=$('pop');if(p)p.remove()}
 
 /* ---- Neues ---- */
 const neuKey=n=>String(n[1]).slice(0,60);function neuPunkt(){try{const g=lsJ('mut_neu_ges',[]),n=NEUES.filter(x=>g.indexOf(neuKey(x))<0).length,e=$('neupkt');if(e){e.hidden=!n;e.textContent=n?String(n):''}}catch(e){}}
-function neuForm(t){t=String(t||'').toLowerCase();return /aktuell/.test(t)?[2,'#fbe3d8','#d95727']:/gut zu wissen/.test(t)?[1,'#e3edf3','#4a6f8c']:/aktion/.test(t)?[0,'#fbf1cf','#9a7a0c']:/^neu/.test(t)?[4,'#e6ecf6','#4a65b5']:[3,'#f8e0dd','#c93327']}
-function neuesMalen(){try{schreibe('mut_neu_ges',JSON.stringify(NEUES.map(neuKey)));neuPunkt()}catch(e){}const o=offenInfo();$('neues').innerHTML='<div class="gross'+(o.an?' offen':'')+'">'+esc(o.lang)+'<small>'+esc(o.unter)+'</small></div><h3><svg class="fm" aria-hidden="true"><use href="#s4"/></svg>Neuigkeiten</h3>'+NEUES.map((n,j)=>{const [k,c,f]=neuForm(n[0]);return '<div class="news"><span class="nf" style="background:'+c+'"><svg class="fm" aria-hidden="true"><use href="#s'+k+'"/></svg></span><div class="nt"><small style="color:'+f+'">'+esc(n[0])+'</small><b>'+esc(n[1])+'</b><p>'+n[2]+'</p></div></div>'}).join('')+
- '<h3><svg class="fm" aria-hidden="true"><use href="#s3"/></svg>Mehr vom mutterle</h3><div class="mehr"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">📷 Instagram</a><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">🕘 Zeiten bei Google</a></div>'+
+function neuForm(t){t=String(t||'').toLowerCase();return /aktuell/.test(t)?[3,'#f8e0dd','#c93327']:/gut zu wissen/.test(t)?[1,'#e3edf3','#4a6f8c']:/aktion/.test(t)?[0,'#fbf1cf','#9a7a0c']:/^neu/.test(t)?[4,'#e6ecf6','#4a65b5']:[2,'#fbe3d8','#d95727']}
+function neuesMalen(){try{schreibe('mut_neu_ges',JSON.stringify(NEUES.map(neuKey)));neuPunkt()}catch(e){}const o=offenInfo();$('neues').innerHTML='<div class="gross'+(o.an?' offen':'')+'">'+esc(o.lang)+'<small>'+esc(o.unter)+'</small></div><h3><svg class="fm" aria-hidden="true"><use href="#s4"/></svg>Neuigkeiten</h3>'+NEUES.map((n,j)=>{const [k,c,f]=neuForm(n[0]);return '<div class="news"><span class="nf" style="background:'+c+'"><svg class="fm'+(k===3?' sp':'')+'" aria-hidden="true"><use href="#s'+k+'"/></svg></span><div class="nt"><small style="color:'+f+'">'+esc(n[0])+'</small><b>'+esc(n[1])+'</b><p>'+n[2]+'</p></div></div>'}).join('')+
+ '<h3><svg class="fm" aria-hidden="true"><use href="#s2"/></svg>Mehr vom mutterle</h3><div class="mehr"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">📷 Instagram</a><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">🕘 Zeiten bei Google</a></div>'+
  '<p class="leer" id="version" style="font-size:12px;padding:22px 0 6px;user-select:none;-webkit-user-select:none">mutterle-App · <a href="impressum.html" style="color:inherit">Impressum &amp; Datenschutz</a></p>';neuBinden()}
 
 /* ---- Spiel ---- */
