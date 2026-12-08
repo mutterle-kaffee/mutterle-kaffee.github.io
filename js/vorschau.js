@@ -65,13 +65,14 @@
   try { Object.defineProperty(window, 'localStorage', { value: st, configurable: true }); } catch (e) { }
   try { Object.defineProperty(window, 'sessionStorage', { value: st, configurable: true }); } catch (e) { }
   // Gespielte Karte (für alle außer „du“ und „neu“)
+  var kz = function (k, d, lo, hi) { try { var v = Math.round(Number(JSON.parse(m.mutz_k)[k])); return v >= lo && v <= hi ? v : d; } catch (e) { return d; } };
   var pass = function () {
     var S = { erstes: [], wieder: ['kaffee', 'kaffee', 'schicht', 'kaffee'], spielst: ['kaffee', 'kaffee', 'kaffee'], stamm: ['kaffee', 'kaffee', 'schicht', 'kaffee', 'kaffee', 'geheimnis', 'kaffee', 'kaffee'], voll: ['kaffee', 'kaffee', 'schicht', 'kaffee', 'kaffee', 'geheimnis', 'kaffee', 'kaffee', 'kaffee', 'kaffee'] }[wer] || [];
     if (window.__vpass) S = window.__vpass;
     var off = wer === 'spielst' ? [{ art: 'schicht', bis: ddmm(6), tage: 6 }] : [];
     if (window.__voff) off = window.__voff;
     return { ok: true, id: 'VORSCHAU', code: 'MUT-7K2P', karte: window.__vkarte || 1, mail: wer === 'stamm' || wer === 'voll' ? 'ch***@web.de' : '', stempel: S, offen: off, voll: S.length >= 10, kaffeeHeute: false,
-      spielAufKarte: S.filter(function (a) { return a !== 'kaffee'; }).length, felder: 10, spielMax: 2, tage: 7, wege: { schicht: false, geheim: false }, zielHeute: 12, heuteZiel: false, heuteBonus: false, naechste: 0, offenMax: 2, wg: '', wgGeloest: false };
+      spielAufKarte: S.filter(function (a) { return a !== 'kaffee'; }).length, felder: 10, spielMax: kz('st_max', 2, 1, 4), tage: kz('st_tage', 7, 1, 30), wege: { schicht: false, geheim: false }, zielHeute: 12, heuteZiel: false, heuteBonus: false, naechste: 0, offenMax: 2, wg: '', wgGeloest: false };
   };
   window.__vorschauPass = pass;
   var antwort = function (o) { return Promise.resolve(new Response(J(o), { headers: { 'Content-Type': 'application/json' } })); };
