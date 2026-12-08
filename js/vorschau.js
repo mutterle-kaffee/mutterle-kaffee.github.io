@@ -3,7 +3,7 @@
  * nichts wird auf dem Gerät gespeichert, nichts an den Server geschickt. Ohne den Zusatz passiert hier gar nichts.
  *   vorschau = welche Ansicht (z. B. karte, pinnwand, e_laden)
  *   wer      = du | neu | erstes | wieder | stamm | spielst | voll   (gespielter Gast; „du“ = eigener Stand)
- *   cafe     = offen | zu
+ *   cafe     = echt (wie gerade eingestellt) | offen | pause | zu
  * Entwürfe aus der Zentrale kommen über window.parent.__vorschauK (gleiche Seite) und überschreiben die Einstellungen.
  */
 (function () {
@@ -11,7 +11,7 @@
   var q = P.get('vorschau');
   if (!q || !/^[a-z_0-9]{2,24}$/.test(q)) return;
   var wer = P.get('wer') || 'du'; if (!/^(du|neu|erstes|wieder|stamm|spielst|voll)$/.test(wer)) wer = 'du';
-  var cafe = P.get('cafe') === 'zu' ? 'zu' : 'offen';
+  var cafe = P.get('cafe'); if (!/^(echt|offen|pause|zu)$/.test(cafe || '')) cafe = 'echt';
   window.__vorschau = q;
   // Die meisten Gäste kommen mit dem iPhone: die Vorschau tut so, als wäre es eins (z. B. für den App-Hinweis)
   try { Object.defineProperty(navigator, 'userAgent', { get: function () { return 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'; } }); } catch (e) { } window.__vwer = wer; window.__vcafe = cafe;
@@ -39,7 +39,7 @@
   // Einstellungen: echter Stand + Entwurf aus der Zentrale + Café zu/offen
   var K = {}; try { K = JSON.parse(ech('mutz_k') || '{}') || {}; } catch (e) { K = {}; }
   var entwurf = null; try { entwurf = window.parent && window.parent !== window && window.parent.__vorschauK; } catch (e) { }
-  var misch = function (k) { var o = {}, x; for (x in k) o[x] = k[x]; if (entwurf) for (x in entwurf) o[x] = entwurf[x]; if (q === 'a_nachricht') { var t = o.msg_text, ok = typeof t === 'string' && t.trim() && !(o.msg_bis && heute > o.msg_bis); if (!ok) { o.msg_text = 'Beispiel: So sieht eine Nachricht an alle aus'; o.msg_bis = ''; } o.msg_wo = 'beide'; } if (cafe === 'zu') { o.zu_bis = heute; if (!o.zu_text) o.zu_text = 'Heute geschlossen'; } else { o.pause = false; o.zu_bis = ''; var tg = Array.isArray(o.tage) ? o.tage.slice() : [3, 4, 5, 6, 0], wd = new Date().getDay(); if (tg.indexOf(wd) < 0) tg.push(wd); o.tage = tg; } return o; };
+  var misch = function (k) { var o = {}, x; for (x in k) o[x] = k[x]; if (entwurf) for (x in entwurf) o[x] = entwurf[x]; if (q === 'a_nachricht') { var t = o.msg_text, ok = typeof t === 'string' && t.trim() && !(o.msg_bis && heute > o.msg_bis); if (!ok) { o.msg_text = 'Beispiel: So sieht eine Nachricht an alle aus'; o.msg_bis = ''; } o.msg_wo = 'beide'; } if (cafe === 'zu') { o.zu_bis = heute; if (!o.zu_text) o.zu_text = 'Heute geschlossen'; } else if (cafe === 'pause') { o.pause = true; o.zu_bis = ''; } else if (cafe === 'offen') { o.pause = false; o.zu_bis = ''; var tg = Array.isArray(o.tage) ? o.tage.slice() : [3, 4, 5, 6, 0], wd = new Date().getDay(); if (tg.indexOf(wd) < 0) tg.push(wd); o.tage = tg; } return o; };
   m.mutz_k = J(misch(K));
   // „Café offen“: liegt die echte Uhrzeit außerhalb der Öffnungszeit, tut die Vorschau so, als wäre es heute mitten am Tag
   if (cafe === 'offen') { try { var kk = JSON.parse(m.mutz_k), von = Math.min(14, Math.max(5, Number(kk.von) || 9)), bis = Math.max(von + 1, Math.min(23, Number(kk.bis) || 17)), D0 = Date, jetzt = new D0(), h = jetzt.getHours() + jetzt.getMinutes() / 60;

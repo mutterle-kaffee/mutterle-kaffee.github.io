@@ -59,7 +59,9 @@
   };
   // Welche Zentrale-Seite zeigt welche Ansicht (für „springt automatisch mit“)
   var SEITE_V = { werte: 'a_neues', nachricht: 'a_nachricht', aktion: 'g_pinnwand', bohnen: 'g_bohnen', stempel: 'g_woche', besten: 'a_rang', lohn: 'a_ticket', schicht: 'e_laden', ereignis: 'e_kritik', ruhig: 'g_pinnwand', paul: 'g_pinnwand', gard: 'g_pinnwand', garten: 'g_pinnwand', fort: 'e_laden' };
-  var Z = { wer: 'du', cafe: 'offen', v: 'a_karte', reiter: 'app', mit: true, weg: -1 };
+  // Welche Einstellung zeigt sich wo (für „So sehen es Gäste“ mit Entwurf): [Ansicht, Café-Zustand]
+  var KEY_V = { pw_titel: ['g_pinnwand', 'pause'], pw_text: ['g_pinnwand', 'pause'], pause: ['a_neues', 0], pw_warum: ['g_pinnwand', 0], neues: ['a_neues', 0], tage: ['a_neues', 'echt'], von: ['a_neues', 'echt'], bis: ['a_neues', 'echt'], zu_bis: ['a_neues', 'zu'], zu_text: ['a_neues', 'zu'], tz_min: ['g_ziel', 0], tz_spanne: ['g_ziel', 0], msg_text: ['a_nachricht', 0], msg_bis: ['a_nachricht', 0], msg_wo: ['a_nachricht', 0], saison: ['g_intro', 0], karten: ['a_ticket', 0], ueb_w: ['a_ticket', 0], st_max: ['a_sogehts', 0], st_tage: ['a_gewonnen', 0], st_start: ['a_karte', 0], wa_fest1: ['g_woche', 0], wa_fest2: ['g_woche', 0], wa_an: ['g_woche', 0], wa_eins: ['g_woche', 0], wa_zwei: ['g_woche', 0], wa_satz: ['g_woche', 0], wa_plan: ['g_woche', 0], bl_rang: ['a_rang', 0], bl_an: ['g_mein', 0], bl_zeigen: ['g_mein', 0], bl_aus: ['g_mein', 0] };
+  var Z = { wer: 'du', cafe: 'echt', v: 'a_karte', reiter: 'app', mit: true, weg: -1 };
   try { var gs = JSON.parse(sessionStorage.getItem('zv') || 'null'); if (gs && VI[gs.v]) { Z.wer = gs.wer; Z.cafe = gs.cafe; Z.v = gs.v; Z.reiter = VI[gs.v][2]; } } catch (e) { }
   var merk = function () { try { sessionStorage.setItem('zv', JSON.stringify({ wer: Z.wer, cafe: Z.cafe, v: Z.v })); } catch (e) { } };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -71,7 +73,7 @@
   var CSS = '.zv{--i:#1d1d1b}.zv .zvw{display:flex;gap:4px}.zv .zvw button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;border:1.5px solid var(--i);border-radius:11px;background:#fff;font:800 9.5px/1.1 Archivo,sans-serif;color:var(--i);white-space:nowrap;overflow:hidden}.zv .zvw button i{font-style:normal;font-size:17px}.zv .zvw button.an{background:var(--i);color:#fff}' +
     '.zv .zvwt{font:600 11.5px/1.3 Archivo,sans-serif;color:#55534d;margin:5px 2px 0;min-height:15px}' +
     '.zv .zvz{display:flex;gap:7px;align-items:center;margin-top:9px}.zv .zvtog{display:flex;border:2px solid var(--i);border-radius:99px;overflow:hidden;flex:none}.zv .zvtog button{border:0;padding:6px 11px;background:#fff;font:900 12px Archivo,sans-serif;color:var(--i)}.zv .zvtog button.an{background:#3f9a5e;color:#fff}.zv .zvtog button.zu.an{background:#d95727}.zv .zvtog.mit button.an{background:#4a65b5}' +
-    '.zv .zvweg{flex:1;border:2px solid var(--i);border-radius:99px;padding:6px 8px;background:#f3cc3b;font:900 12.5px Archivo,sans-serif;color:var(--i);box-shadow:2px 2px 0 var(--i)}' +
+    '.zv .zvcl{font:900 12px Archivo,sans-serif}.zv .zvcaf{flex:1}.zv .zvcaf button{flex:1;padding:6px 4px}.zv .zvcaf button[data-zc=echt].an{background:#1d1d1b}.zv .zvweg{flex:1;border:2px solid var(--i);border-radius:99px;padding:6px 8px;background:#f3cc3b;font:900 12.5px Archivo,sans-serif;color:var(--i);box-shadow:2px 2px 0 var(--i)}' +
     '.zv .zvmit{display:flex;align-items:center;gap:8px;margin-top:9px;padding:7px 9px;border:2px dashed #4a65b5;border-radius:11px;background:#eef2fb;font:700 12px/1.25 Archivo,sans-serif}.zv .zvmit span{flex:1}' +
     '.zv .zvst{margin-top:9px;background:var(--i);color:#fff;border-radius:12px;padding:9px 11px}.zv .zvst b{font:900 13px Archivo,sans-serif;display:block}.zv .zvst small{display:block;font-size:11.5px;opacity:.8;margin-top:2px}.zv .zvdots{display:flex;gap:3px;margin-top:7px}.zv .zvdots i{flex:1;height:5px;border-radius:3px;background:#55534d}.zv .zvdots i.v{background:#f3cc3b}.zv .zvstk{display:flex;gap:6px;margin-top:8px}.zv .zvstk button{flex:1;border:2px solid #fff;border-radius:99px;padding:5px;font:900 12px Archivo,sans-serif;background:none;color:#fff}.zv .zvstk button.g{background:#f3cc3b;color:var(--i);border-color:#f3cc3b}' +
     '.zv .zvb{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px}.zv .zvpf{flex:none;width:34px;height:34px;border:2px solid var(--i);border-radius:50%;background:#fff;font:900 16px Archivo,sans-serif;color:var(--i)}' +
@@ -89,7 +91,7 @@
     o = o || {}; cssRein();
     var v = VI[Z.v], h = '<div class="zv">';
     h += '<div class="zvw">' + WER.map(function (w) { return '<button type="button" data-zw="' + w[0] + '" class="' + (Z.wer === w[0] ? 'an' : '') + '"><i>' + w[1] + '</i>' + w[2] + '</button>'; }).join('') + '</div><div class="zvwt">' + esc(WER_T[Z.wer]) + '</div>';
-    h += '<div class="zvz"><div class="zvtog"><button type="button" data-zc="offen" class="' + (Z.cafe === 'offen' ? 'an' : '') + '">Café offen</button><button type="button" data-zc="zu" class="zu ' + (Z.cafe === 'zu' ? 'an' : '') + '">zu</button></div><button type="button" class="zvweg" data-zweg>' + (Z.weg >= 0 ? '■ Gäste-Weg stoppen' : '▶ Gäste-Weg abspielen') + '</button></div>';
+    h += '<div class="zvz"><span class="zvcl">Café:</span><div class="zvtog zvcaf">' + [['echt', 'wie jetzt'], ['offen', 'offen'], ['pause', 'Pause'], ['zu', 'zu']].map(function (c) { return '<button type="button" data-zc="' + c[0] + '" class="' + (c[0] === 'zu' || c[0] === 'pause' ? 'zu ' : '') + (Z.cafe === c[0] ? 'an' : '') + '">' + c[1] + '</button>'; }).join('') + '</div></div><div class="zvz"><button type="button" class="zvweg" data-zweg>' + (Z.weg >= 0 ? '■ Gäste-Weg stoppen' : '▶ Gäste-Weg abspielen') + '</button></div>';
     if (hatEntwurf()) h += '<div class="zvmit"><span>Du hast etwas geändert, das noch nicht veröffentlicht ist.</span><div class="zvtog mit"><button type="button" data-zm="0" class="' + (!Z.mit ? 'an' : '') + '">Jetzt</button><button type="button" data-zm="1" class="' + (Z.mit ? 'an' : '') + '">Mit Änderung</button></div></div>';
     if (Z.weg >= 0) { var W = WEG[Z.wer] || []; h += '<div class="zvst"><b>▶ Gäste-Weg · Schritt ' + (Z.weg + 1) + ' von ' + W.length + ': ' + esc(v[1]) + '</b><small>' + esc(WER_T[Z.wer]) + '</small><div class="zvdots">' + W.map(function (x, i) { return '<i class="' + (i <= Z.weg ? 'v' : '') + '"></i>'; }).join('') + '</div><div class="zvstk"><button type="button" data-zs="-1">‹ Zurück</button><button type="button" class="g" data-zs="1">' + (Z.weg + 1 < W.length ? 'Weiter ›' : 'Fertig ✓') + '</button></div></div>'; }
     h += '<div class="zvb"><button type="button" class="zvpf" data-zp="-1" aria-label="Vorige Ansicht">‹</button><div class="zvh"><iframe class="zvf" title="Vorschau: so sehen es Gäste" tabindex="-1" src="' + src() + '"></iframe><div class="zvdeck" data-zgross title="Groß anzeigen"></div><div class="zvnur">👁 Nur Ansicht</div><div class="zvlu">🔍 groß</div></div><button type="button" class="zvpf" data-zp="1" aria-label="Nächste Ansicht">›</button></div>';
@@ -136,8 +138,12 @@
     k.onclick = function () { blatt(seite, tab); };
   }
   function blatt(seite, tab) {
-    var id = seite === 'texte' ? (tab === 'neues' ? 'a_neues' : 'g_pinnwand') : SEITE_V[seite] || 'a_karte';
-    zeigen(id); Z.weg = -1; Z.mit = true;
+    var id = seite === 'texte' ? (tab === 'neues' ? 'a_neues' : 'g_pinnwand') : SEITE_V[seite] || 'a_karte', caf = 'echt';
+    var e = entwurf() || {}, ks = Object.keys(e);
+    // Die zuletzt passende Änderung bestimmt Ansicht und Café-Zustand (z. B. Überschrift bei Pause → Pinnwand in der Pause)
+    for (var i = ks.length - 1; i >= 0; i--) { var t = KEY_V[ks[i]]; if (t) { var pz = seite === 'texte' && tab === 'neues' ? t[0] === 'a_neues' : true; if (pz) { id = t[0]; if (t[1]) caf = t[1]; break; } } }
+    if (ks.indexOf('pause') >= 0) caf = e.pause ? 'pause' : 'offen';
+    Z.cafe = caf; zeigen(id); Z.weg = -1; Z.mit = true;
     var a = document.getElementById('zvblatt'); if (a) a.remove();
     var d = document.createElement('div'); d.id = 'zvblatt';
     d.innerHTML = '<div class="bl"><div class="blk"><b>👁 So sehen es Gäste</b><button type="button" data-zu>✕</button></div><div class="blr"></div></div>';
