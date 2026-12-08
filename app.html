@@ -96,6 +96,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 #spielrahmen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #spielzu{position:absolute;z-index:2;top:calc(54px + env(safe-area-inset-top));left:9px;height:26px;padding:0 10px;border:2px solid var(--ink);border-radius:99px;background:#fffdf6;font:900 11px Archivo;opacity:.9}
 .tabs .nkl{display:block;white-space:nowrap;font-size:10.5px;letter-spacing:-.01em}
+.tabs button i{position:relative}.tabs #neupkt{position:absolute;left:calc(50% + 6px);top:-3px;min-width:17px;height:17px;border-radius:99px;background:var(--rot);color:#fff;border:2px solid #fffdf6;font:900 9.5px/13px Archivo;font-style:normal;text-align:center;padding:0 3px}
 .inst{background:#fffdf6;border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:13px 14px 14px;margin-bottom:13px}
 .inst .k{display:flex;gap:12px;align-items:center;margin-bottom:10px}.inst .k svg{flex:0 0 54px;width:54px;height:54px;border-radius:13px;box-shadow:0 0 0 2.5px var(--ink)}.inst .k b{font:900 19px/1.1 Archivo;display:block}.inst .k small{font:700 12.5px/1.25 Archivo;color:var(--grau);display:block;margin-top:2px}
 .inst ol{margin:0 0 4px;padding:0;list-style:none;counter-reset:n}.inst li{counter-increment:n;display:flex;gap:10px;align-items:center;font:800 14.5px/1.25 Archivo;padding:7px 0;border-top:2px dashed #d8cfbd}.inst li::before{content:counter(n);flex:0 0 26px;height:26px;border-radius:50%;background:var(--gelb);border:2px solid var(--ink);font:900 13px/22px Archivo;text-align:center}
@@ -216,21 +217,25 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 .zzl .zmi{flex:none;width:24px;height:24px;border-radius:8px;border:2px dashed var(--blau);background:#e9edf8;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}.zzl .zmi.fe{border:2px solid var(--ink);background:var(--gruen);color:#fff;font-weight:900}
 .wblase small{display:flex!important;flex-wrap:wrap;gap:4px 12px;align-items:center;font:700 11.5px Archivo;color:#55534d;margin-top:5px}.wblase small span{display:inline-flex;align-items:center;gap:5px}.wblase small i{width:20px;height:20px;border-radius:6px;border:2px solid var(--ink);background:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}.wblase small i svg{width:66%;height:66%}.wblase small i.g{background:var(--blau)}
 .st i.wkx{transition:opacity .5s}.st i.wkx.wweg{opacity:0}
-.wrg{background:#fffdf6;border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:8px 9px 7px;margin:0 0 6px}
-.wk{display:flex;align-items:center;gap:8px;margin-bottom:6px}.wk span{font:900 10px Archivo;letter-spacing:.03em;text-transform:uppercase;background:var(--blau);color:#fff;border:2px solid var(--ink);border-radius:99px;padding:2px 8px;transform:rotate(-2deg)}.wk small{margin-left:auto;font:700 11px Archivo;color:#6b6257}
-.w2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.wsp{min-width:0}.wsp h6{margin:0 0 3px;display:flex;align-items:baseline;gap:4px;font:900 13.5px Archivo;color:var(--ink)}.wsp h6 small{margin-left:auto;font:800 11px Archivo;color:#55534d;white-space:nowrap}
-.wsp p{margin:0;display:flex;align-items:center;font:700 11.5px/1.2 Archivo;color:#6b6257;padding:3px 6px;border-radius:8px;border:2px solid transparent}.wsp p i{font-style:normal;width:13px;flex:none}.wsp p span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wsp p em{flex:none;font-style:normal;font:800 10px Archivo;color:#b8861f;margin-left:3px}.wsp p b{flex:none;font-weight:900;white-space:nowrap;margin-left:5px}
-.wsp p.du{background:var(--gelb);border-color:var(--ink);color:var(--ink);font-weight:900}.wsp p.du em{color:var(--ink)}.wsp p.leer{font-style:italic}
-.wsz{font:800 10.5px/1.25 Archivo;color:var(--gruen);margin:4px 2px 0}
-.hz{text-decoration:none;color:#e5484d;display:inline-block;animation:hzs 1.6s ease-in-out infinite;transform-origin:50% 60%}.wsp p.du .hz{color:#c93327}
+.wrg{background:#fffdf6;border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);overflow:hidden;margin:0 0 4px}
+.wkopf{display:flex;align-items:center;gap:6px;padding:7px 8px 7px}.wkopf b{font:900 10px Archivo;letter-spacing:.04em;text-transform:uppercase;color:#6b6257;margin-right:auto}
+.wkopf button{white-space:nowrap;font:900 11.5px Archivo;border:2px solid var(--ink);border-radius:99px;padding:3px 10px;background:#fff;color:var(--ink)}.wkopf button.an{background:var(--ink);color:#fff}
+.wpod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:2px 8px 6px}
+.wpod div{border:2px solid var(--ink);border-radius:10px;padding:5px 4px 4px;text-align:center;font:800 10.5px/1.15 Archivo;color:var(--ink);background:#fff;min-width:0;position:relative}.wpod div:nth-child(1),.wpod div.du{background:#fdf0b5}
+.wpod i{position:absolute;left:-5px;top:-7px;width:19px;height:19px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:900 10px Archivo;font-style:normal;background:var(--gelb)}.wpod div:nth-child(2) i{background:var(--hell,#a3c0d3)}.wpod div:nth-child(3) i{background:var(--orange);color:#fff}
+.wpod span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wpod b{display:block;font:900 14px Archivo}.wpod small,.wtop small,.wich small{font:800 9px Archivo;color:#b8861f;letter-spacing:.5px}
+.wich{display:flex;align-items:center;gap:8px;margin:0 8px 8px;padding:6px 9px;background:var(--gelb);border:2.5px solid var(--ink);border-radius:11px;font:900 13px Archivo;color:var(--ink)}.wich.leer{background:#fff;border-style:dashed}
+.wich>i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:900 11px Archivo;flex:none}.wich small{display:block;color:#7a5c12}.wich>span{margin-left:auto;font:800 11px/1.15 Archivo;text-align:right}
+.wtop{padding:0 8px 6px}.wtop p{margin:0;display:flex;align-items:center;gap:6px;font:700 12px/1.2 Archivo;color:#55534d;padding:4px 8px;border-radius:8px;border:2px solid transparent}.wtop p i{font-style:normal;width:18px;flex:none;font-weight:900}.wtop p span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wtop p b{flex:none;font-weight:900;color:var(--ink)}.wtop p.du{background:var(--gelb);border-color:var(--ink);color:var(--ink);font-weight:900}.wtop em{display:block;text-align:center;font:800 10.5px Archivo;font-style:normal;color:#6b6257;padding:3px 0 1px}
+.wleer{margin:0 10px 9px;font:700 12px/1.3 Archivo;color:#6b6257}
+.wfak{display:flex;background:#f6f1e8;border-top:2.5px solid var(--ink)}.wfak.solo{border-top:0}.wfak div{flex:1;min-width:0;padding:6px 4px 5px;text-align:center;font:700 10px/1.2 Archivo;color:#55534d}.wfak div+div{border-left:2px solid #ddd5c4}.wfak b{display:block;font:900 14px/1.1 Archivo;color:var(--ink);margin-bottom:1px}
+.hz{text-decoration:none;color:#e5484d;display:inline-block;animation:hzs 1.6s ease-in-out infinite;transform-origin:50% 60%}.wkopf button.an .hz{color:#ff8a8d}
 @keyframes hzs{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.32)}24%{transform:scale(1.05)}32%{transform:scale(1.22)}}
 @media (prefers-reduced-motion:reduce){.hz{animation:none}}
-.wrf{display:flex;gap:10px;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:2px solid #ece5d6;font:700 11px Archivo;color:#55534d}.wrf.solo{margin-top:0;padding-top:0;border-top:0}.wrf b{color:var(--ink);font-weight:900}.wrf span{white-space:nowrap}
-#spiel .spk.alt .bild{height:120px;aspect-ratio:auto}#spiel .spk.alt .txt h2{font-size:21px;margin-bottom:1px}#spiel .spk.alt .unter{margin:0 0 8px;font-size:12.5px}
-#spiel .spk.alt .zw{margin:0 0 9px}#spiel .spk.alt .zw u{margin-bottom:7px}#spiel .spk.alt .zw .mi{width:32px;height:32px;font-size:15px}
-#spiel .spk.alt .los{padding:11px;margin:0 0 10px;font-size:18px}
-@media (max-height:700px){#spiel .spk.alt .bild{height:92px}#spiel .spk.alt .unter{display:none}}
-@media (max-height:600px){#spiel .spk.alt .bild{height:44px}#spiel .spk.alt .bild .blase,#spiel .spk.alt .bild .vplay{display:none}#spiel .spk.alt .wrf{display:none}#spiel .spk.alt .zw small{display:none}#spiel .spk.alt .txt h2{font-size:18px}}
+#spiel .spk.alt .bild{height:120px;aspect-ratio:auto}
+@media (max-height:700px){#spiel .spk.alt .txt h2{font-size:20px}#spiel .spk.alt .unter{display:none}#spiel .spk.alt .zw small{display:none}#spiel .spk.alt .zw{margin-bottom:8px}#spiel .spk.alt .los{padding:11px;margin-bottom:9px}.wpod small{display:none}.wfak div{padding:4px 2px 3px}}
+@media (max-width:350px){.wkopf b{display:none}.wkopf{justify-content:flex-end}}
+@media (max-height:600px){#spiel .spk.alt .bild .blase,#spiel .spk.alt .bild .vplay{display:none}#spiel .spk.alt .wfak{display:none}#spiel .spk.alt .txt h2{font-size:18px}}
 
 .zw{margin:2px 0 12px}.zw u{text-decoration:none;display:flex;align-items:center;gap:7px;font:700 12px/1.2 Archivo;color:#55534d;margin-bottom:9px}
 .zw u b{font:900 10.5px Archivo;letter-spacing:.03em;text-transform:uppercase;background:var(--orange);color:#fff;border:2px solid var(--ink);border-radius:99px;padding:2px 8px;white-space:nowrap}
@@ -278,7 +283,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 <main class="seite" id="s-neues"><div class="top"><svg><use href="#f"/></svg><span class="chip" data-offen></span></div><div id="neues"></div></main>
 <main class="seite" id="s-spiel"><div class="top"><svg><use href="#f"/></svg><span class="chip" data-offen></span></div><div id="spiel"></div></main>
 
-<nav class="tabs"><button class="an" data-t="karte"><i><svg viewBox="0 0 30 22" width="29" height="21" aria-hidden="true" style="vertical-align:-3px"><rect x="1.4" y="1.4" width="27.2" height="19.2" rx="4.5" fill="#fffdf6" stroke="currentColor" stroke-width="2.4"/><circle cx="8.5" cy="8" r="2.7" fill="#f3cc3b" stroke="currentColor" stroke-width="1.3"/><circle cx="15" cy="8" r="2.7" fill="#c93327" stroke="currentColor" stroke-width="1.3"/><circle cx="21.5" cy="8" r="2.7" fill="#4a65b5" stroke="currentColor" stroke-width="1.3"/><circle cx="8.5" cy="14.6" r="2.3" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="1.6 1.3"/><circle cx="15" cy="14.6" r="2.3" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="1.6 1.3"/><circle cx="21.5" cy="14.6" r="2.3" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="1.6 1.3"/></svg></i><span class="nkl">Meine Stempelkarte</span></button><button class="mitte gelb" id="navspiel" data-t="spiel" aria-label="Spiel ansehen"><span class="rund">▶</span>Spiel</button><button data-t="neues"><i>📌</i>Neues</button></nav>
+<nav class="tabs"><button class="an" data-t="karte"><i><svg viewBox="0 0 34 26" width="30" height="23" aria-hidden="true" style="vertical-align:-3px"><g transform="rotate(-12 17 13)"><path d="M3 6.5A2 2 0 0 1 5 4.5H29A2 2 0 0 1 31 6.5V10A3 3 0 0 0 31 16V19.5A2 2 0 0 1 29 21.5H5A2 2 0 0 1 3 19.5V16A3 3 0 0 0 3 10Z" fill="#f3cc3b" stroke="#1d1d1b" stroke-width="2.2" stroke-linejoin="round"/><path d="M11.5 6.5V19.5" stroke="#1d1d1b" stroke-width="1.8" stroke-dasharray="2.2 2"/><circle cx="21" cy="13" r="4" fill="#d95727" stroke="#1d1d1b" stroke-width="1.8"/></g></svg></i><span class="nkl">Meine Stempelkarte</span></button><button class="mitte gelb" id="navspiel" data-t="spiel" aria-label="Spiel ansehen"><span class="rund">▶</span>Spiel</button><button data-t="neues"><i>📌<em id="neupkt" hidden></em></i>Neues</button></nav>
 <div id="spielrahmen"><button id="spielzu">‹ Stempelkarte</button></div>
 
 <script src="js/wa.js"></script><script src="js/qrcode.js"></script>
@@ -360,14 +365,14 @@ function bonusHtml(s){const spielFrei=Math.max(0,(s.spielMax||2)-(s.spielAufKart
 /* ---- Kartenseite (Aufbau) ---- */
 const LEER={stempel:[],offen:[],felder:10,karte:1,voll:false};
 function heuteIso(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin'}).format(new Date())}catch(e){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}}
-function spielStatus(){const t=lsJ('mut_tage',{n:0})||{};if(!t.n)return ['✨ Entdecke das Café mutterle','▶ Ab ins Café','Schaffst du die Schicht bis 17 Uhr? 🏆'];
+function spielStatus(){const t=lsJ('mut_tage',{n:0})||{};if(!t.n)return ['✨ Entdecke das Café mutterle','▶ Jetzt spielen','Schaffst du die Schicht bis 17 Uhr? 🏆'];
  const tg=Math.round((Date.parse(heuteIso())-Date.parse(String(t.d||'').slice(0,10)))/864e5);
  const garten=lese('mut_garten_offen')==='1',best=Math.max(0,...lsJ('mut_paul_beste',[]).map(e=>+(e.p??e.g??e.gaeste??0)||0));
  const mein={tage:t.n,best,so:lsJ('mut_sorten',[]).length};
- if(!(tg>0))return ['☕ Heute schon offen gehabt','▶ Ab ins Café',mein];
- if(tg===1)return garten?['🌷 Im Garten ist was gewachsen','▶ Ab ins Café',mein]:['🧹 Seit gestern niemand da','▶ Ab ins Café',mein];
- if(tg<7)return ['🥀 Deine Blumen welken','▶ Ab ins Café',mein];
- return ['🧹 Seit '+tg+' Tagen niemand da','▶ Ab ins Café',mein]}
+ if(!(tg>0))return ['☕ Heute schon offen gehabt','▶ Jetzt spielen',mein];
+ if(tg===1)return garten?['🌷 Im Garten ist was gewachsen','▶ Jetzt spielen',mein]:['🧹 Seit gestern niemand da','▶ Jetzt spielen',mein];
+ if(tg<7)return ['🥀 Deine Blumen welken','▶ Jetzt spielen',mein];
+ return ['🧹 Seit '+tg+' Tagen niemand da','▶ Jetzt spielen',mein]}
 // ---- Zusatzstempel sichtbar machen: Zeile im Reiter „Spiel“, blasse Stempel und Zeile auf der Karte, Begrüßung beim ersten Mal ----
 function zAufgaben(){try{if(WA)return WA.map(A=>({id:A.id,titel:mutWA.kurz(A.id,A.n),sub:'einmal pro Woche',st:mutWA.stempel(ZK,A.id),stand:mutWA.stand(A),ziel:A.ziel}));const L=[];if(WEG_S)L.push({id:'schicht',titel:'Ganze Schicht schaffen',sub:'jeden Tag möglich',st:Object.assign(mutWA.stempel(ZK,'schicht'),{ic:'🏆'}),stand:{c:0,ok:false},ziel:1});if(WEG_G)L.push({id:'geheimnis',titel:'Geheimnis der Woche lüften',sub:'einmal pro Woche',st:Object.assign(mutWA.stempel(ZK,'geheimnis'),{ic:'🔍'}),stand:{c:0,ok:false},ziel:1});return L}catch(e){return []}}
 function zwHtml(){const L=zAufgaben();if(!L.length||!window.mutWA)return '';const fertig=L.filter(x=>x.stand.ok).length,dran=L.some(x=>x.stand.c>0&&!x.stand.ok);
@@ -392,11 +397,26 @@ function karteExtra(){try{const s=KST,k=document.querySelector('#karte .karte.ec
   anker.insertAdjacentHTML('afterend','<button type="button" class="zzl"><i class="zmi'+(of?' fe':'')+'">'+(of?'✓':'🎮')+'</i><span>'+txt+'</span><em>›</em></button>');const z=document.querySelector('#karte .zzl');if(z)z.onclick=()=>zeigTab('spiel')}catch(e){}}
 /* ---- Wochenrang: eine Anzeige für Schicht, Kritiker und gute Taten ---- */
 let RANG=lsJ('mut_rang',null);
-let RUF=null;
-function rangHtml(){const r=RANG&&RANG.r,ich=(lese('mut_paul_name')||'').toLowerCase(),da=r&&r.s&&r.h&&(r.s.liste.length||r.h.liste.length);if(!da&&!RUF)return '';
- const sp=(tit,x,ein,leer)=>'<div class="wsp"><h6>'+tit+(x.platz?'<small>Platz '+x.platz+'</small>':'')+'</h6>'+(x.liste.length?x.liste.map(e=>{const du=ich&&e.name.toLowerCase()===ich;return '<p'+(du?' class="du"':'')+'><i>'+e.n+'</i><span>'+(du?'Du':esc(e.name))+'</span>'+(e.k?'<em>'+Math.min(5,e.k)+'★</em>':'')+'<b>'+e.w+' '+ein+'</b></p>'}).join(''):'<p class="leer">Noch niemand</p>')+'<div class="wsz">'+(x.platz===1?'Du führst 👑':x.platz?'Noch '+x.bis+' '+ein+' bis Platz '+(x.platz-1):leer)+'</div></div>';
- return '<div class="wrg" id="wrg">'+(da?'<div class="wk"><span>Diese Woche</span><small>'+r.von+' Spieler</small></div><div class="w2">'+sp('🏆 Schicht',r.s,'😊','Schaff eine Schicht!')+sp('<u class="hz">♥</u> Herzen',r.h,'<u class="hz">♥</u>','Sammle Herzen')+'</div>':'')+(RUF?'<div class="wrf'+(da?'':' solo')+'"><span>📅 <b>'+RUF.tage+'</b> '+(RUF.tage===1?'Tag':'Tage')+' dabei</span><span>⭐ Rekord <b>'+(RUF.best?RUF.best+' 😊':'–')+'</b></span></div>':'')+'</div>'}
-async function rangLaden(){try{if(RANG&&Date.now()-RANG.t<60000&&RANG.n===lese('mut_paul_name'))return;const n=lese('mut_paul_name'),r=await fetch(API+'?format=json&a=paul&name='+encodeURIComponent(n),{credentials:'omit'}).then(x=>x.json());if(!r||!r.ok)return;RANG={t:Date.now(),n:n,r:r.rang||null};schreibe('mut_rang',JSON.stringify(RANG));const e=$('wrg'),h=rangHtml();if(e)e.outerHTML=h||'<i id="wrg" hidden></i>'}catch(e){}}
+let RUF=null,RTAB='s',ROFF=false;
+function rangFakten(){const F=[];if(RUF){const t=lsJ('mut_tage',{})||{};F.push(t.f>=2?['🔥 '+t.f,'Tage in Folge']:['📅 '+RUF.tage,RUF.tage===1?'Tag dabei':'Tage dabei']);F.push([RUF.best?RUF.best+' 😊':'–','dein Rekord'])}
+ try{const s=KST;if(s&&s.stempel){const of=(s.offen||[]).length,rest=s.felder-s.stempel.length;F.push(s.voll?['🎁','Kaffee geschenkt!']:of?['⏳ '+of,of===1?'Stempel wartet an der Bar':'Stempel warten an der Bar']:['☕ '+rest,'bis zum Gratis-Kaffee'])}}catch(e){}return F}
+function rangHtml(){const r=RANG&&RANG.r,ich=(lese('mut_paul_name')||'').toLowerCase(),da=r&&r.s&&r.h&&r.s.top&&((r.s.top.length||0)+(r.h.top.length||0))>0,F=rangFakten();if(!da&&!F.length)return '';
+ let h='<div class="wrg" id="wrg">';
+ if(da){const x=RTAB==='h'?r.h:r.s,ein=RTAB==='h'?'<u class="hz">♥</u>':'😊',T=x.top||[],du=e=>ich&&e.name.toLowerCase()===ich,st=k=>k?'<small>'+'★'.repeat(Math.min(5,k))+'</small>':'';
+  h+='<div class="wkopf"><b>Diese Woche</b><button type="button" data-rt="s"'+(RTAB==='s'?' class="an"':'')+'>🏆 Schicht</button><button type="button" data-rt="h"'+(RTAB==='h'?' class="an"':'')+'><u class="hz">♥</u> Herzen</button></div>';
+  if(!T.length)h+='<p class="wleer">'+(RTAB==='h'?'Noch keine Herzen diese Woche. Gute Taten im Café zählen!':'Diese Woche hat noch niemand eine Schicht eingetragen.')+'</p>';
+  else if(ROFF)h+='<div class="wtop" data-ro>'+T.map(e=>'<p'+(du(e)?' class="du"':'')+'><i>'+e.n+'</i><span>'+(du(e)?'Du':esc(e.name))+'</span>'+st(e.k)+'<b>'+e.w+' '+ein+'</b></p>').join('')+(x.platz>10?'<p class="du"><i>'+x.platz+'</i><span>Du</span>'+st(x.k)+'<b>'+x.w+' '+ein+'</b></p>':'')+'<em>zuklappen ⌃</em></div>';
+  else{h+='<div class="wpod" data-ro>'+T.slice(0,3).map(e=>'<div'+(du(e)?' class="du"':'')+'><i>'+e.n+'</i><span>'+(du(e)?'Du':esc(e.name))+'</span><b>'+e.w+' '+ein+'</b>'+st(e.k)+'</div>').join('')+'</div>';
+   if(x.platz>3)h+='<div class="wich" data-ro><i>'+x.platz+'</i><div>Du · '+x.w+' '+ein+st(x.k)+'</div><span>noch '+x.bis+' '+ein+'<br>bis Platz '+(x.platz-1)+'</span></div>';
+   else if(!x.platz)h+='<div class="wich leer" data-ro><i>?</i><div>'+(RTAB==='h'?'Sammle Herzen im Café':'Schaff eine Schicht')+'</div><span>dann stehst<br>du hier</span></div>';
+   else h+='<div class="wich" data-ro><i>'+x.platz+'</i><div>'+(x.platz===1?'Du führst 👑':'Du bist auf dem Podium')+'</div><span>'+(x.platz===1?'ganze Liste ›':'noch '+x.bis+' '+ein+'<br>bis Platz '+(x.platz-1))+'</span></div>'}}
+ if(F.length)h+='<div class="wfak'+(da?'':' solo')+'">'+F.map(f=>'<div><b>'+f[0]+'</b>'+f[1]+'</div>').join('')+'</div>';
+ return h+'</div>'}
+function rangBinden(){const e=$('wrg');if(!e)return;e.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{RTAB=b.dataset.rt;ROFF=false;rangNeu()});e.querySelectorAll('[data-ro]').forEach(b=>b.onclick=()=>{ROFF=!ROFF;rangNeu()})}
+function rangNeu(){const e=$('wrg'),h=rangHtml();if(e)e.outerHTML=h||'<i id="wrg" hidden></i>';rangBinden();bildPassen()}
+function bildPassen(){try{const k=document.querySelector('#spiel .spk.alt'),b=k&&k.querySelector('.bild'),n=document.querySelector('.tabs');if(!b||!n||!$('s-spiel').classList.contains('an'))return;const mn=innerHeight<600?44:84;b.style.height=mn+'px';const frei=n.getBoundingClientRect().top-12-k.getBoundingClientRect().bottom-window.scrollY;b.style.height=Math.max(mn,Math.min(ROFF?mn:230,mn+frei))+'px'}catch(e){}}
+window.addEventListener('resize',()=>bildPassen());
+async function rangLaden(){try{if(RANG&&Date.now()-RANG.t<60000&&RANG.n===lese('mut_paul_name'))return;const n=lese('mut_paul_name'),r=await fetch(API+'?format=json&a=paul&name='+encodeURIComponent(n),{credentials:'omit'}).then(x=>x.json());if(!r||!r.ok)return;RANG={t:Date.now(),n:n,r:r.rang||null};schreibe('mut_rang',JSON.stringify(RANG));rangNeu()}catch(e){}}
 function halloHtml(){return ''}
 function gitter(s,neu){let f='',k=0;const st=s.stempel||[],of=s.offen||[];
  for(let i=0;i<s.felder;i++){const a=st[i],oi=i-st.length,n=neu&&i===st.length-1?' neu':'';
@@ -534,12 +554,13 @@ function popup(html){popupZu();const d=document.createElement('div');d.className
 function popupZu(){const p=$('pop');if(p)p.remove()}
 
 /* ---- Neues ---- */
-function neuesMalen(){const o=offenInfo();$('neues').innerHTML='<div class="gross'+(o.an?' offen':'')+'">'+esc(o.lang)+'<small>'+esc(o.unter)+'</small></div><h3>Neuigkeiten</h3>'+NEUES.map(n=>'<div class="news"><small>'+esc(n[0])+'</small><b>'+esc(n[1])+'</b><p>'+n[2]+'</p></div>').join('')+
+const neuKey=n=>String(n[1]).slice(0,60);function neuPunkt(){try{const g=lsJ('mut_neu_ges',[]),n=NEUES.filter(x=>g.indexOf(neuKey(x))<0).length,e=$('neupkt');if(e){e.hidden=!n;e.textContent=n?String(n):''}}catch(e){}}
+function neuesMalen(){try{schreibe('mut_neu_ges',JSON.stringify(NEUES.map(neuKey)));neuPunkt()}catch(e){}const o=offenInfo();$('neues').innerHTML='<div class="gross'+(o.an?' offen':'')+'">'+esc(o.lang)+'<small>'+esc(o.unter)+'</small></div><h3>Neuigkeiten</h3>'+NEUES.map(n=>'<div class="news"><small>'+esc(n[0])+'</small><b>'+esc(n[1])+'</b><p>'+n[2]+'</p></div>').join('')+
  '<h3>Mehr vom mutterle</h3><div class="news"><p style="margin:0">📷 <a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a> · 🕘 <a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Aktuelle Zeiten bei Google</a></p></div>'+
  '<p class="leer" id="version" style="font-size:12px;padding:22px 0 6px;user-select:none;-webkit-user-select:none">mutterle-App · <a href="impressum.html" style="color:inherit">Impressum &amp; Datenschutz</a></p>';neuBinden()}
 
 /* ---- Spiel ---- */
-function spielMalen(){$('spiel').innerHTML=spielKarteHtml();bindKarte();rangLaden();setTimeout(()=>window._vp&&_vp(),350)}
+function spielMalen(){$('spiel').innerHTML=spielKarteHtml();bindKarte();rangBinden();bildPassen();setTimeout(bildPassen,400);rangLaden();setTimeout(()=>window._vp&&_vp(),350)}
 function spielAuf(){if(window.mutSicherung&&!window._sichOk){window._sichOk=1;const t=setTimeout(spielAuf,2500);mutSicherung.bereit.then(()=>{clearTimeout(t);spielAuf()});return}const r=$('spielrahmen');if(!r.querySelector('iframe')){const f=document.createElement('iframe');f.src='paul.html';f.allow='autoplay; fullscreen';f.title='Paul allein im mutterle';r.appendChild(f)}r.classList.add('an');clearTimeout(pollT)}
 $('spielzu').onclick=()=>{ID=lese('mut_pass_id')||ID;const r=$('spielrahmen'),f=r.querySelector('iframe');if(f)f.remove();r.classList.remove('an');spielMalen();ALT&&laden(true);if(!ALT)laden(true)};
 
