@@ -28,6 +28,14 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .tabs button{flex:1;max-width:160px;height:62px;border:0;background:none;font:800 11.5px Archivo;color:#8a8478;padding:7px 0 0}
 .tabs button i{display:block;font-style:normal;font-size:21px;line-height:1.15}
 .tabs button.an{color:var(--ink)}
+.tabs .mitte{flex:0 0 96px;color:var(--ink);font-weight:900;padding-top:0;position:relative}.tabs .mitte .rund{display:grid;place-items:center;width:54px;height:54px;margin:-24px auto 1px;border-radius:50%;background:#fffdf6;transition:background .25s;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font:normal 20px sans-serif;padding-left:3px}.tabs .mitte.gelb .rund{background:var(--gelb)}.tabs .mitte:active .rund{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.impuls{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:21;max-width:min(300px,84vw);background:#fffdf6;border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:8px 13px;font:800 13px/1.3 Archivo;text-align:center;white-space:nowrap;animation:impein .45s cubic-bezier(.3,1.5,.5,1);cursor:pointer}.impuls::after{content:'';position:absolute;left:50%;bottom:-9px;width:14px;height:14px;margin-left:-7px;background:#fffdf6;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg)}.impuls.weg{opacity:0;transition:opacity .3s}
+@keyframes impein{from{opacity:0;transform:translate(-50%,12px)}}
+.bruecke{display:flex;width:100%;align-items:center;gap:9px;margin:10px 0 2px;padding:9px 12px;background:#e9edf8;border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);font:700 13px/1.3 Archivo;text-align:left;animation:impein2 .5s ease 2.1s backwards}.bruecke i{flex:0 0 28px;height:28px;border-radius:8px;background:var(--blau);border:2px solid var(--ink);display:grid;place-items:center;font:normal 14px sans-serif}.bruecke b{font-weight:900}.bruecke em{margin-left:auto;font:900 18px Archivo;font-style:normal}
+@keyframes impein2{from{opacity:0;transform:translateY(8px)}}
+.st i.sv.zeig{animation:wackel 1.2s ease 1.9s 2}@keyframes wackel{20%{rotate:-9deg;scale:1.12}50%{rotate:7deg;scale:1.12}80%{rotate:-3deg}}
+.formen{display:flex;justify-content:center;gap:11px;margin:22px 0 4px}.formen svg{width:20px;height:20px}
+.spk .sich{font:600 11.5px Archivo;color:#6b675f;margin:9px 0 0;text-align:center}
 .tabs button.an::after{content:'';display:block;width:28px;height:4px;border-radius:4px;background:var(--gelb);margin:3px auto 0;box-shadow:inset 0 0 0 1.5px var(--ink)}
 .karte{background:var(--papier);border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:13px 14px 12px;margin-bottom:13px}
 .kk{display:flex;justify-content:space-between;align-items:flex-start}
@@ -42,7 +50,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .st i.wa u{position:absolute;right:-7px;top:-9px;text-decoration:none;background:var(--rot);color:#fff;border:2px solid var(--ink);border-radius:99px;font:900 9.5px Archivo;padding:1px 5px;white-space:nowrap}
 .st i.pv{opacity:.62}.st i.pv:nth-child(odd){transform:rotate(-4deg)}.st i.pv:nth-child(even){transform:rotate(3deg)}.st i.sp.pv{opacity:1;transform:none}
 .st i.plopp{animation:plopp .5s cubic-bezier(.3,1.7,.5,1) backwards}@keyframes plopp{from{opacity:0;scale:1.9}}
-.kk .z.pv{opacity:.62}.karte p.kt b{color:var(--ink);font-weight:900}
+.kk .z.pv{color:#8a857b}.kk .z.pv em{font:800 9.5px Archivo;font-style:normal;letter-spacing:.08em;text-transform:uppercase;margin-right:6px;vertical-align:3px;border:1.5px solid #8a857b;border-radius:99px;padding:2px 6px}.karte p.kt b{color:var(--ink);font-weight:900}
 .st i.neu{animation:stempel .6s cubic-bezier(.3,1.7,.5,1)}
 @keyframes puls{50%{box-shadow:0 0 0 5px rgba(243,204,59,.5)}}
 @keyframes stempel{0%{transform:scale(2.4) rotate(-30deg);opacity:0}100%{opacity:1}}
@@ -102,15 +110,15 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 @keyframes hrein{from{transform:translateY(-150%)}}@keyframes hraus{to{transform:translateY(-150%);opacity:0}}@keyframes winken{50%{transform:rotate(14deg)}}@keyframes hzeit{from{width:100%}to{width:0}}
 .kwrap{position:relative;margin-bottom:13px}.kwrap>.flip{margin-bottom:0}.kwrap>.bald{position:absolute;right:74px;top:-15px;transform:rotate(-3deg);background:var(--gelb);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);border-radius:10px;font:900 15px Archivo;padding:6px 12px;z-index:5;pointer-events:none}
 .spk .los{margin:2px 0 12px}
-.meins{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:2px 0 11px}.meins div{background:#f6f1e8;border:2px solid var(--ink);border-radius:12px;padding:7px 6px;text-align:center;font:700 10.5px/1.2 Archivo;color:#55534d}.meins b{display:block;font:900 19px/1.1 Archivo;color:var(--ink);margin-bottom:2px}
+.meins{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:2px 0 11px}.meins div{background:#f6f1e8;border:2px solid var(--ink);border-radius:12px;padding:7px 6px;text-align:center;font:700 10.5px/1.2 Archivo;color:#55534d}.meins div{position:relative;overflow:hidden}.meins svg{position:absolute;right:-5px;top:-5px;width:22px;height:22px;opacity:.9}.meins b{display:block;position:relative;font:900 19px/1.1 Archivo;color:var(--ink);margin-bottom:2px}
 .spk .ruf{font:900 14.5px/1.25 Archivo;margin:0 0 9px;color:var(--ink)}
-.kurz{list-style:none;margin:0 0 2px;padding:0;display:grid;gap:6px}.kurz li{display:flex;gap:9px;align-items:flex-start;font:600 13px/1.25 Archivo}.kurz i{flex:0 0 26px;height:26px;border-radius:8px;border:2px solid var(--ink);display:grid;place-items:center;font:normal 13px sans-serif}.kurz b{font-weight:900}
-.lohnt.lohn2{margin:0 0 11px;padding:0;background:#fff3c4;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink)}.lohn2 summary{font-size:13.5px!important}.lohn2 summary{list-style:none;display:flex;gap:9px;align-items:center;padding:9px 10px;cursor:pointer;font:600 13px/1.25 Archivo}.lohn2 summary::-webkit-details-marker{display:none}.lohn2 summary .g{flex:0 0 28px;height:28px;border-radius:9px;border:2px solid var(--ink);background:#dbe5f6;display:grid;place-items:center;font:normal 14px sans-serif}.lohn2 summary b{font-weight:900}.lohn2 summary u{text-decoration:none;background:var(--gelb);padding:0 3px;border-radius:4px}
-.lohn2 summary em{margin-left:auto;flex:none;font:800 11.5px Archivo;font-style:normal;border:2px solid var(--ink);border-radius:99px;padding:3px 8px;background:#fffdf6;white-space:nowrap}.lohn2 summary em::after{content:' ▾'}.lohn2[open] summary em::after{content:' ▴'}
+.kurz{list-style:none;margin:0 0 2px;padding:0;display:grid;gap:6px}.kurz li{display:flex;gap:9px;align-items:flex-start;font:600 13px/1.25 Archivo}.kurz i{flex:0 0 26px;height:26px;border-radius:8px;border:2px solid var(--ink);display:grid;place-items:center;font:normal 13px sans-serif}.kurz b{font-weight:900}.kurz i.fm{border:0;border-radius:0;flex-basis:22px;height:22px;margin-top:1px}.kurz i.fm svg{width:22px;height:22px}
+.lohnt.lohn2{margin:0 0 11px;padding:0;background:#fff3c4;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink)}.lohn2 summary{font-size:13.5px!important}.lohn2 summary{list-style:none;display:flex;gap:9px;align-items:center;min-height:48px;padding:8px 10px;cursor:pointer;font:600 13px/1.25 Archivo}.lohn2 summary::-webkit-details-marker{display:none}.lohn2 summary .g{flex:0 0 28px;height:28px;border-radius:9px;border:2px solid var(--ink);background:var(--blau);transform:rotate(-4deg);display:grid;place-items:center;font:normal 14px sans-serif}.lohn2 summary b{font-weight:900}.lohn2 summary u{text-decoration:none;background:var(--gelb);padding:0 3px;border-radius:4px}
+.lohn2 summary em{margin-left:auto;flex:none;font:800 11.5px Archivo;font-style:normal;border:2px solid var(--ink);border-radius:99px;padding:6px 10px;background:#fffdf6;white-space:nowrap}.lohn2 summary em::after{content:' ▾'}.lohn2[open] summary em::after{content:' ▴'}
 .lohnt.lohn2[open]{padding-bottom:9px}.lohn2[open]>*:not(summary){margin-left:11px;margin-right:11px}.lohn2[open] .wg{margin-top:2px}
-.festlos{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:20;font:900 15px Archivo;padding:10px 20px;border:3px solid var(--ink);border-radius:99px;background:var(--gelb);box-shadow:0 4px 0 var(--ink);transition:transform .3s cubic-bezier(.3,1.3,.5,1),opacity .2s;white-space:nowrap}.festlos.da{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.festlos{display:none;position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:20;font:900 15px Archivo;padding:10px 20px;border:3px solid var(--ink);border-radius:99px;background:var(--gelb);box-shadow:0 4px 0 var(--ink);transition:transform .3s cubic-bezier(.3,1.3,.5,1),opacity .2s;white-space:nowrap}.festlos.da{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .kwrap+.sicher,.flip+.sicher{margin-top:-2px}
-.spk .stat{left:auto!important;right:12px}
+.spk .stat{left:auto!important;right:12px;white-space:nowrap}
 .spk .blase{position:absolute;left:10px;bottom:62px;max-width:66%;background:#fffdf6;border:2.5px solid var(--ink);border-radius:14px;padding:6px 10px;font:800 12px/1.3 Archivo;box-shadow:0 3px 0 var(--ink);z-index:2}
 .spk .blase::after{content:'';position:absolute;left:30px;bottom:-9px;width:14px;height:14px;background:#fffdf6;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg) skew(8deg,8deg)}
 .spk .bild{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
@@ -126,7 +134,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 .wg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0 0}.wg div{background:#fffdf6;border:2px solid var(--ink);border-radius:12px;padding:7px 8px;font:600 11px/1.3 Archivo;color:#55534d}.wg span{font-size:17px;display:block}.wg b{display:block;font:900 12.5px/1.2 Archivo;color:var(--ink);margin:2px 0 1px}
 .lohnt .dann{display:flex;gap:9px;align-items:flex-start;margin:9px 0 0;font:600 12.5px/1.38 Archivo}.lohnt .dann b{font-weight:900}.lohnt .mini{margin:0;flex:none;vertical-align:0}
 .lohnt .paket2{margin:8px 0 0;padding-top:8px;border-top:2px dashed #ead9a0;font:700 12.5px/1.38 Archivo;color:#3a3934}
-.lohnt .fuss2{margin:6px 0 0;font:600 11px Archivo;color:#8a857b}.lohnt .fuss2 a{color:#8a857b}
+.lohnt .fuss2{margin:6px 0 0;font:600 11.5px/1.35 Archivo;color:#6b675f}.lohnt .fuss2 a{color:#6b675f}
 .st i.bl{border:2.5px dashed #8fa3d6;background:#e7ecf8;font-size:17px;opacity:.85}
 .st i.bl u{position:absolute;right:-7px;top:-9px;text-decoration:none;background:var(--rot);color:#fff;border:2px solid var(--ink);border-radius:99px;font:900 9.5px Archivo;padding:1px 5px;white-space:nowrap;opacity:1}
 .kfuss{display:flex;justify-content:space-between;align-items:center;margin-top:11px;font:700 12px Archivo;color:#55534d}.kfuss .bar{flex:1;height:9px;border-radius:5px;background:#e8ddd2;margin:0 10px;overflow:hidden;border:1.5px solid var(--ink)}.kfuss .bar i{display:block;height:100%;background:var(--gelb)}
@@ -142,7 +150,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 .spk{background:#fffdf6;border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);overflow:hidden;margin-top:4px}
 .spk .bild{height:200px;background:#c9c3b8 url(img/spiel-karte.jpg) 30% 62%/cover;border-bottom:3px solid var(--ink);position:relative}
 .spk .stat{position:absolute;left:12px;bottom:-16px;z-index:2;background:var(--orange);color:#fff;border:2.5px solid var(--ink);border-radius:20px;font:900 12.5px Archivo;padding:6px 12px;box-shadow:0 3px 0 var(--ink);max-width:calc(100% - 24px)}
-.spk .txt{padding:25px 15px 15px}.spk h2{font:900 22px/1.05 Archivo;font-stretch:112%;margin:0}.spk .unter{font:600 13.5px/1.35 Archivo;color:#55534d;margin:4px 0 10px}
+.spk .txt{padding:25px 15px 15px}.spk h2{font:900 22px/1.05 Archivo;font-stretch:112%;margin:0}.spk .unter{font:600 13.5px/1.35 Archivo;color:#55534d;margin:4px 0 12px}
 .pk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:2px dashed #e2d8cb;font:600 13px/1.35 Archivo}.pk:first-of-type{border-top:0}.pk .ic{flex:0 0 32px;height:32px;border-radius:10px;border:2px solid var(--ink);display:grid;place-items:center;font-size:16px}.pk b{font-weight:900}
 .los{display:block;width:100%;margin-top:10px;font:900 19px Archivo;padding:13px;border:3px solid var(--ink);border-radius:16px;background:var(--gelb);box-shadow:0 5px 0 var(--ink)}
 .rg{margin-top:20px;background:#fffdf6;border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);padding:15px 15px 13px}
@@ -219,7 +227,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 <main class="seite" id="s-neues"><div class="top"><svg><use href="#f"/></svg><span class="chip" data-offen></span></div><div id="neues"></div></main>
 <main class="seite" id="s-spiel"><div class="top"><svg><use href="#f"/></svg><span class="chip" data-offen></span></div><div id="spiel"></div></main>
 
-<nav class="tabs"><button class="an" data-t="karte"><i>🎫</i>Karte</button><button data-t="neues"><i>📌</i>Neues</button><button data-t="spiel"><i>🎮</i>Spiel</button></nav>
+<nav class="tabs"><button class="an" data-t="karte"><i>🎫</i>Karte</button><button class="mitte" id="navspiel" aria-label="Spielen"><span class="rund">▶</span>Spielen</button><button data-t="neues"><i>📌</i>Neues</button></nav>
 <div id="spielrahmen"><button id="spielzu">‹ Karte</button></div>
 
 <script src="js/qrcode.js"></script>
@@ -284,8 +292,8 @@ function spielStatus(){const t=lsJ('mut_tage',{n:0})||{};if(!t.n)return ['✨ En
  const garten=lese('mut_garten_offen')==='1',best=Math.max(0,...lsJ('mut_paul_beste',[]).map(e=>+(e.p??e.g??e.gaeste??0)||0));
  const mein={tage:t.n,best,so:lsJ('mut_sorten',[]).length};
  if(!(tg>0))return ['☕ Heute schon offen gehabt','▶ Ab ins Café',mein];
- if(tg===1)return garten?['🌷 Über Nacht ist im Garten was gewachsen','▶ Ab ins Café',mein]:['🧹 Seit gestern niemand da','▶ Ab ins Café',mein];
- if(tg<7)return ['🥀 Die Vasen lassen die Köpfe hängen','▶ Ab ins Café',mein];
+ if(tg===1)return garten?['🌷 Im Garten ist was gewachsen','▶ Ab ins Café',mein]:['🧹 Seit gestern niemand da','▶ Ab ins Café',mein];
+ if(tg<7)return ['🥀 Deine Blumen welken','▶ Ab ins Café',mein];
  return ['🧹 Seit '+tg+' Tagen niemand da','▶ Ab ins Café',mein]}
 function halloHtml(){return ''}
 function gitter(s,neu){let f='',k=0;const st=s.stempel||[],of=s.offen||[];
@@ -297,10 +305,10 @@ function gitter(s,neu){let f='',k=0;const st=s.stempel||[],of=s.offen||[];
 function gitterVorschau(){const erst=lese('mut_pv')!=='1';if(erst)schreibe('mut_pv','1');
  const F=['v0','v1','sv','v2','v3','','','sp','',''];let k=0;
  return F.map((a,i)=>{const st=erst&&a&&a!=='sp'?' style="animation-delay:'+(.5+k++*.22).toFixed(2)+'s"':'',kl=erst&&a&&a!=='sp'?' plopp':'';
-  return a==='sv'?'<i class="sv pv'+kl+'"'+st+'>🎮</i>':a==='sp'?'<i class="sp pv">🎮</i>':a?'<i class="v pv'+kl+'"'+st+'><svg><use href="#s'+a[1]+'"/></svg></i>':'<i></i>'}).join('')}
+  return a==='sv'?'<i class="sv pv zeig'+kl+'"'+st+'>🎮</i>':a==='sp'?'<i class="sp pv">🎮</i>':a?'<i class="v pv'+kl+'"'+st+'><svg><use href="#s'+a[1]+'"/></svg></i>':'<i></i>'}).join('')}
 function qrUrl(){return 'https://www.mutterle-kaffee.de/bar.html?pass='+ID}
 function karteHtml(s,modus,neu){const n=s.stempel.length,rest=s.felder-n,live=modus==='live',dreh=live||modus==='vorschau';
- let h='<div class="karte'+(dreh?' vorn':'')+'">'+(modus==='vorschau'&&!dreh?'<div class="bald">Startet bald</div>':'')+'<div class="kk"><div><img src="img/logo.png" alt="mutterle"><b>Stempelkarte'+(s.karte>1?' '+s.karte:'')+'</b></div>'+(modus==='vorschau'?'<div class="z pv">5<small> / '+s.felder+'</small></div>':'<div class="z">'+n+'<small> / '+s.felder+'</small></div>')+'</div><div class="st">'+(modus==='vorschau'?gitterVorschau():gitter(s,neu))+'</div>';
+ let h='<div class="karte'+(dreh?' vorn':'')+'">'+(modus==='vorschau'&&!dreh?'<div class="bald">Startet bald</div>':'')+'<div class="kk"><div><img src="img/logo.png" alt="mutterle"><b>Stempelkarte'+(s.karte>1?' '+s.karte:'')+'</b></div>'+(modus==='vorschau'?'<div class="z pv"><em>Beispiel</em>5<small> / '+s.felder+'</small></div>':'<div class="z">'+n+'<small> / '+s.felder+'</small></div>')+'</div><div class="st">'+(modus==='vorschau'?gitterVorschau():gitter(s,neu))+'</div>';
  h+=s.voll?'<div class="gratis voll">🎁 Volle Karte – dein Kaffee ist geschenkt!</div>':'<div class="kfuss"><span>'+(modus==='vorschau'?'10 Stempel':'Noch '+rest+' Kaffee')+'</span><div class="bar"><i style="width:'+(modus==='vorschau'?50:Math.round(n/s.felder*100))+'%"></i></div><span>☕ geschenkt</span></div>';
  if(s.offen.length){const t=Math.min(...s.offen.map(x=>x.tage!=null?x.tage:7)),e=s.offen.find(x=>(x.tage!=null?x.tage:7)===t)||s.offen[0];
   h+='<p class="wart">⏳ '+(s.offen.length>1?s.offen.length+' Spiel-Stempel warten':'Dein Spiel-Stempel wartet')+' – '+(t<=0?'heute noch':'bis '+esc(e.bis))+' an der Bar zeigen</p>'}
@@ -311,7 +319,7 @@ function karteHtml(s,modus,neu){const n=s.stempel.length,rest=s.felder-n,live=mo
    (s.offen.length?'<span class="sp">🎮 '+(s.offen.length>1?s.offen.length+' Spiel-Stempel werden':'Spiel-Stempel wird')+' aktiviert</span>':'')+'</div><div class="ok" id="ok"></div>';
   return '<div class="flip" id="flip" role="button" aria-label="Karte umdrehen und an der Bar zeigen"><div class="inner">'+h+'</div></div></div>'}
  else if(modus==='vorschau'){const q=qrSvg('https://www.mutterle-kaffee.de/');
-  h+='<p class="kt"><b>So sieht’s bald aus:</b> 10 Stempel, dann ist ein Kaffee geschenkt. Bis zu 2 davon kannst du dir auch erspielen 🎮</p><div class="ecke zu" aria-hidden="true"><span>'+q+'</span></div></div>'+
+  h+='<p class="kt"><b>So sieht’s bald aus:</b> 10 Stempel, 1 Kaffee geschenkt. Bis zu 2 kannst du dir auch erspielen 🎮</p><div class="ecke zu" aria-hidden="true"><span>'+q+'</span></div></div>'+
    '<div class="karte rueck"><div class="qrbig zu">'+q+'<i>🔒</i></div><div class="tx"><img src="img/logo.png" alt=""><b>Startet bald</b><div class="c">Dann zeigst du hier deinen Code an der Bar – ein Scan, und dein Stempel ist drauf.</div></div>';
   return '<div class="kwrap"><div class="bald">Startet bald</div><div class="flip" id="flip" role="button" aria-label="Karte umdrehen"><div class="inner">'+h+'</div></div></div></div>'}
  else h+='<p class="kt">Dein erster Stempel wartet an der Bar.</p>';
@@ -319,22 +327,22 @@ function karteHtml(s,modus,neu){const n=s.stempel.length,rest=s.felder-n,live=mo
 function ticketsHtml(){const K=lsJ('mut_cafekarten',[]).map(k=>CAFEKARTEN.find(c=>c[0]===k.id)).filter(Boolean);if(!K.length)return '';
  return '<div class="ttl">Im Spiel gewonnen <span>an der Bar zeigen</span></div>'+K.map(c=>'<div class="tick"><div class="l">'+c[1]+'</div><div class="r"><small>Aus dem Spiel</small><b>'+c[2]+'</b><span>Einfach an der Bar zeigen</span></div><button data-ck="'+c[0]+'">Eingelöst</button></div>').join('')}
 function spielKarteHtml(){const [st,knopf,ruf]=spielStatus(),alt=typeof ruf==='object';
- return '<div class="spk"><div class="bild" id="spbild"><video id="spvid" muted playsinline preload="none" aria-hidden="true"></video><i class="vplay" aria-hidden="true">▶</i><span class="blase">Ich hab gehört, hier gibt’s richtig guten Kaffee! ☕</span><div class="stat">'+esc(st)+'</div></div><div class="txt"><h2>Paul allein im mutterle</h2>'+(alt?'<p class="unter">Schön, dass du wieder da bist.</p><div class="meins"><div><b>'+ruf.tage+'</b>'+(ruf.tage===1?'Tag':'Tage')+' im mutterle</div><div><b>'+(ruf.best?ruf.best+' 😊':'–')+'</b>Beste Schicht</div><div><b>'+ruf.so+'</b>Blumensorten</div></div>':'<p class="unter">Unser Café im Kleinformat – und du schmeißt den Laden.</p><p class="ruf">'+esc(ruf)+'</p>')+
+ return '<div class="spk"><div class="bild" id="spbild"><video id="spvid" muted playsinline preload="none" aria-hidden="true"></video><i class="vplay" aria-hidden="true">▶</i><span class="blase">Ich hab gehört, hier gibt’s richtig guten Kaffee! ☕</span><div class="stat">'+esc(st)+'</div></div><div class="txt"><h2>Paul allein im mutterle</h2>'+(alt?'<p class="unter">Schön, dass du wieder da bist.</p><div class="meins"><div><svg><use href="#s0"/></svg><b>'+ruf.tage+'</b>'+(ruf.tage===1?'Tag':'Tage')+'</div><div><svg><use href="#s3"/></svg><b>'+(ruf.best?ruf.best+' 😊':'–')+'</b>Beste Schicht</div><div><svg><use href="#s4"/></svg><b>'+ruf.so+'</b>Blumensorten</div></div>':'<p class="unter">Unser Café im Kleinformat – und du schmeißt den Laden.</p>')+
   '<button class="los" id="loshaupt" data-spielen>'+esc(knopf)+'</button>'+
-  '<details class="lohnt lohn2"><summary><i class="g">🎁</i><span><b>Bis zu <u>2 Stempel</u></b> kannst du dir hier erspielen</span><em>So geht’s</em></summary>'+
+  '<details class="lohnt lohn2"><summary><i class="g">🎮</i><span><b>Bis zu <u>2 Stempel</u></b> zum Erspielen</span><em>So geht’s</em></summary>'+
   '<div class="wg"><div><span>🏆</span><b>Schaff eine ganze Schicht</b><small>Allein bis 17 Uhr – wie Paul.</small></div><div><span>🔍</span><b>Lüfte das Wochen-Geheimnis</b><small>Was es ist? Verraten wir nicht.</small></div></div>'+
   '<p class="dann"><span class="mini"><i class="bl">🎮</i></span><span><b>Gewonnen?</b> Dein Stempel landet blass auf der Karte. Zeig ihn innerhalb von 7 Tagen an der Bar – ein Scan, und er zählt.</span></p>'+
   '<p class="paket2">📦 Und manchmal bringt der Paketbote etwas mit, das du nur bei Paul einlösen kannst. 🤫</p>'+
   '<p class="fuss2">Sonst verfällt der Stempel. Spielen kannst du immer. <a href="teilnahme.html">Alle Regeln</a></p></details>'+
-  (alt?'':  '<ul class="kurz"><li><i style="background:#fff3c4">🏠</i><span><b>Wie in echt</b> – Bar, Gastraum, Klavier. Findest du deinen Lieblingsplatz?</span></li><li><i style="background:#f6d2c5">🧹</i><span><b>Du wirst gebraucht</b> – Gäste, Krümel, Papierkram</span></li><li><i style="background:#dff0e4">⏰</i><span><b>Läuft weiter</b>, auch wenn du weg bist</span></li></ul>')+
-  '</div></div>'}
+  (alt?'':  '<ul class="kurz"><li><i class="fm"><svg><use href="#s0"/></svg></i><span><b>Wie in echt</b> – Bar, Gastraum, Klavier. Findest du deinen Lieblingsplatz?</span></li><li><i class="fm"><svg><use href="#s2"/></svg></i><span><b>Du wirst gebraucht</b> – Gäste, Krümel, Papierkram</span></li><li><i class="fm"><svg><use href="#s1"/></svg></i><span><b>Läuft weiter</b>, auch wenn du weg bist</span></li></ul>')+
+  '<p class="sich">Dein Spielstand wird automatisch gesichert.</p></div></div>'}
 function regelnHtml(){return '<div class="rg"><h3>Stempel aus dem Spiel 🎮</h3><p class="lead"><b>Bis zu 2 von 10 Stempeln</b> kannst du dir erspielen. Den Rest gibt’s für echten Kaffee.</p>'+
  '<div class="wege"><div class="w"><span class="wi" style="background:#f3cc3b">🏆</span><div><b>Schaff eine ganze Schicht</b><span>Allein bis 17 Uhr – wie Paul.</span></div></div><div class="w"><span class="wi" style="background:#a3c0d3">🔍</span><div><b>Lüfte das Wochen-Geheimnis</b><span>Was es ist? Verraten wir nicht.</span></div></div></div>'+
  '<p class="so">Und dann?</p><ol class="schritte"><li><span class="nr">1</span><div><b>Gewonnen?</b> Dein Stempel landet auf der Karte – noch ein bisschen blass.<span class="mini"><i class="bl">🎮</i></span></div></li><li><span class="nr">2</span><div><b>Innerhalb von 7 Tagen an der Bar zeigen.</b> Ein Scan, und er zählt.<span class="mini"><i class="vo">🎮</i></span></div></li></ol>'+
  '<p class="fuss">Sonst verfällt er. Spielen kannst du immer. <a href="teilnahme.html">Alle Regeln</a></p></div>'+
  '<div class="paket"><span>📦</span><p>Und manchmal bringt der Paketbote etwas mit, das du nur bei Paul einlösen kannst. 🤫</p></div>'}
 function newsHtml(){const n=NEUES[0];return n?'<button class="newsz" data-tab="neues"><span class="pin">📌</span><span><b>'+esc(n[1])+'</b><small>Neu im mutterle</small></span><i>›</i></button>':''}
-function seiteUnten(){return ticketsHtml()+spielKarteHtml()+newsHtml()}
+function seiteUnten(){return ticketsHtml()+spielKarteHtml()+newsHtml()+'<div class="formen" aria-hidden="true"><svg><use href="#s0"/></svg><svg><use href="#s1"/></svg><svg><use href="#s2"/></svg><svg><use href="#s4"/></svg><svg><use href="#s3"/></svg></div>'}
 /* ---- Drehbare Karte + Stempel-Moment ---- */
 let UM=false,ALTSIG='';
 function flipBinden(){const f=$('flip');if(!f)return;if(UM)f.classList.add('um');
@@ -379,22 +387,29 @@ function bindKonto(){document.querySelectorAll('[data-konto]').forEach(b=>b.oncl
 function vorschauBinden(){const b=$('spbild'),v=$('spvid');if(!b||!v||b._vb)return;b._vb=1;
  // Video läuft einmal, danach wieder das Anfangsbild. Antippen: läuft es, zurück zum Bild – sonst noch mal abspielen.
  const aus=()=>{b.classList.remove('spielt');try{v.pause();v.currentTime=0}catch(x){}};
- const an=()=>{if(!v.src)v.src='img/teaser-2.mp4';try{v.currentTime=0}catch(x){}const p=v.play();if(p&&p.then)p.then(()=>b.classList.add('spielt')).catch(()=>{});else b.classList.add('spielt')};
+ const an=()=>{if(!v.src)v.src='img/teaser-2.mp4';try{v.currentTime=.9}catch(x){}const p=v.play();if(p&&p.then)p.then(()=>b.classList.add('spielt')).catch(()=>{});else b.classList.add('spielt')};
  v.addEventListener('ended',aus);
  b.addEventListener('click',()=>{clearTimeout(b._t);b.classList.contains('spielt')?aus():an()});b.addEventListener('contextmenu',e=>e.preventDefault());
  document.addEventListener('visibilitychange',()=>{if(document.hidden)aus()});
  const still=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData)}catch(e){return false}})();
  if(!('IntersectionObserver' in window))return;
- const io=new IntersectionObserver(es=>es.forEach(e=>{
-  if(e.isIntersecting&&e.intersectionRatio>=.5){if(!still&&!b._einmal){b._einmal=1;b._t=setTimeout(an,1500)}}
-  else{clearTimeout(b._t);if(b.classList.contains('spielt'))aus()}}),{threshold:[0,.5,1]});io.observe(b)}
+ // Von selbst startet das Video erst, wenn jemand zur Spielkarte gescrollt hat und das Bild ganz zu sehen ist.
+ const sicht=()=>{const r=b.getBoundingClientRect(),h=innerHeight-70;return r.height?Math.max(0,Math.min(r.bottom,h)-Math.max(r.top,0))/r.height:0};
+ const pruef=()=>{const a=sicht();if(a>=.95&&scrollY>40){if(!still&&!b._einmal){b._einmal=1;b._t=setTimeout(an,400)}}else if(a<.5){clearTimeout(b._t);if(b.classList.contains('spielt'))aus()}};
+ if(window._vp)removeEventListener('scroll',_vp);window._vp=pruef;addEventListener('scroll',pruef,{passive:true})}
 function festBinden(){const h=$('loshaupt');let f=$('festlos');if(!h||!('IntersectionObserver' in window)){if(f)f.classList.remove('da');return}
  if(!f){f=document.createElement('button');f.id='festlos';f.className='festlos';f.onclick=()=>{f.classList.remove('da');spielAuf()};document.body.appendChild(f);
   document.querySelector('nav.tabs').addEventListener('click',()=>setTimeout(()=>window._festP&&_festP(),60))}
  f.textContent=h.textContent;
- window._festP=()=>{const k=$('karte'),hh=$('loshaupt'),zu=k&&k.offsetParent!==null&&hh&&hh.getBoundingClientRect().bottom<0&&!$('spielrahmen').classList.contains('an');f.classList.toggle('da',!!zu)};
- if(window._festIo)_festIo.disconnect();window._festIo=new IntersectionObserver(()=>_festP());_festIo.observe(h)}
-function bindKarte(){bindKonto();vorschauBinden();festBinden();document.querySelectorAll('[data-spielen]').forEach(b=>b.onclick=spielAuf);
+ window._festP=()=>{const k=$('karte'),hh=$('loshaupt'),zu=k&&k.offsetParent!==null&&hh&&hh.getBoundingClientRect().bottom<0&&!$('spielrahmen').classList.contains('an');f.classList.toggle('da',!!zu);const r=hh&&hh.getBoundingClientRect(),sicht=k&&k.offsetParent!==null&&r&&r.height&&r.bottom>0&&r.top<innerHeight-70;$('navspiel').classList.toggle('gelb',!sicht)};
+ if(window._festIo)_festIo.disconnect();window._festIo=new IntersectionObserver(()=>_festP());_festIo.observe(h);_festP();if(!window._festS){window._festS=1;let t=0;addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>window._festP&&_festP(),90)},{passive:true})}}
+function impulsWeg(){const i=$('impuls');if(i){i.classList.add('weg');setTimeout(()=>i.remove(),300)}}
+function impuls(){if(window._imp)return;window._imp=1;const t=lsJ('mut_tage',{n:0})||{};
+ const wartet=document.querySelector('.karte p.wart:not(.ok)')||document.querySelector('.tick');
+ if(wartet||!t.n)return; // 1) Etwas wartet an der Bar – das steht schon oben. 3) Neue bekommen die Brücke unter der Karte.
+ const [st]=spielStatus(),kurz=st.startsWith('🌷')?'🌷 Im Garten ist was los':st.startsWith('🥀')?'🥀 Deine Blumen brauchen dich':st.startsWith('🧹')?'🧹 Es gibt zu tun':'';if(!kurz)return;setTimeout(()=>{const sch=document.querySelector('.spk .stat'),sr=sch&&sch.getBoundingClientRect();if($('spielrahmen').classList.contains('an')||(sr&&sr.height&&sr.top<innerHeight-80))return;const d=document.createElement('div');d.id='impuls';d.className='impuls';d.textContent=kurz;d.onclick=()=>{impulsWeg();spielAuf()};document.body.appendChild(d);setTimeout(impulsWeg,5000)},1200)}
+function brueckeHtml(){const t=lsJ('mut_tage',{n:0})||{};return t.n?'':'<button class="bruecke" id="bruecke"><i>🎮</i><span><b>Den blauen Stempel gibt’s ohne Kaffee</b> – erspiel ihn dir</span><em>›</em></button>'}
+function bindKarte(){impuls();{const b=$('bruecke');if(b)b.onclick=()=>{const k=document.querySelector('.spk');if(k)k.scrollIntoView({behavior:'smooth',block:'start'})}}bindKonto();vorschauBinden();festBinden();document.querySelectorAll('[data-spielen]').forEach(b=>b.onclick=spielAuf);
  document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Wirklich?';b.style.background='#c93327';b.style.color='#fff';return}schreibe('mut_cafekarten',JSON.stringify(lsJ('mut_cafekarten',[]).filter(k=>k.id!==b.dataset.ck)));const z=b.closest('.rk,.tick');if(z){const t=z.previousElementSibling;z.remove();if(t&&t.classList.contains('ttl')&&!(t.nextElementSibling&&t.nextElementSibling.classList.contains('tick')))t.remove()}})
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>zeigTab(b.dataset.tab))}
 function ohnePass(){const app=istApp(),ohne=lese('mut_app_ohne')==='1',karte=halloHtml(null)+karteHtml(LEER,'ohne');
@@ -406,7 +421,7 @@ function ohnePass(){const app=istApp(),ohne=lese('mut_app_ohne')==='1',karte=hal
  bindKarte();instBinden()}
 function nummerFrueh(){if(window._nrFrueh||!window.mutSicherung)return;window._nrFrueh=1;setTimeout(()=>mutSicherung.passSicher().then(id=>{if(id){ID=id;hashSetzen()}}),istApp()?300:2500)}
 function vorschau(){
- $('karte').innerHTML=instHtml(true).replace('Damit deine Stempel immer dabei sind','Spielen geht schon – Stempel bald')+halloHtml(null)+karteHtml(LEER,'vorschau')+kontoZeile('')+seiteUnten();
+ $('karte').innerHTML=instHtml(true).replace('Damit deine Stempel immer dabei sind','Spielen geht schon – Stempel bald')+halloHtml(null)+karteHtml(LEER,'vorschau')+brueckeHtml()+kontoZeile('')+seiteUnten();
  bindKarte();instBinden();flipBinden();nummerFrueh()}
 function codePopup(){popup('<b class="t" style="margin-top:0">Karte holen</b><p>Gib den Notfall-Code deiner Karte ein. Er steht unter der Karte auf dem anderen Handy.</p><input id="cin" placeholder="MUT-XXXX" maxlength="8" autocomplete="off"><div class="fehler" id="cf"></div><button class="btn" id="cok">Karte holen</button><button class="btn hell" data-zu>Abbrechen</button>');
  $('cok').onclick=async()=>{const c=$('cin').value.trim();$('cf').textContent='';try{const r=await post({aktion:'pass_code',code:c});if(!r.ok){$('cf').textContent=r.fehler||'Hat nicht geklappt.';return}ID=r.id;schreibe('mut_pass_id',ID);ALT=null;popupZu();hashSetzen();laden(true);if(window.mutSicherung&&mutSicherung.neuPruefen)mutSicherung.neuPruefen().then(n=>{if(n)location.reload()})}catch(e){$('cf').textContent='Keine Verbindung – bitte nochmal.'}}}
@@ -426,13 +441,13 @@ function neuesMalen(){const o=offenInfo();$('neues').innerHTML='<div class="gros
 
 /* ---- Spiel ---- */
 function spielMalen(){const tage=(lsJ('mut_tage',{n:0}).n)||0,best=Math.max(0,...lsJ('mut_paul_beste',[]).map(e=>+(e.p??e.g??e.gaeste??0)||0)),so=lsJ('mut_sorten',[]).length;
- $('spiel').innerHTML='<div class="spiel"></div><button class="btn" data-spielen>▶ Spielen</button>'+(tage||best||so?'<div class="mini"><div><b>'+tage+'</b>Tage im mutterle</div><div><b>'+(best?best+' 😊':'–')+'</b>Beste Schicht</div><div><b>'+so+'</b>Blumensorten</div></div>':'<p class="leer">Schmeiß das Café – ganz allein. '+(stempelAn()?'Wer die Schicht schafft, verdient sich einen Stempel.':'Schaffst du die ganze Schicht?')+'</p>')+(!window.mutKonto||!mutKonto.an?'<p class="sicher" style="color:var(--grau);margin-top:12px">Dein Spielstand wird automatisch gesichert.</p>':mutKonto.mail()?'<p class="sicher" style="margin-top:12px">✓ Dein Spielstand ist gesichert – auch für ein neues Handy.</p>':'<p class="sicher" style="color:var(--grau);margin-top:12px">Dein Spielstand wird automatisch gesichert. Fürs neue Handy: <button data-konto="sichern">Karte sichern</button> · <button data-konto="anmelden">Anmelden</button></p>');bindKarte()}
+ $('spiel').innerHTML='<div class="spiel"></div><button class="btn" data-spielen>▶ Spielen</button>'+(tage||best||so?'<div class="mini"><div><b>'+tage+'</b>Tage im mutterle</div><div><b>'+(best?best+' 😊':'–')+'</b>Beste Schicht</div><div><svg><use href="#s4"/></svg><b>'+so+'</b>Blumensorten</div></div>':'<p class="leer">Schmeiß das Café – ganz allein. '+(stempelAn()?'Wer die Schicht schafft, verdient sich einen Stempel.':'Schaffst du die ganze Schicht?')+'</p>')+(!window.mutKonto||!mutKonto.an?'<p class="sicher" style="color:var(--grau);margin-top:12px">Dein Spielstand wird automatisch gesichert.</p>':mutKonto.mail()?'<p class="sicher" style="margin-top:12px">✓ Dein Spielstand ist gesichert – auch für ein neues Handy.</p>':'<p class="sicher" style="color:var(--grau);margin-top:12px">Dein Spielstand wird automatisch gesichert. Fürs neue Handy: <button data-konto="sichern">Karte sichern</button> · <button data-konto="anmelden">Anmelden</button></p>');bindKarte()}
 function spielAuf(){if(window.mutSicherung&&!window._sichOk){window._sichOk=1;const t=setTimeout(spielAuf,2500);mutSicherung.bereit.then(()=>{clearTimeout(t);spielAuf()});return}const r=$('spielrahmen');if(!r.querySelector('iframe')){const f=document.createElement('iframe');f.src='paul.html';f.allow='autoplay; fullscreen';f.title='Paul allein im mutterle';r.appendChild(f)}r.classList.add('an');clearTimeout(pollT)}
 $('spielzu').onclick=()=>{ID=lese('mut_pass_id')||ID;const r=$('spielrahmen'),f=r.querySelector('iframe');if(f)f.remove();r.classList.remove('an');spielMalen();ALT&&laden(true);if(!ALT)laden(true)};
 
 /* ---- Reiter ---- */
-function zeigTab(t){document.querySelectorAll('.seite').forEach(s=>s.classList.toggle('an',s.id==='s-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('an',b.dataset.t===t));if(t==='spiel')spielMalen();if(t==='neues')neuesMalen();window.scrollTo(0,0)}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>zeigTab(b.dataset.t));
+function zeigTab(t){document.querySelectorAll('.seite').forEach(s=>s.classList.toggle('an',s.id==='s-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('an',b.dataset.t===t));if(t==='spiel')spielMalen();if(t==='neues')neuesMalen();window.scrollTo(0,0);window._festP&&_festP()}
+document.querySelectorAll('.tabs button[data-t]').forEach(b=>b.onclick=()=>zeigTab(b.dataset.t));$('navspiel').onclick=()=>{impulsWeg();spielAuf()};
 
 /* ---- App laden: steht im Browser ganz oben ---- */
 function umgebung(){const ua=navigator.userAgent||'';const ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),inapp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly/i.test(ua),safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)&&!inapp;return {ios,inapp,safari,android:/Android/i.test(ua)}}
