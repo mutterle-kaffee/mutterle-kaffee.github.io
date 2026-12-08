@@ -238,12 +238,15 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 <script>
 /* ====== Hier pflegst du die App ====== */
 // Läuft die Stempelkarte schon? false = Karte ist zu sehen, aber es wird noch nicht gestempelt. true = scharf.
-const STEMPEL_AN=false;
+// STEMPEL_AN (Start der Stempelkarte) kommt aus der Zentrale, siehe unten bei ZK.
 // Macht das Café gerade Pause? true = „Bald wieder offen", false = normale Öffnungszeiten (wie CAFE_PAUSE im Spiel).
 const ZK=(()=>{try{const j=JSON.parse(localStorage.getItem('mutz_k')||'{}');return j&&typeof j==='object'?j:{}}catch(e){return {}}})();
 const PAUSE=typeof ZK.pause==='boolean'?ZK.pause:true;
 // Öffnungszeiten: Wochentage (0 = Sonntag … 6 = Samstag) und Stunden.
 const zkZ=(k,std,min,max)=>{const v=ZK[k];return typeof v==='number'&&v>=min&&v<=max?Math.round(v):std};
+// Stempelkarte: Start und Regeln aus der Zentrale (Bereich „Stempel und Mission“)
+const STEMPEL_AN=ZK.st_start===true,ST_TAGE=[3,7,14].includes(ZK.st_tage)?ZK.st_tage:7,ST_MAX=zkZ('st_max',2,1,4),ST_STERNE=zkZ('st_sterne',5,0,5),WEG_S=ZK.st_schicht!==false,WEG_G=ZK.st_geheim!==false,WEGE=WEG_S||WEG_G;
+const SCHICHT_TXT='Allein bis 17 Uhr'+(ST_STERNE?' – mit '+ST_STERNE+' ★ vom Kritiker.':' – wie Paul.');
 const TAGE=Array.isArray(ZK.tage)&&ZK.tage.length&&ZK.tage.every(t=>t>=0&&t<=6)?ZK.tage:[3,4,5,6,0],VON=zkZ('von',9,5,14),BIS=Math.max(zkZ('bis',17,12,23),VON+1);
 function tageText(){const WT=['So','Mo','Di','Mi','Do','Fr','Sa'],o=[1,2,3,4,5,6,0].filter(x=>TAGE.includes(x));if(o.length===7)return 'Täglich';const p=o.map(x=>[1,2,3,4,5,6,0].indexOf(x));let lauf=true;for(let i=1;i<p.length;i++)if(p[i]!==p[i-1]+1)lauf=false;return lauf&&o.length>2?WT[o[0]]+'–'+WT[o[o.length-1]]:o.map(x=>WT[x]).join(', ')}
 // Neuigkeiten: oben steht das Neueste. [Zeitangabe, Überschrift, Text]
@@ -331,7 +334,7 @@ function karteHtml(s,modus,neu){const n=s.stempel.length,rest=s.felder-n,live=mo
    (s.offen.length?'<span class="sp">🎮 '+(s.offen.length>1?s.offen.length+' Spiel-Stempel werden':'Spiel-Stempel wird')+' aktiviert</span>':'')+'</div><div class="ok" id="ok"></div>';
   return '<div class="flip" id="flip" role="button" aria-label="Karte umdrehen und an der Bar zeigen"><div class="inner">'+h+'</div></div></div>'}
  else if(modus==='vorschau'){const q=qrSvg('https://www.mutterle-kaffee.de/');
-  h+='<p class="kt"><b>So sieht’s bald aus:</b> 10 Stempel, 1 Kaffee geschenkt. Bis zu 2 kannst du dir auch erspielen 🎮</p><div class="ecke zu" aria-hidden="true"><span>'+q+'</span></div></div>'+
+  h+='<p class="kt"><b>So sieht’s bald aus:</b> 10 Stempel, 1 Kaffee geschenkt.'+(WEGE?' '+(ST_MAX===1?'Einen':'Bis zu '+ST_MAX)+' kannst du dir auch erspielen 🎮':'')+'</p><div class="ecke zu" aria-hidden="true"><span>'+q+'</span></div></div>'+
    '<div class="karte rueck"><div class="qrbig zu">'+q+'<i>🔒</i></div><div class="tx"><img src="img/logo.png" alt=""><b>Startet bald</b><div class="c">Dann zeigst du hier deinen Code an der Bar – ein Scan, und dein Stempel ist drauf.</div></div>';
   return '<div class="kwrap"><div class="bald">Startet bald</div><div class="flip" id="flip" role="button" aria-label="Karte umdrehen"><div class="inner">'+h+'</div></div></div></div>'}
  else h+='<p class="kt">Dein erster Stempel wartet an der Bar.</p>';
@@ -341,16 +344,16 @@ function ticketsHtml(){const K=lsJ('mut_cafekarten',[]).map(k=>CAFEKARTEN.find(c
 function spielKarteHtml(){const [st,knopf,ruf]=spielStatus(),alt=typeof ruf==='object';
  return '<div class="spk"><div class="bild" id="spbild"><video id="spvid" muted playsinline preload="none" aria-hidden="true"></video><i class="vplay" aria-hidden="true">▶</i><span class="blase">Ich hab gehört, hier gibt’s richtig guten Kaffee! ☕</span><div class="stat">'+esc(st)+'</div></div><div class="txt"><h2>Paul allein im mutterle</h2>'+(alt?'<p class="unter">Schön, dass du wieder da bist.</p><div class="meins"><div><svg><use href="#s0"/></svg><b>'+ruf.tage+'</b>'+(ruf.tage===1?'Tag':'Tage')+'</div><div><svg><use href="#s3"/></svg><b>'+(ruf.best?ruf.best+' 😊':'–')+'</b>Beste Schicht</div><div><svg><use href="#s4"/></svg><b>'+ruf.so+'</b>Blumensorten</div></div>':'<p class="unter">Unser Café im Kleinformat – und du schmeißt den Laden.</p>')+
   '<button class="los" id="loshaupt" data-spielen>'+esc(knopf)+'</button>'+
-  '<details class="lohnt lohn2"><summary><i class="g">🎮</i><span><b>Bis zu <u>2 Stempel</u></b> zum Erspielen</span><em>So geht’s</em></summary>'+
-  '<div class="wg"><div><span>🏆</span><b>Schaff eine ganze Schicht</b><small>Allein bis 17 Uhr – wie Paul.</small></div><div><span>🔍</span><b>Lüfte das Wochen-Geheimnis</b><small>Was es ist? Verraten wir nicht.</small></div></div>'+
-  '<p class="dann"><span class="mini"><i class="bl">🎮</i></span><span><b>Gewonnen?</b> Dein Stempel landet blass auf der Karte. Zeig ihn innerhalb von 7 Tagen an der Bar – ein Scan, und er zählt.</span></p>'+
+  '<details class="lohnt lohn2"'+(WEGE?'':' hidden')+'><summary><i class="g">🎮</i><span><b>'+(ST_MAX===1?'<u>1 Stempel</u>':'Bis zu <u>'+ST_MAX+' Stempel</u>')+'</b> zum Erspielen</span><em>So geht’s</em></summary>'+
+  '<div class="wg">'+(WEG_S?'<div><span>🏆</span><b>Schaff eine ganze Schicht</b><small>'+SCHICHT_TXT+'</small></div>':'')+(WEG_G?'<div><span>🔍</span><b>Lüfte das Wochen-Geheimnis</b><small>Was es ist? Verraten wir nicht.</small></div>':'')+'</div>'+
+  '<p class="dann"><span class="mini"><i class="bl">🎮</i></span><span><b>Gewonnen?</b> Dein Stempel landet blass auf der Karte. Zeig ihn innerhalb von '+ST_TAGE+' Tagen an der Bar – ein Scan, und er zählt.</span></p>'+
   '<p class="paket2">📦 Und manchmal bringt der Paketbote etwas mit, das du nur bei Paul einlösen kannst. 🤫</p>'+
   '<p class="fuss2">Sonst verfällt der Stempel. Spielen kannst du immer. <a href="teilnahme.html">Alle Regeln</a></p></details>'+
   (alt?'':  '<ul class="kurz"><li><i class="fm"><svg><use href="#s0"/></svg></i><span><b>Wie in echt</b> – Bar, Gastraum, Klavier. Findest du deinen Lieblingsplatz?</span></li><li><i class="fm"><svg><use href="#s2"/></svg></i><span><b>Du wirst gebraucht</b> – Gäste, Krümel, Papierkram</span></li><li><i class="fm"><svg><use href="#s1"/></svg></i><span><b>Läuft weiter</b>, auch wenn du weg bist</span></li></ul>')+
   '<p class="sich">Dein Spielstand wird automatisch gesichert.</p></div></div>'}
-function regelnHtml(){return '<div class="rg"><h3>Stempel aus dem Spiel 🎮</h3><p class="lead"><b>Bis zu 2 von 10 Stempeln</b> kannst du dir erspielen. Den Rest gibt’s für echten Kaffee.</p>'+
- '<div class="wege"><div class="w"><span class="wi" style="background:#f3cc3b">🏆</span><div><b>Schaff eine ganze Schicht</b><span>Allein bis 17 Uhr – wie Paul.</span></div></div><div class="w"><span class="wi" style="background:#a3c0d3">🔍</span><div><b>Lüfte das Wochen-Geheimnis</b><span>Was es ist? Verraten wir nicht.</span></div></div></div>'+
- '<p class="so">Und dann?</p><ol class="schritte"><li><span class="nr">1</span><div><b>Gewonnen?</b> Dein Stempel landet auf der Karte – noch ein bisschen blass.<span class="mini"><i class="bl">🎮</i></span></div></li><li><span class="nr">2</span><div><b>Innerhalb von 7 Tagen an der Bar zeigen.</b> Ein Scan, und er zählt.<span class="mini"><i class="vo">🎮</i></span></div></li></ol>'+
+function regelnHtml(){return '<div class="rg"><h3>Stempel aus dem Spiel 🎮</h3><p class="lead">'+(WEGE?'<b>'+(ST_MAX===1?'1':'Bis zu '+ST_MAX)+' von 10 Stempeln</b> kannst du dir erspielen. Den Rest gibt’s für echten Kaffee.':'Gerade gibt es keine Stempel aus dem Spiel. Alle 10 gibt’s für echten Kaffee.')+'</p>'+
+ '<div class="wege">'+(WEG_S?'<div class="w"><span class="wi" style="background:#f3cc3b">🏆</span><div><b>Schaff eine ganze Schicht</b><span>'+SCHICHT_TXT+'</span></div></div>':'')+(WEG_G?'<div class="w"><span class="wi" style="background:#a3c0d3">🔍</span><div><b>Lüfte das Wochen-Geheimnis</b><span>Was es ist? Verraten wir nicht.</span></div></div>':'')+'</div>'+
+ '<p class="so">Und dann?</p><ol class="schritte"><li><span class="nr">1</span><div><b>Gewonnen?</b> Dein Stempel landet auf der Karte – noch ein bisschen blass.<span class="mini"><i class="bl">🎮</i></span></div></li><li><span class="nr">2</span><div><b>Innerhalb von '+ST_TAGE+' Tagen an der Bar zeigen.</b> Ein Scan, und er zählt.<span class="mini"><i class="vo">🎮</i></span></div></li></ol>'+
  '<p class="fuss">Sonst verfällt er. Spielen kannst du immer. <a href="teilnahme.html">Alle Regeln</a></p></div>'+
  '<div class="paket"><span>📦</span><p>Und manchmal bringt der Paketbote etwas mit, das du nur bei Paul einlösen kannst. 🤫</p></div>'}
 function newsHtml(){const n=NEUES[0];return n?'<button class="newsz" data-tab="neues"><span class="pin">📌</span><span><b>'+esc(n[1])+'</b><small>Neu im mutterle</small></span><i>›</i></button>':''}
@@ -380,7 +383,7 @@ function zeigen(s){
  const neu=ALT&&s.stempel.length>ALT.stempel.length&&s.karte===ALT.karte,neueKarte=ALT&&s.karte>ALT.karte,verdient=ALT&&s.offen.length>ALT.offen.length;
  const malen=()=>{hashSetzen();$('karte').innerHTML=instHtml(true)+halloHtml(s)+karteHtml(s,'live',neu)+kontoZeile(s.code)+kontoCoupon(s)+seiteUnten();
   bindKarte();instBinden();flipBinden();
-  if(verdient){const o=offenInfo();popup('<div class="f">🎮</div><b class="t">Spiel-Stempel gewonnen!</b><p>Er liegt noch blass auf deiner Karte. Zeig sie in den nächsten 7 Tagen an der Bar – ein Scan, und er zählt.</p><button class="btn" data-zu>Zur Karte</button><p style="margin:0;color:#235c37">'+esc(o.lang)+'</p>');zeigTab('karte')}};
+  if(verdient){const o=offenInfo();popup('<div class="f">🎮</div><b class="t">Spiel-Stempel gewonnen!</b><p>Er liegt noch blass auf deiner Karte. Zeig sie in den nächsten '+ST_TAGE+' Tagen an der Bar – ein Scan, und er zählt.</p><button class="btn" data-zu>Zur Karte</button><p style="margin:0;color:#235c37">'+esc(o.lang)+'</p>');zeigTab('karte')}};
  if((neu||neueKarte)&&$('flip')){const rest=s.felder-s.stempel.length,spiel=ALT&&(s.spielAufKarte||0)>(ALT.spielAufKarte||0);
   const t=neueKarte?'Lass ihn dir schmecken! ☕<small style="color:#55534d">Neue Karte – auf ein Neues</small>':s.voll?'Geschafft! Der nächste Kaffee geht aufs Haus 🎁':'Danke! Noch '+rest+' bis zum Gratis-Kaffee'+(spiel?'<small>🎮 Spiel-Stempel zählt jetzt</small>':'');
   ALT=s;ALTSIG=sig;zeigTab('karte');stempelMoment(t,malen)}
