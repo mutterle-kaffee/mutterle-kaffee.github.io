@@ -85,6 +85,7 @@ input[type=color]{width:54px;height:40px;border:2px solid var(--ink);border-radi
 .entw{background:#fff3c4;border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:11px 13px;margin-bottom:12px;font:700 13px/1.4 Archivo}.entw b{font:900 14.5px Archivo;display:block;margin-bottom:3px}.entw .zwei{margin-top:9px}.entw .btn{padding:9px 6px;font-size:14px}
 .vorein{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.vorein button{font:800 12.5px Archivo;border:2px solid var(--ink);border-radius:99px;padding:6px 12px;background:var(--weiss);box-shadow:0 2.5px 0 var(--ink)}.vorein button.an{background:var(--gelb)}.vorein span{font:800 12px Archivo;color:var(--grau);align-self:center;margin-right:2px}
 .fzeile{display:flex;justify-content:space-between;gap:8px;margin:10px 2px 0}.fzeile button{border:0;background:none;font:800 12.5px Archivo;color:var(--blau);padding:4px 0;text-decoration:underline}
+.zwei>div,.drei>*{min-width:0}input[type=date]{min-width:0;max-width:100%}
 .fuss{position:sticky;bottom:0;background:linear-gradient(transparent,var(--creme) 22%);padding:16px 0 calc(12px + env(safe-area-inset-bottom));margin-top:8px}
 </style>
 </head>
@@ -136,7 +137,7 @@ function loginMalen(meld){app.innerHTML='<div class="lock"><img src="img/logo.pn
   try{const j=await api({aktion:'z_login',passwort:pw});if(j.ok){TOKEN=j.token;try{localStorage.setItem('mutz_token',JSON.stringify({t:TOKEN,bis:Date.now()+30*864e5}))}catch(e){}laden()}else{$('lfehl').textContent=j.fehler||'Das hat nicht geklappt.';$('lb').disabled=false;$('lb').textContent='Öffnen'}}
   catch(err){$('lfehl').textContent='Keine Verbindung. Nochmal versuchen.';$('lb').disabled=false;$('lb').textContent='Öffnen'}}}
 async function laden(){app.innerHTML='<div class="lock"><img src="img/logo.png" alt="mutterle"><p class="hin" style="font-size:14px">Lade …</p></div>';
- try{const j=await api({aktion:'z_lesen'});if(j.ok){D=j;malen()}else if(!j.abgemeldet)loginMalen(j.fehler)}catch(e){loginMalen('Keine Verbindung. Nochmal versuchen.')}}
+ try{const j=await api({aktion:'z_lesen'});if(j.ok){D=j;malen()}else if(!j.abgemeldet)loginMalen(j.fehler)}catch(e){app.innerHTML='<div class="lock"><img src="img/logo.png" alt="mutterle"><div class="karte" style="padding:18px 16px"><b style="font:900 18px Archivo">Keine Verbindung</b><p style="font:600 13.5px/1.4 Archivo;color:var(--grau);margin:6px 0 14px">Die Zentrale erreicht Google gerade nicht. Prüf dein Internet und versuch es nochmal. Du bleibst angemeldet.</p><button class="btn" id="nochmal">Nochmal versuchen</button></div></div>';$('nochmal').onclick=laden}}
 
 /* ---- Speichern ---- */
 async function speichern(werte,gut){if(LAEDT)return;{const f=pruefVor(werte);if(f){toast(f,true);return}}LAEDT=true;document.querySelectorAll('.btn.b').forEach(b=>{b.disabled=true;b.textContent='Speichere …'});
