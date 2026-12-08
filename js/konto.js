@@ -34,12 +34,38 @@
     '.mk .l.grau{color:#6b6257}.mk .l:disabled{color:#a9a196;text-decoration:none}' +
     '.mk small.h{display:block;font:700 12px/1.35 Archivo,Arial,sans-serif;color:#6b6257;margin-top:2px}';
 
+
+  // In der App (nicht im Spiel): iPhone-Stil mit mutterle-Formen
+  var IOS = !!document.getElementById('spielrahmen');
+  var CSS_IOS = '.mk-dim.ios{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);align-items:flex-end;padding:0}' +
+    '.ios .mk{max-width:460px;background:#fff;border:0;border-radius:28px 28px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.18);padding:10px 20px calc(16px + env(safe-area-inset-bottom));animation:mkhoch .38s cubic-bezier(.2,.9,.3,1) both}' +
+    '@keyframes mkhoch{from{transform:translateY(100%)}}' +
+    '.ios .mk:before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:#d1d1d6;margin:0 auto 16px}' +
+    '.ios .mk .ik{width:62px;height:62px;border-radius:18px;background:#eeebe3;border:0;box-shadow:none;font-size:29px}' +
+    '.ios .mk b.t{font:800 23px/1.15 Archivo,Arial,sans-serif;margin-top:13px;letter-spacing:-.2px}' +
+    '.ios .mk b.t .fm{width:.5em;height:.5em;margin-left:.22em;vertical-align:.06em}' +
+    '.ios .mk p{font:500 15px/1.42 Archivo,Arial,sans-serif;color:#6c6c70;margin:7px 4px 16px}' +
+    '.ios .mk p b{color:#1d1d1b!important}' +
+    '.ios .mk input{border:0;background:#eeebe3;border-radius:14px;font:600 17px Archivo,Arial,sans-serif;padding:15px 14px}' +
+    '.ios .mk input:focus{outline:none;box-shadow:0 0 0 2px #a0bccf}' +
+    '.ios .mk input.code{font:800 30px Archivo,Arial,sans-serif;letter-spacing:.32em;padding:12px 0 12px .32em}' +
+    '.ios .mk .vt span{background:#e3f8e8;color:#11612a;font:600 12.5px Archivo,Arial,sans-serif}' +
+    '.ios .mk .b{background:#f3cc3b;border:0;box-shadow:none;border-radius:99px;font:700 17px Archivo,Arial,sans-serif;padding:15px;margin:8px 0 6px}' +
+    '.ios .mk .l{text-decoration:none;color:#0a6cff;font:600 15px Archivo,Arial,sans-serif;padding:9px 4px}' +
+    '.ios .mk .l.grau{color:#8a8a8e}.ios .mk .l:disabled{color:#c7c7cc}' +
+    '.ios .mk small.h{font:500 13px/1.35 Archivo,Arial,sans-serif;color:#8a8a8e}' +
+    '.ios .mk .nc{display:flex;align-items:center;gap:10px;background:#eeebe3;border-radius:16px;padding:12px 12px 12px 16px;text-align:left;margin:0 0 6px}' +
+    '.ios .mk .nc small{display:block;font:600 11px Archivo,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8a8a8e}' +
+    '.ios .mk .nc b{display:block;font:800 26px Archivo,Arial,sans-serif;letter-spacing:.06em}' +
+    '.ios .mk .nc button{margin-left:auto;border:0;background:#fff;border-radius:99px;padding:9px 14px;font:700 14px Archivo,Arial,sans-serif;color:#0a6cff;cursor:pointer}';
+  var FORM = '<svg class="fm" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="10" width="36" height="20" fill="#a0bccf"/></svg>';
+  function titel(t) { return '<b class="t">' + t + (IOS ? FORM : '') + '</b>'; }
   var dim = null, art = 'sichern', mail = '', opt = {}, uhr = 0;
   function zu() { clearInterval(uhr); if (dim) { dim.remove(); dim = null; } }
   function rahmen(html) {
-    if (!document.getElementById('mkcss')) { var st = document.createElement('style'); st.id = 'mkcss'; st.textContent = CSS; document.head.appendChild(st); }
+    if (!document.getElementById('mkcss')) { var st = document.createElement('style'); st.id = 'mkcss'; st.textContent = CSS + CSS_IOS; document.head.appendChild(st); }
     if (!dim) {
-      dim = document.createElement('div'); dim.className = 'mk-dim';
+      dim = document.createElement('div'); dim.className = 'mk-dim' + (IOS ? ' ios' : '');
       ['keydown', 'keyup', 'pointerdown', 'touchstart', 'touchmove', 'wheel'].forEach(function (t) { dim.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
       dim.addEventListener('click', function (e) { if (e.target === dim) zu(); });
       document.body.appendChild(dim);
@@ -51,7 +77,7 @@
   function schritt1() {
     var s = art === 'sichern';
     var q = rahmen('<div class="ik">' + (s ? '🔒' : '👋') + '</div>' +
-      '<b class="t">' + (s ? 'Karte sichern' : 'Anmelden') + '</b>' +
+      titel(s ? 'Karte sichern' : 'Anmelden') +
       '<p>' + (s ? 'Mit deiner E-Mail sind Stempel und Spielstand sicher – auch bei einem neuen Handy.' : 'Gib die E-Mail ein, mit der du deine Karte gesichert hast. Wir schicken dir einen Code.') + '</p>' +
       '<input type="email" id="mkm" placeholder="deine@email.de" autocomplete="email" inputmode="email" value="' + esc(mail) + '">' +
       '<div class="vt"><span>✓ Kein Passwort</span><span>✓ Keine Werbung</span></div>' +
@@ -80,7 +106,7 @@
 
   function schritt2() {
     var q = rahmen('<div class="ik">📬</div>' +
-      '<b class="t">Schau in dein Postfach</b>' +
+      titel('Schau in dein Postfach') +
       '<p>Wir haben dir einen 6-stelligen Code an <b style="color:#1d1d1b">' + esc(mail) + '</b> geschickt.</p>' +
       '<input class="code" id="mkc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······">' +
       '<div class="f" id="mkf"></div>' +
@@ -123,7 +149,7 @@
     if (r.art === 'zurueck') { t = 'Willkommen zurück! 👋'; p = 'Deine Karte und dein Spielstand sind wieder da.'; }
     else if (r.art === 'schon') { t = 'Alles da ✓'; p = 'Diese Karte ist schon mit <b style="color:#1d1d1b">' + esc(r.mail) + '</b> gesichert.'; }
     else { t = 'Gesichert! ✓'; p = 'Deine Karte hängt jetzt an <b style="color:#1d1d1b">' + esc(r.mail) + '</b>. Neues Handy? Einfach dort anmelden – fertig.'; }
-    var q = rahmen('<div class="ik">' + (r.art === 'zurueck' ? '🎉' : '✅') + '</div><b class="t">' + t + '</b><p>' + p + '</p><button class="b" id="mkok">Weiter</button>');
+    var q = rahmen('<div class="ik">' + (r.art === 'zurueck' ? '🎉' : '✅') + '</div>' + titel(t) + '<p>' + p + '</p><button class="b" id="mkok">Weiter</button>');
     // Spielstand: höherer Stand gewinnt (Server oder dieses Gerät)
     var sync = window.mutSicherung && mutSicherung.neuPruefen ? mutSicherung.neuPruefen() : Promise.resolve(false);
     q('#mkok').onclick = function () {
@@ -140,11 +166,13 @@
 
   // Solange AUS: freundlicher Hinweis mit dem Notfall-Code statt E-Mail-Eingabe
   function bald() {
-    var q = rahmen('<div class="ik" style="background:#fffdf6">🔒</div><b class="t">Kommt bald</b>' +
-      '<p>Bald sicherst du deine Karte mit deiner E-Mail – ganz ohne Passwort.<br><br>Bis dahin liegt sie hier auf deinem Handy. Für den Notfall:</p>' +
-      '<div style="background:#fff;border:2.5px dashed #1d1d1b;border-radius:14px;padding:10px;margin:0 0 6px"><small class="h" style="font:800 11px Archivo,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0">Dein Notfall-Code</small><b id="mknc" style="font:900 26px Archivo,Arial,sans-serif;letter-spacing:.06em">…</b></div>' +
-      '<small class="h">Mach am besten einen Screenshot.</small><button class="b" id="mkok" style="margin-top:10px">Alles klar</button>' +
+    var q = rahmen('<div class="ik"' + (IOS ? '' : ' style="background:#fffdf6"') + '>🔒</div>' + titel('Kommt bald') +
+      '<p>Bald sicherst du deine Karte mit deiner E-Mail – ganz ohne Passwort. Bis dahin liegt sie hier auf deinem Handy. Für den Notfall:</p>' +
+      (IOS ? '<div class="nc"><span><small>Dein Notfall-Code</small><b id="mknc">…</b></span><button id="mkcp" type="button">Kopieren</button></div><small class="h">Merk ihn dir oder schick ihn dir selbst.</small>'
+        : '<div style="background:#fff;border:2.5px dashed #1d1d1b;border-radius:14px;padding:10px;margin:0 0 6px"><small class="h" style="font:800 11px Archivo,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0">Dein Notfall-Code</small><b id="mknc" style="font:900 26px Archivo,Arial,sans-serif;letter-spacing:.06em">…</b></div><small class="h">Mach am besten einen Screenshot.</small>') +
+      '<button class="b" id="mkok" style="margin-top:12px">Alles klar</button>' +
       (opt.notfall ? '<button class="l" id="mknot">Karte von einem anderen Handy holen</button>' : ''));
+    if (q('#mkcp')) q('#mkcp').onclick = function () { var c = (q('#mknc') || {}).textContent || '', b = q('#mkcp'); if (!/^MUT-/.test(c)) return; var ok = function () { b.textContent = 'Kopiert ✓'; setTimeout(function () { if (b.isConnected) b.textContent = 'Kopieren'; }, 1800); }; try { navigator.clipboard.writeText(c).then(ok, function () { }); } catch (e) { } };
     q('#mkok').onclick = zu;
     if (q('#mknot')) q('#mknot').onclick = function () { zu(); opt.notfall(); };
     passId().then(function (id) {

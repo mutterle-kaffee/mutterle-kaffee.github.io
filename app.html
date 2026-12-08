@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="mutterle"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin-standard-normal.woff2) format('woff2-variations')}
-:root{--creme:#eeebe3;--papier:#fbf1ea;--gelb:#f3cc3b;--blau:#4a65b5;--orange:#d95727;--hell:#a3c0d3;--rot:#c93327;--ink:#1d1d1b;--gruen:#3f9a5e;--grau:#6b6257}
+:root{--creme:#eeebe3;--papier:#ffffff;--gelb:#f3cc3b;--blau:#4a65b5;--orange:#d95727;--hell:#a0bccf;--rot:#c93327;--ink:#1d1d1b;--gruen:#3f9a5e;--grau:#6b6257}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;touch-action:manipulation;background:var(--creme);color:var(--ink);font:16px/1.4 Archivo,Arial,sans-serif;overscroll-behavior-y:none}
@@ -230,7 +230,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 .wkopf button{white-space:nowrap;font:900 11.5px Archivo;border:2px solid var(--ink);border-radius:99px;padding:3px 10px;background:#fff;color:var(--ink)}.wkopf button.an{background:var(--ink);color:#fff}
 .wpod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:2px 8px 6px}
 .wpod div{border:2px solid var(--ink);border-radius:10px;padding:5px 4px 4px;text-align:center;font:800 10.5px/1.15 Archivo;color:var(--ink);background:#fff;min-width:0;position:relative}.wpod div:nth-child(1),.wpod div.du{background:#fdf0b5}
-.wpod i{position:absolute;left:-5px;top:-7px;width:19px;height:19px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:900 10px Archivo;font-style:normal;background:var(--gelb)}.wpod div:nth-child(2) i{background:var(--hell,#a3c0d3)}.wpod div:nth-child(3) i{background:var(--orange);color:#fff}
+.wpod i{position:absolute;left:-5px;top:-7px;width:19px;height:19px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:900 10px Archivo;font-style:normal;background:var(--gelb)}.wpod div:nth-child(2) i{background:var(--hell,#a0bccf)}.wpod div:nth-child(3) i{background:var(--orange);color:#fff}
 .wpod span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wpod b{display:block;font:900 14px Archivo}.wpod small,.wtop small,.wich small{font:800 9px Archivo;color:#b8861f;letter-spacing:.5px}
 .wich{display:flex;align-items:center;gap:8px;margin:0 8px 8px;padding:6px 9px;background:var(--gelb);border:2.5px solid var(--ink);border-radius:11px;font:900 13px Archivo;color:var(--ink)}.wich.leer{background:#fff;border-style:dashed}
 .wich>i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:900 11px Archivo;flex:none}.wich small{display:block;color:#7a5c12}.wich>span{margin-left:auto;font:800 11px/1.15 Archivo;text-align:right}
@@ -262,7 +262,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 @media (prefers-reduced-motion:reduce){.karte .st i>svg.will,.wblase,.karte.wfeder{animation:none}}
 
 /* ===== App im iPhone-Stil (08.12.2026): Rahmen, Leiste, Karte. Das Spiel selbst bleibt unverändert. ===== */
-html,body{background:#f2f2f7}
+html,body{background:#eeebe3}
 .seite{padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(118px + env(safe-area-inset-bottom))}
 .top{padding:2px 2px 4px}.top .toplogo{height:22px;width:auto;display:block}
 .top .chip{border:0;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.1);font:600 12.5px Archivo;padding:6px 11px}.top .chip.offen{background:#e3f8e8;color:#1f8a3b;box-shadow:none}.top .chip.zu{background:#fff1dc;color:#b35f00;box-shadow:none}
@@ -290,17 +290,17 @@ html,body{background:#f2f2f7}
 .news small{color:#8a8a8e}
 #neues h3,#spiel h3{font:600 13px Archivo;color:#8a8a8e;text-transform:uppercase;letter-spacing:.03em;margin:22px 16px 7px}
 .newsz{padding:12px 16px!important}
-.inst{padding:16px!important}.inst .k svg{box-shadow:0 1px 4px rgba(0,0,0,.15)!important}.inst li{border-top:1px solid #e3e3e8!important;font-weight:600!important}.inst em{background:#efeff4!important}
+.inst{padding:16px!important}.inst .k svg{box-shadow:0 1px 4px rgba(0,0,0,.15)!important}.inst li{border-top:1px solid #e3e3e8!important;font-weight:600!important}.inst em{background:#eeebe3!important}
 .inst .hw{border:0!important;background:#fff7df!important;border-radius:12px!important}
 .btn{border:0!important;box-shadow:none!important;border-radius:99px!important;font:600 17px Archivo!important}
-.btn.hell{background:#efeff4!important;color:#0a6cff!important}
+.btn.hell{background:#eeebe3!important;color:#0a6cff!important}
 .pop{border:0!important;box-shadow:0 10px 40px rgba(0,0,0,.25)!important;border-radius:26px!important;background:#fff!important}
-.pop .qrg{border:0!important;background:#f2f2f7!important}
+.pop .qrg{border:0!important;background:#eeebe3!important}
 .dim{background:rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .bonus{border:0!important;box-shadow:none!important;border-radius:20px!important}
 .bonus u{border:0!important}
-.wkopf button{border:0!important;background:#efeff4!important}.wkopf button.an{background:#000!important;color:#fff!important}
-.wpod div{border:0!important;background:#f2f2f7!important}.wpod div:nth-child(1),.wpod div.du{background:#fff3c4!important}
+.wkopf button{border:0!important;background:#eeebe3!important}.wkopf button.an{background:#000!important;color:#fff!important}
+.wpod div{border:0!important;background:#eeebe3!important}.wpod div:nth-child(1),.wpod div.du{background:#fff3c4!important}
 .wich{border:0!important}
 .lohnt.lohn2{margin-top:4px!important}
 .zw u b{border:0!important}
@@ -310,14 +310,14 @@ html,body{background:#f2f2f7}
 
 /* Schritt 3: restliche Kacheln und Kleinteile flach */
 .impuls,.bruecke,.rk,.spiel,.mini div,.meins div,.lk .ic,.wg div,.pk .ic,.w .wi,.mini .vo,.lohn2.klein[open],.festlos{border-color:transparent!important;box-shadow:none!important}
-.mini div,.meins div,.wg div,.rk{background:#f2f2f7!important;border-radius:16px!important}
+.mini div,.meins div,.wg div,.rk{background:#eeebe3!important;border-radius:16px!important}
 .bruecke,.impuls{background:#fff!important;border-radius:20px!important}
 .lohn2 summary .g,.lohn2 summary em,.kurz i,.zw u b,.wpod i,.spk .stat{box-shadow:none!important}
-.lohn2 summary em{border:0!important;background:#efeff4!important}
+.lohn2 summary em{border:0!important;background:#eeebe3!important}
 .rk button,.tick button,.coupon .cb button{border:0!important;box-shadow:none!important;border-radius:99px!important}
 .wblase{border:0!important;box-shadow:0 6px 24px rgba(0,0,0,.18)!important;border-radius:16px!important}
 .pop .f{border:0!important}
-input{border:0!important;background:#f2f2f7!important;border-radius:12px!important}
+input{border:0!important;background:#eeebe3!important;border-radius:12px!important}
 .seite{overflow-x:clip}
 
 .rueck .cd{display:inline-block;background:#fff;color:var(--ink);border-radius:7px;padding:3px 7px;font:900 12px/1.2 Archivo;letter-spacing:.06em}
@@ -327,7 +327,7 @@ input{border:0!important;background:#f2f2f7!important;border-radius:12px!importa
 .ititel .fm{width:.5em;height:.5em;margin-left:.2em;vertical-align:.08em}
 h3 .fm{width:13px;height:13px;margin-right:6px;vertical-align:-1px}
 .newsz .pin .fm,#neues .nf .fm{width:20px;height:20px}
-.newsz .pin,#neues .nf{flex:0 0 34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#e6ecf6}
+.newsz .pin,#neues .nf{flex:0 0 34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#eeebe3}
 #neues .news{display:flex;gap:12px;align-items:flex-start}
 #neues .news .nt{flex:1;min-width:0}
 #neues .news a{color:inherit;text-decoration:underline;text-decoration-color:#f3cc3b;text-decoration-thickness:3px;text-underline-offset:2px;text-decoration-skip-ink:none}
@@ -338,14 +338,28 @@ h3 .fm{width:13px;height:13px;margin-right:6px;vertical-align:-1px}
 .fm.sp{transform:scaleX(-1)}
 .poch{text-decoration:none;display:inline-block;animation:hzs 1.6s ease-in-out infinite;transform-origin:50% 60%}
 .wblase{position:absolute!important;left:0;right:0;z-index:6;margin:10px 0 0!important}
+
+.dim.blatt{align-items:flex-end;padding:0}
+.dim.blatt .pop{max-width:460px;border-radius:28px 28px 0 0!important;padding:10px 20px calc(16px + env(safe-area-inset-bottom))!important;animation:blhoch .38s cubic-bezier(.2,.9,.3,1) both}
+@keyframes blhoch{from{transform:translateY(100%)}}
+.dim.blatt .pop:before{content:'';display:block;width:38px;height:5px;border-radius:3px;background:#d1d1d6;margin:0 auto 16px}
+.pop .f.bk{width:62px;height:62px;border-radius:18px;background:#eeebe3;box-shadow:none;font-size:29px}
+.dim.blatt .pop b.t{font:800 23px/1.15 Archivo;margin-top:13px}
+.dim.blatt .pop p{font:500 15px/1.42 Archivo;color:#6c6c70}
+.dim.blatt .pop input{font:700 20px Archivo;letter-spacing:.12em;text-align:center;padding:14px}
+.pop b.t .fm{width:.5em;height:.5em;margin-left:.22em;vertical-align:.06em}
+.dim.blatt .pop input:focus{outline:none;box-shadow:0 0 0 2px #a0bccf!important}
+.pop .lk{display:block;width:100%;border:0;background:none;color:#8a8a8e;font:600 15px Archivo;padding:12px 4px 4px}
+
+.gross .glogo{display:block;height:20px;width:auto;margin:2px 0 10px}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="f" viewBox="0 0 100 100"><rect width="100" height="100" fill="#eeebe3"/><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a3c0d3"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></symbol>
+<symbol id="f" viewBox="0 0 100 100"><rect width="100" height="100" fill="#eeebe3"/><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></symbol>
 <filter id="hand" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="3" result="k"/><feColorMatrix in="k" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>
 <symbol id="s0" viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="18" ry="16" fill="#f3cc3b"/></symbol>
-<symbol id="s1" viewBox="0 0 40 40"><rect x="2" y="10" width="36" height="20" fill="#a3c0d3"/></symbol>
+<symbol id="s1" viewBox="0 0 40 40"><rect x="2" y="10" width="36" height="20" fill="#a0bccf"/></symbol>
 <symbol id="s2" viewBox="0 0 40 40"><path d="M2 8H38L20 34Z" fill="#d95727"/></symbol>
 <symbol id="s3" viewBox="0 0 40 40"><path d="M32 2A18 18 0 0 0 32 38Z" fill="#c93327"/></symbol>
 <filter id="tinte" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
@@ -396,7 +410,7 @@ const zkZ=(k,std,min,max)=>{const v=ZK[k];return typeof v==='number'&&v>=min&&v<
 const STEMPEL_AN=ZK.st_start===true,ST_TAGE=[3,7,14].includes(ZK.st_tage)?ZK.st_tage:7,ST_MAX=zkZ('st_max',2,1,4),ST_STERNE=zkZ('st_sterne',5,0,5),WA=(()=>{try{const L=window.mutWA?mutWA.beide(ZK):[];return L.length?L:null}catch(e){return null}})(),WEG_S=false,WEG_G=false,TZ_ST=ZK.tz_stempel!==false,WEGE=!!WA||TZ_ST;
 // Stempel 1: Tagesziel (gleiche Rechnung wie im Spiel und im Skript)
 function tzHeute(){const d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();let h=k;h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return zkZ('tz_min',11,5,30)+((h>>>0)%zkZ('tz_spanne',5,1,10))}
-function waBlock(kl){if(!WA)return '';const t=mutWA.restTage();return WA.map(A=>{const st=mutWA.stand(A),pz=Math.round(100*st.c/Math.max(1,A.ziel)),nm=WA.length>1?'Spiel-Stempel '+A.slot:'Spiel-Stempel der Woche';return kl?'<div><span>'+A.ic+'</span><b>'+esc(A.titel)+'</b><small>'+nm+' · '+(st.ok?'geschafft ✔':(st.c?st.c+' von '+A.ziel+' · ':'')+'noch '+t+(t===1?' Tag':' Tage'))+'</small></div>':'<div class="w"><span class="wi" style="background:'+(A.slot===2?'#a3c0d3':'#f3cc3b')+'">'+A.ic+'</span><div><b>'+esc(A.titel)+'</b><span>'+nm+'. '+(st.ok?'Geschafft ✔ Dein Stempel wartet an der Bar.':(st.c?'Dein Stand: '+st.c+' von '+A.ziel+'. ':'')+'Noch '+t+(t===1?' Tag.':' Tage.'))+'</span><i style="display:block;height:7px;border-radius:99px;background:#e9e4d8;margin-top:6px;overflow:hidden"><i style="display:block;height:7px;width:'+pz+'%;background:#3f9a5e"></i></i></div></div>'}).join('')}
+function waBlock(kl){if(!WA)return '';const t=mutWA.restTage();return WA.map(A=>{const st=mutWA.stand(A),pz=Math.round(100*st.c/Math.max(1,A.ziel)),nm=WA.length>1?'Spiel-Stempel '+A.slot:'Spiel-Stempel der Woche';return kl?'<div><span>'+A.ic+'</span><b>'+esc(A.titel)+'</b><small>'+nm+' · '+(st.ok?'geschafft ✔':(st.c?st.c+' von '+A.ziel+' · ':'')+'noch '+t+(t===1?' Tag':' Tage'))+'</small></div>':'<div class="w"><span class="wi" style="background:'+(A.slot===2?'#a0bccf':'#f3cc3b')+'">'+A.ic+'</span><div><b>'+esc(A.titel)+'</b><span>'+nm+'. '+(st.ok?'Geschafft ✔ Dein Stempel wartet an der Bar.':(st.c?'Dein Stand: '+st.c+' von '+A.ziel+'. ':'')+'Noch '+t+(t===1?' Tag.':' Tage.'))+'</span><i style="display:block;height:7px;border-radius:99px;background:#e9e4d8;margin-top:6px;overflow:hidden"><i style="display:block;height:7px;width:'+pz+'%;background:#3f9a5e"></i></i></div></div>'}).join('')}
 const SCHICHT_TXT='Allein bis 17 Uhr'+(ST_STERNE?' – mit '+ST_STERNE+' ★ vom Kritiker.':' – wie Paul.');
 const TAGE=Array.isArray(ZK.tage)&&ZK.tage.length&&ZK.tage.every(t=>t>=0&&t<=6)?ZK.tage:[3,4,5,6,0],VON=zkZ('von',9,5,14),BIS=Math.max(zkZ('bis',17,12,23),VON+1);
 function tageText(){const WT=['So','Mo','Di','Mi','Do','Fr','Sa'],o=[1,2,3,4,5,6,0].filter(x=>TAGE.includes(x));if(o.length===7)return 'Täglich';const p=o.map(x=>[1,2,3,4,5,6,0].indexOf(x));let lauf=true;for(let i=1;i<p.length;i++)if(p[i]!==p[i-1]+1)lauf=false;return lauf&&o.length>2?WT[o[0]]+'–'+WT[o[o.length-1]]:o.map(x=>WT[x]).join(', ')}
@@ -511,7 +525,7 @@ window.addEventListener('resize',()=>bildPassen());
 async function rangLaden(){try{if(RANG&&Date.now()-RANG.t<60000&&RANG.n===lese('mut_paul_name'))return;const n=lese('mut_paul_name'),r=await fetch(API+'?format=json&a=paul&name='+encodeURIComponent(n),{credentials:'omit'}).then(x=>x.json());if(!r||!r.ok)return;RANG={t:Date.now(),n:n,r:r.rang||null};schreibe('mut_rang',JSON.stringify(RANG));rangNeu()}catch(e){}}
 function halloHtml(){return ''}
 /* ---- Handgestempelt: Kaffee-Stempel = die fünf Logo-Formen, Spiel-Stempel = grünes Gamepad ---- */
-const HS_F=[['#f3cc3b','<circle cx="24" cy="24" r="17"/>'],['#a3c0d3','<rect x="5" y="13" width="38" height="22" rx="2"/>'],['#d95727','<path d="M6 9H42L24 41Z"/>'],['#c93327','<path d="M17 6A18 18 0 0 1 17 42Z"/>'],['#4a65b5','<rect x="8" y="8" width="32" height="32" rx="2"/>']];
+const HS_F=[['#f3cc3b','<circle cx="24" cy="24" r="17"/>'],['#a0bccf','<rect x="5" y="13" width="38" height="22" rx="2"/>'],['#d95727','<path d="M6 9H42L24 41Z"/>'],['#c93327','<path d="M17 6A18 18 0 0 1 17 42Z"/>'],['#4a65b5','<rect x="8" y="8" width="32" height="32" rx="2"/>']];
 const HS_P=[[-8,1,-1],[5,-1,1],[-4,1,1],[9,0,-1],[-6,-1,0],[6,1,1],[-3,0,-1],[8,-1,0],[-7,1,0],[4,0,1]];
 function hsSvg(inner,i){const q=HS_P[((i||0)%10+10)%10];return '<svg class="hsv" viewBox="0 0 48 48" style="transform:translate('+q[1]+'px,'+q[2]+'px) rotate('+q[0]+'deg)" aria-hidden="true"><g filter="url(#hand)">'+inner+'</g></svg>'}
 const hsKaffee=(k,i)=>hsSvg('<g fill="'+HS_F[k%5][0]+'">'+HS_F[k%5][1]+'</g>',i);
@@ -559,7 +573,7 @@ function spielKarteHtml(){const [st,knopf,ruf]=spielStatus(),alt=typeof ruf==='o
   (alt?'':  KURZ_HTML)+
   (alt?'':'<p class="sich">Dein Spielstand wird automatisch gesichert.</p>')+'</div></div>'}
 function regelnHtml(){return '<div class="rg"><h3><svg class="fm" aria-hidden="true"><use href="#s0"/></svg>Stempel aus dem Spiel</h3><p class="lead">'+(WEGE?'<b>'+(ST_MAX===1?'1':'Bis zu '+ST_MAX)+' von 10 Stempeln</b> kannst du dir erspielen. Den Rest gibt’s für echten Kaffee.':'Gerade gibt es keine Stempel aus dem Spiel. Alle 10 gibt’s für echten Kaffee.')+'</p>'+
- '<div class="wege">'+waBlock(0)+(WEG_S?'<div class="w"><span class="wi" style="background:#f3cc3b">🏆</span><div><b>Schaff eine ganze Schicht</b><span>'+SCHICHT_TXT+'</span></div></div>':'')+(WEG_G?'<div class="w"><span class="wi" style="background:#a3c0d3">🔍</span><div><b>Lüfte das Wochen-Geheimnis</b><span>Was es ist? Verraten wir nicht.</span></div></div>':'')+'</div>'+
+ '<div class="wege">'+waBlock(0)+(WEG_S?'<div class="w"><span class="wi" style="background:#f3cc3b">🏆</span><div><b>Schaff eine ganze Schicht</b><span>'+SCHICHT_TXT+'</span></div></div>':'')+(WEG_G?'<div class="w"><span class="wi" style="background:#a0bccf">🔍</span><div><b>Lüfte das Wochen-Geheimnis</b><span>Was es ist? Verraten wir nicht.</span></div></div>':'')+'</div>'+
  '<p class="so">Und dann?</p><ol class="schritte"><li><span class="nr">1</span><div><b>Gewonnen?</b> Dein Stempel landet auf der Karte – noch ein bisschen blass.<span class="mini"><i class="bl">'+hsSpiel(1)+'</i></span></div></li><li><span class="nr">2</span><div><b>Innerhalb von '+ST_TAGE+' Tagen an der Bar zeigen.</b> Ein Scan, und er zählt.<span class="mini"><i class="vo">'+hsSpiel(2)+'</i></span></div></li></ol>'+
  '<p class="fuss">Sonst verfällt er. Spielen kannst du immer. <a href="teilnahme.html">Alle Regeln</a></p></div>'+
  '<div class="paket"><span>📦</span><p>Und manchmal bringt der Paketbote etwas mit, das du nur bei Paul einlösen kannst. 🤫</p></div>'}
@@ -572,10 +586,10 @@ function flipBinden(){const f=$('flip');if(!f)return;if(UM)f.classList.add('um')
  f.onclick=()=>{f.classList.remove('wink','hebt');void f.offsetWidth;f.classList.add('hebt');UM=f.classList.toggle('um');try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
   if(UM){pollBis=Date.now()+180000;planen()}}}
 function heuteDe(){try{return new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}catch(e){return ''}}
-const FORMEN=['<ellipse cx="8" cy="8" rx="8" ry="7" fill="#f3cc3b"/>','<rect y="4" width="16" height="8" fill="#a3c0d3"/>','<path d="M0 2H16L8 15Z" fill="#d95727"/>','<path d="M14 0A8 8 0 0 0 14 16Z" fill="#c93327"/>','<rect x="1" y="1" width="14" height="14" fill="#4a65b5"/>'];
+const FORMEN=['<ellipse cx="8" cy="8" rx="8" ry="7" fill="#f3cc3b"/>','<rect y="4" width="16" height="8" fill="#a0bccf"/>','<path d="M0 2H16L8 15Z" fill="#d95727"/>','<path d="M14 0A8 8 0 0 0 14 16Z" fill="#c93327"/>','<rect x="1" y="1" width="14" height="14" fill="#4a65b5"/>'];
 function konfetti(){let h='';for(let i=0;i<30;i++){const a=Math.random()*6.283,d=90+Math.random()*120,sz=[12,14,16,18,20][i%5];
  h+='<svg class="fz" viewBox="0 0 16 16" style="width:'+sz+'px;height:'+sz+'px;--x:'+Math.round(Math.cos(a)*d)+'px;--y:'+(Math.round(Math.sin(a)*d*.6)-30)+'px;--f:'+(70+Math.round(Math.random()*70))+'px;--r:'+Math.round(Math.random()*800-400)+'deg;--d:'+(.45+Math.random()*.17).toFixed(2)+'s">'+FORMEN[i%5]+'</svg>'}return h}
-function stempelSvg(){return '<svg class="stp" viewBox="0 0 100 118"><g filter="url(#tinte)"><g transform="translate(-6 -10)"><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a3c0d3"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></g>'+
+function stempelSvg(){return '<svg class="stp" viewBox="0 0 100 118"><g filter="url(#tinte)"><g transform="translate(-6 -10)"><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></g>'+
  '<text x="50" y="108" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="10.5" letter-spacing="2.6" fill="#1d1d1b">'+heuteDe()+'</text></g></svg>'}
 function stempelMoment(text,dann){const f=$('flip'),ok=$('ok');if(!f||!ok){dann();return}
  f.classList.remove('wink');f.classList.add('um');UM=true;ok.innerHTML=konfetti()+stempelSvg()+'<p>'+text+'</p>';
@@ -642,7 +656,7 @@ function nummerFrueh(){if(window._nrFrueh||!window.mutSicherung)return;window._n
 function vorschau(){
  $('karte').innerHTML=instHtml(true).replace('Damit deine Stempel immer dabei sind','Spielen geht schon – Stempel bald')+halloHtml(null)+karteHtml(LEER,'vorschau')+brueckeHtml()+kontoZeile('')+seiteUnten();
  bindKarte();instBinden();flipBinden();nummerFrueh()}
-function codePopup(){popup('<b class="t" style="margin-top:0">Karte holen</b><p>Gib den Notfall-Code deiner Karte ein. Er steht unter der Karte auf dem anderen Handy.</p><input id="cin" placeholder="MUT-XXXX" maxlength="8" autocomplete="off"><div class="fehler" id="cf"></div><button class="btn" id="cok">Karte holen</button><button class="btn hell" data-zu>Abbrechen</button>');
+function codePopup(){popup('<div class="f bk">📲</div><b class="t">Karte holen<svg class="fm" aria-hidden="true"><use href="#s1"/></svg></b><p>Gib den Notfall-Code deiner Karte ein. Er steht auf dem anderen Handy unter der Karte.</p><input id="cin" placeholder="MUT-XXXX" maxlength="8" autocomplete="off"><div class="fehler" id="cf"></div><button class="btn" id="cok">Karte holen</button><button class="lk" data-zu>Abbrechen</button>',1);
  $('cok').onclick=async()=>{const c=$('cin').value.trim();$('cf').textContent='';try{const r=await post({aktion:'pass_code',code:c});if(!r.ok){$('cf').textContent=r.fehler||'Hat nicht geklappt.';return}ID=r.id;schreibe('mut_pass_id',ID);ALT=null;popupZu();hashSetzen();laden(true);if(window.mutSicherung&&mutSicherung.neuPruefen)mutSicherung.neuPruefen().then(n=>{if(n)location.reload()})}catch(e){$('cf').textContent='Keine Verbindung – bitte nochmal.'}}}
 async function laden(poll){if(!stempelAn()){vorschau();return}if(!ID){ohnePass();return}try{const s=await holen(ID);if(!s.ok){if(s.fehler==='Pass nicht gefunden.'){ID='';schreibe('mut_pass_id','');ohnePass();return}throw 0}schreibe('mut_app_karte',JSON.stringify(s));zeigen(s)}catch(e){if(!ALT){const alt=lsJ('mut_app_karte',null);if(alt&&alt.id===ID){zeigen(alt);const p=document.createElement('p');p.className='leer';p.textContent='Ohne Verbindung – Stand vom letzten Mal.';$('karte').prepend(p)}else $('karte').innerHTML='<p class="leer">Keine Verbindung.</p><button class="btn hell" onclick="laden(true)">Nochmal versuchen</button>'}}
  if(poll){pollBis=Date.now()+120000;planen()}}
@@ -650,13 +664,13 @@ function planen(){clearTimeout(pollT);if(stempelAn()&&Date.now()<pollBis&&!docum
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){offenMalen();if(ID){pollBis=Date.now()+120000;laden(false).then(planen)}}});
 
 /* ---- Fenster ---- */
-function popup(html){popupZu();const d=document.createElement('div');d.className='dim';d.id='pop';d.innerHTML='<div class="pop">'+html+'</div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-zu]'))popupZu()})}
+function popup(html,blatt){popupZu();const d=document.createElement('div');d.className='dim'+(blatt?' blatt':'');d.id='pop';d.innerHTML='<div class="pop">'+html+'</div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-zu]'))popupZu()})}
 function popupZu(){const p=$('pop');if(p)p.remove()}
 
 /* ---- Neues ---- */
 const neuKey=n=>String(n[1]).slice(0,60);function neuPunkt(){try{const g=lsJ('mut_neu_ges',[]),n=NEUES.filter(x=>g.indexOf(neuKey(x))<0).length,e=$('neupkt');if(e){e.hidden=!n;e.textContent=n?String(n):''}}catch(e){}}
-function neuForm(t){t=String(t||'').toLowerCase();return /aktuell/.test(t)?[2,'#fbe3d8','#d95727']:/gut zu wissen/.test(t)?[1,'#e3edf3','#4a6f8c']:/aktion/.test(t)?[0,'#fbf1cf','#9a7a0c']:/^neu/.test(t)?[4,'#e6ecf6','#4a65b5']:[3,'#f8e0dd','#c93327']}
-function neuesMalen(){try{schreibe('mut_neu_ges',JSON.stringify(NEUES.map(neuKey)));neuPunkt()}catch(e){}const o=offenInfo();$('neues').innerHTML='<div class="gross'+(o.an?' offen':'')+'">'+esc(o.lang)+'<small>'+esc(o.unter)+'</small></div><h3><svg class="fm" aria-hidden="true"><use href="#s4"/></svg>Neuigkeiten</h3>'+NEUES.map((n,j)=>{const [k,c,f]=neuForm(n[0]);return '<div class="news"><span class="nf" style="background:'+c+'"><svg class="fm'+(k===3?' sp':'')+'" aria-hidden="true"><use href="#s'+k+'"/></svg></span><div class="nt"><small style="color:'+f+'">'+esc(n[0])+'</small><b>'+esc(n[1])+'</b><p>'+n[2]+'</p></div></div>'}).join('')+
+function neuForm(t){t=String(t||'').toLowerCase();return /aktuell/.test(t)?[2,'#eeebe3','#d95727']:/gut zu wissen/.test(t)?[1,'#eeebe3','#4a6f8c']:/aktion/.test(t)?[0,'#eeebe3','#9a7a0c']:/^neu/.test(t)?[4,'#eeebe3','#4a65b5']:[3,'#eeebe3','#c93327']}
+function neuesMalen(){try{schreibe('mut_neu_ges',JSON.stringify(NEUES.map(neuKey)));neuPunkt()}catch(e){}const o=offenInfo();$('neues').innerHTML='<div class="gross'+(o.an?' offen':'')+'"><img class="glogo" src="img/logo.png" alt="mutterle">'+esc(o.lang)+'<small>'+esc(o.unter)+'</small></div><h3><svg class="fm" aria-hidden="true"><use href="#s4"/></svg>Neuigkeiten</h3>'+NEUES.map((n,j)=>{const [k,c,f]=neuForm(n[0]);return '<div class="news"><span class="nf" style="background:'+c+'"><svg class="fm'+(k===3?' sp':'')+'" aria-hidden="true"><use href="#s'+k+'"/></svg></span><div class="nt"><small style="color:'+f+'">'+esc(n[0])+'</small><b>'+esc(n[1])+'</b><p>'+n[2]+'</p></div></div>'}).join('')+
  '<h3><svg class="fm sp" aria-hidden="true"><use href="#s3"/></svg>Mehr vom mutterle</h3><div class="mehr"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">📷 Instagram</a><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">🕘 Zeiten bei Google</a></div>'+
  '<p class="leer" id="version" style="font-size:12px;padding:22px 0 6px;user-select:none;-webkit-user-select:none">mutterle-App · <a href="impressum.html" style="color:inherit">Impressum &amp; Datenschutz</a></p>';neuBinden()}
 
