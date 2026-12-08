@@ -244,6 +244,13 @@ const ZK=(()=>{try{const j=JSON.parse(localStorage.getItem('mutz_k')||'{}');retu
 const PAUSE=typeof ZK.pause==='boolean'?ZK.pause:true;
 // Öffnungszeiten: Wochentage (0 = Sonntag … 6 = Samstag) und Stunden.
 const zkZ=(k,std,min,max)=>{const v=ZK[k];return typeof v==='number'&&v>=min&&v<=max?Math.round(v):std};
+// Nachricht an alle (Zentrale): ein Satz beim Öffnen, bis man ihn wegtippt; pro Nachricht einmal.
+(function(){try{const t=ZK.msg_text,wo=ZK.msg_wo||'beide',bis=ZK.msg_bis||'';if(typeof t!=='string'||!t.trim()||t.length>90||/[<>&"]/.test(t))return;if(wo!=='beide'&&wo!=='app')return;
+ const d=new Date(),heute=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(bis&&heute>bis)return;
+ const kenn=t+'|'+bis;if(localStorage.getItem('mutz_msg')===kenn)return;
+ setTimeout(function(){try{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Nachricht schließen');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:60;width:min(92vw,420px);display:flex;align-items:center;gap:10px;text-align:left;background:#1d1d1b;color:#fff;border:0;border-radius:14px;padding:11px 13px;font:700 13.5px/1.35 Archivo,Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer';
+  const a=document.createElement('span');a.textContent='📣';const s=document.createElement('span');s.style.flex='1';s.textContent=t;const x=document.createElement('span');x.textContent='×';x.style.cssText='opacity:.6;font-size:18px';b.append(a,s,x);
+  b.onclick=function(){try{localStorage.setItem('mutz_msg',kenn)}catch(e){}b.remove()};document.body.appendChild(b)}catch(e){}},900)}catch(e){}})();
 // Stempelkarte: Start und Regeln aus der Zentrale (Bereich „Stempel und Mission“)
 const STEMPEL_AN=ZK.st_start===true,ST_TAGE=[3,7,14].includes(ZK.st_tage)?ZK.st_tage:7,ST_MAX=zkZ('st_max',2,1,4),ST_STERNE=zkZ('st_sterne',5,0,5),WEG_S=ZK.st_schicht!==false,WEG_G=ZK.st_geheim!==false,WEGE=WEG_S||WEG_G;
 const SCHICHT_TXT='Allein bis 17 Uhr'+(ST_STERNE?' – mit '+ST_STERNE+' ★ vom Kritiker.':' – wie Paul.');
