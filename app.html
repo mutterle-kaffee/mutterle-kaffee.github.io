@@ -253,7 +253,9 @@ const NEUES_STD=[
 ];
 // Neuigkeiten aus der Kommandozentrale ersetzen die eingebauten (dort nur Text, deshalb hier sicher gemacht).
 const zEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-const NEUES=Array.isArray(ZK.neues)&&ZK.neues.every(n=>Array.isArray(n)&&typeof n[1]==='string')?ZK.neues.slice(0,6).map(n=>[String(n[0]||''),String(n[1]),zEsc(String(n[2]||''))]):NEUES_STD;
+const AKT=(()=>{try{const L=ZK.aktionen;if(!Array.isArray(L))return [];const d=new Date(),h=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),D=/^\d{4}-\d{2}-\d{2}$/;return L.filter(a=>a&&a.an!==false&&D.test(a.von||'')&&D.test(a.bis||'')&&a.von<=h&&h<=a.bis).slice(0,4)}catch(e){return []}})();
+const NEUES_Z=Array.isArray(ZK.neues)&&ZK.neues.every(n=>Array.isArray(n)&&typeof n[1]==='string')?ZK.neues.slice(0,6).map(n=>[String(n[0]||''),String(n[1]),zEsc(String(n[2]||''))]):NEUES_STD;
+const NEUES=AKT.filter(x=>typeof x.name==='string'&&x.name.trim()).map(x=>['Aktion · bis '+x.bis.slice(8,10)+'.'+x.bis.slice(5,7)+'.','🎉 '+String(x.name).slice(0,30),zEsc(String(x.text||'').slice(0,200))]).concat(NEUES_Z);
 /* ===================================== */
 const API='https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
 setTimeout(()=>{try{fetch(API+'?format=json&a=konfig',{credentials:'omit',redirect:'follow'}).then(r=>r.json()).then(j=>{if(j&&j.ok&&j.k&&typeof j.k==='object')localStorage.setItem('mutz_k',JSON.stringify(j.k))}).catch(()=>{})}catch(e){}},1500);
