@@ -142,6 +142,7 @@
     for (var i = ks.length - 1; i >= 0; i--) { var t = KEY_V[ks[i]]; if (t) { var pz = seite === 'texte' && tab === 'neues' ? t[0] === 'a_neues' : true; if (pz) { id = t[0]; if (t[1]) caf = t[1]; break; } } }
     if (ks.indexOf('pause') >= 0) caf = e.pause ? 'pause' : 'offen';
     Z.cafe = caf; zeigen(id); Z.weg = -1; Z.mit = true;
+    if (!seite && !ks.length) { Z.modus = 'app'; merk(); }   // von der Übersicht: gleich die App zum Durchklicken
     var a = document.getElementById('zvblatt'); if (a) a.remove();
     var d = document.createElement('div'); d.id = 'zvblatt';
     d.innerHTML = '<div class="bl"><div class="blk"><b>👁 So sehen es Gäste</b><button type="button" data-zu>✕</button></div><div class="blr"></div></div>';
