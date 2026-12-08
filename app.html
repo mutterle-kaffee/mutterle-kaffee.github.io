@@ -279,7 +279,7 @@ function bonusHtml(s){const spielFrei=Math.max(0,(s.spielMax||2)-(s.spielAufKart
 /* ---- Kartenseite (Aufbau) ---- */
 const LEER={stempel:[],offen:[],felder:10,karte:1,voll:false};
 function heuteIso(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin'}).format(new Date())}catch(e){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}}
-function spielStatus(){const t=lsJ('mut_tage',{n:0})||{};if(!t.n)return ['✨ Café mutterle wartet auf dich','▶ Ab ins Café','Schaffst du die Schicht bis 17 Uhr? 🏆'];
+function spielStatus(){const t=lsJ('mut_tage',{n:0})||{};if(!t.n)return ['✨ Entdecke das Café mutterle','▶ Ab ins Café','Schaffst du die Schicht bis 17 Uhr? 🏆'];
  const tg=Math.round((Date.parse(heuteIso())-Date.parse(String(t.d||'').slice(0,10)))/864e5);
  const garten=lese('mut_garten_offen')==='1',best=Math.max(0,...lsJ('mut_paul_beste',[]).map(e=>+(e.p??e.g??e.gaeste??0)||0));
  const mein={tage:t.n,best,so:lsJ('mut_sorten',[]).length};
