@@ -75,6 +75,7 @@ a{color:var(--blau)}
  document.querySelectorAll('[data-k=tage]').forEach(function(e){e.textContent=tage});document.querySelectorAll('[data-k=max]').forEach(function(e){e.textContent=max});
  var w=document.getElementById('tbweg'),ks=document.getElementById('tbkurz'),sch='die ganze Schicht bis 17 Uhr schafft'+(st?' und dabei '+st+(st===1?' Stern':' Sterne')+' vom Kritiker bekommt':'');
  if(!s&&!g){w.innerHTML='Zurzeit werden im Spiel keine Stempel vergeben.';ks.textContent='';return}
+ if(k&&k.wa_an===true){w.hidden=false;w.innerHTML='<b>🎯 Aktion der Woche:</b> Wer im Spiel die Aktion der Woche schafft, erhält einen Spiel-Stempel – höchstens einen pro Woche. Die Aktion wechselt jede Woche. Welche gerade gilt, steht im Spiel und in der App.';return}
  w.innerHTML='<b>'+(s?'🏆 Ganze Schicht':'')+(s&&g?' oder ':'')+(g?'🔍 Wochen-Geheimnis':'')+':</b> Wer im Spiel '+(s?sch:'')+(s&&g?' oder ':'')+(g?'das Geheimnis der Woche lüftet':'')+', erhält einen Spiel-Stempel – höchstens einen pro Tag'+(g?', das Geheimnis höchstens einmal pro Woche':'')+'.'}
  try{setze(JSON.parse(localStorage.getItem('mutz_k')||'{}'))}catch(e){}
  try{fetch('https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec?format=json&a=konfig',{credentials:'omit',redirect:'follow'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok)setze(j.k)}).catch(function(){})}catch(e){}})();</script>

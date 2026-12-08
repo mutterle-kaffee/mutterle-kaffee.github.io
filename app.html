@@ -232,7 +232,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 <nav class="tabs"><button class="an" data-t="karte"><i>🎫</i>Karte</button><button class="mitte gelb" id="navspiel" data-t="spiel" aria-label="Spiel ansehen"><span class="rund">▶</span>Spiel</button><button data-t="neues"><i>📌</i>Neues</button></nav>
 <div id="spielrahmen"><button id="spielzu">‹ Karte</button></div>
 
-<script src="js/qrcode.js"></script>
+<script src="js/wa.js"></script><script src="js/qrcode.js"></script>
 <script src="js/sicherung.js"></script>
 <script src="js/konto.js"></script>
 <script>
@@ -252,7 +252,8 @@ const zkZ=(k,std,min,max)=>{const v=ZK[k];return typeof v==='number'&&v>=min&&v<
   const a=document.createElement('span');a.textContent='📣';const s=document.createElement('span');s.style.flex='1';s.textContent=t;const x=document.createElement('span');x.textContent='×';x.style.cssText='opacity:.6;font-size:18px';b.append(a,s,x);
   b.onclick=function(){try{localStorage.setItem('mutz_msg',kenn)}catch(e){}b.remove()};document.body.appendChild(b)}catch(e){}},900)}catch(e){}})();
 // Stempelkarte: Start und Regeln aus der Zentrale (Bereich „Stempel und Mission“)
-const STEMPEL_AN=ZK.st_start===true,ST_TAGE=[3,7,14].includes(ZK.st_tage)?ZK.st_tage:7,ST_MAX=zkZ('st_max',2,1,4),ST_STERNE=zkZ('st_sterne',5,0,5),WEG_S=ZK.st_schicht!==false,WEG_G=ZK.st_geheim!==false,WEGE=WEG_S||WEG_G;
+const STEMPEL_AN=ZK.st_start===true,ST_TAGE=[3,7,14].includes(ZK.st_tage)?ZK.st_tage:7,ST_MAX=zkZ('st_max',2,1,4),ST_STERNE=zkZ('st_sterne',5,0,5),WA=(()=>{try{return window.mutWA?mutWA.jetzt(ZK):null}catch(e){return null}})(),WEG_S=!WA&&ZK.st_schicht!==false,WEG_G=!WA&&ZK.st_geheim!==false,WEGE=!!WA||WEG_S||WEG_G;
+function waBlock(kl){if(!WA)return '';const st=mutWA.stand(WA),t=mutWA.restTage(),pz=Math.round(100*st.c/Math.max(1,WA.ziel));return kl?'<div><span>'+WA.ic+'</span><b>Aktion der Woche: '+esc(WA.titel)+'</b><small>'+(st.ok?'Geschafft ✔':(st.c?st.c+' von '+WA.ziel+' · ':'')+'noch '+t+(t===1?' Tag':' Tage'))+'</small></div>':'<div class="w"><span class="wi" style="background:#f3cc3b">'+WA.ic+'</span><div><b>Aktion der Woche: '+esc(WA.titel)+'</b><span>'+(st.ok?'Geschafft ✔ Dein Stempel wartet an der Bar.':'Jede Woche eine neue Aufgabe. '+(st.c?'Dein Stand: '+st.c+' von '+WA.ziel+'. ':'')+'Noch '+t+(t===1?' Tag.':' Tage.'))+'</span><i style="display:block;height:7px;border-radius:99px;background:#e9e4d8;margin-top:6px;overflow:hidden"><i style="display:block;height:7px;width:'+pz+'%;background:#3f9a5e"></i></i></div></div>'}
 const SCHICHT_TXT='Allein bis 17 Uhr'+(ST_STERNE?' – mit '+ST_STERNE+' ★ vom Kritiker.':' – wie Paul.');
 const TAGE=Array.isArray(ZK.tage)&&ZK.tage.length&&ZK.tage.every(t=>t>=0&&t<=6)?ZK.tage:[3,4,5,6,0],VON=zkZ('von',9,5,14),BIS=Math.max(zkZ('bis',17,12,23),VON+1);
 function tageText(){const WT=['So','Mo','Di','Mi','Do','Fr','Sa'],o=[1,2,3,4,5,6,0].filter(x=>TAGE.includes(x));if(o.length===7)return 'Täglich';const p=o.map(x=>[1,2,3,4,5,6,0].indexOf(x));let lauf=true;for(let i=1;i<p.length;i++)if(p[i]!==p[i-1]+1)lauf=false;return lauf&&o.length>2?WT[o[0]]+'–'+WT[o[o.length-1]]:o.map(x=>WT[x]).join(', ')}
@@ -295,7 +296,7 @@ function offenInfo(){if(PAUSE)return {an:false,kurz:'Gerade Pause',lang:'Gerade 
 function offenMalen(){const o=offenInfo();document.querySelectorAll('[data-offen]').forEach(e=>{e.textContent=o.kurz;e.className='chip '+(o.an?'offen':'zu')})}
 
 /* ---- Karte ---- */
-const SP_ART={ziel:['🎯','Tagesziel-Stempel'],schicht:['⏰','Ganze-Schicht-Stempel'],geheimnis:['🔓','Wochen-Geheimnis-Stempel'],top10:['🏆','Top-10-Stempel']};
+const SP_ART={ziel:['🎯','Tagesziel-Stempel'],schicht:['⏰','Ganze-Schicht-Stempel'],geheimnis:['🔓','Wochen-Geheimnis-Stempel'],top10:['🏆','Top-10-Stempel'],aktion:['🎯','Aktion-der-Woche-Stempel']};
 const CAFEKARTEN=(()=>{const STD=[['hf','🙌','High Five mit Paul'],['hf2','🙌🙌','Doppeltes High Five'],['rezept','🍰','Paul verrät ein Kuchenrezept']];try{const L=ZK.karten;if(Array.isArray(L)&&L.length&&L.every(k=>k&&typeof k.id==='string'&&typeof k.e==='string'&&typeof k.t==='string'))return L.map(k=>[k.id,zEsc(k.e),zEsc(k.t)])}catch(e){}return STD})();
 function cafeKartenHtml(){const K=lsJ('mut_cafekarten',[]).map(k=>CAFEKARTEN.find(c=>c[0]===k.id)).filter(Boolean);if(!K.length)return '';
  return '<h3>Deine Karten fürs Café</h3>'+K.map(c=>'<div class="rk"><div class="l">'+c[1]+'</div><div class="r"><small>Aus dem Spiel</small><b>'+c[2]+'</b><span>Paul an der Bar zeigen</span></div><button data-ck="'+c[0]+'">Eingelöst</button></div>').join('')}
@@ -352,14 +353,14 @@ function spielKarteHtml(){const [st,knopf,ruf]=spielStatus(),alt=typeof ruf==='o
  return '<div class="spk"><div class="bild" id="spbild"><video id="spvid" muted playsinline preload="none" aria-hidden="true"></video><i class="vplay" aria-hidden="true">▶</i><span class="blase">Ich hab gehört, hier gibt’s richtig guten Kaffee! ☕</span><div class="stat">'+esc(st)+'</div></div><div class="txt"><h2>Paul allein im mutterle</h2>'+(alt?'<p class="unter">Schön, dass du wieder da bist.</p><div class="meins"><div><svg><use href="#s0"/></svg><b>'+ruf.tage+'</b>'+(ruf.tage===1?'Tag':'Tage')+'</div><div><svg><use href="#s3"/></svg><b>'+(ruf.best?ruf.best+' 😊':'–')+'</b>Beste Schicht</div><div><svg><use href="#s4"/></svg><b>'+ruf.so+'</b>Blumensorten</div></div>':'<p class="unter">Unser Café im Kleinformat – und du schmeißt den Laden.</p>')+
   '<button class="los" id="loshaupt" data-spielen>'+esc(knopf)+'</button>'+
   '<details class="lohnt lohn2"'+(WEGE?'':' hidden')+'><summary><i class="g">🎮</i><span><b>'+(ST_MAX===1?'<u>1 Stempel</u>':'Bis zu <u>'+ST_MAX+' Stempel</u>')+'</b> zum Erspielen</span><em>So geht’s</em></summary>'+
-  '<div class="wg">'+(WEG_S?'<div><span>🏆</span><b>Schaff eine ganze Schicht</b><small>'+SCHICHT_TXT+'</small></div>':'')+(WEG_G?'<div><span>🔍</span><b>Lüfte das Wochen-Geheimnis</b><small>Was es ist? Verraten wir nicht.</small></div>':'')+'</div>'+
+  '<div class="wg">'+waBlock(1)+(WEG_S?'<div><span>🏆</span><b>Schaff eine ganze Schicht</b><small>'+SCHICHT_TXT+'</small></div>':'')+(WEG_G?'<div><span>🔍</span><b>Lüfte das Wochen-Geheimnis</b><small>Was es ist? Verraten wir nicht.</small></div>':'')+'</div>'+
   '<p class="dann"><span class="mini"><i class="bl">🎮</i></span><span><b>Gewonnen?</b> Dein Stempel landet blass auf der Karte. Zeig ihn innerhalb von '+ST_TAGE+' Tagen an der Bar – ein Scan, und er zählt.</span></p>'+
   '<p class="paket2">📦 Und manchmal bringt der Paketbote etwas mit, das du nur bei Paul einlösen kannst. 🤫</p>'+
   '<p class="fuss2">Sonst verfällt der Stempel. Spielen kannst du immer. <a href="teilnahme.html">Alle Regeln</a></p></details>'+
   (alt?'':  '<ul class="kurz"><li><i class="fm"><svg><use href="#s0"/></svg></i><span><b>Wie in echt</b> – Bar, Gastraum, Klavier. Findest du deinen Lieblingsplatz?</span></li><li><i class="fm"><svg><use href="#s2"/></svg></i><span><b>Du wirst gebraucht</b> – Gäste, Krümel, Papierkram</span></li><li><i class="fm"><svg><use href="#s1"/></svg></i><span><b>Läuft weiter</b>, auch wenn du weg bist</span></li></ul>')+
   '<p class="sich">Dein Spielstand wird automatisch gesichert.</p></div></div>'}
 function regelnHtml(){return '<div class="rg"><h3>Stempel aus dem Spiel 🎮</h3><p class="lead">'+(WEGE?'<b>'+(ST_MAX===1?'1':'Bis zu '+ST_MAX)+' von 10 Stempeln</b> kannst du dir erspielen. Den Rest gibt’s für echten Kaffee.':'Gerade gibt es keine Stempel aus dem Spiel. Alle 10 gibt’s für echten Kaffee.')+'</p>'+
- '<div class="wege">'+(WEG_S?'<div class="w"><span class="wi" style="background:#f3cc3b">🏆</span><div><b>Schaff eine ganze Schicht</b><span>'+SCHICHT_TXT+'</span></div></div>':'')+(WEG_G?'<div class="w"><span class="wi" style="background:#a3c0d3">🔍</span><div><b>Lüfte das Wochen-Geheimnis</b><span>Was es ist? Verraten wir nicht.</span></div></div>':'')+'</div>'+
+ '<div class="wege">'+waBlock(0)+(WEG_S?'<div class="w"><span class="wi" style="background:#f3cc3b">🏆</span><div><b>Schaff eine ganze Schicht</b><span>'+SCHICHT_TXT+'</span></div></div>':'')+(WEG_G?'<div class="w"><span class="wi" style="background:#a3c0d3">🔍</span><div><b>Lüfte das Wochen-Geheimnis</b><span>Was es ist? Verraten wir nicht.</span></div></div>':'')+'</div>'+
  '<p class="so">Und dann?</p><ol class="schritte"><li><span class="nr">1</span><div><b>Gewonnen?</b> Dein Stempel landet auf der Karte – noch ein bisschen blass.<span class="mini"><i class="bl">🎮</i></span></div></li><li><span class="nr">2</span><div><b>Innerhalb von '+ST_TAGE+' Tagen an der Bar zeigen.</b> Ein Scan, und er zählt.<span class="mini"><i class="vo">🎮</i></span></div></li></ol>'+
  '<p class="fuss">Sonst verfällt er. Spielen kannst du immer. <a href="teilnahme.html">Alle Regeln</a></p></div>'+
  '<div class="paket"><span>📦</span><p>Und manchmal bringt der Paketbote etwas mit, das du nur bei Paul einlösen kannst. 🤫</p></div>'}
