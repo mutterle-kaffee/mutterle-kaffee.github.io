@@ -655,9 +655,9 @@ function popupZu(){const p=$('pop');if(p)p.remove()}
 
 /* ---- Neues ---- */
 const neuKey=n=>String(n[1]).slice(0,60);function neuPunkt(){try{const g=lsJ('mut_neu_ges',[]),n=NEUES.filter(x=>g.indexOf(neuKey(x))<0).length,e=$('neupkt');if(e){e.hidden=!n;e.textContent=n?String(n):''}}catch(e){}}
-function neuForm(t){t=String(t||'').toLowerCase();return /aktuell/.test(t)?[3,'#f8e0dd','#c93327']:/gut zu wissen/.test(t)?[1,'#e3edf3','#4a6f8c']:/aktion/.test(t)?[0,'#fbf1cf','#9a7a0c']:/^neu/.test(t)?[4,'#e6ecf6','#4a65b5']:[2,'#fbe3d8','#d95727']}
+function neuForm(t){t=String(t||'').toLowerCase();return /aktuell/.test(t)?[2,'#fbe3d8','#d95727']:/gut zu wissen/.test(t)?[1,'#e3edf3','#4a6f8c']:/aktion/.test(t)?[0,'#fbf1cf','#9a7a0c']:/^neu/.test(t)?[4,'#e6ecf6','#4a65b5']:[3,'#f8e0dd','#c93327']}
 function neuesMalen(){try{schreibe('mut_neu_ges',JSON.stringify(NEUES.map(neuKey)));neuPunkt()}catch(e){}const o=offenInfo();$('neues').innerHTML='<div class="gross'+(o.an?' offen':'')+'">'+esc(o.lang)+'<small>'+esc(o.unter)+'</small></div><h3><svg class="fm" aria-hidden="true"><use href="#s4"/></svg>Neuigkeiten</h3>'+NEUES.map((n,j)=>{const [k,c,f]=neuForm(n[0]);return '<div class="news"><span class="nf" style="background:'+c+'"><svg class="fm'+(k===3?' sp':'')+'" aria-hidden="true"><use href="#s'+k+'"/></svg></span><div class="nt"><small style="color:'+f+'">'+esc(n[0])+'</small><b>'+esc(n[1])+'</b><p>'+n[2]+'</p></div></div>'}).join('')+
- '<h3><svg class="fm" aria-hidden="true"><use href="#s2"/></svg>Mehr vom mutterle</h3><div class="mehr"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">📷 Instagram</a><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">🕘 Zeiten bei Google</a></div>'+
+ '<h3><svg class="fm sp" aria-hidden="true"><use href="#s3"/></svg>Mehr vom mutterle</h3><div class="mehr"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">📷 Instagram</a><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">🕘 Zeiten bei Google</a></div>'+
  '<p class="leer" id="version" style="font-size:12px;padding:22px 0 6px;user-select:none;-webkit-user-select:none">mutterle-App · <a href="impressum.html" style="color:inherit">Impressum &amp; Datenschutz</a></p>';neuBinden()}
 
 /* ---- Spiel ---- */
