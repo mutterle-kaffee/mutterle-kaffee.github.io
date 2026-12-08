@@ -3075,7 +3075,7 @@ function szeneTick(dt){const Z=S.szene,g=Z.g,gm=g.mesh;Z.t+=dt;szBlasenPos();szK
  else if(Z.ph==='kuchen'){animiere(paul,false,dt);animiere(gm,false,dt);
   if(Z.t>=3.4&&!Z.ku1){Z.ku1=1;szSag('p','Na klar. Hier ist die Karte.',2.2)}
   if(Z.t>=5.7&&!Z.ku2){Z.ku2=1;(S.szBl||[]).forEach(b=>b.el.remove());S.szBl=[];karteOverlay(()=>{if(S.szene)Z.ku3=Z.t})}
-  if(Z.ku3!=null&&Z.t-Z.ku3>=.4){Z.ph='rein';Z.t=0;szSchau();szSag('g','Einen Flat White mit Hafermilch, bitte.',3);const o=TOY2_ORTE.find(o=>frei(o[0],o[1]))||TOY2_ORTE[0];Z.k.toyZiel=o}}
+  if(Z.ku3!=null&&Z.t-Z.ku3>=.4){Z.ph='rein';Z.t=0;szSchau();szSag('g','Ohne Aufpreis? Dann einen Hafer Flat White.',3);const o=TOY2_ORTE.find(o=>frei(o[0],o[1]))||TOY2_ORTE[0];Z.k.toyZiel=o}}
  else if(Z.ph==='rein'){if(Z.t>=3.1&&!Z.pl){Z.pl=1;szSag('p','Kommt sofort!',1.8)}if(Z.t<4.9){animiere(paul,false,dt);animiere(gm,false,dt);return}if(!Z.los){Z.los=1;{const k_=Z.k,o=k_.toyZiel;if(o)k_.weg=pfad([k_.mesh.position.x,k_.mesh.position.z],o)||[o.slice()]}S.szW=wegGlatt([S.px,S.pz],[[212,300]]);szGastRein()}if(paulGeh(dt)){paul.rotation.y=0;szeneEnde(false)}}}
 function szSchau(){const Z=S.szene;if(!Z)return;const gm=Z.g.mesh;paul.rotation.y=Math.atan2(gm.position.x-S.px,gm.position.z-S.pz);gm.rotation.y=Math.atan2(S.px-gm.position.x,S.pz-gm.position.z)}
 function szGastRein(){const Z=S.szene;if(!Z||Z.gast)return;Z.gast=1;const gm=Z.g.mesh;Z.gobj={art:'normal',zustand:'kommt',weg:[[gm.position.x,gm.position.z]],geduld:1,mesh:gm,bestellung:['kaffee'],szene:true};S.gaeste.push(Z.gobj)}
