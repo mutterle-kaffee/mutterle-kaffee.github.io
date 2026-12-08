@@ -379,7 +379,7 @@ function bindKonto(){document.querySelectorAll('[data-konto]').forEach(b=>b.oncl
 function vorschauBinden(){const b=$('spbild'),v=$('spvid');if(!b||!v||b._vb)return;b._vb=1;
  // Video läuft einmal, danach wieder das Anfangsbild. Antippen: läuft es, zurück zum Bild – sonst noch mal abspielen.
  const aus=()=>{b.classList.remove('spielt');try{v.pause();v.currentTime=0}catch(x){}};
- const an=()=>{if(!v.src)v.src='img/teaser.mp4';try{v.currentTime=0}catch(x){}const p=v.play();if(p&&p.then)p.then(()=>b.classList.add('spielt')).catch(()=>{});else b.classList.add('spielt')};
+ const an=()=>{if(!v.src)v.src='img/teaser-2.mp4';try{v.currentTime=0}catch(x){}const p=v.play();if(p&&p.then)p.then(()=>b.classList.add('spielt')).catch(()=>{});else b.classList.add('spielt')};
  v.addEventListener('ended',aus);
  b.addEventListener('click',()=>{clearTimeout(b._t);b.classList.contains('spielt')?aus():an()});b.addEventListener('contextmenu',e=>e.preventDefault());
  document.addEventListener('visibilitychange',()=>{if(document.hidden)aus()});
