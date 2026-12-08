@@ -1955,8 +1955,8 @@ function helferTick(st,dt){const m=st.mesh;st.t-=dt;
   else if(S.ablage.length>=1)st.job={art:'ablage',z:[186,362],d:2,sag:'Ich nehm das Geschirr mit'};
   else if(offenN()>=3){if(st.gib){sc.remove(st.gib);st.gib=null}st.job={art:'gib',z:HELF_ORT,d:0}}
   else{const fr=S.vorOffen?PLAETZE.filter(p=>p.frei&&p.x<260&&p.z<400):[];const p=fr.length?wahl(fr):null;const o=p?[p.x,p.z]:wahl([[120,250],[140,180],[150,120]]);st.job={art:'bummel',z:o,d:zufall(7,12),sag:p?wahl(['Ich trink kurz meinen Kaffee ☕','Kurze Pause 😌','Schön ruhig hier.']):null}}
-  st.akt=0;st.weg=st.job.z?wegGlatt([m.position.x,m.position.z],[st.job.z]):[]}
- const j=st.job;
+  st.akt=0;st.weg=st.job&&st.job.z?wegGlatt([m.position.x,m.position.z],[st.job.z]):[]}
+ if(!st.job){animiere(m,false,dt);return}const j=st.job;
  if(j.art==='windel'){if(!j.n.mesh||j.n.zurueck){st.job=null;return}const wp=[j.n.mesh.position.x+8,j.n.mesh.position.z];if(Math.hypot(wp[0]-m.position.x,wp[1]-m.position.z)>10){st.weg=[wp];npcGehen(st,dt,70);return}}
  else if(st.weg.length){npcGehen(st,dt,62);return}
  animiere(m,false,dt);
