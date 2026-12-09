@@ -281,21 +281,49 @@ html.zu .flitzer{display:none!important}
 #tor .vk .baldneu{background:none!important;border:0!important;padding:0!important;margin:18px auto 0!important;font:600 13.5px/1.35 Archivo,Arial,sans-serif!important;color:#8a857b!important}
 #tor .vk .baldneu small{color:#a39e93}
 #tor input{border:0!important;border-radius:99px!important;padding:10px 14px!important}#tor form button{border:0!important;border-radius:99px!important}
+
+/* Startseite: Bausteine aus der Zentrale (Café → Startseite). Alles aus = Seite wie bisher. */
+#tor.lang{overflow-y:auto!important;-webkit-overflow-scrolling:touch;justify-content:flex-start!important;padding-top:0!important}
+#tor.lang .unten{position:static;opacity:1;margin-top:30px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+#lphero{width:calc(100% + 48px);max-width:none;margin:0 -24px 0;height:min(46vh,300px);position:relative;flex:none;overflow:hidden}
+#lphero img{width:100%;height:100%;object-fit:cover;display:block}
+#lphero:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(238,235,227,0) 55%,#eeebe3 100%)}
+#tor.mitbild .zeichen{margin-top:-30px;position:relative;z-index:2}
+.lps{display:flex;align-items:center;gap:8px;margin:30px 4px 12px;font:800 11.5px Archivo,Arial,sans-serif;letter-spacing:.09em;color:#8a857b;text-align:left}
+.lps:after{content:'';flex:1;height:1px;background:#d6d0c3}.lps svg{width:12px;height:12px;flex:none}
+.lph{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 10px;text-align:left}.lph b{font:800 16px Archivo,Arial,sans-serif}.lph span{font:500 12px Archivo,Arial,sans-serif;color:#8a857b}
+.lpreihe{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -24px;padding:0 24px 4px;scrollbar-width:none}.lpreihe::-webkit-scrollbar{display:none}
+.lpreihe.wenig{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:0;overflow:visible}
+.lpk{flex:0 0 108px;scroll-snap-align:start;background:#fff;border-radius:18px;padding:7px 7px 10px;text-align:left;text-decoration:none;color:#1d1d1b}
+.lpk{display:block}.lpk .b{display:block;aspect-ratio:1;border-radius:12px;background:#fff;overflow:hidden}.lpk img{width:100%;height:100%;object-fit:contain;display:block}
+.lpk b{display:block;font:800 13px/1.15 Archivo,Arial,sans-serif;margin:7px 3px 0}.lpk small{display:block;font:500 11px Archivo,Arial,sans-serif;color:#8a857b;margin:2px 3px 0}
+.lpc{background:#fff;border-radius:24px;overflow:hidden;margin-top:10px;text-align:left}
+.lpc .bild{aspect-ratio:16/8;background:#e4dfd3;display:flex;align-items:center;justify-content:center}.lpc .bild img{width:100%;height:100%;object-fit:cover;display:block}.lpc .bild svg{width:46px;height:46px}
+.lpc .t{padding:15px 17px 17px}.lpc .t b{display:block;font:900 18px Archivo,Arial,sans-serif;font-stretch:110%}.lpc .t p{font:500 13.5px/1.45 Archivo,Arial,sans-serif;color:#55534d;margin:5px 0 13px}
+.lpbtn{display:flex;align-items:center;justify-content:center;height:44px;border-radius:99px;background:#f3cc3b;color:#1d1d1b;font:700 14px Archivo,Arial,sans-serif;text-decoration:none}
+.lpbtn.hell{background:#fff;box-shadow:inset 0 0 0 1.5px #1d1d1b}
+.lpfotos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lpfotos div{aspect-ratio:1;border-radius:18px;overflow:hidden;background:#e4dfd3}.lpfotos div:first-child{grid-column:span 2;aspect-ratio:16/9}.lpfotos img{width:100%;height:100%;object-fit:cover;display:block}
+.lpg{background:#fff;border-radius:24px;padding:20px 20px 22px;text-align:left}.lpg b{display:block;font:900 21px/1.2 Archivo,Arial,sans-serif;font-stretch:112%;margin-bottom:8px}.lpg p{margin:0;font:500 15px/1.55 Archivo,Arial,sans-serif;color:#3a362f;white-space:pre-line}
+.lpfaq{background:#fff;border-radius:24px;padding:4px 18px;text-align:left}.lpfaq details{border-bottom:1px solid #eee;padding:14px 0}.lpfaq details:last-child{border:0}
+.lpfaq summary{list-style:none;display:flex;justify-content:space-between;gap:12px;font:700 15px Archivo,Arial,sans-serif;cursor:pointer}.lpfaq summary::-webkit-details-marker{display:none}.lpfaq summary:after{content:'+';color:#8a857b}.lpfaq details[open] summary:after{content:'–'}
+.lpfaq details p{margin:8px 0 0;font:500 14px/1.45 Archivo,Arial,sans-serif;color:#55534d}
 </style>
 </head>
 <body>
 <div id="tor" aria-label="Café mutterle">
+ <div id="lphero" hidden></div>
  <svg class="zeichen" viewBox="14 16 74 68" aria-hidden="true"><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></svg>
  <img class="gross" src="img/logo.png" alt="mutterle">
  <div class="vk">
-  <p class="wer">Nachbarschaftscafé am Bubenbad</p>
+  <p class="wer" id="lpunter">Nachbarschaftscafé am Bubenbad</p>
   <div class="okarte"><span class="ost" id="ost">Mi–So geöffnet</span>
   <p class="zeit" id="ozeit">Mi–So 9–17 Uhr</p>
   <p class="ort">Gänsheidestraße 49 · Stuttgart</p>
-  <p class="keine">Keine Reservierung – einfach vorbeikommen.</p></div>
-  <div class="kn"><a class="gelb" href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route</a><button type="button" id="karteAuf">Speisekarte</button><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a></div>
-  <a class="appknopf" href="app.html"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#eeebe3"/><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></svg><span class="at"><b>mutterle-App</b><small>Stempel sammeln · Spiel spielen</small></span><span class="al">Laden</span></a>
-  <p class="baldneu">Hier entsteht gerade unsere neue Website.<small>Bis dahin findet ihr hier alles Wichtige.</small></p>
+  <p class="keine" id="lphinweis">Keine Reservierung – einfach vorbeikommen.</p></div>
+  <div class="kn"><a class="gelb" id="lproute" href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route</a><button type="button" id="karteAuf">Speisekarte</button><a id="lpinsta" href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a></div>
+  <a class="appknopf" id="lpapp" href="app.html"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#eeebe3"/><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></svg><span class="at"><b>mutterle-App</b><small>Stempel sammeln · Spiel spielen</small></span><span class="al">Laden</span></a>
+  <div id="lpmehr"></div>
+  <p class="baldneu" id="lpunten">Hier entsteht gerade unsere neue Website.<small>Bis dahin findet ihr hier alles Wichtige.</small></p>
  </div>
  <div class="unten">
   <a class="passknopf" href="pass.html">🎫 Mein Stempelpass <span class="passstand">Jeder 10. Kaffee gratis</span></a>
@@ -306,11 +334,49 @@ html.zu .flitzer{display:none!important}
  </div>
 </div>
 
+
+<script>
+/* Startseite-Bausteine: kommen aus der Zentrale (lp_…). Ohne Einstellung bleibt alles wie bisher. */
+(function(){var API='https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec',$=function(i){return document.getElementById(i)};
+ var F={kreis:'<ellipse cx="20" cy="20" rx="17" ry="15" fill="#f3cc3b"/>',dreieck:'<path d="M2 8H38L20 34Z" fill="#d95727"/>',rechteck:'<rect x="2" y="10" width="36" height="20" fill="#a0bccf"/>',quadrat:'<rect x="5" y="5" width="30" height="30" fill="#4a65b5"/>',halb:'<path d="M8 2A18 18 0 0 1 8 38Z" fill="#c93327"/>'};
+ var fs=function(n){return '<svg viewBox="0 0 40 40" aria-hidden="true">'+(F[n]||F.kreis)+'</svg>'};
+ var e=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ var BOHNEN=[{name:'Mbili',land:'Ruanda',link:'https://steansbeans.com/products/mbili',bild:'img/bohne-mbili',an:true},{name:'Dark Chocolate',land:'Brasilien',link:'https://blackbirdcoffee.de/products/dark-chocolate',bild:'img/bohne-darkchoc',an:true},{name:'Plum Berry',land:'Blackbird Coffee',link:'https://blackbirdcoffee.de/products/plum-berry',bild:'img/bohne-plumberry',an:true}];
+ var BILD={};function bild(id,ziel){if(!id)return;if(/^img\//.test(id)){ziel.innerHTML='<img src="'+e(id)+(/\.(jpg|png)$/.test(id)?'':'-k.jpg')+'" alt="" loading="lazy">';return}
+  if(!/^z:[a-z0-9]{2,16}:\d+$/.test(id))return;var c=BILD[id];try{c=c||sessionStorage.getItem('lpb_'+id)}catch(x){}
+  var set=function(d){if(ziel.isConnected!==false)ziel.innerHTML='<img src="'+d+'" alt="" loading="lazy">'};if(c){set(c);return}
+  fetch(API+'?format=json&a=bild&id='+encodeURIComponent(id),{credentials:'omit',redirect:'follow'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&String(j.d).indexOf('data:image/jpeg;base64,')===0){BILD[id]=j.d;try{sessionStorage.setItem('lpb_'+id,j.d)}catch(x){}set(j.d)}}).catch(function(){})}
+ var vor=null;try{if(/[?&]vorschau=1/.test(location.search)&&parent!==window&&parent.__vorschauK)vor=parent.__vorschauK}catch(x){}
+ var STD={lp_gesch_t:'Benannt nach meiner Oma',lp_gesch_x:'Das mutterle ist nach meiner Oma benannt – sie hat hier im Haus gewohnt. Heute steh ich selbst hinter der Bar: Specialty Coffee, bei den Barista-Meistern gelernt, Kuchen selbst gebacken, Brot jeden Morgen frisch geholt. Ein Ort für die Nachbarschaft.',lp_faq:[['Muss ich reservieren?','Nein. Einfach vorbeikommen – Tische vergeben wir nicht im Voraus.'],['Gibt es Hafermilch?','Ja, Hafer- und Kokosmilch ohne Aufpreis.'],['Sind die Kuchen selbst gebacken?','Ja – Rübli, Apfel- und Pflaumenkuchen mit Streuseln und Käsekuchen.'],['Wo genau ist das Café?','Gänsheidestraße 49 in Stuttgart, direkt an der U-Bahn-Haltestelle Bubenbad.']]};
+ window.lpMalen=function(k){k=Object.assign({},STD,k||{},vor||{});var tor=$('tor');if(!tor)return;var lang=false,h,x;
+  var txt=function(id,v,std){var el=$(id);if(el&&typeof v==='string'&&v.trim())el.firstChild.nodeValue=v};
+  if(typeof k.lp_unter==='string'&&k.lp_unter.trim())$('lpunter').textContent=k.lp_unter;
+  if(typeof k.lp_hinweis==='string')$('lphinweis').textContent=k.lp_hinweis,$('lphinweis').hidden=!k.lp_hinweis.trim();
+  var u=$('lpunten');if(u){if(typeof k.lp_unten==='string'||typeof k.lp_unten2==='string'){var a=typeof k.lp_unten==='string'?k.lp_unten:'Hier entsteht gerade unsere neue Website.',b2=typeof k.lp_unten2==='string'?k.lp_unten2:'Bis dahin findet ihr hier alles Wichtige.';u.innerHTML=e(a)+(b2?'<small>'+e(b2)+'</small>':'');u.hidden=!(a||b2)}}
+  [['lproute','lp_route'],['karteAuf','lp_karte'],['lpinsta','lp_insta'],['lpapp','lp_app']].forEach(function(p){var el=$(p[0]);if(el)el.hidden=k[p[1]]===false});
+  var hero=$('lphero');if(hero){var hb=k.lp_bild_an===true&&k.lp_bild;hero.hidden=!hb;tor.classList.toggle('mitbild',!!hb);if(hb){lang=true;if(hero.dataset.id!==k.lp_bild){hero.dataset.id=k.lp_bild;hero.innerHTML='';bild(k.lp_bild,hero)}}}
+  h='';
+  var A=Array.isArray(k.lp_ang)?k.lp_ang.filter(function(b){return b&&b.an===true}):[];
+  if(A.length){h+='<div class="lps">'+fs('kreis')+'ANGEBOT</div>';var ki=0;A.forEach(function(b,i){
+   if(b.typ==='reihe'){var L=(Array.isArray(k.bohnen)&&k.bohnen.length?k.bohnen:BOHNEN).filter(function(x){return x&&x.an!==false&&!x.bald&&x.bild}).slice(0,8);if(!L.length)return;
+    h+='<div class="lph"><b>'+e(b.titel||'Kaffee zum Mitnehmen')+'</b><span>'+L.length+(L.length===1?' Sorte':' Sorten')+'</span></div><div class="lpreihe'+(L.length<4?' wenig':'')+'">'+L.map(function(x,j){var l=/^https:\/\//.test(String(x.link||''))?x.link:'';return '<'+(l?'a href="'+e(l)+'" target="_blank" rel="noopener"':'div')+' class="lpk"><span class="b" data-lpb="'+e(x.bild)+'"></span><b>'+e(x.name)+'</b><small>'+e(x.land||x.roesterei||'')+'</small></'+(l?'a':'div')+'>'}).join('')+'</div>'+(b.text?'<p style="font:500 13px Archivo,Arial,sans-serif;color:#8a857b;margin:8px 4px 0;text-align:left">'+e(b.text)+'</p>':'')}
+   else{var ziel=b.knopf==='catering'?'catering':b.knopf==='vorbestellen'?'vorbestellen':'',lab=ziel==='catering'?'Catering anfragen':ziel==='vorbestellen'?'Vorbestellen':'',href='mailto:mutterle.kaffee@gmail.com?subject='+encodeURIComponent((b.titel||'Anfrage')+' – Anfrage');
+    h+='<div class="lpc"><div class="bild" data-lpb="'+e(b.bild||'')+'">'+fs(b.id==='catering'?'dreieck':b.id==='raum'?'rechteck':['quadrat','halb','kreis'][ki%3])+'</div><div class="t"><b>'+e(b.titel||'')+'</b>'+(b.text?'<p>'+e(b.text)+'</p>':'<p></p>')+(lab?'<a class="lpbtn'+((ki++)%2?' hell':'')+'" href="'+href+'">'+lab+'</a>':'')+'</div></div>'}})}
+  var FO=k.lp_fotos_an===true&&Array.isArray(k.lp_fotos)?k.lp_fotos.filter(Boolean).slice(0,6):[];
+  if(FO.length)h+='<div class="lps">'+fs('quadrat')+'EINBLICKE</div><div class="lpfotos">'+FO.map(function(f){return '<div data-lpb="'+e(f)+'"></div>'}).join('')+'</div>';
+  if(k.lp_gesch_an===true&&(k.lp_gesch_x||'').trim())h+='<div class="lps">'+fs('rechteck')+'UNSERE GESCHICHTE</div><div class="lpg">'+(k.lp_gesch_t?'<b>'+e(k.lp_gesch_t)+'</b>':'')+'<p>'+e(k.lp_gesch_x)+'</p></div>';
+  var Q=k.lp_faq_an===true&&Array.isArray(k.lp_faq)?k.lp_faq.filter(function(q){return q&&q[0]&&q[1]}):[];
+  if(Q.length)h+='<div class="lps">'+fs('dreieck')+'GUT ZU WISSEN</div><div class="lpfaq">'+Q.map(function(q,j){return '<details'+(j?'':' open')+'><summary>'+e(q[0])+'</summary><p>'+e(q[1])+'</p></details>'}).join('')+'</div>';
+  var m=$('lpmehr');if(m&&m.dataset.h!==h){m.dataset.h=h;m.innerHTML=h;m.querySelectorAll('[data-lpb]').forEach(function(z){var id=z.getAttribute('data-lpb');if(id)bild(id,z)})}
+  if(h)lang=true;tor.classList.toggle('lang',lang)};
+ if(vor)try{lpMalen({})}catch(x){}
+})();
+</script>
 <script>
 /* Offen-Anzeige wie in der App: liest die Einstellungen aus der Zentrale */
 (function(){var N=['So','Mo','Di','Mi','Do','Fr','Sa'],el=document.getElementById('ost'),ze=document.getElementById('ozeit');if(!el)return;
 function tt(T){var o=[1,2,3,4,5,6,0].filter(function(d){return T.indexOf(d)>=0});if(!o.length)return '';var r=[],a=o[0],p=o[0];for(var i=1;i<=o.length;i++){var d=o[i],nx=(p===6?0:p+1);if(d!==undefined&&d===nx&&!(p===0)){p=d;continue}r.push(a===p?N[a]:N[a]+'–'+N[p]);a=p=d}return r.join(', ')}
-function zeig(k){k=k||{};var T=Array.isArray(k.tage)?k.tage:[3,4,5,6,0],v=+k.von||9,b=+k.bis||17;if(ze)ze.textContent=tt(T)+' '+v+'–'+b+' Uhr';
+function zeig(k){k=k||{};try{if(window.lpMalen)lpMalen(k)}catch(e){}var T=Array.isArray(k.tage)?k.tage:[3,4,5,6,0],v=+k.von||9,b=+k.bis||17;if(ze)ze.textContent=tt(T)+' '+v+'–'+b+' Uhr';
  var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date()),g=function(t){return (p.find(function(x){return x.type===t})||{}).value},wt=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(g('weekday')),h=+g('hour')+(+g('minute'))/60,heute=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin'}).format(new Date());
  var naechst=function(){for(var i=1;i<8;i++){var d=(wt+i)%7;if(T.indexOf(d)>=0)return i===1?'morgen':N[d]}return ''};
  if(k.zu_bis&&k.zu_bis>=heute){el.className='ost zu';el.textContent=(k.zu_text||'Heute geschlossen');return}
