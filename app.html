@@ -712,13 +712,13 @@ $('spielzu').onclick=()=>{ID=lese('mut_pass_id')||ID;const r=$('spielrahmen'),f=
 
 /* ---- Reiter ---- */
 function zeigTab(t){document.querySelectorAll('.seite').forEach(s=>s.classList.toggle('an',s.id==='s-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('an',b.dataset.t===t));if(t==='spiel')spielMalen();if(t==='neues')neuesMalen();window.scrollTo(0,0);if(t!=='spiel'&&window._vaus)_vaus();}
-document.querySelectorAll('.tabs button[data-t]').forEach(b=>b.onclick=()=>zeigTab(b.dataset.t));
+document.querySelectorAll('.tabs button[data-t]').forEach(b=>b.onclick=()=>{if(b.dataset.t==='spiel'){const sp_=document.getElementById('s-spiel');if(sp_&&sp_.classList.contains('an')){spielAuf();return}}zeigTab(b.dataset.t)});
 /* Geheimer Griff für Paul: 2 Sekunden auf „Neues“ (unten rechts) halten → Kommandozentrale */
 {const nb=document.querySelector('.tabs button[data-t="neues"]');if(nb){let t1=0,t2=0,lang=false;const stop=()=>{clearTimeout(t1);clearTimeout(t2);nb.classList.remove('halt')};
  nb.style.webkitTouchCallout='none';nb.style.userSelect='none';nb.addEventListener('contextmenu',e=>e.preventDefault());
  nb.addEventListener('pointerdown',()=>{lang=false;stop();t1=setTimeout(()=>nb.classList.add('halt'),500);t2=setTimeout(()=>{lang=true;nb.classList.remove('halt');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}location.href='zentrale.html'},2000)});
  ['pointerup','pointerleave','pointercancel'].forEach(n=>nb.addEventListener(n,stop));
- nb.addEventListener('click',e=>{if(lang){e.preventDefault();e.stopImmediatePropagation()}},true)}}$('navspiel').onclick=()=>{impulsWeg();zeigTab('spiel')};
+ nb.addEventListener('click',e=>{if(lang){e.preventDefault();e.stopImmediatePropagation()}},true)}}$('navspiel').onclick=()=>{impulsWeg();const sp_=document.getElementById('s-spiel');if(sp_&&sp_.classList.contains('an')){spielAuf();return}zeigTab('spiel')};
 
 /* ---- App laden: steht im Browser ganz oben ---- */
 function umgebung(){const ua=navigator.userAgent||'';const ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),inapp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly/i.test(ua),safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)&&!inapp;return {ios,inapp,safari,android:/Android/i.test(ua)}}
