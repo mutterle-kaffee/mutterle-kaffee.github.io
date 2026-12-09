@@ -36,20 +36,21 @@ function montag(d){d=d||new Date();const t=(d.getDay()+6)%7,m=new Date(d.getFull
 function wochenNr(mo){const t=mo.split('-').map(Number);return Math.floor((Date.UTC(t[0],t[1]-1,t[2])-Date.UTC(1970,0,5))/864e5/7)}
 function plusWochen(mo,n){const t=mo.split('-').map(Number),d=new Date(t[0],t[1]-1,t[2]+7*n);return montag(d)}
 // eingeschaltete Aktionen: {id: Zahl}. Fehlt die Liste, gelten alle mit ihrem Standard.
-function liste(k){const w=k&&k.wa_liste,o={};if(w&&typeof w==='object'&&!Array.isArray(w)){K.forEach(a=>{if(w[a[0]]!=null)o[a[0]]=zahl(a[0],w[a[0]])})}if(!Object.keys(o).length)K.forEach(a=>o[a[0]]=a[4]);return o}
+// Seit 09.12.2026: Ist das Geheimnis ein eigener Stempel (wg_stempel), steht es nicht mehr in der Aufgabenliste.
+function liste(k){const w=k&&k.wa_liste,o={};if(w&&typeof w==='object'&&!Array.isArray(w)){K.forEach(a=>{if(w[a[0]]!=null)o[a[0]]=zahl(a[0],w[a[0]])})}if(!Object.keys(o).length)K.forEach(a=>o[a[0]]=a[4]);if(k&&k.wg_stempel===true&&Object.keys(o).length>1)delete o.geheimnis;return o}
 // Reihenfolge ohne Plan: leicht, mittel, schwer reihum – so folgt nie zweimal dieselbe Stufe, solange es geht.
 function reihe(L){const T=[1,2,3].map(s=>K.filter(a=>a[3]===s&&L[a[0]]!=null).map(a=>a[0])),R=[];for(let i=0;R.length<Object.keys(L).length&&i<99;i++)T.forEach(t=>{if(t[i])R.push(t[i])});return R}
 const teil=(L,st)=>{const o={};K.forEach(a=>{if(L[a[0]]!=null&&st.indexOf(a[3])>=0)o[a[0]]=L[a[0]]});return o};
 // Zwei Spiel-Stempel pro Woche. Jeder Platz kann jede Aufgabe tragen: erst der Wochenplan (wa_plan/wa_plan2), dann die feste Wahl (wa_fest1/wa_fest2), sonst wechselt es reihum (Platz 1 leicht/mittel, Platz 2 schwer). Mit wa_zwei:false gibt es nur Platz 1.
 function fuer(k,mo,slot){if(slot===3)return fuer3(k,mo);slot=slot===2?2:1;const L=liste(k),zwei=!(k&&k.wa_zwei===false),pl=n=>{const P=k&&k[n];return P&&typeof P==='object'&&!Array.isArray(P)?P:{}},fest=n=>{const v=k&&k[n];return typeof v==='string'&&info(v)?v:''};
- const wahl=(M,wunsch,ohne)=>{let id=wunsch,geplant=true;if(!id||!info(id)||id===ohne||(Array.isArray(ohne)&&ohne.indexOf(id)>=0)){geplant=false;const Rr=reihe(M);if(!Rr.length)return null;id=Rr[((wochenNr(mo)%Rr.length)+Rr.length)%Rr.length]}const a=info(id),n=L[id]!=null?L[id]:a[4];return {id,n,w:mo,slot,ic:a[1],titel:titel(id,n),stufe:a[3],stufeTxt:STUFE[a[3]],ziel:ziel(id,n),geplant}};
+ const wahl=(M,wunsch,ohne)=>{let id=wunsch,geplant=true;if(id==='geheimnis'&&k&&k.wg_stempel===true)id='';if(!id||!info(id)||id===ohne||(Array.isArray(ohne)&&ohne.indexOf(id)>=0)){geplant=false;const Rr=reihe(M);if(!Rr.length)return null;id=Rr[((wochenNr(mo)%Rr.length)+Rr.length)%Rr.length]}const a=info(id),n=L[id]!=null?L[id]:a[4];return {id,n,w:mo,slot,ic:a[1],titel:titel(id,n),stufe:a[3],stufeTxt:STUFE[a[3]],ziel:ziel(id,n),geplant}};
  let L1=zwei?teil(L,[1,2]):L;if(!Object.keys(L1).length)L1=L;const a1=wahl(L1,pl('wa_plan')[mo]||fest('wa_fest1'),'');if(slot===1)return k&&k.wa_eins===false?null:a1;if(!zwei||!a1)return null;
  let L2=teil(L,[3]);delete L2[a1.id];if(!Object.keys(L2).length){L2=Object.assign({},L);delete L2[a1.id]}return wahl(L2,pl('wa_plan2')[mo]||fest('wa_fest2'),a1.id)}
 // Platz 3 (seit 09.12.2026): nur mit wa_drei:true. Nimmt keine Aufgabe, die Platz 1 oder 2 in dieser Woche schon haben.
 function fuer3(k,mo){const L=liste(k),pl=k&&k.wa_plan3,P=pl&&typeof pl==='object'&&!Array.isArray(pl)?pl:{},f=k&&typeof k.wa_fest3==='string'&&info(k.wa_fest3)?k.wa_fest3:'';
  const a1=fuer(k,mo,1)||fuer(Object.assign({},k,{wa_eins:true}),mo,1),a2=fuer(Object.assign({},k,{wa_zwei:true}),mo,2),oh=[a1&&a1.id,a2&&a2.id].filter(Boolean);
  let L3=teil(L,[2]);oh.forEach(x=>delete L3[x]);if(!Object.keys(L3).length){L3=Object.assign({},L);oh.forEach(x=>delete L3[x])}if(!Object.keys(L3).length)return null;
- let id=P[mo]||f,geplant=true;if(!id||!info(id)||oh.indexOf(id)>=0){geplant=false;const Rr=reihe(L3);if(!Rr.length)return null;id=Rr[((wochenNr(mo)+1)%Rr.length+Rr.length)%Rr.length]}
+ let id=P[mo]||f,geplant=true;if(id==='geheimnis'&&k&&k.wg_stempel===true)id='';if(!id||!info(id)||oh.indexOf(id)>=0){geplant=false;const Rr=reihe(L3);if(!Rr.length)return null;id=Rr[((wochenNr(mo)+1)%Rr.length+Rr.length)%Rr.length]}
  const a=info(id),n=L[id]!=null?L[id]:a[4];return {id,n,w:mo,slot:3,ic:a[1],titel:titel(id,n),stufe:a[3],stufeTxt:STUFE[a[3]],ziel:ziel(id,n),geplant}}
 function beide(k,d){if(!k||k.wa_an!==true)return [];try{const mo=montag(d);return [fuer(k,mo,1),fuer(k,mo,2),k.wa_drei===true?fuer3(k,mo):null].filter(Boolean)}catch(e){return []}}
 function jetzt(k,d){return beide(k,d)[0]||null}
