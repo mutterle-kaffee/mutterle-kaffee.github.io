@@ -1103,15 +1103,37 @@ function verschmelzen(G){G.updateMatrixWorld(true);const inv=new THREE.Matrix4()
  {const sp=sprite(26,26,c=>{c.fillStyle='#1b4f9c';c.beginPath();c.roundRect(0,0,26,26,5);c.fill();c.fillStyle='#fff';c.font='900 20px Archivo,sans-serif';c.textAlign='center';c.fillText('P',13,20)},.5);sp.position.set(X0+38,31,Z1+44);sc.add(sp);zyl(.7,.7,25,M('#5d666a'),X0+38,0,Z1+44,G,8)}
  for(let x=X0+6;x<=X1-4;x+=24)busch(x+rnd()*4,Z0-15,11+rnd()*3);
  for(let z=Z0+6;z<=Z1-4;z+=30)busch(X0-15,z+rnd()*5,10+rnd()*3);
- // ---- Veranstaltungsraum am Gangende
- {const x0=171,x1=343,z0=-436,z1=-272,mx=(x0+x1)/2,wm=M('#efe9dd'),holz=M('#b98a5a',{roughness:.8});
-  box(x1-x0,.6,z1-z0,holz,mx,0,(z0+z1)/2,G);box(x1-x0+7,WH,7,wm,mx,0,z0,G);box(7,WH,z1-z0,wm,x0,0,(z0+z1)/2,G);box(7,WH,z1-z0,wm,x1,0,(z0+z1)/2,G);
+ // ---- Veranstaltungsraum am Gangende (09.12.2026, neu: hell, festlich gedeckt, Lesebühne – so wie der echte Raum mit Bewirtung)
+ {const x0=171,x1=343,z0=-436,z1=-272,mx=(x0+x1)/2,wm=M('#efe9dd'),hell=M('#d9b98a',{roughness:.7}),tuch=M('#fbf8f1',{roughness:.9}),weiss=M('#ffffff',{roughness:.4}),glas=M('#bfe0f2',{roughness:.1,metalness:.3}),ink=M('#1d1d1b');
+  boden(x0+3,z0+3,x1-x0-6,z1-z0-6,parkettT);
+  box(x1-x0+7,WH,7,wm,mx,0,z0,G);box(7,WH,z1-z0,wm,x0,0,(z0+z1)/2,G);box(7,WH,z1-z0,wm,x1,0,(z0+z1)/2,G);
   box(mx-18-x0,WH,7,wm,(x0+mx-18)/2,0,z1,G);box(x1-mx-18,WH,7,wm,(x1+mx+18)/2,0,z1,G);
   box(17,WH*.92,3,M('#7a5232'),mx-8.6,0,z1,G);box(17,WH*.92,3,M('#7a5232'),mx+8.6,0,z1,G);kug(1.1,M('#f3cc3b'),mx-1.6,WH*.45,z1+2.4,G);kug(1.1,M('#f3cc3b'),mx+1.6,WH*.45,z1+2.4,G);
-  box(110,5,30,M('#5a3a26'),mx,0,z0+24,G);box(6,26,3,M('#c93327'),mx-52,5,z0+12,G);box(6,26,3,M('#c93327'),mx+52,5,z0+12,G);
-  const F=['#4a65b5','#c93327','#f3cc3b','#a3c0d3','#d95727'];for(let r=0;r<5;r++)for(let c=0;c<10;c++){if(c===4||c===5)continue;const sx=x0+22+c*14.2,sz=z0+62+r*17;box(8,5,8,M(F[r]),sx,0,sz,G);box(8,8,1.6,M(F[r]),sx,5,sz+3.4,G)}
-  topf(x0+14,z1-14,6);topf(x1-14,z1-14,6);
-  const sp=sprite(128,22,c=>textMalen(c,128,'🔒 Veranstaltungsraum','#fff','#1d1d1b'),.5);sp.position.set(mx,46,z1+6);sc.add(sp)}
+  // Fenster links: Glas in der Wand
+  [z0+40,z0+82,z0+124].forEach(z=>box(7.6,WH*.62,26,glas,x0,WH*.3,z,G));
+  // Lesebühne oben: Podest, blauer Sessel, Stehlampe, Mikro, Bücherregal, Bildschirm an der Wand
+  box(100,3,30,hell,mx,0,z0+21,G);box(84,.5,12,M('#e9dcc2',{roughness:.95}),mx,0,z0+42,G);box(78,.6,8,M('#d95727',{roughness:.95}),mx,0,z0+42,G);
+  box(15,5,13,M('#4a65b5'),mx-12,3,z0+22,G);box(15,11,3,M('#4a65b5'),mx-12,3,z0+15,G);box(2.5,8,13,M('#4a65b5'),mx-19,3,z0+22,G);box(2.5,8,13,M('#4a65b5'),mx-5,3,z0+22,G);
+  box(8,6,8,M('#b98a5a'),mx+4,3,z0+22,G);[['#c93327',0],['#f3cc3b',1.2],['#a0bccf',2.4]].forEach(([f,o])=>box(5,1.1,6.5,M(f),mx+4,9+o,z0+22,G));
+  zyl(.5,.5,22,ink,mx+22,3,z0+16,G,6);zyl(3,4.6,5,M('#fff3c4',{emissive:'#f3cc3b',emissiveIntensity:.5}),mx+22,23,z0+16,G,14);
+  zyl(.3,.3,15,ink,mx+12,3,z0+30,G,6);kug(1.2,ink,mx+12,19,z0+30,G);
+  box(64,24,2,ink,mx,6,z0+5,G);box(60,20,.6,M('#eeebe3',{emissive:'#eeebe3',emissiveIntensity:.25}),mx,8,z0+6.4,G);
+  kug(3.2,M('#f3cc3b'),mx-14,18,z0+7,G);box(7,4,.6,M('#a0bccf'),mx-5,19,z0+7,G);box(6,6,.6,M('#4a65b5'),mx-12,10,z0+7,G);box(6,5,.6,M('#d95727'),mx-3,11,z0+7,G);box(3.5,6,.6,M('#c93327'),mx+3,10.5,z0+7,G);
+  [[x0+16,'#b98a5a'],[x1-16,'#b98a5a']].forEach(([x,f])=>{box(14,26,8,M(f),x,0,z0+8,G);[5,11,17].forEach((y,k)=>[0,1,2,3].forEach(n=>box(2,5,5,M(['#c93327','#4a65b5','#f3cc3b','#d95727','#a0bccf'][(n+k)%5]),x-4.5+n*3,y+.5,z0+8,G)))});
+  // Zwei lange Tafeln, weiß gedeckt, Stühle in den Logo-Farben
+  const F=['#f3cc3b','#4a65b5','#d95727','#a0bccf','#c93327'],za=z0+66,ze=z1-30,zc=(za+ze)/2,L=ze-za;
+  [mx-40,mx+40].forEach((tx,ti)=>{box(20,8.6,L,tuch,tx,0,zc,G);box(20.6,.6,L+.6,M('#efe6d6'),tx,8.6,zc,G);
+   let n=0;for(let z=za+6;z<=ze-6;z+=12.5){[-1,1].forEach(sd=>{const f=M(F[(n++ +ti)%5]);box(7,5,7,f,tx+sd*14.5,0,z,G);box(1.6,8.5,7,f,tx+sd*18.2,5,z,G);
+     zyl(1.6,1.3,2.4,weiss,tx+sd*5.5,8.9,z,G,10);zyl(2.2,2.2,.4,weiss,tx+sd*5.5,8.9,z,G,12)})}
+   for(let z=za+16;z<=ze-10;z+=26){zyl(3.6,3.6,.5,weiss,tx,8.9,z,G,16);zyl(.5,.5,3,weiss,tx,8.9,z,G,6);zyl(3,3,1.8,M('#e8c48a'),tx,12,z,G,14);kug(.9,M('#c93327'),tx,14.3,z,G)}
+   for(let z=za+29;z<=ze-10;z+=26){zyl(1.1,1.1,4.6,glas,tx,8.9,z,G,8);kug(1.7,M(F[(z|0)%5]),tx-1,14,z,G);kug(1.5,M(F[((z|0)+2)%5]),tx+1.2,14.4,z+.6,G);kug(1.4,M('#6a9a52'),tx,12.8,z-1,G)}});
+  // Buffet rechts: Kuchen, Kaffee, Tassen
+  box(11,10,60,M('#b98a5a'),x1-11,0,zc,G);box(11.6,.5,60.6,tuch,x1-11,10,zc,G);
+  [-20,0,20].forEach((o,k)=>{zyl(4,4,.5,weiss,x1-11,10.5,zc+o,G,16);zyl(.5,.5,2.5,weiss,x1-11,10.5,zc+o,G,6);zyl(3.4,3.4,2.4,M(['#e8c48a','#7a4a2a','#f2e2b8'][k]),x1-11,13,zc+o,G,14)});
+  zyl(2.6,2.6,9,M('#c8c8c8',{metalness:.6,roughness:.3}),x1-11,10.5,zc-30+4,G,12);for(let i=0;i<3;i++)zyl(1.5,1.2,2.2,weiss,x1-13+i*2,10.5,zc+28,G,10);
+  // Pflanzen in den Ecken
+  klein(x0+14,z1-16,8);klein(x1-14,z1-16,8);topf(x0+14,z0+40,6);
+  const sp=sprite(140,22,c=>textMalen(c,140,'🎤 Veranstaltungsraum','#fff','#1d1d1b'),.5);sp.position.set(mx,46,z1+6);sc.add(sp)}
  // ---- Pflanzen außen hinter dem Klavier
  [[308,40,6],[316,58,7.5],[309,78,5.5],[318,98,7],[310,118,6]].forEach(([x,z,r])=>klein(x,z,r));topf(306,134,5);[[322,44],[326,104],[314,126],[330,90]].forEach(([x,z])=>blume(x,z));
  // ---- große Büsche rund um die Rösterei
@@ -2826,17 +2848,17 @@ function backLichtBauen(){const G=new THREE.Group();sc.add(G);
    if(o.t>=0){o.t+=.02;const q=o.t/.7,k=Math.sin(Math.min(1,q)*Math.PI);o.s.material.opacity=k;const sc_=2.2+k*2.8;o.s.scale.set(sc_,sc_,1);if(q>=1){o.t=-1;o.s.visible=false;o.next=t+2.5+Math.random()*3.5}}})}};}
 // ===== Veranstaltungsraum (09.12.2026): abgeschlossen und abgedunkelt wie die Backstube. Kerzen am Bühnenrand, eine Lichterkette glimmt leise. Reine Kulisse. =====
 let VRL=null;function vrLichtBauen(){const G=new THREE.Group();sc.add(G);const x0=171,x1=343,z0=-436,z1=-272,mx=(x0+x1)/2;
- const dunkel=new THREE.Mesh(new THREE.BoxGeometry(x1-x0-7,21.5,z1-z0-7),new THREE.MeshBasicMaterial({color:'#0c0a12',transparent:true,opacity:.62,depthWrite:false}));dunkel.position.set(mx,10.75,(z0+z1)/2);dunkel.renderOrder=8;G.add(dunkel);
- const cv=document.createElement('canvas');cv.width=cv.height=128;const cg=cv.getContext('2d');const rg=cg.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,170,70,.85)');rg.addColorStop(.3,'rgba(255,140,50,.4)');rg.addColorStop(1,'rgba(255,120,40,0)');cg.fillStyle=rg;cg.fillRect(0,0,128,128);const tx=new THREE.CanvasTexture(cv);
- const K=[],kerze=(x,y,z,gr)=>{zyl(.9,.9,3.2,M('#fff6e6'),x,y,z,G,10);
-  const fl=sprite(10,16,g=>{const gr_=g.createRadialGradient(5,10,0,5,9,7);gr_.addColorStop(0,'#fffbe0');gr_.addColorStop(.4,'#ffc24a');gr_.addColorStop(1,'rgba(255,120,30,0)');g.fillStyle=gr_;g.beginPath();g.moveTo(5,0);g.quadraticCurveTo(10,10,5,15);g.quadraticCurveTo(0,10,5,0);g.fill()},.38);fl.position.set(x,y+5.2,z);fl.renderOrder=12;fl.material.depthTest=false;G.add(fl);
-  const gl=new THREE.Mesh(new THREE.PlaneGeometry(gr,gr*.85),new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));gl.rotation.x=-Math.PI/2;gl.position.set(x,21.2,z);gl.renderOrder=9;G.add(gl);K.push({fl,gl,ph:Math.random()*6.28,b:fl.scale.clone()})};
- kerze(mx-34,5,z0+37,34);kerze(mx,5,z0+37,40);kerze(mx+34,5,z0+37,34);
- // Lichterkette quer über die Stuhlreihen, leicht durchhängend
- const L=[],perle=sprite(8,8,g=>{const gr_=g.createRadialGradient(4,4,0,4,4,4);gr_.addColorStop(0,'#fffbe8');gr_.addColorStop(.45,'#ffcf5a');gr_.addColorStop(1,'rgba(255,190,70,0)');g.fillStyle=gr_;g.fillRect(0,0,8,8)},.6);
- [z0+78,z0+128].forEach(z=>{for(let x=x0+12;x<=x1-12;x+=12){const u=(x-x0)/(x1-x0),y=20.5-Math.sin(u*Math.PI)*3.5,p=perle.clone();p.material=perle.material.clone();p.position.set(x,y,z);p.renderOrder=12;p.material.depthTest=false;G.add(p);L.push({p,ph:Math.random()*6.28})}});
- VRL={tick:()=>{const t=performance.now()/1000;K.forEach(c=>{const f=1+Math.sin(t*9+c.ph)*.06+Math.sin(t*23+c.ph*2)*.04+(Math.random()-.5)*.05;c.fl.scale.set(c.b.x*(1+(f-1)*.4),c.b.y*f,1);c.gl.material.opacity=.72*f});
-  L.forEach(o=>{o.p.material.opacity=.55+.45*(.5+.5*Math.sin(t*1.3+o.ph))})}}}
+ // Veranstaltungsraum (09.12.2026, neu): hell und einladend. Warmes Licht über den Tafeln, Lichterkette und Wimpelkette in den Logo-Farben.
+ const cv=document.createElement('canvas');cv.width=cv.height=128;const cg=cv.getContext('2d');const rg=cg.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,214,120,.55)');rg.addColorStop(.45,'rgba(255,200,110,.2)');rg.addColorStop(1,'rgba(255,190,90,0)');cg.fillStyle=rg;cg.fillRect(0,0,128,128);const tx=new THREE.CanvasTexture(cv);
+ // leicht abgedunkelt (abgeschlossen), aber die Lampen leuchten
+ const dunkel=new THREE.Mesh(new THREE.BoxGeometry(x1-x0-7,21.5,z1-z0-7),new THREE.MeshBasicMaterial({color:'#100c18',transparent:true,opacity:.52,depthWrite:false}));dunkel.position.set(mx,10.75,(z0+z1)/2);dunkel.renderOrder=8;G.add(dunkel);
+ const GL=[],glow=(x,z,w,d,o)=>{const gl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:o,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending}));gl.rotation.x=-Math.PI/2;gl.position.set(x,21.8,z);gl.renderOrder=10;G.add(gl);GL.push({gl,ph:Math.random()*6,o})};
+ const lampe=(x,z,gr)=>{const sp=sprite(14,14,g=>{const r=g.createRadialGradient(7,7,0,7,7,7);r.addColorStop(0,'#fffdf0');r.addColorStop(.35,'#ffe08a');r.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=r;g.fillRect(0,0,14,14)},.9);sp.position.set(x,22.5,z);sp.renderOrder=13;sp.material.depthTest=false;G.add(sp);glow(x,z,gr,gr,.85)};
+ [-382,-348,-314].forEach(z=>{lampe(mx-40,z,46);lampe(mx+40,z,46)});lampe(mx+22,z0+16,40);lampe(x1-11,-345,36);glow(mx,z0+7,70,18,.45);
+ const L=[],perle=sprite(8,8,g=>{const gr_=g.createRadialGradient(4,4,0,4,4,4);gr_.addColorStop(0,'#fffbe8');gr_.addColorStop(.45,'#ffd86a');gr_.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=gr_;g.fillRect(0,0,8,8)},.6);
+ [z0+100,z0+142].forEach(z=>{for(let x=x0+12;x<=x1-12;x+=14){const u=(x-x0)/(x1-x0),y=21-Math.sin(u*Math.PI)*3.5,p=perle.clone();p.material=perle.material.clone();p.position.set(x,y,z);p.renderOrder=12;p.material.depthTest=false;G.add(p);L.push({p,ph:Math.random()*6.28})}});
+ const FB=['#f3cc3b','#a0bccf','#d95727','#c93327','#4a65b5'];[z0+56].forEach(z=>{let k=0;for(let x=x0+16;x<=x1-16;x+=13){const u=(x-x0)/(x1-x0),y=20-Math.sin(u*Math.PI)*4,f=FB[k++%5];const w=sprite(10,12,g=>{g.fillStyle=f;g.strokeStyle='#1d1d1b';g.lineWidth=1;g.beginPath();g.moveTo(1,1);g.lineTo(9,1);g.lineTo(5,11);g.closePath();g.fill();g.stroke()},.55);w.position.set(x,y,z);w.renderOrder=12;w.material.depthTest=false;G.add(w)}});
+ VRL={tick:()=>{const t=performance.now()/1000;L.forEach(o=>{o.p.material.opacity=.6+.4*(.5+.5*Math.sin(t*1.3+o.ph))});GL.forEach(o=>{o.gl.material.opacity=o.o*(.92+.08*Math.sin(t*.8+o.ph))})}}}
 function vrLichtTick(){if(!VRL){VRL={tick:()=>{}};try{vrLichtBauen()}catch(e){}return}VRL.tick()}
 function backLichtTick(){if(!BACKL){BACKL={tick:()=>{}};try{backLichtBauen()}catch(e){}return}BACKL.tick()}
 // ===== Wolken (09.12.2026): verstreut am Kartenrand, locker über Garten (bis er offen ist) und Kuhweide. Reine Kulisse, nie über Gebäuden. =====
