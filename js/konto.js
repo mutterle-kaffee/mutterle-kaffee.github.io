@@ -51,13 +51,13 @@
     '.ios .mk input.code{font:800 30px Archivo,Arial,sans-serif;letter-spacing:.32em;padding:12px 0 12px .32em}' +
     '.ios .mk .vt span{background:#e3f8e8;color:#11612a;font:600 12.5px Archivo,Arial,sans-serif}' +
     '.ios .mk .b{background:#f3cc3b;border:0;box-shadow:none;border-radius:99px;font:700 17px Archivo,Arial,sans-serif;padding:15px;margin:8px 0 6px}' +
-    '.ios .mk .l{text-decoration:none;color:#0a6cff;font:600 15px Archivo,Arial,sans-serif;padding:9px 4px}' +
+    '.ios .mk .l{text-decoration:none;color:#4a65b5;font:600 15px Archivo,Arial,sans-serif;padding:9px 4px}' +
     '.ios .mk .l.grau{color:#8a8a8e}.ios .mk .l:disabled{color:#c7c7cc}' +
     '.ios .mk small.h{font:500 13px/1.35 Archivo,Arial,sans-serif;color:#8a8a8e}' +
     '.ios .mk .nc{display:flex;align-items:center;gap:10px;background:#eeebe3;border-radius:16px;padding:12px 12px 12px 16px;text-align:left;margin:0 0 6px}' +
     '.ios .mk .nc small{display:block;font:600 11px Archivo,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8a8a8e}' +
     '.ios .mk .nc b{display:block;font:800 26px Archivo,Arial,sans-serif;letter-spacing:.06em}' +
-    '.ios .mk .nc button{margin-left:auto;border:0;background:#fff;border-radius:99px;padding:9px 14px;font:700 14px Archivo,Arial,sans-serif;color:#0a6cff;cursor:pointer}';
+    '.ios .mk .nc button{margin-left:auto;border:0;background:#fff;border-radius:99px;padding:9px 14px;font:700 14px Archivo,Arial,sans-serif;color:#4a65b5;cursor:pointer}';
   var FORM = '<svg class="fm" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="10" width="36" height="20" fill="#a0bccf"/></svg>';
   function titel(t) { return '<b class="t">' + t + (IOS ? FORM : '') + '</b>'; }
   var dim = null, art = 'sichern', mail = '', opt = {}, uhr = 0;

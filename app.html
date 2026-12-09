@@ -282,7 +282,7 @@ html,body{background:#eeebe3}
 .spk .bild{border-bottom:0!important}
 .spk h2{font:700 22px/1.15 Archivo!important;font-stretch:100%!important}
 .spk .txt{padding:26px 16px 16px}
-.los{border:0!important;box-shadow:none!important;border-radius:99px!important;background:#0a6cff!important;color:#fff!important;font:600 17px Archivo!important;padding:14px!important}
+.los{border:0!important;box-shadow:none!important;border-radius:99px!important;background:#f3cc3b!important;color:#1d1d1b!important;font:600 17px Archivo!important;padding:14px!important}
 .los:active{transform:scale(.98)}
 .gross{font:700 18px/1.2 Archivo!important;padding:14px 16px!important}
 .gross.offen{background:#e3f8e8!important;color:#11612a}
@@ -293,7 +293,7 @@ html,body{background:#eeebe3}
 .inst{padding:16px!important}.inst .k svg{box-shadow:0 1px 4px rgba(0,0,0,.15)!important}.inst li{border-top:1px solid #e3e3e8!important;font-weight:600!important}.inst em{background:#eeebe3!important}
 .inst .hw{border:0!important;background:#fff7df!important;border-radius:12px!important}
 .btn{border:0!important;box-shadow:none!important;border-radius:99px!important;font:600 17px Archivo!important}
-.btn.hell{background:#eeebe3!important;color:#0a6cff!important}
+.btn.hell{background:#eeebe3!important;color:#4a65b5!important}
 .pop{border:0!important;box-shadow:0 10px 40px rgba(0,0,0,.25)!important;border-radius:26px!important;background:#fff!important}
 .pop .qrg{border:0!important;background:#eeebe3!important}
 .dim{background:rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -351,7 +351,8 @@ h3 .fm{width:13px;height:13px;margin-right:6px;vertical-align:-1px}
 .dim.blatt .pop input:focus{outline:none;box-shadow:0 0 0 2px #a0bccf!important}
 .pop .lk{display:block;width:100%;border:0;background:none;color:#8a8a8e;font:600 15px Archivo;padding:12px 4px 4px}
 
-.gross .glogo{display:block;height:20px;width:auto;margin:2px 0 10px}
+
+.topmarke{display:flex;align-items:center;gap:9px}.top .topsig{width:31px;height:29px;display:block;border-radius:0;box-shadow:none}
 </style>
 </head>
 <body>
@@ -380,9 +381,9 @@ h3 .fm{width:13px;height:13px;margin-right:6px;vertical-align:-1px}
 <symbol id="s4" viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="30" fill="#4a65b5"/></symbol>
 </defs></svg>
 
-<main class="seite an" id="s-karte"><div class="top"><img class="toplogo" src="img/logo.png" alt="mutterle"><span class="chip" data-offen></span></div><h1 class="ititel" id="kt">Meine Stempelkarte<svg class="fm" aria-hidden="true"><use href="#s1"/></svg></h1><p class="iunter" id="ku">Tipp auf die Karte – hinten ist dein Code für die Bar.</p><div id="karte"><p class="leer">Lade deine Karte …</p></div></main>
-<main class="seite" id="s-neues"><div class="top"><img class="toplogo" src="img/logo.png" alt="mutterle"><span class="chip" data-offen></span></div><h1 class="ititel">Neues<svg class="fm" aria-hidden="true"><use href="#s4"/></svg></h1><p class="iunter">Was gerade im mutterle los ist.</p><div id="neues"></div></main>
-<main class="seite" id="s-spiel"><div class="top"><img class="toplogo" src="img/logo.png" alt="mutterle"><span class="chip" data-offen></span></div><h1 class="ititel" style="margin-bottom:14px">Spiel<svg class="fm" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 3L37 20L8 37Z" fill="#f3cc3b"/></svg></h1><div id="spiel"></div></main>
+<main class="seite an" id="s-karte"><div class="top"><span class="topmarke"><svg class="topsig" viewBox="14 16 74 68" aria-hidden="true"><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></svg><img class="toplogo" src="img/logo.png" alt="mutterle"></span><span class="chip" data-offen></span></div><h1 class="ititel" id="kt">Meine Stempelkarte<svg class="fm" aria-hidden="true"><use href="#s1"/></svg></h1><p class="iunter" id="ku">Tipp auf die Karte – hinten ist dein Code für die Bar.</p><div id="karte"><p class="leer">Lade deine Karte …</p></div></main>
+<main class="seite" id="s-neues"><div class="top"><span class="topmarke"><svg class="topsig" viewBox="14 16 74 68" aria-hidden="true"><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></svg><img class="toplogo" src="img/logo.png" alt="mutterle"></span><span class="chip" data-offen></span></div><h1 class="ititel">Neues<svg class="fm" aria-hidden="true"><use href="#s4"/></svg></h1><p class="iunter">Was gerade im mutterle los ist.</p><div id="neues"></div></main>
+<main class="seite" id="s-spiel"><div class="top"><span class="topmarke"><svg class="topsig" viewBox="14 16 74 68" aria-hidden="true"><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></svg><img class="toplogo" src="img/logo.png" alt="mutterle"></span><span class="chip" data-offen></span></div><h1 class="ititel" style="margin-bottom:14px">Spiel<svg class="fm" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 3L37 20L8 37Z" fill="#f3cc3b"/></svg></h1><div id="spiel"></div></main>
 
 <nav class="tabs"><button class="an" data-t="karte"><i><svg viewBox="0 0 36 26" width="31" height="22" aria-hidden="true" style="vertical-align:-3px"><defs><linearGradient id="tkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3d9e6"/><stop offset="1" stop-color="#9dbccf"/></linearGradient></defs><path d="M3 5.5A3 3 0 0 1 6 2.5H30A3 3 0 0 1 33 5.5V9.6A3.4 3.4 0 0 0 33 16.4V20.5A3 3 0 0 1 30 23.5H6A3 3 0 0 1 3 20.5V16.4A3.4 3.4 0 0 0 3 9.6Z" fill="url(#tkg)" stroke="#5f879f" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.5 4.5V21.5" stroke="#5f879f" stroke-width="1.5" stroke-dasharray="2.2 2.2" stroke-linecap="round"/><path d="M22.5 8.2l1.5 3.1 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5Z" fill="#ffffff" stroke="#5f879f" stroke-width="1" stroke-linejoin="round"/></svg></i><span class="nkl">Karte</span></button><button class="mitte gelb" id="navspiel" data-t="spiel" aria-label="Spiel ansehen"><span class="rund">▶</span>Spiel</button><button data-t="neues"><i><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" style="vertical-align:-3px"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" fill="#4a65b5" stroke="#1d1d1b" stroke-width="1.8"/></svg><em id="neupkt" hidden></em></i>Neues</button></nav>
 <div id="spielrahmen"><button id="spielzu">‹ Stempelkarte</button></div>
@@ -670,7 +671,7 @@ function popupZu(){const p=$('pop');if(p)p.remove()}
 /* ---- Neues ---- */
 const neuKey=n=>String(n[1]).slice(0,60);function neuPunkt(){try{const g=lsJ('mut_neu_ges',[]),n=NEUES.filter(x=>g.indexOf(neuKey(x))<0).length,e=$('neupkt');if(e){e.hidden=!n;e.textContent=n?String(n):''}}catch(e){}}
 function neuForm(t){t=String(t||'').toLowerCase();return /aktuell/.test(t)?[2,'#eeebe3','#d95727']:/gut zu wissen/.test(t)?[1,'#eeebe3','#4a6f8c']:/aktion/.test(t)?[0,'#eeebe3','#9a7a0c']:/^neu/.test(t)?[4,'#eeebe3','#4a65b5']:[3,'#eeebe3','#c93327']}
-function neuesMalen(){try{schreibe('mut_neu_ges',JSON.stringify(NEUES.map(neuKey)));neuPunkt()}catch(e){}const o=offenInfo();$('neues').innerHTML='<div class="gross'+(o.an?' offen':'')+'"><img class="glogo" src="img/logo.png" alt="mutterle">'+esc(o.lang)+'<small>'+esc(o.unter)+'</small></div><h3><svg class="fm" aria-hidden="true"><use href="#s4"/></svg>Neuigkeiten</h3>'+NEUES.map((n,j)=>{const [k,c,f]=neuForm(n[0]);return '<div class="news"><span class="nf" style="background:'+c+'"><svg class="fm'+(k===3?' sp':'')+'" aria-hidden="true"><use href="#s'+k+'"/></svg></span><div class="nt"><small style="color:'+f+'">'+esc(n[0])+'</small><b>'+esc(n[1])+'</b><p>'+n[2]+'</p></div></div>'}).join('')+
+function neuesMalen(){try{schreibe('mut_neu_ges',JSON.stringify(NEUES.map(neuKey)));neuPunkt()}catch(e){}const o=offenInfo();$('neues').innerHTML='<div class="gross'+(o.an?' offen':'')+'">'+esc(o.lang)+'<small>'+esc(o.unter)+'</small></div><h3><svg class="fm" aria-hidden="true"><use href="#s4"/></svg>Neuigkeiten</h3>'+NEUES.map((n,j)=>{const [k,c,f]=neuForm(n[0]);return '<div class="news"><span class="nf" style="background:'+c+'"><svg class="fm'+(k===3?' sp':'')+'" aria-hidden="true"><use href="#s'+k+'"/></svg></span><div class="nt"><small style="color:'+f+'">'+esc(n[0])+'</small><b>'+esc(n[1])+'</b><p>'+n[2]+'</p></div></div>'}).join('')+
  '<h3><svg class="fm sp" aria-hidden="true"><use href="#s3"/></svg>Mehr vom mutterle</h3><div class="mehr"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">📷 Instagram</a><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">🕘 Zeiten bei Google</a></div>'+
  '<p class="leer" id="version" style="font-size:12px;padding:22px 0 6px;user-select:none;-webkit-user-select:none">mutterle-App · <a href="impressum.html" style="color:inherit">Impressum &amp; Datenschutz</a></p>';neuBinden()}
 
