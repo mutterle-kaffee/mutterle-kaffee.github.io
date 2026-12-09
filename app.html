@@ -359,6 +359,16 @@ h3 .fm{width:13px;height:13px;margin-right:6px;vertical-align:-1px}
 .los .pl{width:15px;height:17px;vertical-align:-2px;margin-right:9px}
 .tabs .mitte .rund{border-width:2px!important;box-shadow:0 4px 14px rgba(0,0,0,.16)!important}
 .tabs .mitte:active .rund{transform:scale(.95);box-shadow:0 2px 8px rgba(0,0,0,.16)!important}
+
+.newsz.angz{margin-top:10px}.newsz.angz .pin{background:#eeebe3}
+.angmini{display:flex;margin-left:auto}.angmini img{width:30px;height:30px;object-fit:cover;border-radius:9px;border:2px solid #fff;margin-left:-8px;background:#fff}
+.newsz.angz i{margin-left:8px!important}
+.ang{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 2px}.ang.wenig{grid-template-columns:repeat(2,1fr)}
+.angk{display:block;background:#fff;border-radius:20px;padding:8px 8px 11px;text-decoration:none;color:var(--ink);text-align:left}
+.angb{display:block;background:#fff;border-radius:14px;aspect-ratio:1;overflow:hidden;margin-bottom:8px}.angb img{width:100%;height:100%;object-fit:contain;display:block}
+.angk b{display:block;font:800 13.5px/1.15 Archivo;padding:0 3px}.angk small{display:block;font:500 11px/1.3 Archivo;color:#8a857b;padding:0 3px;margin-top:2px}
+.anggr{font:700 14px Archivo;margin:0 4px 8px;color:#1d1d1b}
+.anghin{font:500 13px Archivo;color:#8a857b;margin:9px 4px 0}
 </style>
 </head>
 <body>
@@ -585,8 +595,16 @@ function regelnHtml(){return '<div class="rg"><h3><svg class="fm" aria-hidden="t
  '<p class="so">Und dann?</p><ol class="schritte"><li><span class="nr">1</span><div><b>Gewonnen?</b> Dein Stempel landet auf der Karte – noch ein bisschen blass.<span class="mini"><i class="bl">'+hsSpiel(1)+'</i></span></div></li><li><span class="nr">2</span><div><b>Innerhalb von '+ST_TAGE+' Tagen an der Bar zeigen.</b> Ein Scan, und er zählt.<span class="mini"><i class="vo">'+hsSpiel(2)+'</i></span></div></li></ol>'+
  '<p class="fuss">Sonst verfällt er. Spielen kannst du immer. <a href="teilnahme.html">Alle Regeln</a></p></div>'+
  '<div class="paket"><span>📦</span><p>Und manchmal bringt der Paketbote etwas mit, das du nur bei Paul einlösen kannst. 🤫</p></div>'}
-function newsHtml(){const n=NEUES[0];return n?'<button class="newsz" data-tab="neues"><span class="pin"><svg class="fm" aria-hidden="true"><use href="#s4"/></svg></span><span><b>'+esc(n[1])+'</b><small>Neu im mutterle</small></span><i>›</i></button>':''}
-function seiteUnten(){return ticketsHtml()+newsHtml()}
+
+/* ---- Angebot: Kaffee aus dem Bohnenschrank (Zentrale: ang_an, nz_an) ---- */
+const BOHNEN_STD=[{id:'mbili',name:'Mbili',land:'Ruanda',roesterei:'Stean’s Beans',link:'https://steansbeans.com/products/mbili',bild:'img/bohne-mbili',an:true},{id:'darkchoc',name:'Dark Chocolate',land:'Brasilien',roesterei:'Blackbird Coffee',link:'https://blackbirdcoffee.de/products/dark-chocolate',bild:'img/bohne-darkchoc',an:true},{id:'plumberry',name:'Plum Berry',land:'',roesterei:'Blackbird Coffee',link:'https://blackbirdcoffee.de/products/plum-berry',bild:'img/bohne-plumberry',an:true}];
+function angBohnen(){try{const L=Array.isArray(ZK.bohnen)&&ZK.bohnen.length?ZK.bohnen:BOHNEN_STD;return L.filter(b=>b&&b.an!==false&&!b.bald&&b.bild&&/^img\//.test(b.bild)).slice(0,4)}catch(e){return []}}
+function angAn(){return ZK.ang_an!==false&&angBohnen().length>0}
+function angZeile(){if(!angAn())return '';const B=angBohnen();return '<button class="newsz angz" data-tab="neues" data-ang="1"><span class="pin"><svg class="fm" aria-hidden="true"><use href="#s0"/></svg></span><span><b>Angebot</b><small>Kaffee zum Mitnehmen · '+B.length+(B.length===1?' Sorte':' Sorten')+'</small></span><span class="angmini">'+B.slice(0,3).map(b=>'<img src="'+esc(b.bild)+'-k.jpg" alt="">').join('')+'</span><i>›</i></button>'}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ang]');if(b)setTimeout(()=>{const a=$('angebot');if(a)a.scrollIntoView({behavior:'smooth',block:'start'})},350)});
+function angHtml(){if(!angAn())return '';const B=angBohnen();return '<h3 id="angebot"><svg class="fm" aria-hidden="true"><use href="#s0"/></svg>Angebot</h3><p class="anggr">Kaffee zum Mitnehmen</p><div class="ang'+(B.length<3?' wenig':'')+'">'+B.map(b=>{const l=String(b.link||'');const tag=/^https:\/\//.test(l)?'a href="'+esc(l)+'" target="_blank" rel="noopener"':'div';return '<'+tag+' class="angk"><span class="angb"><img src="'+esc(b.bild)+'-k.jpg" alt="'+esc(b.name)+'" loading="lazy"></span><b>'+esc(b.name)+'</b><small>'+esc([b.land,b.roesterei].filter(Boolean).join(' · '))+'</small></'+tag.split(' ')[0]+'>'}).join('')+'</div><p class="anghin">Im Café erhältlich – frag einfach an der Theke.</p>'}
+function newsHtml(){const n=NEUES[0];return n&&ZK.nz_an!==false?'<button class="newsz" data-tab="neues"><span class="pin"><svg class="fm" aria-hidden="true"><use href="#s4"/></svg></span><span><b>'+esc(n[1])+'</b><small>Neu im mutterle</small></span><i>›</i></button>':''}
+function seiteUnten(){return ticketsHtml()+newsHtml()+angZeile()}
 /* ---- Drehbare Karte + Stempel-Moment ---- */
 let UM=false,ALTSIG='';
 function flipBinden(){const f=$('flip');if(!f)return;if(UM)f.classList.add('um');
@@ -679,7 +697,7 @@ function popupZu(){const p=$('pop');if(p)p.remove()}
 const neuKey=n=>String(n[1]).slice(0,60);function neuPunkt(){try{const g=lsJ('mut_neu_ges',[]),n=NEUES.filter(x=>g.indexOf(neuKey(x))<0).length,e=$('neupkt');if(e){e.hidden=!n;e.textContent=n?String(n):''}}catch(e){}}
 function neuForm(t){t=String(t||'').toLowerCase();return /aktuell/.test(t)?[2,'#eeebe3','#d95727']:/gut zu wissen/.test(t)?[1,'#eeebe3','#4a6f8c']:/aktion/.test(t)?[0,'#eeebe3','#9a7a0c']:/^neu/.test(t)?[4,'#eeebe3','#4a65b5']:[3,'#eeebe3','#c93327']}
 function neuesMalen(){try{schreibe('mut_neu_ges',JSON.stringify(NEUES.map(neuKey)));neuPunkt()}catch(e){}const o=offenInfo();$('neues').innerHTML='<div class="gross'+(o.an?' offen':'')+'">'+esc(o.lang)+'<small>'+esc(o.unter)+'</small></div><h3><svg class="fm" aria-hidden="true"><use href="#s4"/></svg>Neuigkeiten</h3>'+NEUES.map((n,j)=>{const [k,c,f]=neuForm(n[0]);return '<div class="news"><span class="nf" style="background:'+c+'"><svg class="fm'+(k===3?' sp':'')+'" aria-hidden="true"><use href="#s'+k+'"/></svg></span><div class="nt"><small style="color:'+f+'">'+esc(n[0])+'</small><b>'+esc(n[1])+'</b><p>'+n[2]+'</p></div></div>'}).join('')+
- '<h3><svg class="fm sp" aria-hidden="true"><use href="#s3"/></svg>Mehr vom mutterle</h3><div class="mehr"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">📷 Instagram</a><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">🕘 Zeiten bei Google</a></div>'+
+ angHtml()+'<h3><svg class="fm sp" aria-hidden="true"><use href="#s3"/></svg>Mehr vom mutterle</h3><div class="mehr"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">📷 Instagram</a><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">🕘 Zeiten bei Google</a></div>'+
  '<p class="leer" id="version" style="font-size:12px;padding:22px 0 6px;user-select:none;-webkit-user-select:none">mutterle-App · <a href="impressum.html" style="color:inherit">Impressum &amp; Datenschutz</a></p>';neuBinden()}
 
 /* ---- Spiel ---- */
