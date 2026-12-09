@@ -315,7 +315,7 @@ let INTRO=null;
 function kameraSetzen(sofort,dt){let z=zoomWert;if(INTRO){const t=INTRO.t,e=x=>x<0?0:x>1?1:x*x*(3-2*x);const a=e((t-2.2)/1.6),b=e((t-4)/1.4);z=3.4+(1-3.4)*a+(1.55-1)*b;const bx=Math.min(330,Math.max(10,-150+t*150+(innerWidth<700?60:0)));const tx0=bx,tz0=640,tx1=170,tz1=BASIS.zz,tx2=Math.max(110,Math.min(230,S.px)),tz2=S.pz+12;const X=tx0+(tx1-tx0)*a+(tx2-tx1)*b,Z=tz0+(tz1-tz0)*a+(tz2-tz1)*b;const vw=BASIS.vw/z,vh=BASIS.vh/z;cam.left=-vw/2;cam.right=vw/2;cam.top=vh/2;cam.bottom=-vh/2;cam.updateProjectionMatrix();camX=X;camZ=Z;cam.position.set(camX,Math.sin(ANG)*1200,camZ+Math.cos(ANG)*1200);cam.lookAt(camX,0,camZ);return}
  const vw=BASIS.vw/z,vh=BASIS.vh/z;
  cam.left=-vw/2;cam.right=vw/2;cam.top=vh/2;cam.bottom=-vh/2;cam.updateProjectionMatrix();
- let tx=170,tz=BASIS.zz;const bsN=S&&S.px>296&&S.pz>226&&S.pz<380;if(S&&z<=1.05){tx=170+(S.px-170)*.18;tz=BASIS.zz+(S.pz-300)*.12;if(bsN)tx=Math.max(tx,S.px+46)}if(z>1.05&&S){tx=S.chorT>0?128:S.px;tz=S.chorT>0?300:S.pz-16;const hx=vw/2,hz=vh/2/Math.sin(ANG);{const hl_=(S.pz>556&&S.px<70)||(S.pz>330&&S.px<46),ro_=S.pz>585&&S.px>215;tx=2*hx>=360&&!bsN&&!hl_&&!ro_?170:Math.max((hl_?-128:-10)+hx,Math.min((ro_?822:bsN?440:385)-hx,bsN?S.px+46:tx))}tz=2*hz>=720?280:Math.max((S.pz<-150?-460:-320)+hz,Math.min(640-hz,tz))}
+ let tx=170,tz=BASIS.zz;const bsN=S&&S.px>296&&S.pz>226&&S.pz<380;if(S&&z<=1.05){tx=170+(S.px-170)*.18;tz=BASIS.zz+(S.pz-300)*.12;if(bsN)tx=Math.max(tx,S.px+46)}if(z>1.05&&S){tx=S.chorT>0?128:S.px;tz=S.chorT>0?300:S.pz-16;const hx=vw/2,hz=vh/2/Math.sin(ANG);{const hl_=(S.pz>556&&S.px<70)||(S.pz>330&&S.px<46),ro_=S.pz>585&&S.px>215,gl_=S.pz<-30&&S.pz>-250&&S.px<120;tx=2*hx>=360&&!bsN&&!hl_&&!ro_&&!gl_?170:Math.max((hl_?-128:gl_?-100:-10)+hx,Math.min((ro_?822:bsN?440:385)-hx,bsN?S.px+46:tx))}tz=2*hz>=720?280:Math.max((S.pz<-150?-460:-320)+hz,Math.min(640-hz,tz))}
  if(S&&S._spiegelCam){tx=S.px;tz=S.pz-8+vh/2/Math.sin(ANG)*(S._spF||.5)}
  if(S){const hx=vw/2,hz=vh/2/Math.sin(ANG),mx=hx*.68,mz=hz*.68;tx=Math.max(S.px-mx,Math.min(S.px+mx,tx));tz=Math.max(S.pz-16-mz,Math.min(S.pz-16+mz,tz))}
  if(S&&S.szene&&S.szene.ph==='kommt'&&!INTRO){const q=S.szene.g.mesh.position,qx=Math.max(q.x,60),qz=Math.min(q.z,420);if(z>1.05){const hx=vw/2,hz=vh/2/Math.sin(ANG);tx=2*hx>=360?170:Math.max(-10+hx,Math.min(385-hx,qx));tz=2*hz>=720?280:Math.max(-320+hz,Math.min(640-hz,qz))}else{tx=170+(qx-170)*.6;tz=BASIS.zz+(qz-300)*.6}}
@@ -2181,7 +2181,7 @@ function beetBauen(G){BEETARC=[];BEETPF=[];if(BEET3G)sc.remove(BEET3G);const g=n
  if(gs>=3){const b=(()=>{try{const c=cafe2().bank;if(c)return farbMat(c)}catch(e){}return M('#8a5a35')})();box(6,1.4,14,b,-6,6,-130,g);box(1.2,6,14,b,-8.5,7,-130,g);[[-2,-6],[-2,6],[2,-6],[2,6]].forEach(([a,c])=>box(1,6,1,M('#5b3d26'),-6+a,0,-130+c,g))}
  if(gs>=4){const ro=M('#c8202e'),gr_=M('#3f9a5e');for(let k=0;k<=10;k++){const a=k/10*Math.PI;const x=62+Math.cos(a)*14,y=Math.sin(a)*18;kug(1.3,gr_,x,y,BEET3.z0-16,g);if(k%2===0)kug(1.1,ro,x,y+1.2,BEET3.z0-16,g)}}
  if(gs>=5){zyl(.6,.6,16,M('#7a5232'),-4,0,-66,g,6);box(7,6,7,M('#d9a066'),-4,16,-66,g);const d=new THREE.Mesh(new THREE.ConeGeometry(6,4,4),M('#c8202e'));d.position.set(-4,24,-66);d.rotation.y=Math.PI/4;g.add(d)}
- {const B1=M('#3f8a3a'),B2=M('#5aa84c');let k=0;for(let z=-236;z<=-52;z+=20){kug(13+(k%3)*2,B1,-26,6,z,g);if(k%2)kug(8,B2,-20,14,z+6,g);k++}for(let x=-26;x<=230;x+=20){kug(13+(k%3)*2,B1,x,6,-238,g);if(k%2)kug(8,B2,x+6,14,-232,g);k++}for(let x=-26;x<=212;x+=20){kug(12+(k%3)*2,B1,x,6,-42,g);if(k%2)kug(7,B2,x+6,13,-48,g);k++}}
+ {const B1=M('#3f8a3a'),B2=M('#5aa84c');let k=0;for(let z=-236;z<=-52;z+=20){kug(13+(k%3)*2,B1,-92,6,z,g);if(k%2)kug(8,B2,-86,14,z+6,g);k++}for(let x=-92;x<=230;x+=20){if(x>46&&x<74)continue;kug(13+(k%3)*2,B1,x,6,-238,g);if(k%2)kug(8,B2,x+6,14,-232,g);k++}for(let x=-92;x<=212;x+=20){if(x>-34&&x<-6)continue;kug(12+(k%3)*2,B1,x,6,-42,g);if(k%2)kug(7,B2,x+6,13,-48,g);k++}}
  sc.add(g);BEET3G=g;
  if(gs>=6&&!FALTER.length){for(let k=0;k<3;k++){const f=new THREE.Group();const c=M(wahl(['#f3cc3b','#ff8fbf','#7fc4f0']));const l=box(2.4,.2,1.6,c,-1.2,0,0,f),r=box(2.4,.2,1.6,c,1.2,0,0,f);f.userData={l,r,ph:k*2};sc.add(f);FALTER.push(f)}}
  if(!BEET3SP){BEET3SP=sprite(220,86,()=>{},.36);BEET3SP.position.set(84,40,-214);sc.add(BEET3SP)}beetSchild(G)}
@@ -2653,7 +2653,7 @@ try{(()=>{const G=new THREE.Group();sc.add(G);let r=23;const rnd=()=>{r=(r*9301+
  const strauch=(x,z,r)=>{kug(r,gr(),x,r*.6,z,G);kug(r*.7,gr(),x+r*.5,r*.5,z+r*.3,G)};
  const sonne=(x,z)=>{if(win)return;zyl(.35,.45,9,M('#4d9a52'),x,0,z,G,6);kug(1.8,M('#f3cc3b'),x,9.6,z,G,10);kug(.8,M('#6b4226'),x,9.9,z+1.2,G,8)};
  const kies=M('#d8cdb8',{roughness:1}),kante=M('#a89c86',{roughness:1});
- const weg=(x0,z0,x1,z1,b)=>{const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0);[[b+2.4,kante,.3],[b,kies,.38]].forEach(([w,m,y])=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,L+w*.5),m);q.rotation.x=-Math.PI/2;q.rotation.z=-a;q.position.set((x0+x1)/2,y,(z0+z1)/2);G.add(q)})};
+ const weg=(x0,z0,x1,z1,b)=>{const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0),h=new THREE.Group();h.position.set((x0+x1)/2,0,(z0+z1)/2);h.rotation.y=a;G.add(h);[[b+2.4,kante,.3],[b,kies,.38]].forEach(([w,m,y])=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,L+w*.5),m);q.rotation.x=-Math.PI/2;q.position.y=y;h.add(q)})};
  const platz=(x,z,rr)=>{[[rr+1.4,kante,.3],[rr,kies,.38]].forEach(([k,m,y])=>{const c=new THREE.Mesh(new THREE.CircleGeometry(k,40),m);c.rotation.x=-Math.PI/2;c.position.set(x,y,z);G.add(c)})};
  const baum=(x,z,s)=>{zyl(1.2*s,1.6*s,8*s,M('#7a5236'),x,0,z,G,8);kug(6.6*s,gr(),x,12*s,z,G,12);kug(5.2*s,gr(),x-1.5*s,14.5*s,z-1*s,G,12)};
  const beet=(x,z)=>{zyl(5.5,5.8,1.4,M('#7a5236'),x,0,z,G,18);if(!win)for(let i=0;i<9;i++){const a=i/9*6.28,k=i%3?3.4:1.2;kug(1.3,M(['#f3cc3b','#d95727','#c93327','#f7c8d0','#ffffff'][i%5]),x+Math.cos(a)*k,2.2,z+Math.sin(a)*k,G,8)}};
@@ -2662,28 +2662,26 @@ try{(()=>{const G=new THREE.Group();sc.add(G);let r=23;const rnd=()=>{r=(r*9301+
  const lampe=(x,z)=>{zyl(.55,.75,18,M('#2b2b2b'),x,0,z,G,8);zyl(2.2,1.2,2.6,M('#2b2b2b'),x,17.6,z,G,8);kug(1.2,new THREE.MeshBasicMaterial({color:'#ffe2a0'}),x,17.4,z,G,8);const gl=new THREE.Mesh(new THREE.PlaneGeometry(22,22),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));gl.rotation.x=-Math.PI/2;gl.position.set(x,.5,z);G.add(gl)};
  const brunnen=(x,z)=>{zyl(8,8.6,2.2,M('#c9c2b6'),x,0,z,G,24);zyl(6.8,6.8,.3,M(win?'#e6f2f7':'#9fd3ea',{roughness:.15}),x,2,z,G,24);zyl(1,1.2,5.5,M('#c9c2b6'),x,2,z,G,12);zyl(2.6,1.6,.9,M('#c9c2b6'),x,7.2,z,G,14)};
  // Park oben
- const PX=80,PZ=-338;
- weg(60,-226,60,-300,7);weg(60,-300,PX-14,PZ+10,7);weg(PX+20,PZ,168,PZ,7);weg(PX,PZ-20,PX,-428,6);
+ const PX=60,PZ=-338;
+ weg(60,-246,60,PZ+20,8);weg(PX+20,PZ,168,PZ,7);weg(PX,PZ-20,PX,-428,6);
  platz(PX,PZ,20);brunnen(PX,PZ);bank(PX,PZ+14,Math.PI);bank(PX,PZ-14,0);bank(PX+14,PZ+.5,-Math.PI/2);bank(PX-14,PZ+.5,Math.PI/2);
  [[PX-22,PZ-22],[PX+22,PZ-22],[PX-22,PZ+22],[PX+22,PZ+22]].forEach(([x,z])=>beet(x,z));
- lampe(52,-250);lampe(68,-280);lampe(PX+34,PZ-8);lampe(PX+60,PZ-8);lampe(PX+8,-395);
+ lampe(50,-262);lampe(70,-290);lampe(PX+38,PZ-8);lampe(PX+70,PZ-8);lampe(PX+10,-395);
  for(let x=-4;x<=40;x+=17)busch(x,-240,9.5);for(let x=84;x<=160;x+=17)busch(x,-240,9.5);for(let z=-262;z>=-432;z-=19)busch(-8,z,10);for(let z=-262;z>=-312;z-=19)busch(162,z,9);for(let z=-360;z>=-432;z-=19)busch(162,z,9);
  [[30,-280,1],[130,-270,.95],[125,-300,.9],[35,-420,1.1],[125,-420,1]].forEach(([x,z,s])=>baum(x,z,s));
  [[40,-310],[120,-385],[45,-395],[140,-410]].forEach(([x,z])=>strauch(x,z,5.5));sonne(28,-300);sonne(132,-392);
  // Gehweg vom Parkplatz zum Garten, links als kleiner Park
  // Eingang vom Parkplatz zum Garten: breiter Weg, endet am (abgesperrten) Torbogen
- weg(30,470,-20,430,18);weg(-20,430,-20,-20,18);weg(-20,-20,-36,-40,16);
- // Garten optisch nach links größer: Hecke und Beete bis x -64
- for(let z=-62;z>=-218;z-=17)busch(-66,z,8.5);for(let x=-58;x<=-18;x+=16)busch(x,-226,8);busch(-60,-58,7.5);busch(-12,-58,7.5);
- for(let z=-80;z>=-205;z-=24)for(let x=-52;x<=-24;x+=14){zyl(4.2,4.4,1.2,M('#7a5236'),x,0,z,G,10);kug(2.4,gr(),x,2,z,G,8)}
- // Torbogen, abgesperrt
- {const T=new THREE.Group();T.position.set(-36,0,-54);G.add(T);const hz=M('#8a5a35');box(2.4,18,2.4,hz,-9,0,0,T);box(2.4,18,2.4,hz,9,0,0,T);const bo=new THREE.Mesh(new THREE.TorusGeometry(9,1.3,8,18,Math.PI),hz);bo.position.y=18;T.add(bo);
-  for(let i=0;i<9;i++){const a=i/8*Math.PI;kug(2.2,gr(),Math.cos(a)*9,18+Math.sin(a)*9,0,T,8)}
-  const tor=new THREE.Group();tor.position.set(-7.8,0,0);T.add(tor);for(let i=0;i<5;i++)box(1.3,13,1,M('#c99a5e'),1.6+i*3.1,1.5,0,tor);box(15.6,1.4,1.2,hz,7.8,4,0,tor);box(15.6,1.4,1.2,hz,7.8,11,0,tor);box(2.2,2.6,1.6,M('#f3cc3b'),7.8,7.4,.6,tor)}
- lampe(-34,-20);
+ weg(30,470,-20,430,18);weg(-20,430,-20,-36,18);
+ // Torbögen (abgesperrt): unten links vom Parkplatz-Weg in den Garten, oben vom Garten in den Park
+ const bogen=(x,z,rot)=>{const T=new THREE.Group();T.position.set(x,0,z);T.rotation.y=rot||0;G.add(T);const hz=M('#8a5a35');box(2.4,18,2.4,hz,-9,0,0,T);box(2.4,18,2.4,hz,9,0,0,T);const bo=new THREE.Mesh(new THREE.TorusGeometry(9,1.3,8,18,Math.PI),hz);bo.position.y=18;T.add(bo);
+  const tor=new THREE.Group();tor.position.set(-7.8,0,0);T.add(tor);for(let i=0;i<5;i++)box(1.3,13,1,M('#c99a5e'),1.6+i*3.1,1.5,0,tor);box(15.6,1.4,1.2,hz,7.8,4,0,tor);box(15.6,1.4,1.2,hz,7.8,11,0,tor);box(2.2,2.6,1.6,M('#f3cc3b'),7.8,7.4,.6,tor)};
+ bogen(-20,-42,0);bogen(60,-238,0);
+ lampe(-34,-26);
  // viele kleine grüne Pflanzen zwischen Weg, Eingang und Fahrstuhl-Raum
  for(let i=0;i<70;i++){const x=-8+rnd()*14,z=-40+rnd()*215;let ok=true;try{if(imBoden(x,z)||imBoden(x+4,z))ok=false}catch(e){}if(!ok)continue;const k=1.8+rnd()*2.2;kug(k,gr(),x,k*.6,z,G,7);if(rnd()<.5)kug(k*.7,gr(),x+k*.6,k*.45,z+k*.4,G,7)}
  for(let i=0;i<40;i++){const x=-44+rnd()*12,z=-30+rnd()*200,k=1.6+rnd()*1.8;kug(k,gr(),x,k*.6,z,G,7)}
+ for(let i=0;i<160;i++){const x=-6+rnd()*92,z=-36+rnd()*470;let ok=true;try{for(const[a,c]of[[0,0],[3,0],[-3,0],[0,3],[0,-3]])if(imBoden(x+a,z+c)){ok=false;break}}catch(e){}if(!ok)continue;let nah=false;try{for(const[a,c]of[[9,0],[-9,0],[0,9],[0,-9]])if(imBoden(x+a,z+c)){nah=true;break}}catch(e){}if(!nah)continue;const k=1.4+rnd()*1.8;kug(k,gr(),x,k*.6,z,G,7)}
  for(let z=410;z>=-10;z-=70)lampe(-33,z);bank(-35,240,Math.PI/2);bank(-35,100,Math.PI/2);
  [[-54,395,12],[-58,330,13],[-56,190,12],[-54,40,13]].forEach(([x,z,k])=>busch(x,z,k));
  [[-48,270],[-46,150],[-50,90],[-46,0]].forEach(([x,z])=>strauch(x,z,6));[[-46,360,1],[-50,215,.95]].forEach(([x,z,s])=>baum(x,z,s));sonne(-40,300);sonne(-38,60);
@@ -2729,7 +2727,7 @@ function wolkenBauen(){const G=new THREE.Group();sc.add(G);let r=17;const rnd=()
  if(!gartenOffen())fuell(GART,'garten',BODEN.find(b=>b[0]===GART[0]&&b[1]===GART[1]),7);
  fuell([WEID[0],WEID[1],WEID[2],WEID[3]-26],'weide',null,8);
  // Kartenrand: weit und locker verteilt
- for(let t=0;t<400&&L.filter(o=>!o.ber).length<34;t++){const s=.8+rnd()*1.2,x=-260+rnd()*880,z=-640+rnd()*1420;if(z>560)continue;if(x>-120&&x<15&&z>-250&&z<520)continue;if(ueberHaus(x,z,s,null,64))continue;if(x>GART[0]-30&&x<GART[2]+20&&z>GART[1]-30&&z<GART[3]+20)continue;if(x>WEID[0]-30&&x<WEID[2]+30&&z>WEID[1]-30&&z<WEID[3]+30)continue;if(L.some(o=>Math.hypot(o.x0-x,o.z0-z)<75))continue;wolke(x,z,s,46+rnd()*18,null)}
+ for(let t=0;t<400&&L.filter(o=>!o.ber).length<34;t++){const s=.8+rnd()*1.2,x=-260+rnd()*880,z=-640+rnd()*1420;if(z>560)continue;if(x>-120&&x<15&&z>-250&&z<520)continue;if(x>-130&&x<150&&z>-270&&z<70)continue;if(ueberHaus(x,z,s,null,64))continue;if(x>GART[0]-30&&x<GART[2]+20&&z>GART[1]-30&&z<GART[3]+20)continue;if(x>WEID[0]-30&&x<WEID[2]+30&&z>WEID[1]-30&&z<WEID[3]+30)continue;if(L.some(o=>Math.hypot(o.x0-x,o.z0-z)<75))continue;wolke(x,z,s,46+rnd()*18,null)}
  WOLKEN={G,L}}
 function wolkenTick(dt){if(!WOLKEN){try{wolkenBauen()}catch(e){WOLKEN={G:null,L:[]}}return}const t=performance.now()/1000,auf=gartenOffen();
  for(let i=WOLKEN.L.length-1;i>=0;i--){const w=WOLKEN.L[i];
