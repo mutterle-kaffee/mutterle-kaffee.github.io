@@ -2646,6 +2646,32 @@ function zaehlen(k){const Z=gLS('mut_zaehler',{});Z[k]=(Z[k]||0)+1;gSet('mut_zae
 // Zentrale Freischaltungen – Reihenfolge: Café sauber → Terrasse → Blume schenken → Garderobe → Malen
 const FREI={garten:()=>gartenOffen(),garderobe:()=>gardOffen(),kleidung:()=>gardOffen(),malen:()=>malOffen()};function istFrei(k){try{return !!(FREI[k]&&FREI[k]())}catch(e){return false}}
 function kanneFrei(){if(gLS('mut_kanne_frei',0))return true;try{if(gardOffen()||(S&&S._G&&(S._G.ernte||0)>=10)){gSet('mut_kanne_frei',1);return true}}catch(e){}return false}
+// ===== Wolken (09.12.2026): verstreut am Kartenrand, locker über Garten (bis er offen ist) und Kuhweide. Reine Kulisse, nie über Gebäuden. =====
+let WOLKEN=null;
+function wolkenBauen(){const G=new THREE.Group();sc.add(G);let r=17;const rnd=()=>{r=(r*9301+49297)%233280;return r/233280};
+ const weiss=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9,emissive:'#eef3f8',emissiveIntensity:.4}),unten=new THREE.MeshStandardMaterial({color:'#d9e3ee',roughness:1,emissive:'#d0dbe7',emissiveIntensity:.25}),KUG=new THREE.SphereGeometry(1,14,10),BOD=new THREE.CylinderGeometry(1,.88,1,22),KR=new THREE.CircleGeometry(1,26);
+ const GART=[-12,-223,122,-57],WEID=[268,424,428,586];const HAUS=[[330,215,442,385],[460,325,800,595],[160,-446,354,-262]];
+ const ueberHaus=(x,z,s,erlaubt)=>{for(let dx=-19*s;dx<=19*s;dx+=6)for(let dz=-9*s;dz<=9*s;dz+=6){const px=x+dx,pz=z+dz;for(const b of BODEN){if(erlaubt&&b===erlaubt)continue;if(px>=b[0]-6&&px<=b[2]+6&&pz>=b[1]-6&&pz<=b[3]+6)return true}for(const b of HAUS)if(px>=b[0]&&px<=b[2]&&pz>=b[1]&&pz<=b[3])return true}return false};
+ const L=[];
+ const wolke=(x,z,s,h,ber)=>{const g=new THREE.Group();g.position.set(x,h,z);G.add(g);const n=5+Math.floor(rnd()*3);
+  for(let i=0;i<n;i++){const t=i/(n-1)-.5,rr=(7+rnd()*4)*s*(1-Math.abs(t)*.55),m=new THREE.Mesh(KUG,weiss);m.scale.setScalar(rr);m.position.set(t*28*s,rr*.35,(rnd()-.5)*9*s);g.add(m)}
+  for(let i=0;i<2;i++){const rr=(5.5+rnd()*2.5)*s,m=new THREE.Mesh(KUG,weiss);m.scale.setScalar(rr);m.position.set((i?6:-5)*s,rr*.9+4*s,(rnd()-.5)*5*s);g.add(m)}
+  const bo=new THREE.Mesh(BOD,unten);bo.scale.set(16*s,2.4*s,9*s);bo.position.y=-.6*s;g.add(bo);
+  const sh=new THREE.Mesh(KR,new THREE.MeshBasicMaterial({color:'#4a5868',transparent:true,opacity:.14,depthWrite:false}));sh.scale.set(19*s,10*s,1);sh.rotation.x=-Math.PI/2;G.add(sh);
+  L.push({g,sh,x0:x,z0:z,h,s,ph:rnd()*6.28,v:.7+rnd()*.6,ber,weg:0})};
+ // Garten und Kuhweide: größere Wolken, dürfen über den Rand ragen, aber nicht über Räume
+ const fuell=(B,ber,erlaubt,n)=>{let k=0;for(let t=0;t<n*8&&k<n;t++){const s=1+rnd()*1.1,x=B[0]-10+rnd()*(B[2]-B[0]+20),z=B[1]-8+rnd()*(B[3]-B[1]+16);if(ueberHaus(x,z,s,erlaubt))continue;if(L.some(o=>o.ber===ber&&Math.hypot(o.x0-x,o.z0-z)<26*Math.max(s,o.s)))continue;wolke(x,z,s,28+rnd()*8,ber);k++}};
+ if(!gartenOffen())fuell(GART,'garten',BODEN.find(b=>b[0]===GART[0]&&b[1]===GART[1]),7);
+ fuell(WEID,'weide',null,8);
+ // Kartenrand: weit und locker verteilt
+ for(let t=0;t<400&&L.filter(o=>!o.ber).length<34;t++){const s=.8+rnd()*1.2,x=-260+rnd()*880,z=-640+rnd()*1420;if(ueberHaus(x,z,s,null))continue;if(x>GART[0]-30&&x<GART[2]+20&&z>GART[1]-30&&z<GART[3]+20)continue;if(x>WEID[0]-30&&x<WEID[2]+30&&z>WEID[1]-30&&z<WEID[3]+30)continue;if(L.some(o=>Math.hypot(o.x0-x,o.z0-z)<75))continue;wolke(x,z,s,46+rnd()*18,null)}
+ WOLKEN={G,L}}
+function wolkenTick(dt){if(!WOLKEN){try{wolkenBauen()}catch(e){WOLKEN={G:null,L:[]}}return}const t=performance.now()/1000,auf=gartenOffen();
+ for(let i=WOLKEN.L.length-1;i>=0;i--){const w=WOLKEN.L[i];
+  if(w.ber==='garten'&&auf&&!w.weg)w.weg=.001;
+  if(w.weg){w.weg+=dt/2.6;const k=Math.min(1,w.weg),e=k*k;w.g.position.x=w.x0+(w.x0-40)*e*.9-e*30;w.g.position.y=w.h+e*40;w.g.scale.setScalar(Math.max(.01,1-e));w.sh.material.opacity=.14*(1-k);if(k>=1){WOLKEN.G.remove(w.g);WOLKEN.G.remove(w.sh);WOLKEN.L.splice(i,1)}continue}
+  const dx=Math.sin(t*.22*w.v+w.ph)*(w.ber?6:16),dz=Math.cos(t*.17*w.v+w.ph*1.3)*(w.ber?4:5),x=w.x0+dx,z=w.z0+dz,b=Math.sin(t*1.1*w.v+w.ph)*1.2,br=1+Math.sin(t*.9*w.v+w.ph)*.035;
+  w.g.position.set(x,w.h+b,z);w.g.scale.set(br,1/br,br);w.sh.position.set(x+8,.5,z+12)}}
 let EFEU=null;function efeuTick(){const zu=!gartenOffen()||(S._gsz&&!S._gsz.c);if(!EFEU){const g=new THREE.Group();g.position.set(221,0,-119);const hz=M('#8a5a35'),hl=M('#c99a5e');box(3.2,25,3.2,hz,0,0,-16,g);box(3.2,25,3.2,hz,0,0,16,g);kug(2,hz,0,26,-16,g);kug(2,hz,0,26,16,g);const pv=new THREE.Group();pv.position.set(0,0,-14.4);g.add(pv);for(let i=0;i<6;i++)box(1.6,17,3.4,hl,0,2,2.6+i*4.9,pv);box(2,2.2,28.6,hz,0,5,14.3,pv);box(2,2.2,28.6,hz,0,14,14.3,pv);box(2.8,3.2,2.8,M('#f3cc3b'),0,8.6,25.6,pv);g.userData.pv=pv;sc.add(g);EFEU=g}
  const pv=EFEU.userData.pv;EFEU.visible=true;if(zu){pv.rotation.y=0}else if(pv.rotation.y>-1.45){pv.rotation.y=Math.max(-1.45,pv.rotation.y-.035)}}
 function gartenOeffnenJetzt(){if(gLS('mut_garten_offen',0)===1||localStorage.getItem('mut_garten_offen')==='1')return;try{const G_=S._G||garten2();if(!(G_.ernte>0)){localStorage.removeItem('mut_garten3');S._G=garten2();garten2Speichern(S._G);beetBauen(S._G)}}catch(e){}try{localStorage.setItem('mut_garten_offen','1')}catch(e){}spaeter(400,()=>abzeichen('🌷 Der Garten ist offen!'))}
@@ -3763,7 +3789,7 @@ let QF=0,QMS=0,QT=0,QL=0,QLAST=0;function qualSetzen(l){QL=Math.max(0,Math.min(3
 function qualTick(){QF++;if(QL>0&&QF%[1,2,3,4][QL]===0)r.shadowMap.needsUpdate=true;const n=performance.now();if(QLAST){const ms=n-QLAST;if(ms<200){QMS=QMS?QMS*.94+ms*.06:ms;QT+=ms}}QLAST=n;if(QT>4000){QT=0;if(QMS>27&&QL<3&&!navigator.webdriver&&S&&S.laeuft&&!document.hidden){qualSetzen(QL+1)}}}
 try{const q0=+localStorage.getItem('mut_qual')||0;if(q0>0&&!navigator.webdriver)qualSetzen(Math.min(q0,2))}catch(e){}
 function loop(t){requestAnimationFrame(loop);try{loopSchritt(t)}catch(e){fehlerMelden(e);try{r.render(sc,cam)}catch(x){}}}
-let testTempo=1;function loopSchritt(t){const dt=Math.min(.05,(t-letzt)/1000)*testTempo;letzt=t;musikWache(dt);aufstellerZeigen(dt);if(S&&(S._ckT=(S._ckT||0)-dt)<=0){S._ckT=.25;try{checkTick()}catch(e){}}if(INTRO&&S)introTick(dt);
+let testTempo=1;function loopSchritt(t){const dt=Math.min(.05,(t-letzt)/1000)*testTempo;letzt=t;try{wolkenTick(dt)}catch(e){}musikWache(dt);aufstellerZeigen(dt);if(S&&(S._ckT=(S._ckT||0)-dt)<=0){S._ckT=.25;try{checkTick()}catch(e){}}if(INTRO&&S)introTick(dt);
  if(S&&S.laeuft&&S.chorT>0){S.chorT-=dt;chorTick(dt);paulUpdate(dt);zielUpdate(dt);fleckenUpdate(dt);klappTick(dt);if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}
  else if(S&&S.laeuft&&S.flashT>0){flashTick(dt);if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}
  else if(S&&S.laeuft){chorTick(dt);brilleTick();giessTick(dt);flowTick(dt);turmWackel(ablageBerg);turmWackel(spuelBerg);pinnwandTick(dt);blTick(dt);karteTick();if(S.shakeT>0)S.shakeT-=dt;salamanderTick(dt);tassenWackeln();if(S.vorOffen)vorTick(dt);else S.zeit-=dt;bewohnerTick(dt);hausTick(dt);S.spielT=(S.spielT||0)+dt;if(S.frostT>0)S.frostT-=dt;if(S.kombT>0)S.kombT-=dt;if(S.kSerie>0)S.kSerie-=dt;if(S.sprungT>0)S.sprungT-=dt;ladenTick();erinnerungTick();geheimTick(dt);{paulUpdate(dt);gaesteUpdate(dt);npcUpdate(dt);ofenTick(dt);zielUpdate(dt);fleckenUpdate(dt);neuTick(dt);klappTick(dt);ersterSatzTick();erstGastRuf(dt);muellTick(dt);tischKreiseUpdate();if(S._prof===undefined){try{S._prof=schichtenFertig()>=3}catch(e){S._prof=false}}SCHILDER.concat([kasseBlase,ablageBlase,tassenSchild]).forEach(sp=>{const d=Math.hypot(sp.position.x-S.px,sp.position.z-S.pz);sp.material.opacity=(S._prof&&!S.vorOffen&&(sp.userData.nur||sp===kasseBlase||sp===ablageBlase))?0:d<45?.25:1});if((S._sch=(S._sch||0)-dt)<=0){S._sch=.15;schilder(dt)}if((t/250|0)!==(S._hudT|0)){S._hudT=t/250|0;hud()}}}
