@@ -3779,8 +3779,10 @@ function flowEnde(){if(S)S.flowT=0;$('flow').classList.remove('an');$('flowbar')
 flowAura.userData.w0=flowAura.scale.x;flowAura.userData.h0=flowAura.scale.y;
 
 // Klavier-Anzeige: grün = bereit, grau mit Countdown = lädt
-let KLAV_SP=null;function klavierAnzeige(){if(!S)return;if(!KLAV_SP){KLAV_SP=sprite(64,22,()=>{},.62);KLAV_SP.renderOrder=14;KLAV_SP.position.set(264,46,74)}const cd=Math.max(0,Math.ceil(S.klavierCD||0)),key=cd>0?cd:'b'+(performance.now()/400|0)%2;if(KLAV_SP.userData.k===key)return;KLAV_SP.userData.k=key;
- neuMalen(KLAV_SP,c=>{const bereit=cd<=0;c.fillStyle=bereit?(key==='b1'?'#3fae4f':'#56c266'):'#d8d4cc';c.strokeStyle='#1d1d1b';c.lineWidth=1.6;c.beginPath();c.roundRect(2,2,60,18,9);c.fill();c.stroke();if(!bereit){c.fillStyle='#4a65b5';c.beginPath();c.roundRect(3,3,56*(1-cd/40),16,8);c.globalAlpha=.35;c.fill();c.globalAlpha=1}c.fillStyle=bereit?'#fff':'#1d1d1b';c.font='900 11px Archivo';c.textAlign='center';c.fillText(bereit?'🎹 bereit':'🎹 0:'+String(cd).padStart(2,'0'),32,15)})}
+let KLAV_SP=null;function klavierAnzeige(){if(!S)return;if(!KLAV_SP){KLAV_SP=sprite(40,16,()=>{},.55);KLAV_SP.renderOrder=14;KLAV_SP.position.set(264,40,74)}const cd=Math.max(0,Math.ceil(S.klavierCD||0));KLAV_SP.visible=cd>0;if(cd<=0||KLAV_SP.userData.k===cd)return;KLAV_SP.userData.k=cd;
+ // Klavier (09.12.2026): kein „bereit“-Schild mehr, nur ein kleiner Timer, solange es sich erholt
+ neuMalen(KLAV_SP,c=>{c.fillStyle='#eeebe3';c.strokeStyle='#1d1d1b';c.lineWidth=1.3;c.beginPath();c.roundRect(1.5,1.5,37,13,6.5);c.fill();c.stroke();c.fillStyle='#d9d4c8';c.fillRect(6,11,28,1.8);c.fillStyle='#4a65b5';c.fillRect(6,11,28*(1-cd/40),1.8);c.fillStyle='#1d1d1b';c.font='900 8.5px Archivo';c.textAlign='center';c.fillText('0:'+String(cd).padStart(2,'0'),20,9.5)})}
+
 // Oma-Flashmob: bei mindestens 5 Omas rufen sie nach dem Klavier „Zugabe!“ – wer gleich nochmal spielt, startet ihn (1× pro Schicht)
 function omaZahl(){return S.gaeste.filter(g=>g.art==='oma'&&g.mesh&&g.zustand!=='geht').length}
 function zugabeCheck(){if(S.flashDa||omaZahl()<5)return;S.zugabeBis=S.spielT+8;S.gaeste.filter(g=>g.art==='oma'&&g.mesh&&g.zustand!=='geht').slice(0,4).forEach((g,i)=>spaeter(300+i*250,()=>sprechen(g.mesh.position.x,g.mesh.position.z,wahl(['Zugabe! 👵','Zugabe! Zugabe!','Nochmal, Paul! 🎹']),'#fff',2)))}
