@@ -231,6 +231,14 @@ body.mitleiste #app{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .lpq{border-top:1px solid #efefef;margin-top:8px;padding-top:2px}.lpq textarea{margin-top:6px}
 #lpvor{position:fixed;inset:0;z-index:200;background:#eeebe3;display:flex;flex-direction:column}#lpvor iframe{flex:1;border:0;width:100%}
 .lpvk{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.08)}.lpvk b{font:800 15px Archivo}.lpvk button{border:0;background:#4a65b5;color:#fff;border-radius:99px;padding:8px 16px;font:700 14px Archivo}
+#gerade{position:fixed;left:0;right:0;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:calc(env(safe-area-inset-top,0px) + 6px) 10px 6px;background:rgba(242,242,247,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #e3e3e8;user-select:none;-webkit-user-select:none}
+#gerade::-webkit-scrollbar{display:none}
+#gerade b{font:900 10.5px Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#8e8e93;margin-right:2px;flex:none}
+#gerade .gc{display:inline-flex;align-items:center;gap:4px;flex:none;background:#fff;border-radius:8px;padding:3px 7px;font:800 11.5px Archivo,sans-serif;color:#1c1c1e;white-space:nowrap}
+#gerade .gd{width:7px;height:7px;border-radius:50%;flex:none}
+#gerade .gd.gr{background:#34c759;box-shadow:0 0 0 2.5px rgba(52,199,89,.2)}#gerade .gd.rt{background:#ff3b30;box-shadow:0 0 0 2.5px rgba(255,59,48,.18)}
+#gerade .gd.gy{background:#c7c7cc}#gerade .gd.or{background:#ff9f0a;box-shadow:0 0 0 2.5px rgba(255,159,10,.22)}
+
 </style>
 </head>
 <body>
@@ -553,6 +561,19 @@ function zahlenMalen(){const Z=(D.zahlen||[]).slice(),heute=tagStr(new Date()),s
  {const B=[['1. Tag',16],['2 bis 7 Tage',17],['8 bis 30 Tage',18],['über 30 Tage',19]],mx=Math.max(1,...B.map(x=>su(T30,x[1])));
   h+='<h3>Wie lange sind die Spieler schon dabei? · 30 Tage</h3><div class="karte">'+B.map(x=>{const v=su(T30,x[1]);return '<div class="stz" style="padding:5px 0"><span style="flex:none;width:118px">'+x[0]+'</span><div style="flex:1;height:12px;background:#e8e3d8;border-radius:99px;overflow:hidden"><div style="height:100%;width:'+Math.round(100*v/mx)+'%;background:var(--blau)"></div></div><b style="width:34px;text-align:right">'+v+'</b></div>'}).join('')+'</div>'}
  h+='<p class="hin" style="text-align:center">Die Rohzahlen stehen in deiner Google-Tabelle im Blatt „Zentrale-Zahlen“.</p>';app.innerHTML=h}
+// „Gerade“ (09.12.2026): kleine Leiste ganz oben, nur zum Kontrollieren – nichts anklickbar, nichts einstellbar
+function geradeMalen(){let g=$('gerade');if(!D){if(g)g.remove();document.body.classList.remove('mitgerade');document.body.style.paddingTop='';return}
+ if(!g){g=document.createElement('div');g.id='gerade';g.setAttribute('aria-label','Gerade – Übersicht');document.body.appendChild(g)}document.body.classList.add('mitgerade');
+ const L=ladenStand(),P=D.pass||{},heute=tagStr(new Date()),c=(f,t)=>'<span class="gc"><i class="gd '+f+'"></i>'+esc(t)+'</span>';
+ const mt=String(zLive('msg_text')||''),mb=String(zLive('msg_bis')||''),msg=!!mt&&(!mb||mb>=heute),fe=+D.fehlerN||0,bar=+P.offen||0;
+ let h=c(L.an?'gr':'rt',L.an?'Café offen · bis '+zLive('bis')+' Uhr':L.gross.replace(/^Zu · öffnet (am )?/,'Café zu · ').replace(/ um (\d+)$/,' $1 Uhr'));
+ h+=c(zLive('st_start')===true?'gr':'gy','Stempelkarte');
+ h+=c(zLive('tz_stempel')!==false?'gr':'gy','Tagesziel');
+ h+=c(zLive('wa_an')===true?'gr':'gy','Wochenaufgabe');
+ if(msg)h+=c('gr','Nachricht an alle');
+ if(bar)h+=c('or',bar+' an der Bar');
+ h+=c(fe?'rt':'gr',fe?fe+' Fehler · 7 Tage':'Technik ok');
+ h='<b>Gerade</b>'+h;if(g._h!==h){g._h=h;g.innerHTML=h}document.body.style.paddingTop=(g.offsetHeight+8)+'px';if(!g._ro&&window.ResizeObserver){g._ro=new ResizeObserver(()=>{if(document.body.classList.contains('mitgerade'))document.body.style.paddingTop=(g.offsetHeight+8)+'px'});g._ro.observe(g)}}
 function leisteMalen(){let l=$('pleiste');const off=D&&D.rolle!=='lesen'?Object.keys(E).filter(k=>!gleich(E[k],D.k&&k in D.k?D.k[k]:STD[k])):[];
  if(!off.length){if(l)l.remove();document.body.classList.remove('mitleiste');return}
  if(!l){l=document.createElement('div');l.id='pleiste';document.body.appendChild(l)}document.body.classList.add('mitleiste');
@@ -561,7 +582,7 @@ function leisteMalen(){let l=$('pleiste');const off=D&&D.rolle!=='lesen'?Object.
  $('plw').onclick=()=>{if(confirm('Noch nicht veröffentlicht:\n'+off.map(k=>'• '+(NAME[k]||k)).join('\n')+'\n\nAlles verwerfen?')){E={};malen()}};
  $('plauge').onclick=()=>{if(SEITE==='startseite'){lpVorschau();return}try{ZV.blatt(SEITE,SEITE==='texte'?TAB:'')}catch(e){}};
  $('plveroe').onclick=()=>{const w={};off.forEach(k=>w[k]=E[k]);speichern(w,'Veröffentlicht ✓')}}
-['input','change','click'].forEach(n=>document.addEventListener(n,()=>setTimeout(()=>{try{leisteMalen()}catch(e){}},0)));
+['input','change','click'].forEach(n=>document.addEventListener(n,()=>setTimeout(()=>{try{leisteMalen()}catch(e){}try{geradeMalen()}catch(e){}},0)));
 function knopfStand(keys){const n=Object.keys(geaendert(keys)).length;$('verw').disabled=!n;$('veroe').disabled=!n;{const sp=$('fspaet');if(sp)sp.hidden=!n}const k=document.querySelector('.kopf');if(k&&!k.querySelector('.pill')&&entwurf())k.insertAdjacentHTML('beforeend','<span class="pill gelb r">Entwurf</span>')}
 
 /* ---- Zurücksetzen ---- */
@@ -669,7 +690,7 @@ function startseiteMalen(){const keys=LP_KEYS,w=k=>wert(k),A=(w('lp_ang')||[]).m
  app.querySelectorAll('[data-lpqx]').forEach(b=>b.onclick=()=>{setQ(L=>L.splice(+b.dataset.lpqx,1));y()});
  if($('lpqplus'))$('lpqplus').onclick=()=>{setQ(L=>L.push(['','']));y()}}
 function malen(){if(!D)return;if(SEITE==='start'&&BER==='stempel'){SEITE='stempel';NTAB.st='sp'}(NEUS[SEITE]?NEUS[SEITE]:SEITE==='texte'?texteMalen:SEITE==='werte'?werteMalen:SEITE==='hilfe'?hilfeMalen:SEITE==='bohnen'?bohnenMalen:SEITE==='garten'?gartenMalen:SEITE==='lohn'?lohnMalen:SEITE==='aktion'?aktionMalen:SEITE==='zahlen'?zahlenMalen:startMalen)();
- try{navMalen()}catch(e){}try{leisteMalen()}catch(e){}try{ZV.knopf('start')}catch(e){}document.querySelectorAll('[data-heim]').forEach(b=>b.onclick=()=>{if(entwurf()&&SEITE!=='start'&&!confirm('Der Entwurf ist noch nicht veröffentlicht. Trotzdem zur Übersicht? Er bleibt erhalten, bis du die Seite schließt.'))return;BER='heute';SEITE='start';BEDIT=-1;window.scrollTo(0,0);malen()});document.querySelectorAll('[data-auge]').forEach(b=>b.onclick=()=>{if(SEITE==='startseite'){lpVorschau();return}try{ZV.blatt(SEITE,SEITE==='texte'?TAB:'')}catch(e){}});try{const k=SEITE+'|'+BER+'|'+(SEITE==='stempel'?NTAB.st:SEITE==='texte'?TAB:'');if(!window._zpop){const s_=history.state;if(!s_||s_.k!==k){const o={k,S:SEITE,B:BER,N:NTAB.st,T:TAB};if(s_&&s_.k)history.pushState(o,'');else history.replaceState(o,'')}}}catch(e){}document.querySelectorAll('[data-geh]').forEach(b=>b.onclick=()=>{if(b.dataset.geh==='start'&&entwurf()&&!confirm('Der Entwurf ist noch nicht veröffentlicht. Trotzdem zurück? Er bleibt erhalten, bis du die Seite schließt.'))return;SEITE=b.dataset.geh;BEDIT=-1;window.scrollTo(0,0);malen()})}
+ try{navMalen()}catch(e){}try{leisteMalen()}catch(e){}try{geradeMalen()}catch(e){}try{ZV.knopf('start')}catch(e){}document.querySelectorAll('[data-heim]').forEach(b=>b.onclick=()=>{if(entwurf()&&SEITE!=='start'&&!confirm('Der Entwurf ist noch nicht veröffentlicht. Trotzdem zur Übersicht? Er bleibt erhalten, bis du die Seite schließt.'))return;BER='heute';SEITE='start';BEDIT=-1;window.scrollTo(0,0);malen()});document.querySelectorAll('[data-auge]').forEach(b=>b.onclick=()=>{if(SEITE==='startseite'){lpVorschau();return}try{ZV.blatt(SEITE,SEITE==='texte'?TAB:'')}catch(e){}});try{const k=SEITE+'|'+BER+'|'+(SEITE==='stempel'?NTAB.st:SEITE==='texte'?TAB:'');if(!window._zpop){const s_=history.state;if(!s_||s_.k!==k){const o={k,S:SEITE,B:BER,N:NTAB.st,T:TAB};if(s_&&s_.k)history.pushState(o,'');else history.replaceState(o,'')}}}catch(e){}document.querySelectorAll('[data-geh]').forEach(b=>b.onclick=()=>{if(b.dataset.geh==='start'&&entwurf()&&!confirm('Der Entwurf ist noch nicht veröffentlicht. Trotzdem zurück? Er bleibt erhalten, bis du die Seite schließt.'))return;SEITE=b.dataset.geh;BEDIT=-1;window.scrollTo(0,0);malen()})}
 window.addEventListener('popstate',e=>{const s_=e.state;if(!s_||!D)return;window._zpop=1;try{SEITE=s_.S;BER=s_.B;if(s_.N)NTAB.st=s_.N;if(s_.T)TAB=s_.T;BEDIT=-1;ZUDLG=false;malen()}finally{window._zpop=0}});
 window.addEventListener('beforeunload',e=>{if(D&&entwurf()){e.preventDefault();e.returnValue=''}});
 /* ===== Erweiterung: neue Bereiche ===== */
