@@ -128,6 +128,7 @@ input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border
 .spk .bild video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;pointer-events:none}
 .spk .bild.spielt video{opacity:1}.spk .bild.spielt .blase{opacity:0}.spk .blase{transition:opacity .2s}
 .spk .bild{cursor:pointer}
+.spk .bild.startet video{opacity:1;background:#eeebe3;transition:none}.spk .bild.startet .blase{opacity:0}
 .spk .vplay{position:absolute;right:10px;top:10px;z-index:2;width:30px;height:30px;border-radius:50%;background:rgba(29,29,27,.72);color:#fff;font:normal 12px/30px sans-serif;text-align:center;padding-left:2px;transition:opacity .2s}.spk .bild.spielt .vplay{opacity:0}
 .spk .bild video{transition:opacity .6s}
 .spk .abs{font:900 10.5px Archivo;letter-spacing:.11em;text-transform:uppercase;color:#8a857b;margin:4px 0 4px}
@@ -654,12 +655,14 @@ function bindKonto(){document.querySelectorAll('[data-konto]').forEach(b=>b.oncl
  document.querySelectorAll('[data-spaeter]').forEach(b=>b.onclick=()=>{schreibe('mut_konto_spaeter',String(Math.max(1,+b.dataset.spaeter||1)));const c=b.closest('.coupon');if(c)c.remove()})}
 function vorschauBinden(){const b=$('spbild'),v=$('spvid');if(!b||!v||b._vb)return;b._vb=1;
  // Video läuft einmal, danach wieder das Anfangsbild. Antippen: läuft es, zurück zum Bild – sonst noch mal abspielen.
- const aus=()=>{b.classList.remove('spielt');try{v.pause();v.currentTime=0}catch(x){}};
- const an=()=>{if(!v.src)v.src='img/teaser-2.mp4';try{v.currentTime=.9}catch(x){}const p=v.play();if(p&&p.then)p.then(()=>b.classList.add('spielt')).catch(()=>{});else b.classList.add('spielt')};
+ const aus=()=>{b.classList.remove('spielt','startet');try{v.pause();v.currentTime=0}catch(x){}};
+ const an=()=>{if(!v.src)v.src='img/teaser-2.mp4';try{v.currentTime=.9}catch(x){}const p=v.play();if(p&&p.then)p.then(()=>b.classList.add('spielt')).catch(()=>b.classList.remove('startet'));else b.classList.add('spielt')};
  v.addEventListener('ended',aus);window._vaus=aus;
  b.addEventListener('click',()=>{clearTimeout(b._t);b.classList.contains('spielt')?aus():an()});b.addEventListener('contextmenu',e=>e.preventDefault());
  document.addEventListener('visibilitychange',()=>{if(document.hidden)aus()});
  const still=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData)}catch(e){return false}})();
+ // Auf der Spiel-Seite startet das Video sofort; das Bild mit dem Vater kommt erst danach (09.12.2026)
+ {const sp_=$('s-spiel');if(!still&&sp_&&sp_.classList.contains('an')&&sp_.contains(b)){b._einmal=1;b.classList.add('startet');v.preload='auto';an()}}
  if(!('IntersectionObserver' in window))return;
  // Von selbst startet das Video erst, wenn jemand zur Spielkarte gescrollt hat und das Bild ganz zu sehen ist.
  const sicht=()=>{const r=b.getBoundingClientRect(),h=innerHeight-70;return r.height?Math.max(0,Math.min(r.bottom,h)-Math.max(r.top,0))/r.height:0};
