@@ -1290,7 +1290,28 @@ function verschmelzen(G){G.updateMatrixWorld(true);const inv=new THREE.Matrix4()
  for(let x=474;x<=804;x+=30)busch(x+rnd()*5,262+rnd()*5,15+rnd()*3);
  for(let z=300;z<=592;z+=32)busch(826+rnd()*4,z,14+rnd()*3);
  verschmelzen(G)}
-function weideTick(dt){if(!S||!WEIDEG)return;dt=Math.min(.1,dt||.016);const hx=(cam.right-cam.left)/2,hz=(cam.top-cam.bottom)/2/Math.sin(ANG);WEIDEG.visible=camX+hx>WEIDE[0]-50&&camX-hx<WEIDE[2]+50&&camZ+hz>WEIDE[1]-70&&camZ-hz<WEIDE[3]+50;if(WEIDEA)WEIDEA.visible=WEIDEG.visible;const d=Math.hypot(S.px-348,S.pz-(WEIDE[3]+16));WEIDESP.forEach((s,i)=>s.visible=WEIDEG.visible&&i===0&&d<70);if(!WEIDEG.visible)return;
+
+/* 10.12.2026: zwei Hühner auf der Kuhweide – picken, trippeln, flattern ab und zu. Später Eier-Quelle */
+let HUEHNER=[];
+{const mk=(x,z,fa,fb,s)=>{const g=new THREE.Group(),k=new THREE.Group();g.add(k);const W=M(fa,{roughness:.7}),W2=M(fb,{roughness:.7}),R=M('#e0392f',{roughness:.5}),O=M('#f5a623',{roughness:.5}),Sw=M('#1d1d1b');
+ const b=kug(3.4,W,0,4.6,0,k);b.scale.set(1.2,1,1);const br=kug(2.2,W2,1.6,4.2,0,k);br.scale.set(1,.9,1.05);
+ const sch=new THREE.Group();sch.position.set(-3.2,6,0);k.add(sch);[[0,0,0,-.5],[.3,1.1,0,-.9],[-.2,-.9,0,-.2]].forEach(([a,y,z,r])=>{const f=kug(1.6,W,a,y,z,sch);f.scale.set(.5,1.3,.55);f.rotation.z=r});
+ const fl=[-1,1].map(sd=>{const w=new THREE.Group();w.position.set(.2,5.2,sd*3);k.add(w);const f=kug(2,W2,-.6,0,0,w);f.scale.set(1.3,.75,.35);return w});
+ const kopf=new THREE.Group();kopf.position.set(3,8.4,0);k.add(kopf);kug(2,W,0,0,0,kopf);const sn=new THREE.Mesh(geo('hSn',()=>new THREE.ConeGeometry(.7,1.6,8)),O);sn.rotation.z=-Math.PI/2;sn.position.set(2.2,-.2,0);kopf.add(sn);
+ [[-.3,1.9],[.5,2.2],[1.2,1.8]].forEach(([a,y])=>kug(.62,R,a,y,0,kopf));kug(.45,R,1.7,-1.1,0,kopf).scale.set(.8,1.3,.6);
+ [-1,1].forEach(sd=>{kug(.34,Sw,1.2,.5,sd*1.55,kopf);kug(.12,M('#ffffff'),1.38,.62,sd*1.62,kopf)});[-1,1].forEach(sd=>kug(.4,M('#f7a8c0'),.9,-.2,sd*1.6,kopf).scale.set(1,.6,.3));
+ const bn=[-1,1].map(sd=>{const l=new THREE.Group();l.position.set(.2,2.2,sd*1.1);k.add(l);zyl(.22,.22,2.2,O,0,-2.2,0,l,6);const fu=box(1.4,.25,.9,O,.5,-2.3,0,l);return l});
+ g.position.set(x,0,z);g.scale.setScalar(s);WEIDEA.add(g);return {g,k,kopf,fl,bn,sch,x,z,hx:x,hz:z,zx:x,zz:z,ry:0,ph:Math.random()*6,warte:1+Math.random()*3,pick:0,flat:0}};
+ HUEHNER=[mk(300,500,'#fff4dc','#e8cfa0',1.3),mk(318,518,'#d9843a','#b8652a',1.2)]}
+function huhnGack(h){if(!S)return;const d=Math.hypot(S.px-h.x,S.pz-h.z);if(d>170||(h.gk||0)>performance.now())return;h.gk=performance.now()+4500+Math.random()*4000;h.gackT=.5;/* gackern nur als Ton + Kopfnicken, ohne Sprechblase */try{if(d<130){const f=820+Math.random()*120;[0,110,220].forEach((dl,j)=>setTimeout(()=>{try{ton(f-j*60,.045,'square',.022)}catch(e){}},dl))}}catch(e){}}
+function huehnerTick(dt){const [X1,Z1,X2,Z2]=WEIDE;HUEHNER.forEach((h,i)=>{h.ph+=dt;const dx=h.zx-h.x,dz=h.zz-h.z,dd=Math.hypot(dx,dz);
+ if(dd>1){const v=(h.renn?38:14)*dt;if(h.renn){const q=Math.sin(h.ph*30)*.9;h.fl[0].rotation.x=-.3-Math.abs(q);h.fl[1].rotation.x=.3+Math.abs(q)}h.x+=dx/dd*Math.min(v,dd);h.z+=dz/dd*Math.min(v,dd);let u=Math.atan2(-dz,dx)-h.ry;while(u>Math.PI)u-=6.2832;while(u<-Math.PI)u+=6.2832;h.ry+=u*Math.min(1,8*dt);h.g.rotation.y=h.ry;const st=Math.sin(h.ph*(h.renn?30:18));h.g.position.set(h.x,Math.abs(st)*.5,h.z);h.bn[0].rotation.z=st*.6;h.bn[1].rotation.z=-st*.6;h.kopf.position.x=3+Math.sin(h.ph*18)*.5;h.k.rotation.z=0}
+ else{if(h.renn){h.renn=false;h.fl[0].rotation.x=h.fl[1].rotation.x=0}h.g.position.set(h.x,0,h.z);h.bn[0].rotation.z=h.bn[1].rotation.z=0;h.warte-=dt;
+  if(h.pick>0){h.pick-=dt;const q=Math.abs(Math.sin(h.pick*14));h.k.rotation.z=-.35*q;h.kopf.position.y=8.4-1.6*q}else{h.k.rotation.z*=.85;h.kopf.position.y=8.4;h.kopf.rotation.y=Math.sin(h.ph*2.3+i)*.5;if(Math.random()<dt*.5)h.pick=.6+Math.random()*.5;if(Math.random()<dt*.08)huhnGack(h)}
+  if(h.flat>0){h.flat-=dt;const q=Math.sin(h.flat*30)*.9;h.fl[0].rotation.x=-.4-Math.abs(q);h.fl[1].rotation.x=.4+Math.abs(q);h.g.position.y=Math.sin(Math.max(0,h.flat)/.7*Math.PI)*3}else{h.fl[0].rotation.x=h.fl[1].rotation.x=0;if(Math.random()<dt*.06)h.flat=.7}
+  if(h.warte<=0){h.warte=2+Math.random()*5;for(let n=0;n<6;n++){const nx=Math.max(X1+14,Math.min(X1+120,h.hx+(Math.random()-.5)*50)),nz=Math.max(Z1+60,Math.min(Z2-16,h.hz+(Math.random()-.5)*44));if(KUEHE.every(o=>Math.hypot(o.x-nx,o.z-nz)>20)){h.zx=nx;h.zz=nz;break}}/* manchmal rennen sie los – gern einander hinterher */h.renn=Math.random()<.3;if(h.renn){const o=HUEHNER[1-i];if(o&&Math.random()<.6){h.zx=Math.max(X1+14,Math.min(X1+120,o.x+zufall(-6,6)));h.zz=Math.max(Z1+60,Math.min(Z2-16,o.z+zufall(-6,6)))}huhnGack(h)}}}
+ h.sch.rotation.z=Math.sin(h.ph*3+i)*.08;if(h.gackT>0){h.gackT-=dt;h.kopf.rotation.z=Math.abs(Math.sin(h.gackT*28))*.35}else if(h.pick<=0)h.kopf.rotation.z=0})}
+function weideTick(dt){if(!S||!WEIDEG)return;dt=Math.min(.1,dt||.016);const hx=(cam.right-cam.left)/2,hz=(cam.top-cam.bottom)/2/Math.sin(ANG);WEIDEG.visible=camX+hx>WEIDE[0]-50&&camX-hx<WEIDE[2]+50&&camZ+hz>WEIDE[1]-70&&camZ-hz<WEIDE[3]+50;if(WEIDEA)WEIDEA.visible=WEIDEG.visible;if(WEIDEG.visible)try{huehnerTick(dt)}catch(e){}const d=Math.hypot(S.px-348,S.pz-(WEIDE[3]+16));WEIDESP.forEach((s,i)=>s.visible=WEIDEG.visible&&i===0&&d<70);if(!WEIDEG.visible)return;
  const [X1,Z1,X2,Z2]=WEIDE,dreh=(o,ziel,k)=>{let u=ziel-o.ry;while(u>Math.PI)u-=6.2832;while(u<-Math.PI)u+=6.2832;o.ry+=u*Math.min(1,k*dt);o.g.rotation.y=o.ry};
  // Kühe: ein paar Schritte, dann grasen (Kopf nickt), Ohren-/Körperwippen
  KUEHE.forEach((k,i)=>{k.ph+=dt;const dx=k.zx-k.x,dz=k.zz-k.z,dd=Math.hypot(dx,dz);
