@@ -2873,7 +2873,7 @@ function knospeStand(){const K=ksLaden();if(K.welk)return {b:1,f:1,w:1};const s=
  return knospeAusX(x)}
 /* x = Kapitel + Anteil. Grün bis zum ersten Treffen mit Ihr (4.5) – dann zeigen sich die ersten pinken Spitzen; volle Blüte in Kapitel 9 */
 function knospeAusX(x){const c=v=>Math.max(0,Math.min(1,v));return {b:c((x-2)/7),gr:c((x-2)/3),pt:c((x-4.5)/1),pk:c((x-5)/2),o:c((x-7)/2),f:x<9.5?0:c((x-9.5)/2.5),w:0}}/* f wächst mit jedem Story-Schritt ein bisschen – wie der Zustand der Oma */
-function knospeBauen(){if(KNOSPEG){sc.remove(KNOSPEG);KNOSPEG=null}const K=ksLaden();if(!K.kn)return;const g=new THREE.Group();g.position.set(195.5,16+6*1.8,201.5);g.scale.setScalar(1.8);
+function knospeBauen(){if(KNOSPEG){sc.remove(KNOSPEG);KNOSPEG=null}const K=ksLaden();if(!K.kn&&KN_URL==null)return;const g=new THREE.Group();g.position.set(195.5,16+6*1.8,201.5);g.scale.setScalar(1.8);
  const gr=new THREE.MeshStandardMaterial({color:'#4fae55',roughness:.5});const st=new THREE.Group();g.add(st);zyl(.24,.3,13,gr,0,0,0,st,8);
  const arme=[-1,1].map(sx=>{const a=new THREE.Group();a.position.set(sx*.25,5.5,0);st.add(a);const b=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshStandardMaterial({color:'#6ccb5f',roughness:.4}));b.scale.set(1.25,.28,.7);b.position.x=sx*1.15;a.add(b);return a});
  const kopf=new THREE.Group();kopf.position.y=13;st.add(kopf);
@@ -2935,7 +2935,7 @@ function knospeZeigen(U,s,dt){const t=performance.now()/1000,b=s.b,f=s.f||0,w=s.
 const FUNK=[];
 function knospeFunkeln(){if(!KNOSPEG||!S)return;for(let k=0;k<7;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.7,8,6),new THREE.MeshBasicMaterial({color:k%2?'#f6d77a':'#ffe9a8',transparent:true}));m.position.set(S.px,22,S.pz);sc.add(m);FUNK.push({m,t:-k*.07,a:[S.px,22,S.pz],dx:(Math.random()-.5)*16,dz:(Math.random()-.5)*16})}try{[880,1175,1568].forEach((f,i)=>setTimeout(()=>ton(f,.14,'sine',.045),i*90))}catch(e){}KNOSPEG.userData.glanz=1.2}
 function kettenTick(dt){if(!KETTE_AN||!S||!S.vorOffen||INTRO)return;const K=ksLaden();
- if(K.kn&&!KNOSPEG)knospeBauen();
+ if((K.kn||KN_URL!=null)&&!KNOSPEG)knospeBauen();
  if(KNOSPEG){const U=KNOSPEG.userData,z=window.KN_TEST||knospeStand();if(!U.ist)U.ist={...z};else{const k_=Math.min(1,dt*1.2);for(const n in z){if(typeof z[n]==='number'&&n!=='w'&&n!=='f'){if(U.ist[n]==null)U.ist[n]=z[n];U.ist[n]+=(z[n]-U.ist[n])*k_}else U.ist[n]=z[n]}if(z.gr==null){delete U.ist.gr;delete U.ist.o;delete U.ist.pt;delete U.ist.pk}}knospeZeigen(U,U.ist,dt)}
  for(let i=FUNK.length-1;i>=0;i--){const F=FUNK[i];F.t+=dt;if(F.t<0)continue;const q=Math.min(1,F.t/.9),b=KNOSPEG?KNOSPEG.position:{x:195,y:40,z:201},e=1-Math.pow(1-q,2);F.m.position.set(F.a[0]+(b.x-F.a[0])*e+F.dx*Math.sin(q*Math.PI)*.5,F.a[1]+(b.y+12-F.a[1])*e+Math.sin(q*Math.PI)*14,F.a[2]+(b.z-F.a[2])*e+F.dz*Math.sin(q*Math.PI)*.5);F.m.material.opacity=1-q*.5;if(q>=1){sc.remove(F.m);FUNK.splice(i,1)}}
  if((S._ksT=(S._ksT||0)-dt)>0||S.szene||S.dialog)return;S._ksT=.5;
@@ -2943,6 +2943,7 @@ function kettenTick(dt){if(!KETTE_AN||!S||!S.vorOffen||INTRO)return;const K=ksLa
  K.i++;ksSpeichern();try{s.fertig&&s.fertig()}catch(e){}const n=ketteSchritt();
  if(K.kn){knospeFunkeln();if(!n||n.kap!==s.kap)spaeter(1300,()=>{if(KNOSPEG){KNOSPEG.userData.glanz=3;try{[1047,1319,1568,2093].forEach((f,i)=>setTimeout(()=>ton(f,.2,'triangle',.05),i*120))}catch(e){}}})}
  const el=$('heute');if(el)el._h=''}
+/* Testseite: Omas Blume in jedem Stadium anschauen mit ?blume=2 … 9 (Blüte), 10–12 (Welken), 13 (verwelkt) */const KN_URL=(()=>{const m=KETTE_AN&&/blume=([\d.]+)/.exec(location.search);return m?+m[1]:null})();if(KN_URL!=null)window.KN_TEST=KN_URL>=13?{b:1,f:1,w:1}:knospeAusX(KN_URL);
 /* Testseite: Kette zurücksetzen mit ?kette=neu */try{if(KETTE_AN&&/kette=neu/.test(location.search))localStorage.removeItem(KS_KEY)}catch(e){}
 // Stammgast kommt früh vorbei und hilft beim Fegen (nur vor der Öffnung)
 function fegerKommt(){if(S.feger||!S.vorOffen||(S.boden||[]).length<2)return;const m=person({kleid:'#2f5d50',hose:'#3a3330',haar:'#d9d5ce',s:1.05});const u=m.userData;
