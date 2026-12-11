@@ -714,12 +714,27 @@ function neuesMalen(){try{schreibe('mut_neu_ges',JSON.stringify(NEUES.map(neuKey
 
 /* ---- Spiel ---- */
 function spielMalen(){$('spiel').innerHTML=spielKarteHtml();bindKarte();rangBinden();bildPassen();setTimeout(bildPassen,400);rangLaden();setTimeout(()=>window._vp&&_vp(),350)}
-function spielAuf(){if(window.__vorschau){try{parent.ZVspiel&&parent.ZVspiel()}catch(e){}return}if(window.mutSicherung&&!window._sichOk){window._sichOk=1;const t=setTimeout(spielAuf,2500);mutSicherung.bereit.then(()=>{clearTimeout(t);spielAuf()});return}const r=$('spielrahmen');if(!r.querySelector('iframe')){const f=document.createElement('iframe');f.src='paul.html';f.allow='autoplay; fullscreen';f.title='Paul allein im mutterle';r.appendChild(f)}r.classList.add('an');clearTimeout(pollT)}
+function spielAuf(){if(window.__vorschau){try{parent.ZVspiel&&parent.ZVspiel()}catch(e){}return}if(window.mutSicherung&&!window._sichOk){window._sichOk=1;const t=setTimeout(spielAuf,2500);mutSicherung.bereit.then(()=>{clearTimeout(t);spielAuf()});return}const r=$('spielrahmen');if(!r.querySelector('iframe')){const f=document.createElement('iframe');f.src=lese('mut_app_testseite')==='1'?'paul-test.html':'paul.html';f.allow='autoplay; fullscreen';f.title='Paul allein im mutterle';r.appendChild(f)}r.classList.add('an');clearTimeout(pollT)}
 $('spielzu').onclick=()=>{ID=lese('mut_pass_id')||ID;const r=$('spielrahmen'),f=r.querySelector('iframe');if(f)f.remove();r.classList.remove('an');spielMalen();ALT&&laden(true);if(!ALT)laden(true)};
 
 /* ---- Reiter ---- */
 function zeigTab(t){document.querySelectorAll('.seite').forEach(s=>s.classList.toggle('an',s.id==='s-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('an',b.dataset.t===t));if(t==='spiel')spielMalen();if(t==='neues')neuesMalen();window.scrollTo(0,0);if(t!=='spiel'&&window._vaus)_vaus();}
 document.querySelectorAll('.tabs button[data-t]').forEach(b=>b.onclick=()=>{if(b.dataset.t==='spiel'){const sp_=document.getElementById('s-spiel');if(sp_&&sp_.classList.contains('an')){spielAuf();return}}zeigTab(b.dataset.t)});
+/* 11.12.2026 (Paul): Test-Griff – 2 Sekunden auf „Karte“ (unten links) halten → kleines Menü: Spielstand neu (Stempel bleiben) oder immer die Testseite öffnen */
+{const kb=document.querySelector('.tabs button[data-t="karte"]');if(kb){let t1=0,lang=false;const stop=()=>{clearTimeout(t1)};
+ kb.style.webkitTouchCallout='none';kb.style.userSelect='none';kb.addEventListener('contextmenu',e=>e.preventDefault());
+ kb.addEventListener('pointerdown',()=>{lang=false;stop();t1=setTimeout(()=>{lang=true;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}testMenue()},2000)});
+ ['pointerup','pointerleave','pointercancel'].forEach(n=>kb.addEventListener(n,stop));
+ kb.addEventListener('click',e=>{if(lang){e.preventDefault();e.stopImmediatePropagation()}},true)}}
+function testMenue(){if(document.getElementById('testmenue'))return;const an=lese('mut_app_testseite')==='1';const d=document.createElement('div');d.id='testmenue';d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(29,29,27,.45);display:flex;align-items:flex-end;justify-content:center;font-family:Archivo,sans-serif';
+ const k='display:block;width:100%;margin:8px 0 0;border:2.5px solid #1d1d1b;border-radius:14px;padding:12px;font:900 15px Archivo;cursor:pointer;box-shadow:0 3px 0 #1d1d1b';
+ d.innerHTML='<div style="width:100%;max-width:420px;background:#fffdf6;border:3px solid #1d1d1b;border-bottom:0;border-radius:20px 20px 0 0;padding:16px 16px 28px;box-sizing:border-box"><div style="font:900 17px Archivo">🧪 Test</div><div style="font:600 12.5px Archivo;color:#6b6257;margin-top:3px">Nur auf diesem Handy. Stempelkarte und Tickets bleiben.</div>'
+  +'<button data-neu style="'+k+';background:#d9352b;color:#fff">Spielstand neu starten</button>'
+  +'<button data-ts style="'+k+';background:'+(an?'#3fae4f':'#f3cc3b')+';color:#1d1d1b">'+(an?'✓ Testseite ist an – ausschalten':'Immer die Testseite öffnen')+'</button>'
+  +'<button data-zu style="'+k+';background:#fff;color:#1d1d1b">Abbrechen</button></div>';
+ document.body.appendChild(d);const zu=()=>d.remove();d.querySelector('[data-zu]').onclick=zu;d.addEventListener('click',e=>{if(e.target===d)zu()});
+ d.querySelector('[data-ts]').onclick=()=>{schreibe('mut_app_testseite',an?'0':'1');location.reload()};
+ d.querySelector('[data-neu]').onclick=()=>{if(!confirm('Spielstand auf diesem Handy neu starten?\n\nStempelkarte und Tickets bleiben.'))return;try{const B=/^mut_(reset|neustart|neu_lokal|pass_id|geraet|testmodus|qual|app_|stempel_test|bar_|konto|stamm$|cafekarten|paul_name|neu_ges|willk|br$|tage$)/;Object.keys(localStorage).filter(x=>(x.startsWith('mut_')&&!B.test(x))||x.startsWith('mutT_')).forEach(x=>localStorage.removeItem(x));localStorage.setItem('mut_neu_lokal',String(Date.now()));localStorage.setItem('mut_neustart',String(Date.now()));sessionStorage.clear()}catch(e){}location.reload()}}
 /* Geheimer Griff für Paul: 2 Sekunden auf „Neues“ (unten rechts) halten → Kommandozentrale */
 {const nb=document.querySelector('.tabs button[data-t="neues"]');if(nb){let t1=0,t2=0,lang=false;const stop=()=>{clearTimeout(t1);clearTimeout(t2);nb.classList.remove('halt')};
  nb.style.webkitTouchCallout='none';nb.style.userSelect='none';nb.addEventListener('contextmenu',e=>e.preventDefault());
