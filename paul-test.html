@@ -4576,8 +4576,8 @@ function startSpZeig(alt,kind,x,y,z,p){let sp=alt;if(!sp){sp=sprite(48,48,c=>sta
 function echtDt(o){const n=performance.now(),d=o._rl?Math.min(1,(n-o._rl)/1000):0;o._rl=n;return d}/* Ring läuft in echter Zeit, auch wenn das Gerät ruckelt */
 function startSpWeg(sp){if(sp&&sp.parent){sp.parent.remove(sp)}}
 /* 11.12.2026 (Paul): Fokus nur auf die neuen Rezepte. Schüssel: Knetteig, Streusel, Quark, Rührteig (+ Färben). Ofen: die 4 Kuchen. Alte Rezepte bleiben in der Zentrale gespeichert und kommen später gezielt zurück (z. B. Kekse). */
-var RS_AKTIV=['knetteig','streusel','quark','ruehrteig'];
-function mxRezAktiv(id){if(id==='rs')return KREIS_AN?RS_REZ.filter(r=>RS_AKTIV.includes(r.id)):RS_REZ;if(id==='ofen')return KREIS_AN?OFEN_REZ.filter(r=>KREIS_KUCHEN.includes(r.id)):OFEN_REZ;return null}
+var RS_AKTIV=['knetteig','streusel'],OFEN_AKTIV=['apfelstreusel','pflaumenstreusel'];/* 11.12.2026 (Paul): erst nur Apfel/Pflaume – Quark, Rührteig, Käse, Karotte kommen später */
+function mxRezAktiv(id){if(id==='rs')return KREIS_AN?RS_REZ.filter(r=>RS_AKTIV.includes(r.id)):RS_REZ;if(id==='ofen')return KREIS_AN?OFEN_REZ.filter(r=>OFEN_AKTIV.includes(r.id)):OFEN_REZ;return null}
 function rzMatch(r,k){const b=zBasis(k);return r===b||(r==='teig'&&OFEN_TEIGE.includes(b))}
 function rzRest(R,L){const rest=R.z.slice();for(const k of L){const i=rest.findIndex(r=>rzMatch(r,k));if(i<0)return null;rest.splice(i,1)}return rest}
 function mxIstFl(k){return zArt(k)==='flasche'}
