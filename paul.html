@@ -4282,7 +4282,7 @@ function obstTick(dt){obstBauen();if(!OBSTG)return;const G=OBSTG,now=performance
 /* ===== 11.12.2026 M1 Kreislauf (Paul): Backen → Vorratsschränkchen → Schicht. Nur auf der Testseite (bewusst kein /paul-test/-Regex, damit paul.html es NICHT übernimmt) =====
    1 ganzer Kuchen = 1 Schicht · ein Ofengang Apfel-Streusel = 4 ganze Kuchen · Ernte selbst einräumen · 7 Tage nicht reingeschaut → Kuchen ruiniert */
 const KV_CAP=12,BLECH_CAP=10;/* 11.12.2026 (Paul): höchstens 12 Kuchen (= 3 Ofengänge) und 10 Bleche */
-const KREIS_AN=location.pathname.indexOf('paul-test')>=0&&BACKSTUBE_OFFEN,KREIS_KUCHEN=['apfelstreusel','pflaumenstreusel','kaesekuchen','karottenkuchen'],KV_TAGE=7,KV_ZCAP=12;
+const KREIS_AN=BACKSTUBE_OFFEN,KREIS_KUCHEN=['apfelstreusel','pflaumenstreusel','kaesekuchen','karottenkuchen'],KV_TAGE=7,KV_ZCAP=12;
 if(KREIS_AN)VORRAT_L.push(['apfel','🍎','Apfel'],['pflaume','🟣','Pflaume'],['karotte','🥕','Karotte']);
 /* Phase 1: vor der ersten geschafften Schicht (Intro) kostet die Schicht nichts. Später ersetzt der Story-Freischaltpunkt diese Regel */
 function kreisPflicht(){try{return KREIS_AN&&schichtenFertig()>=1}catch(e){return false}}
