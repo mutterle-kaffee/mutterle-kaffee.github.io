@@ -4905,6 +4905,10 @@ let testTempo=1;function loopSchritt(t){const dt=Math.min(.05,(t-letzt)/1000)*te
 const marker=new THREE.Group();sc.add(marker);{const r=new THREE.Mesh(new THREE.RingGeometry(10,14,36),new THREE.MeshBasicMaterial({color:'#f3cc3b',transparent:true,opacity:.85}));r.rotation.x=-Math.PI/2;r.position.y=.8;marker.add(r);const p=new THREE.Mesh(new THREE.ConeGeometry(4.5,9,4),new THREE.MeshStandardMaterial({color:'#f3cc3b',emissive:'#f3cc3b',emissiveIntensity:.4}));p.rotation.x=Math.PI;p.position.y=44;p.castShadow=false;marker.add(p)}
 const markerText=sprite(130,20,()=>{},.6);let markerTextAlt='';
 function zielFinden(){const st=k=>[STATION[k].x,STATION[k].z];const t=S.stapel;
+ if(KETTE_AN&&S.vorOffen){/* 11.12.2026: ruhiger Modus – Spur nur für Gäste (Servieren, Bestellung, Kassieren) */
+  const lf=S.gaeste.filter(g=>g.zustand==='sitzt'&&g.offen.some(x=>t.includes(x)));if(lf.length){lf.sort((a,b)=>a.geduld-b.geduld);return [lf[0].mesh.position.x,lf[0].mesh.position.z,'servieren']}
+  for(const a of aufgaben()){if(a.ic==='💶')return [...st('kasse'),'kassieren'];if(a.ic==='🧾'){const z=S.gaeste.filter(g=>g.zustand==='sitzt').flatMap(g=>g.offen);if(z.includes('kaffee')&&bedarf('kaffee')>anzahl('kaffee'))return [...st('kaffee'),'Kaffee machen'];if(z.includes('avo'))return [...st('avo'),'Avocado-Brot'];if(z.includes('kuchen'))return [...st('vitrine'),'Kuchen holen']}}
+  return null}
  if(S.npc.some(n=>n.typ==='paketstapel'))return [216,386,'Paket wegräumen'];
  if(t.includes('blech'))return [...st('vitrine'),'Kuchen hier rein'];
  if(!introRuhe()&&S.ofen==='fertig'&&S.stuecke<=2)return [...st('ofen'),'holen'];
