@@ -22,9 +22,9 @@ a{color:var(--blau)}
 </style></head><body><div class="wrap">
 <nav><a href="./"><img class="logo" src="img/logo.png" alt="mutterle"></a><a class="zur" id="zp" href="pass.html" hidden>🎫 Zum Stempelpass</a></nav>
 <h1>Teilnahmebedingungen</h1>
-<p class="klein">Digitaler Stempelpass und Spiel-Stempel aus „Paul allein im mutterle“ · Stand: 8. Dezember 2026</p>
+<p class="klein">Digitaler Stempelpass und Spiel-Stempel aus „Paul allein im mutterle“ · Stand: 11. Dezember 2026</p>
 
-<div class="box"><b>Kurz gesagt:</b> Pro Tag gibt’s an der Bar einen Stempel für einen Kaffee. Mit 10 Stempeln bekommst du einen Kaffee geschenkt. <span id="tbkurz">Im Spiel kannst du dir bis zu <span data-k="max">2</span> Extra-Stempel pro Karte verdienen.</span> Die Teilnahme ist kostenlos.</div>
+<div class="box"><b>Kurz gesagt:</b> Pro Tag gibt’s an der Bar einen Stempel für einen Kaffee. Mit 10 Stempeln bekommst du einen Kaffee geschenkt. <span id="tbkurz">Im Spiel kannst du dir jede Woche Extra-Stempel erspielen – sie werden mit deinem nächsten Kaffee fest.</span> Die Teilnahme ist kostenlos.</div>
 
 <h2>1. Veranstalter</h2>
 <p>Café mutterle, Inhaber Paul Frederik Wirth, Gänsheidestraße 49, 70184 Stuttgart, E-Mail: <a href="mailto:mutterle.kaffee@gmail.com">mutterle.kaffee@gmail.com</a>. Weitere Angaben im <a href="impressum.html#impressum">Impressum</a>.</p>
@@ -45,13 +45,13 @@ a{color:var(--blau)}
 </ul>
 
 <h2>5. Spiel-Stempel (Gewinnspiel mit Werbecharakter)</h2>
-<p>Im kostenlosen Browserspiel „Paul allein im mutterle“ kannst du zusätzliche Stempel gewinnen. Ein Kauf ist dafür nicht nötig.</p>
+<p>Im kostenlosen Browserspiel „Paul allein im mutterle“ kannst du zusätzliche Stempel gewinnen. Spielen ist kostenlos; fest werden Spiel-Stempel zusammen mit einem Kaffee-Stempel (Punkt 3).</p>
 <ul>
- <li id="tbweg"><b>🎯 Tagesziel:</b> Im Spiel gibt es jeden Tag ein Tagesziel (eine bestimmte Zahl glücklicher Gäste in einer Schicht). Wer es schafft, erhält einen Spiel-Stempel – höchstens einen pro Tag.</li>
+ <li id="tbweg"><b>🎯 Tagesziel:</b> Im Spiel gibt es jeden Tag ein Tagesziel (eine bestimmte Zahl glücklicher Gäste in einer Schicht). Wer es schafft, erhält einen Spiel-Stempel – höchstens einen pro Woche.</li>
  <li id="tbwa" hidden></li>
- <li>Wie viele Spiel-Stempel höchstens auf eine Karte zählen (derzeit <span data-k="max">2</span>), kann sich für besondere Aktionen ändern. Änderungen kündigen wir vorher im Café und in der App an.</li>
- <li>Gewonnene Spiel-Stempel liegen zunächst „blass“ (offen) auf der Karte. Sie müssen innerhalb von <span data-k="tage">7</span> Tagen an der Bar aktiviert werden – ein Scan genügt –, sonst verfallen sie. Höchstens 2 Spiel-Stempel können gleichzeitig offen sein; neue gibt es erst nach dem Aktivieren.</li>
- <li>Pro Karte zählen höchstens <span data-k="max">2</span> von 10 Stempeln aus dem Spiel. Die übrigen Stempel gibt es nur für gekaufte Kaffees. Ein weiterer Spiel-Stempel zählt automatisch auf der nächsten Karte.</li>
+ <li>Wie viele Spiel-Stempel es pro Woche gibt und mit welchen Aufgaben, legen wir jede Woche fest. Was gerade gilt, steht im Spiel und in der App.</li>
+ <li>Gewonnene Spiel-Stempel liegen zunächst „blass“ (offen) auf der Karte. Sie werden fest, wenn du innerhalb von <span data-k="tage">7</span> Tagen an der Bar einen Kaffee-Stempel bekommst; sonst verfallen sie.</li>
+ <li>Spiel-Stempel zählen nur auf der aktuellen Karte. Passen beim Einlösen nicht mehr alle drauf, verfallen die übrigen.</li>
  <li>Die Bestenliste im Spiel ist nur zum Spaß – dafür gibt es keine Stempel.</li>
  <li>Ergebnisse, die durch Manipulation, technische Tricks oder Mehrfachnutzung zustande kommen, werden nicht gewertet; zugehörige Stempel können entfernt werden.</li>
 </ul>
@@ -78,8 +78,8 @@ a{color:var(--blau)}
  var w=document.getElementById('tbweg'),ks=document.getElementById('tbkurz'),sch='die ganze Schicht bis 17 Uhr schafft'+(st?' und dabei '+st+(st===1?' Stern':' Sterne')+' vom Kritiker bekommt':'');
  var tz=k.tz_stempel!==false,wa=k.wa_an===true,a=document.getElementById('tbwa');
  if(!tz&&!wa){w.innerHTML='Zurzeit werden im Spiel keine Stempel vergeben.';a.hidden=true;ks.textContent='';return}
- w.hidden=!tz;if(tz)w.innerHTML='<b>🎯 Tagesziel:</b> Im Spiel gibt es jeden Tag ein Tagesziel (eine bestimmte Zahl glücklicher Gäste in einer Schicht). Wer es schafft, erhält einen Spiel-Stempel – höchstens einen pro Tag.';
- a.hidden=!wa;if(wa)a.innerHTML='<b>🗓 Aufgabe der Woche:</b> Im Spiel gibt es jede Woche '+(k.wa_zwei===false?'eine Aufgabe':'eine Aufgabe (oder bis zu zwei)')+'. Wer eine schafft, erhält einen Spiel-Stempel – je Aufgabe höchstens einen pro Woche. Welche gerade gilt, steht im Spiel und in der App.'}
+ w.hidden=!tz;if(tz)w.innerHTML='<b>🎯 Tagesziel:</b> Im Spiel gibt es jeden Tag ein Tagesziel (eine bestimmte Zahl glücklicher Gäste in einer Schicht). Wer es schafft, erhält einen Spiel-Stempel – höchstens einen pro Woche.';
+ a.hidden=!wa;if(wa)a.innerHTML='<b>🗓 Aufgaben der Woche:</b> Im Spiel gibt es jede Woche '+(k.wa_zwei===false?'eine Aufgabe':k.wa_drei===true?'bis zu drei Aufgaben':'bis zu zwei Aufgaben')+'. Wer eine schafft, erhält einen Spiel-Stempel – je Aufgabe höchstens einen pro Woche. Welche gerade gilt, steht im Spiel und in der App.'}
  try{setze(JSON.parse(localStorage.getItem('mutz_k')||'{}'))}catch(e){}
  try{fetch('https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec?format=json&a=konfig',{credentials:'omit',redirect:'follow'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok)setze(j.k)}).catch(function(){})}catch(e){}})();</script>
 </body></html>
