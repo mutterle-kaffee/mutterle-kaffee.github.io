@@ -1329,37 +1329,89 @@ function huehnerTick(dt){const [X1,Z1,X2,Z2]=WEIDE;HUEHNER.forEach((h,i)=>{h.ph+
  h.sch.rotation.z=Math.sin(h.ph*3+i)*.08;if(h.gackT>0){h.gackT-=dt;h.kopf.rotation.z=Math.abs(Math.sin(h.gackT*28))*.35}else if(h.pick<=0)h.kopf.rotation.z=0})}
 
 /* ===== 10.12.2026 Fahrplan 1: Eier von den Hühnern. Nest bei der Hundehütte, alle 15 Min (Zentrale: eier_min) ein neues Ei, höchstens 3. Mit dem Körbchen einsammeln. Erst sichtbar, wenn die Kuhweide in der Story freigeschaltet ist (KUHWEIDE_OFFEN) ===== */
-const KUHWEIDE_OFFEN=/paul-test/.test(location.pathname)/* nur auf der Testseite offen, live bleibt es zu */;const NEST={x:298,z:478,steh:[312,480]},EIER_MS=Math.round(zkZ('eier_min',15,2,120)*60000),EIER_MAX=zkZ('eier_max',3,1,6);let NESTG=null;const NSA={};
+const KUHWEIDE_OFFEN=/paul-test/.test(location.pathname)/* nur auf der Testseite offen, live bleibt es zu */;const NEST={x:298,z:462,steh:[314,472]},EIER_MS=Math.round(zkZ('eier_min',15,2,120)*60000),EIER_MAX=zkZ('eier_max',3,1,6);let NESTG=null;const NSA={};
 function eierStand(){let E=gLS('mut_eier',null);const now=Date.now();if(!E||typeof E!=='object')E={n:1,t:now};const dazu=Math.floor((now-E.t)/EIER_MS);if(dazu>0){const vor=E.n;E.n=Math.min(EIER_MAX,E.n+dazu);E.t+=dazu*EIER_MS;if(E.n>vor)E.neu=1}if(E.n>=EIER_MAX)E.t=now;gSet('mut_eier',E);return E}
-function nestBauen(){if(NESTG||!KUHWEIDE_OFFEN||!WEIDEA)return;const g=new THREE.Group();g.position.set(NEST.x,0,NEST.z);WEIDEA.add(g);NESTG=g;const st=M('#e2c36a',{roughness:1}),st2=M('#c9a24a',{roughness:1});
+function nestBauen(){if(NESTG||!KUHWEIDE_OFFEN||!WEIDEA)return;const g=new THREE.Group();g.position.set(NEST.x,0,NEST.z);g.scale.setScalar(2.3);/* 11.12.2026 (Paul): Nest und Eier deutlich größer – man sieht, wie viele drin sind */WEIDEA.add(g);NESTG=g;const st=M('#e2c36a',{roughness:1}),st2=M('#c9a24a',{roughness:1});
  const r=new THREE.Mesh(new THREE.TorusGeometry(4.2,1.6,8,20),st);r.rotation.x=Math.PI/2;r.position.y=1.4;g.add(r);kug(3.6,st2,0,.6,0,g).scale.set(1,.3,1);
  for(let k=0;k<14;k++){const a=k/14*Math.PI*2;const h=zyl(.12,.12,2.4,st,Math.cos(a)*5,1.2,Math.sin(a)*5,g,4);h.rotation.z=Math.cos(a)*.9;h.rotation.x=-Math.sin(a)*.9}
- g.userData.E=[[-1.3,-.6],[1.2,-.4],[0,1.2]].map(([x,z])=>{const e=kug(1.1,M('#fff4e6',{roughness:.4}),x,2.2,z,g);e.scale.set(1,1.3,1);return e});eierZeigen()}
+ g.userData.E=[[-1.7,-.9],[1.7,-.7],[0,1.5]].map(([x,z])=>{const e=kug(1.55,M('#f6e3c8',{roughness:.35}),x,2.9,z,g);e.scale.set(1,1.3,1);return e});eierZeigen()}
 function eierZeigen(){if(!NESTG)return;const E=eierStand();NESTG.userData.E.forEach((e,i)=>e.visible=i<E.n)}
 function nestTick(dt){nestBauen();if(!NESTG||!S)return;const now=performance.now()/1000;NSA.chk=(NSA.chk||0)-dt;if(NSA.chk<=0){NSA.chk=10;const E=eierStand();if(E.neu){delete E.neu;gSet('mut_eier',E);const h=HUEHNER[Math.floor(Math.random()*HUEHNER.length)];if(h){h.zx=NEST.x+3;h.zz=NEST.z+2;h.renn=false;h.warte=6;h.brut=4;try{huhnGack(h)}catch(e){}}}eierZeigen()}
- NESTG.userData.E.forEach((e,i)=>{if(e.visible)e.rotation.z=Math.sin(now*2+i*2)*.05});
+ {const voll=eierStand().n>=EIER_MAX,ph=now%2.2;NESTG.userData.E.forEach((e,i)=>{if(!e.visible)return;e.rotation.z=Math.sin(now*2+i*2)*.05;const hp=voll&&ph<.9?Math.abs(Math.sin((ph-i*.15)*Math.PI*3.4))*(ph>i*.15?1:0):0;e.position.y=2.9+hp*.9;e.rotation.x=hp*.15})}/* 11.12.2026 (Paul): Nest voll – die Eier hüpfen und machen auf sich aufmerksam */
  HUEHNER.forEach(h=>{if(h.brut>0&&Math.hypot(h.x-NEST.x,h.z-NEST.z)<6){h.brut-=dt;h.g.position.y=1.6;h.bn.forEach(b=>b.visible=false);if(h.brut<=0){h.bn.forEach(b=>b.visible=true);h.zx=NEST.x+14;h.zz=NEST.z+10;try{huhnGack(h)}catch(e){}}}});
- if(!S.vorOffen||!S.laeuft||S.dialog||!korbAktiv())return;const d=Math.hypot(S.px-NEST.steh[0],S.pz-NEST.steh[1]);if(d>14)return;const E=eierStand();
- if(E.n<=0){if((NSA.h||0)<performance.now()){NSA.h=performance.now()+5000;const m=Math.ceil((EIER_MS-(Date.now()-E.t))/60000);sprechen(S.px,S.pz,'Noch kein Ei – in '+Math.max(1,m)+' Min legen die Hühner wieder 🐔','#fff',2.4)}return}
- if(korbL().length>=KB_MAX){if((NSA.h||0)<performance.now()){NSA.h=performance.now()+5000;sprechen(S.px,S.pz,'Körbchen voll 🧺','#fff',1.4)}return}
- ablageStelle(NEST.x,NEST.z,dt,()=>{const E2=eierStand();if(E2.n<=0)return;if(E2.n>=EIER_MAX)E2.t=Date.now();E2.n--;gSet('mut_eier',E2);eierZeigen();try{obstFlugVon('ei',NEST.x,4,NEST.z)}catch(e){korbRein({t:'ei'})}sprechen(S.px,S.pz,'🥚 Frisches Ei ins Körbchen!','#fff',1.4)},'#fff4e6')}
+ wtapPflege();if(!S.vorOffen||!S.laeuft||S.dialog||!korbAktiv())return;const d=Math.hypot(S.px-NEST.x,S.pz-NEST.z);if(d>40)return;const E=eierStand();
+ if(E.n<=0||d>24||(S.stillT||0)<.2){NSA.pt=0;return}
+ if(!ernteKorbFrei()){ernteVollHinweis(NSA);return}
+ NSA.pt=(NSA.pt||0)+dt;if(NSA.pt<(NSA._erst?0.6:0.3))return;NSA.pt=0;NSA._erst=1;
+ const E2=eierStand();if(E2.n<=0)return;const e=NESTG.userData.E[E2.n-1];const von=new THREE.Vector3(NEST.x,6,NEST.z);if(e)e.getWorldPosition(von);if(E2.n>=EIER_MAX)E2.t=Date.now();E2.n--;gSet('mut_eier',E2);eierZeigen();try{const h=HUEHNER[0];if(h)huhnGack(h)}catch(e){}ernteFlug('ei',von,'hops')}
 
 /* ===== Fahrplan 2: Kuh melken (Milch) + Butterfass (Milch → Butter). Verborgen bis die Kuhweide offen ist ===== */
-const MILCH_MS=Math.round(zkZ('milch_min',10,2,120)*60000),FASS={x:350,z:440,steh:[350,456]};let FASSG=null;const MKA={};
+const MILCH_MS=Math.round(zkZ('milch_min',10,2,120)*60000),FASS={x:290,z:552,steh:[306,562]};let FASSG=null;const MKA={};
 function kuhMilchFrei(i){const L=gLS('mut_kuhmilch',{});return !(L[i]>Date.now())}
-function fassBauen(){if(FASSG||!KUHWEIDE_OFFEN||!WEIDEA)return;const g=new THREE.Group();g.position.set(FASS.x,0,FASS.z);WEIDEA.add(g);FASSG=g;const h=M('#b07a45'),hd=M('#7a5232');
- zyl(4.2,4.8,10,h,0,0,0,g,16);[2,7.5].forEach(y=>{const r=new THREE.Mesh(new THREE.TorusGeometry(4.6-(y>5?.3:0),.35,6,20),hd);r.rotation.x=Math.PI/2;r.position.y=y;g.add(r)});zyl(4.4,4.4,.8,hd,0,10,0,g,16);
- const st=new THREE.Group();st.position.y=10.6;g.add(st);zyl(.35,.35,7,M('#c99a63'),0,0,0,st,6);box(2.6,.5,.5,M('#c99a63'),0,6.8,0,st);g.userData.st=st;SPERR.push([FASS.x-5,FASS.z-5,FASS.x+5,FASS.z+5])}
+function fassBauen(){if(FASSG||!KUHWEIDE_OFFEN||!WEIDEA)return;const g=new THREE.Group();g.position.set(FASS.x,0,FASS.z);WEIDEA.add(g);FASSG=g;/* 11.12.2026 (Paul): Butterfass-Station unten links – Podest, großes Fass mit Metallbändern und Stampfer, 2 Milchkannen, Butter-Teller */
+ const holz=M('#b07a45',{roughness:.8}),holzD=M('#7a4f2c',{roughness:.85}),met=M('#9aa3ad',{metalness:.6,roughness:.35});
+ box(22,1.6,16,holzD,0,0,0,g);zyl(5.2,6.2,13,holz,0,1.6,0,g,22);[3,8,12.5].forEach(y=>zyl(6.3-y*.06,6.3-y*.06,.9,met,0,1.6+y-.45,0,g,22));zyl(5.5,5.5,1,holzD,0,14.6,0,g,22);
+ const st=new THREE.Group();st.position.y=14;g.add(st);zyl(.55,.55,10,holz,0,0,0,st,8);box(5,.9,.9,holz,0,9.4,0,st);g.userData.st=st;g.userData.stY=14;
+ [[8.5,-3.5],[8.2,3.8]].forEach(([x,z])=>{zyl(2.4,2.8,6.5,met,x,1.6,z,g,16);zyl(1.3,2.4,1.6,met,x,8.1,z,g,16);zyl(1.5,1.5,.8,M('#4a65b5'),x,9.7,z,g,14)});
+ zyl(3.6,3.2,.5,M('#bfe3f2'),-8,1.6,4,g,22);box(4,2,3,M('#ffd84a'),-8,2.1,4,g);
+ SPERR.push([FASS.x-11,FASS.z-8,FASS.x+11,FASS.z+8])}
+/* 11.12.2026 (Paul): Ist eine Kuh bereit zum Melken, plumpst sie auf den Hintern – dicker rosa Euter pocht, erschöpftes Gesicht, Milch-Schweißtropfen. Nach dem Melken springt sie auf und läuft wieder. */
+function kuhSitzModell(kopfQuelle){const g=new THREE.Group();const K2=(r,mat,x,y,z,p)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),mat);m.position.set(x,y,z);m.castShadow=true;p.add(m);return m},ZW=(rt,rb,h,mat,p)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,14),mat);m.castShadow=true;p.add(m);return m};
+ const weiss=M('#fffaf2',{roughness:.7}),fleck=M('#3b2f2a',{roughness:.7}),huf=M('#4a3a33'),rosa=new THREE.MeshStandardMaterial({color:'#ff8fae',roughness:.45});
+ const kp=new THREE.Group();kp.rotation.z=.28;g.add(kp);const k_=new THREE.Mesh(new THREE.CapsuleGeometry(9.2,6,6,16),weiss);k_.position.y=12;k_.scale.set(1,1,1.1);k_.castShadow=true;kp.add(k_);
+ [[-6,16,5.5,4.6,1,.8,.6],[-6.5,8,-5,4.2,1,.9,.6],[3,19,-7,3.4,1,.8,.5],[-8,13,-1,3.6,.6,.9,1],[4.5,10,7.5,3,1,.9,.45],[-2,22,6.5,3,1,.8,.5],[-4,4.5,3,3.2,1,.7,.8]].forEach(([a,b,c,r_,sx,sy,sz])=>{const f=K2(r_,fleck,a,b,c,kp);f.scale.set(sx,sy,sz)});
+ [-1,1].forEach(q=>{const b=new THREE.Group();b.position.set(1,3.6,q*5.6);b.rotation.y=-q*.25;g.add(b);const l=ZW(2.6,2.4,9,weiss,b);l.rotation.z=-Math.PI/2;l.position.x=4.5;const h=ZW(2.7,2.7,2.2,huf,b);h.rotation.z=-Math.PI/2;h.position.x=9.8;const so=K2(1.6,M('#f6b7b0'),10.9,0,0,b);so.scale.set(.3,1,1)});
+ [-1,1].forEach(q=>{const b=new THREE.Group();b.position.set(2.5,19,q*8.6);b.rotation.x=q*.35;b.rotation.z=.25;g.add(b);const l=ZW(2.2,2,8,weiss,b);l.position.y=-4;const h=ZW(2.3,2.3,2,huf,b);h.position.y=-8.8});
+ const eu=K2(5,rosa,8.2,7.5,0,g);eu.scale.set(1.05,.95,1.35);[[-1.8,-1.6],[-1.8,1.6],[1.4,-1.6],[1.4,1.6]].forEach(([a,b])=>{const z_=K2(.95,rosa,4.2,a,b,eu);z_.scale.set(1.6,.7,.7)});g.userData.eu=eu;
+ const hb=new THREE.Mesh(new THREE.TorusGeometry(6.2,.8,6,18),M('#c93327'));hb.rotation.x=Math.PI/2;hb.rotation.z=.25;hb.position.set(1.5,22.6,0);g.add(hb);ZW(1.3,2,2.4,M('#f3cc3b',{metalness:.7,roughness:.3}),g).position.set(7.8,20.6,0);
+ const sw=ZW(.5,.5,7,weiss,g);sw.position.set(-9,4,4);sw.rotation.set(.9,0,.6);K2(1.5,fleck,-10.5,2.2,7,g);
+ const kopf=kopfQuelle.clone(true);kopf.position.set(3.5,29,0);kopf.rotation.set(-.14,0,.18);g.add(kopf);g.userData.kopf=kopf;
+ [-1,1].forEach(q=>{const lid=K2(1.4,weiss,6.45,2.75,q*3.7,kopf);lid.scale.set(.9,.6,1);lid.rotation.x=-q*.35});
+ const zu=K2(1.2,M('#ff6f8e',{roughness:.35}),9.3,-6.4,-2.2,kopf);zu.scale.set(.55,1.35,.95);zu.rotation.x=.3;
+ return g}
+function kuhSitzTick(k,i,bereit,dt,now){const steht=Math.hypot(k.zx-k.x,k.zz-k.z)<2;
+ if(bereit&&!k.sitzt&&steht){if(!k.sitzG){k.sitzG=kuhSitzModell(k.kopf);k.sitzG.scale.setScalar(k.s);(k.g.parent||sc).add(k.sitzG);k.sitzG.visible=false}k.sitzt=true;k.sitzT=0;try{plopp();ton(150,.3,'sawtooth',.03)}catch(e){}}
+ if(!bereit&&k.sitzt){k.sitzt=false;if(k.sitzG)k.sitzG.visible=false;if(k.tropf)k.tropf.visible=false;k.g.visible=true;k.warte=1.5;k.hopp=.7;try{[0,1,2].forEach(n=>{const h=sprite(18,18,c=>{c.font='15px sans-serif';c.textAlign='center';c.fillText('💗',9,15)},.6);h.position.set(k.x+zufall(-6,6),28+n*4,k.z+zufall(-3,3));effekte.push({sp:h,t:0,dauer:1.4,dy:12})})}catch(e){}}
+ if(k.hopp>0){k.hopp=Math.max(0,k.hopp-dt);k.g.position.y=Math.sin((1-k.hopp/.7)*Math.PI)*6;k.g.rotation.z=Math.sin(now*30)*.06*k.hopp}
+ if(!k.sitzt)return;const G=k.sitzG;k.zx=k.x;k.zz=k.z;k.warte=Math.max(k.warte,2);k.g.visible=false;G.visible=true;G.position.set(k.x,0,k.z);G.rotation.y=-Math.PI/2+(i%2?.45:-.45);/* sitzend schaut sie zu uns */
+ k.sitzT+=dt;const t=k.sitzT;const sq=t<.45?1+Math.sin(t/.45*Math.PI)*.18:1;G.scale.set(k.s*(2-sq),k.s*sq*(t<.45?1-(.45-t)*.3:1),k.s*(2-sq));
+ const hbt=(now*.8+i*.37)%1,puls=1+(hbt<.12?Math.sin(hbt/.12*Math.PI)*.22:hbt<.26?Math.sin((hbt-.12)/.14*Math.PI)*.12:0);G.userData.eu.scale.set(1.05*puls,.95*puls,1.35*puls);
+ const kp=G.userData.kopf;kp.rotation.z=.18+Math.sin(now*1.3+i)*.06;kp.rotation.x=-.14+Math.sin(now*.7+i)*.06;
+ if(!k.tropf){k.tropf=sprite(16,22,c=>{c.fillStyle='#ffffff';c.strokeStyle='#4a65b5';c.lineWidth=2;c.beginPath();c.moveTo(8,2);c.bezierCurveTo(14,10,14,19,8,19);c.bezierCurveTo(2,19,2,10,8,2);c.fill();c.stroke();c.fillStyle='rgba(74,101,181,.25)';c.beginPath();c.ellipse(10,14,2,3,0,0,7);c.fill()},.55);k.tropfT=Math.random()}
+ k.tropfT=(k.tropfT+dt*.7)%1.6;const hp=new THREE.Vector3(1.5,5.5,8.6);G.updateMatrixWorld(true);kp.localToWorld(hp);const fall=Math.max(0,k.tropfT-.5)*7*k.s;k.tropf.visible=true;k.tropf.position.set(hp.x,hp.y-fall,hp.z);k.tropf.material.opacity=k.tropfT>1.25?Math.max(0,1-(k.tropfT-1.25)/.35):1;
+ if((k._schn=(k._schn||Math.random()*4)-dt)<=0){k._schn=3+Math.random()*3;try{const w=kug(1.2,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.6,depthWrite:false}),hp.x,hp.y-4,hp.z);BLASEN.push({b:w,t:0,vx:zufall(-4,4),vz:6,vy:6})}catch(e){}}}
+/* 11.12.2026 (Paul): Weide in derselben Sprache wie die Backstube – hinlaufen, das Schwebende antippen, fertig */
+const WTAP=[];
+function wtapZeig(id,key,x,y,z,fn){let e=WTAP.find(w=>w.id===id);if(!e){const sp=sprite(48,48,c=>{c.beginPath();c.arc(24,24,20,0,7);c.fillStyle='#fffdf6';c.fill();c.lineWidth=3;c.strokeStyle='#1d1d1b';c.stroke();if(!teigIconMalen(c,key,24,25,13)){c.font='22px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(FRUCHTF[key]?FRUCHTF[key][1]:'❓',24,25)}},.5);sp.renderOrder=13;e={id,sp,key,fn,pop:0,t0:performance.now()};WTAP.push(e)}
+ e.fn=fn;if(!e.sp.visible||performance.now()-(e.ts||0)>180)e.t0=performance.now();e.ts=performance.now();const t=performance.now()/1000,a=(performance.now()-e.t0)/1000;e.sp.visible=true;e.sp.position.set(x,y+Math.sin(t*2.4+id.length)*1.2,z);e.pop=Math.max(0,e.pop-.06);const auf=a<.3?a/.3:1,s_=20*auf*(1+e.pop*.35);e.sp.scale.set(s_,s_,1);return e}
+function wtapAus(){WTAP.forEach(w=>w.sp.visible=false)}
+/* 11.12.2026 (Paul): Ernte ohne Antippen – hinlaufen, kurz stehen, Paul erntet selbst. Schön animiert: fallen, aufspringen, ins Körbchen hüpfen */
+const ERNTE={unterwegs:0,combo:0,ct:0};
+function ernteTon(){const n=performance.now();if(n-ERNTE.ct>2500)ERNTE.combo=0;ERNTE.ct=n;ERNTE.combo=Math.min(10,ERNTE.combo+1);try{ton(523*Math.pow(1.06,ERNTE.combo),.1,'sine',.05)}catch(e){}}
+function ernteFlug(key,von,art,dann){ERNTE.unterwegs++;let fertig=false;const ende=()=>{if(fertig)return;fertig=true;ERNTE.unterwegs=Math.max(0,ERNTE.unterwegs-1);try{korbSicher({t:key},S.px,S.pz)}catch(e){try{korbRein({t:key})}catch(x){}}try{if(KORBS)KORBS.hop=1}catch(e){}ernteTon();if(dann)try{dann()}catch(e){}};spaeter(4000,ende);
+ let m;try{m=OBSTM[key]?OBSTM[key](key==='karotte'?1:1.2):itemMesh(key)}catch(e){ende();return}const g=new THREE.Group();g.add(m);g.position.copy(von);sc.add(g);const y0=von.y,tw=art==='zieh'?.32:0,tf=art==='fall'?Math.sqrt(Math.max(0,y0-1)/130):0,tb=.24,tz=.42,t0=performance.now();let ziel=null,plo=false;
+ const st=()=>{if(fertig){sc.remove(g);return}const t=(performance.now()-t0)/1000;
+  if(t<tw){g.rotation.z=Math.sin(t*45)*.35;g.position.y=y0+Math.abs(Math.sin(t*45))*.4}
+  else if(t<tw+tf){const u=t-tw;g.position.y=y0-130*u*u;g.rotation.z+=.12}
+  else if(t<tw+tf+tb){const q=(t-tw-tf)/tb;if(!plo){plo=true;try{plopp()}catch(e){}if(art==='zieh')for(let k=0;k<8;k++){try{const b=kug(.45,new THREE.MeshBasicMaterial({color:k%2?'#5a3a24':'#7a5232'}),von.x,von.y+1,von.z);BLASEN.push({b,t:0,vx:zufall(-12,12),vz:zufall(-12,12),vy:zufall(10,22)})}catch(e){}}}
+   const basis=art==='fall'?1:y0;g.position.y=basis+Math.sin(q*Math.PI)*(art==='fall'?4.5:10);const sq=q<.25?1-.35*(1-q/.25):1;m.scale.set(1/sq,sq,1/sq);g.rotation.y+=.2}
+  else{if(!ziel)ziel=g.position.clone();m.scale.set(1,1,1);const q=Math.min(1,(t-tw-tf-tb)/tz);g.position.set(ziel.x+(S.px-ziel.x)*q,ziel.y+(20-ziel.y)*q+Math.sin(q*Math.PI)*12,ziel.z+(S.pz-ziel.z)*q);g.rotation.y+=.25;if(q>=1){sc.remove(g);ende();return}}
+  requestAnimationFrame(st)};st()}
+function ernteKorbFrei(){return korbAktiv()&&korbL().length+ERNTE.unterwegs<KB_MAX}
+function ernteVollHinweis(o){if((o._vollH||0)<performance.now()){o._vollH=performance.now()+5000;try{denk('🧺✓',2)}catch(e){}}}
+function wtapPflege(){const n=performance.now();WTAP.forEach(w=>{if(n-(w.ts||0)>180)w.sp.visible=false})}
+function wtapTapAt(cx,cy){if(!S||!S.vorOffen||!S.laeuft||S.dialog)return false;let best=null,bd=1e9;WTAP.forEach(w=>{if(!w.sp.visible)return;const a=welt2bild(w.sp.position.x,w.sp.position.y,w.sp.position.z);const dd=Math.hypot(cx-a[0],cy-a[1]);if(dd<36&&dd<bd){bd=dd;best=w}});if(best){best.pop=1;try{vib(18)}catch(e){}try{ton(660,.06,'sine',.04)}catch(e){}best.fn();return true}return false}
+function korbHatPlatz(){if(!korbAktiv()){denk('🧺❓',2);return false}if(korbL().length>=KB_MAX){denk('🧺✓',2);return false}return true}
 function melkTick(dt){if(!KUHWEIDE_OFFEN||!S)return;fassBauen();const now=performance.now()/1000;
- {const L_=gLS('mut_kuhmilch',{}),jt=Date.now();KUEHE.forEach((k,i)=>{if(!k.eu)return;const bis=L_[i]||0,bereit=!(bis>jt),fr=bereit?1:Math.max(0,Math.min(1,1-(bis-jt)/MILCH_MS)),b=.6+(bereit?1:.6*fr),pu=bereit?1+.1*Math.sin(now*4.5+i):1;k.eu.scale.set(1.25*b*pu,.85*b*pu,(bereit?1.75:1.1)*b*pu);k.eu.position.y=bereit?4.2:6.4;if(bereit&&(k._dT=(k._dT||Math.random()*2)-dt)<=0){k._dT=1.1+Math.random()*.6;try{const tr=sprite(14,18,c=>{c.fillStyle='#fffdf6';c.strokeStyle='#f39bb0';c.lineWidth=2;c.beginPath();c.moveTo(7,2);c.bezierCurveTo(12,9,12,16,7,16);c.bezierCurveTo(2,16,2,9,7,2);c.fill();c.stroke()},.5);tr.position.set(k.g.position.x+zufall(-5,5),10,k.g.position.z+zufall(-3,3));effekte.push({sp:tr,t:0,dauer:1,dy:-7})}catch(e){}}k.eu.material.color.set(bereit?'#ff9fb6':'#f6c9c3')})}
- if(MKA.butter>0){MKA.butter=Math.max(0,MKA.butter-dt);const st=FASSG.userData.st;st.position.y=10.6+Math.abs(Math.sin(now*9))*2.4;FASSG.rotation.z=Math.sin(now*18)*.03;if(MKA.butter===0){st.position.y=10.6;FASSG.rotation.z=0;try{obstFlugVon('butter',FASS.x,12,FASS.z)}catch(e){korbRein({t:'butter'})}try{[523,659,784].forEach((f,i)=>setTimeout(()=>ton(f,.1,'sine',.04),i*80))}catch(e){}sprechen(S.px,S.pz,'🧈 Frische Butter!','#fff',1.6)}return}
+ {const L_=gLS('mut_kuhmilch',{}),jt=Date.now();KUEHE.forEach((k,i)=>{const bereit=!((L_[i]||0)>jt);try{kuhSitzTick(k,i,bereit,dt,now)}catch(e){fehlerMelden(e)}})}
+ if(MKA.butter>0){MKA.butter=Math.max(0,MKA.butter-dt);const st=FASSG.userData.st;st.position.y=FASSG.userData.stY+Math.abs(Math.sin(now*9))*2.4;if(Math.random()<dt*6){try{const b=kug(.5,new THREE.MeshBasicMaterial({color:'#fffdf6'}),FASS.x+zufall(-3,3),17,FASS.z+zufall(-3,3));BLASEN.push({b,t:0,vx:zufall(-8,8),vz:zufall(-8,8),vy:14})}catch(e){}}FASSG.rotation.z=Math.sin(now*18)*.03;if(MKA.butter===0){st.position.y=FASSG.userData.stY;FASSG.rotation.z=0;try{ernteFlug('butter',new THREE.Vector3(FASS.x,17,FASS.z),'hops')}catch(e){korbRein({t:'butter'})}try{[523,659,784].forEach((f,i)=>setTimeout(()=>ton(f,.1,'sine',.04),i*80))}catch(e){}sprechen(S.px,S.pz,'🧈 Frische Butter!','#fff',1.6)}return}
  if(!S.vorOffen||!S.laeuft||S.dialog||!korbAktiv())return;
- const dF=Math.hypot(S.px-FASS.steh[0],S.pz-FASS.steh[1]);
- if(dF<12&&korbL().some(x=>x.t==='milch')){ablageStelle(FASS.x,FASS.z,dt,()=>{const A=korbL(),i=A.findIndex(x=>x.t==='milch');if(i<0)return;A.splice(i,1);korbSpeichern();korbSync(true);try{topfPlatschAt(FASS.x,11,FASS.z,'#fffaf0')}catch(e){}MKA.butter=2.2;sprechen(S.px,S.pz,'Buttern … 💪','#fff',1.4)},'#ffe27a');return}
- let ki=-1;KUEHE.forEach((k,i)=>{if(ki<0&&Math.hypot(S.px-k.x,S.pz-k.z)<22&&Math.hypot(k.zx-k.x,k.zz-k.z)<2)ki=i});if(ki<0)return;
- if(!kuhMilchFrei(ki)){if((MKA.h||0)<performance.now()){MKA.h=performance.now()+6000;sprechen(S.px,S.pz,'Die Kuh hat gerade keine Milch – später wieder 🐄','#fff',2.2)}return}
- if(korbL().length>=KB_MAX)return;const k=KUEHE[ki];k.warte=Math.max(k.warte,3);
- ablageStelle(k.x,k.z,dt,()=>{const L=gLS('mut_kuhmilch',{});L[ki]=Date.now()+MILCH_MS;gSet('mut_kuhmilch',L);try{ton(140,.35,'sawtooth',.04);setTimeout(()=>ton(110,.4,'sawtooth',.035),250)}catch(e){}try{obstFlugVon('milch',k.x,8,k.z)}catch(e){korbRein({t:'milch'})}sprechen(S.px,S.pz,'🥛 Muuh – frische Milch!','#fff',1.6)},'#ffffff',null,1.1)}
+ const dF=Math.hypot(S.px-FASS.x,S.pz-FASS.z);
+ /* 11.12.2026 (Paul): Butterfass ohne Antippen – mit Milch im Körbchen ans Fass stellen, Milch fliegt rein, es wird gebuttert, Butter hüpft ins Körbchen */
+ if(dF<22&&(S.stillT||0)>.2&&!(MKA.butter>0)&&korbL().some(x=>x.t==='milch')){MKA.pt=(MKA.pt||0)+dt;if(MKA.pt>=.35){MKA.pt=0;const A=korbL(),i=A.findIndex(x=>x.t==='milch');if(i>=0){A.splice(i,1);korbSpeichern();korbSync(true);try{mxFlug('milch',new THREE.Vector3(S.px,20,S.pz),new THREE.Vector3(FASS.x,17,FASS.z),()=>{try{topfPlatschAt(FASS.x,16,FASS.z,'#fffaf0')}catch(e){}})}catch(e){}MKA.butter=2.2;denk('🧈',2)}}}else MKA.pt=0;
+ KUEHE.forEach((k,i)=>{if(!k.sitzt)return;const dk=Math.hypot(S.px-k.x,S.pz-k.z);if(dk>26||(S.stillT||0)<.2){k.melkT=0;return}if(!ernteKorbFrei()){ernteVollHinweis(k);return}
+  k.melkT=(k.melkT||0)+dt;const eu=k.sitzG&&k.sitzG.userData.eu;const ep=new THREE.Vector3(k.x,8,k.z);if(eu)eu.getWorldPosition(ep);if(Math.random()<dt*14){try{const b=kug(.45,new THREE.MeshBasicMaterial({color:'#ffffff'}),ep.x,ep.y-2,ep.z);BLASEN.push({b,t:0,vx:zufall(-8,8),vz:zufall(-8,8),vy:zufall(8,16)})}catch(e){}}
+  if(k.melkT<.8)return;k.melkT=0;const L=gLS('mut_kuhmilch',{});L[i]=Date.now()+MILCH_MS;gSet('mut_kuhmilch',L);try{ton(140,.35,'sawtooth',.04);setTimeout(()=>ton(110,.4,'sawtooth',.035),250)}catch(e){}ernteFlug('milch',ep,'hops')})}
 function weideTick(dt){if(!S||!WEIDEG)return;if(KUHWEIDE_OFFEN)WEIDESP.forEach(s=>s.visible=false);dt=Math.min(.1,dt||.016);const hx=(cam.right-cam.left)/2,hz=(cam.top-cam.bottom)/2/Math.sin(ANG);WEIDEG.visible=camX+hx>WEIDE[0]-50&&camX-hx<WEIDE[2]+50&&camZ+hz>WEIDE[1]-70&&camZ-hz<WEIDE[3]+50;if(WEIDEA)WEIDEA.visible=WEIDEG.visible;if(WEIDEG.visible)try{huehnerTick(dt)}catch(e){}try{nestTick(dt)}catch(e){}try{melkTick(dt)}catch(e){}const d=Math.hypot(S.px-348,S.pz-(WEIDE[3]+16));WEIDESP.forEach((s,i)=>s.visible=!KETTE_AN&&WEIDEG.visible&&i===0&&d<70);if(!WEIDEG.visible)return;
  const [X1,Z1,X2,Z2]=WEIDE,dreh=(o,ziel,k)=>{let u=ziel-o.ry;while(u>Math.PI)u-=6.2832;while(u<-Math.PI)u+=6.2832;o.ry+=u*Math.min(1,k*dt);o.g.rotation.y=o.ry};
  // Kühe: ein paar Schritte, dann grasen (Kopf nickt), Ohren-/Körperwippen
@@ -2196,7 +2248,7 @@ function twTapAt(cx,cy){if(!S||!S.vorOffen||!S.laeuft||S.dialog)return false;con
  TW.slots.forEach((s_,i)=>{if(!topf()[i])return;const q=pr(s_,1.3);const dd=Math.hypot(cx-q.x,cy-q.y);if(dd<q.r&&dd<bd){bd=dd;best=()=>twZurueck(i)}});if(best){best();return true}
  if(TOPFG&&gardOffen()&&(topf().length||topfBis())){const a=welt2bild(FARBTOPF[0],7,FARBTOPF[1]),b=welt2bild(FARBTOPF[0]+9,7,FARBTOPF[1]);const r=Math.max(26,Math.hypot(b[0]-a[0],b[1]-a[1])*1.2);if(Math.hypot(cx-a[0],cy-a[1])<r){twTopfTipp();return true}}
  return false}
-function tapAt(cx,cy){try{if(mxTapAt(cx,cy)||twTapAt(cx,cy))return}catch(e){}const rc=canvas.getBoundingClientRect();rayc.setFromCamera(new THREE.Vector2((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1),cam);const hit=rayc.intersectObjects(TAP.map(t=>t.obj),true)[0];if(!hit)return;let o=hit.object;while(o){const t=TAP.find(q=>q.obj===o);if(t){t.f(hit.point);return}o=o.parent}}
+function tapAt(cx,cy){try{if(wtapTapAt(cx,cy)||mxTapAt(cx,cy)||twTapAt(cx,cy))return}catch(e){}const rc=canvas.getBoundingClientRect();rayc.setFromCamera(new THREE.Vector2((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1),cam);const hit=rayc.intersectObjects(TAP.map(t=>t.obj),true)[0];if(!hit)return;let o=hit.object;while(o){const t=TAP.find(q=>q.obj===o);if(t){t.f(hit.point);return}o=o.parent}}
 canvas.addEventListener('pointerdown',e=>{if(INTRO){introEnde();return}if(finger.size===0)tapStart={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};else tapStart=null;finger.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch(_){}
  if(AC&&AC.state==='suspended')AC.resume();
  if(finger.size===2){joy.an=false;joy.dx=joy.dy=0;$('joy').style.display='none';const [p1,p2]=[...finger.values()];pinch={d:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,z:zoomWert};return}
@@ -4260,24 +4312,25 @@ function obstBaum(x,z,art,gr,gr2){const g=new THREE.Group();g.position.set(x,0,z
 function obstBeet(x,z){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(1.4);sc.add(g);box(28,2.4,17,M('#8a5a35'),0,0,0,g);box(25.5,1,14.5,M('#4a3020'),0,2.4,0,g);const F=[];[[-9,-3.5],[0,-3.5],[9,-3.5],[-9,3.5],[0,3.5],[9,3.5]].forEach(([a,b],i)=>{kug(3.4,M('#5a3a24'),a,2.6,b,g).scale.set(1,.3,1);const k=OBSTM.karotte(1.9);k.position.set(a,.2,b);k.rotation.y=i*1.3;k.userData.b={y:.2};g.add(k);F.push(k)});sperr(x-20,z-12,x+20,z+12);return {g,F}}
 function obstBauen(){if(OBSTG||!KORB_AN||!S)return;OBSTG={apfel:obstBaum(OBST.apfel.x,OBST.apfel.z,'apfel'),pflaume:obstBaum(OBST.pflaume.x,OBST.pflaume.z,'pflaume','#4f9a3a'),karotte:obstBeet(OBST.karotte.x,OBST.karotte.z),wk:null,wt:0,n:1.5,pt:0};obstZeigen()}
 function obstZeigen(){if(!OBSTG)return;const O=obstStand();for(const k in OBST)OBSTG[k].F.forEach((f,i)=>f.visible=i<O[k])}
-function obstTick(dt){obstBauen();if(!OBSTG)return;const G=OBSTG,now=performance.now()/1000;
+function obstTick(dt){obstBauen();if(!OBSTG)return;try{wtapPflege()}catch(e){}const G=OBSTG,now=performance.now()/1000;
 
  G.chk=(G.chk||0)-dt;if(G.chk<=0){G.chk=20;obstZeigen()}
  // ab und zu wackelt eine Frucht oder hüpft eine Karotte – immer nur eine
  G.n-=dt;if(G.n<=0&&!G.w){G.n=.8+Math.random()*1.2;const arten=Object.keys(OBST).filter(k=>G[k].F.some(f=>f.visible)),k=arten[Math.floor(Math.random()*arten.length)];if(k){const L=G[k].F.filter(f=>f.visible);G.w={k,f:L[Math.floor(Math.random()*L.length)],t:0}}}
  if(G.w){const W=G.w,f=W.f;W.t+=dt;if(W.k==='karotte'){const q=W.t/.7;if(q>=1){f.position.y=f.userData.b.y;f.scale.set(1,1,1);G.w=null}else{f.position.y=f.userData.b.y+Math.max(0,Math.sin(q*Math.PI*2))*2.2;const sq=1+Math.sin(q*Math.PI*4)*.12*(1-q);f.scale.set(1/sq,sq,1/sq)}}else{const q=W.t/1.1;if(q>=1){f.rotation.z=0;f.position.y=f.userData.b.y;G.w=null}else{f.rotation.z=Math.sin(q*Math.PI*9)*.55*(1-q);f.position.y=f.userData.b.y-Math.abs(Math.sin(q*Math.PI*9))*.3*(1-q)}}}
  // Kronen wiegen sanft im Wind
- ['apfel','pflaume'].forEach((k,i)=>{G[k].kr.rotation.z=Math.sin(now*.9+i*2)*.015;G[k].kr.rotation.x=Math.sin(now*.7+i)*.01});
+ ['apfel','pflaume'].forEach((k,i)=>{const r_=G[k].ruett||0;if(r_>0)G[k].ruett=Math.max(0,r_-dt);G[k].kr.rotation.z=Math.sin(now*.9+i*2)*.015+Math.sin(now*38)*.07*r_/.45;G[k].kr.rotation.x=Math.sin(now*.7+i)*.01+Math.sin(now*31)*.04*r_/.45});
  // Pflücken: mit dem Körbchen kurz am Baum oder Beet stehen bleiben
  if(S.vorOffen&&S.laeuft&&!S.dialog&&!korbAktiv()&&(S.stillT||0)>.5&&(G._ohne||0)<performance.now()){for(const k in OBST)if(Math.hypot(S.px-OBST[k].x,S.pz-OBST[k].z)<OBST[k].r){G._ohne=performance.now()+12000;sprechen(S.px,S.pz,'Erst die Hände frei machen 🙂','#fff',2.4);break}}if(!S.vorOffen||!korbAktiv()||!S.laeuft){G.pt=0;return}
- let ziel=null;for(const k in OBST)if(Math.hypot(S.px-OBST[k].x,S.pz-OBST[k].z)<OBST[k].r)ziel=k;
- if(!ziel||(S.stillT||0)<.3){G.pt=0;return}
- const O=obstStand();if(O[ziel]<=0){if(!G._leer||G._leer<performance.now()){G._leer=performance.now()+4000;const m=Math.ceil((OBST_MS-(Date.now()-O.t))/60000);sprechen(S.px,S.pz,(ziel==='karotte'?'Noch keine Karotte reif':'Nichts mehr reif')+' – in '+Math.max(1,m)+' Min wächst was nach 🌱','#fff',2.4)}return}
- if(korbL().length>=KB_MAX){if(!G._voll||G._voll<performance.now()){G._voll=performance.now()+4000;sprechen(S.px,S.pz,korbL().some(x=>FRUCHTF[x.t]||SORTEN[x.t])?'Körbchen voll – ab zum Mischtopf 🧺':'Körbchen voll – erst etwas abgeben 🧺','#fff',2.2)}return}
- G.pt+=dt;if(G.pt<.55)return;G.pt=0;
- const L=G[ziel].F.filter(f=>f.visible),f=L[L.length-1];if(G.w&&G.w.f===f)G.w=null;if(f){f.visible=false;f.rotation.z=0;f.position.y=f.userData.b.y;f.scale.set(1,1,1)}
+ /* 11.12.2026 (Paul): Pflücken ohne Antippen – unter den Baum laufen, kurz stehen: Paul rüttelt, Frucht fällt, springt auf und hüpft ins Körbchen */
+ let ziel=null,zd=1e9;for(const k in OBST){const dd=Math.hypot(S.px-OBST[k].x,S.pz-OBST[k].z);if(dd<OBST[k].r&&dd<zd){zd=dd;ziel=k}}
+ if(!ziel||(S.stillT||0)<.2){G.pt=0;return}
+ const O=obstStand();if(O[ziel]<=0){if(!G._leer||G._leer<performance.now()){G._leer=performance.now()+6000;denk('🌱',2)}return}
+ if(!ernteKorbFrei()){ernteVollHinweis(G);return}
+ G.pt+=dt;if(G.pt<(G._erst?0.7:0.3))return;G.pt=0;G._erst=1;
+ const L=G[ziel].F.filter(f=>f.visible),f=L[L.length-1];if(G.w&&G.w.f===f)G.w=null;const von=new THREE.Vector3(OBST[ziel].x,12,OBST[ziel].z);if(f){f.getWorldPosition(von);f.visible=false;f.rotation.z=0;f.position.y=f.userData.b.y;f.scale.set(1,1,1)}
  O[ziel]--;try{localStorage.setItem('mut_obst',JSON.stringify(O))}catch(e){}
- korbRein({t:ziel});sprechen(S.px,S.pz,OBST[ziel].n+' ins Körbchen!','#fff',1.3)}
+ if(ziel==='karotte'){ernteFlug('karotte',von,'zieh')}else{G[ziel].ruett=.45;for(let k=0;k<6;k++){try{const b=kug(.55,new THREE.MeshBasicMaterial({color:k%2?'#5aa84c':'#7fc35a'}),von.x+zufall(-8,8),von.y+zufall(0,6),von.z+zufall(-6,6));BLASEN.push({b,t:0,vx:zufall(-6,6),vz:zufall(-6,6),vy:-zufall(2,8)})}catch(e){}}try{ton(220,.12,'triangle',.03)}catch(e){}ernteFlug(ziel,von,'fall')}}
 
 // ===== Vorratsbank in der Backstube (10.12.2026): Mehl, Zucker, Ei, Butter, Milch. Mit dem Körbchen hinstellen → kleines Fenster, antippen → hüpft ins Körbchen =====
 /* Backstube bleibt zu, bis sie in der Story freigeschaltet wird – dann BACKSTUBE_OFFEN auf true */const BACKSTUBE_OFFEN=/paul-test/.test(location.pathname)/* nur auf der Testseite offen, live bleibt es zu */;if(BACKSTUBE_OFFEN){const f=()=>SPERR.forEach(s=>{if(s[0]===326&&s[1]===228&&s[2]===340&&s[3]===337)s[3]=330});window.bsDurchgang=()=>{f();setTimeout(f,0)};{f();setTimeout(f,0);setTimeout(()=>{try{if(/paul-test/.test(location.pathname)){BS_TUERG.rotation.y=1.35;BS_SCHLOSS.visible=false}}catch(e){}},0)}}/* Durchgang zur Backstube neben dem Mülleimer frei */const VORRAT={x:366,z:231,steh:[366,247]},VORRAT_L=[['mehl','🌾','Mehl'],['zucker','🍬','Zucker'],['ei','🥚','Ei'],['butter','🧈','Butter'],['milch','🥛','Milch']];
@@ -4428,7 +4481,7 @@ function ofenFertig(){const E=OFA.E;OFA.E=null;if(!E)return;const g=gebaeckMesh(
 const AVO_ST={x:224,z:286},VIT_ST={x:209,z:258};const AVA={};
 function korbStationTick(dt){try{const a_=korbAktiv();if(a_!==korbStationTick.a){korbStationTick.a=a_;korbSync()}}catch(e){}try{if((korbStationTick.v=(korbStationTick.v||0)-dt)<=0){korbStationTick.v=1;vitrineEigene()}}catch(e){}if(!S||!S.vorOffen||!S.laeuft||S.dialog||!korbAktiv())return;
  const dA=Math.hypot(S.px-AVO_ST.x,S.pz-AVO_ST.z),dV=Math.hypot(S.px-VIT_ST.x,S.pz-VIT_ST.z);
- if(dA<14&&korbL().length<KB_MAX){ablageStelle(AVO_ST.x,AVO_ST.z,dt,()=>{try{obstFlugVon('avocado',AVO_ST.x,14,AVO_ST.z)}catch(e){korbRein({t:'avocado'})}sprechen(S.px,S.pz,'🥑 Avocado ins Körbchen','#fff',1.3)},'#7fae3a');return}if(dA<14&&(S.stillT||0)>.3&&(AVA.voll||0)<performance.now()){AVA.voll=performance.now()+5000;sprechen(S.px,S.pz,'Körbchen voll – ab zum Mischtopf 🧺','#fff',2)}
+ try{wtapPflege()}catch(e){}if(dA<14&&korbL().length<KB_MAX){ablageStelle(AVO_ST.x,AVO_ST.z,dt,()=>{try{obstFlugVon('avocado',AVO_ST.x,14,AVO_ST.z)}catch(e){korbRein({t:'avocado'})}sprechen(S.px,S.pz,'🥑 Avocado ins Körbchen','#fff',1.3)},'#7fae3a');return}if(dA<14&&(S.stillT||0)>.3&&(AVA.voll||0)<performance.now()){AVA.voll=performance.now()+5000;sprechen(S.px,S.pz,'Körbchen voll – ab zum Mischtopf 🧺','#fff',2)}/* 11.12.2026: Avocado antippen statt hinstellen */
  const K=korbL().filter(x=>zArt(x.t)==='gebaeck');
  if(dV<14&&K.length){ablageStelle(VIT_ST.x,VIT_ST.z,dt,()=>{const A=korbL();const V=gLS('mut_gebaeck',[]);let n=0;for(let i=0;i<A.length;){if(zArt(A[i].t)==='gebaeck'&&V.length<VIT_MAX){V.push({id:A[i].t});A.splice(i,1);n++}else i++}if(!n){denk('🍰✓',2.4);return}gSet('mut_gebaeck',V.slice(-VIT_MAX));korbSpeichern();korbSync(true);try{plopp()}catch(e){}sprechen(S.px,S.pz,'🍰','#fff',2.4)},'#f3cc3b')}}
 function obstFlugVon(k,x,y,z){const m=OBSTM[k](1),g=new THREE.Group();g.add(m);g.position.set(x,y,z);sc.add(g);const t0_=performance.now();const st=()=>{const q=Math.min(1,(performance.now()-t0_)/450);g.position.set(x+(S.px-x)*q,y+(20-y)*q+Math.sin(q*Math.PI)*12,z+(S.pz-z)*q);g.rotation.y+=.2;if(q<1)requestAnimationFrame(st);else{sc.remove(g);korbSicher({t:k},x,z)}};st()}
