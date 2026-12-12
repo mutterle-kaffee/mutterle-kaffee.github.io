@@ -8,9 +8,9 @@
 
    Andockstellen im Spiel (nur aktiv, wenn STORY_NEU an ist):
    - gartenOffen(), gardOffen(), malOffen()            → MUT_STORY.offen('garten'|'garderobe'|'gestalten')
-   - BACKSTUBE_OFFEN, KUHWEIDE_OFFEN, ROESTEREI_OFFEN,
-     VERANSTALTUNG_OFFEN                               → MUT_STORY.offen(...)  (beim Laden ausgewertet)
-   - Nebel/Sperre der verschlossenen Räume             → MUT_STORY.zu(DEMO_ZU)
+   - Backstube, Kuhweide, Rösterei, Veranstaltungsraum: im Code an wie auf der normalen Testseite,
+     gesperrt nur über Nebel + Sperre (wie in der Demo)  → MUT_STORY.zu(DEMO_ZU), live frei über zuFrei
+   - kreisPflicht() (Kuchen aus der Backstube) und Postbote (Eier/Milch) richten sich nach der Story
    - hausTick                                          → MUT_STORY.tick(dt)
    - alte Story-Hinweise auf der Endkarte              → MUT_STORY.chip()
 */
@@ -45,9 +45,9 @@
     { id: 'garten',     oeffnet: ['garten'],                 bedingung: gartenBereit, szene: gartenSzene, live: true },
     { id: 'giesskanne', oeffnet: ['giesskanne'],             bedingung: kanneBereit, szene: kanneSzene, live: true },
     { id: 'garderobe',  oeffnet: ['garderobe'],              bedingung: gardBereit, szene: gardSzene, live: true },
-    { id: 'backstube',  oeffnet: ['backstube', 'gestalten'], bedingung: backBereit, szene: backSzene },
-    { id: 'kuhweide',   oeffnet: ['kuhweide'],               bedingung: weideBereit, szene: weideSzene },
-    { id: 'roesterei',  oeffnet: ['roesterei'],              bedingung: roestBereit, szene: roestSzene }
+    { id: 'backstube',  oeffnet: ['backstube', 'gestalten'], bedingung: backBereit, szene: backSzene, live: true },
+    { id: 'kuhweide',   oeffnet: ['kuhweide'],               bedingung: weideBereit, szene: weideSzene, live: true },
+    { id: 'roesterei',  oeffnet: ['roesterei'],              bedingung: roestBereit, szene: roestSzene, live: true }
   ];
 
   function kapitel(){ var n = +lies(K_KAP, 0) || 0; return Math.max(0, Math.min(KAPITEL.length, n)) }
@@ -77,7 +77,9 @@
     try { schreib('mut_story_sch', _sp && _sp.schichtenFertig ? _sp.schichtenFertig() : 0) } catch(e) {}
     var L = lies(K_LOG, []); if (!Array.isArray(L)) L = [];
     L.push({ k: KAPITEL[n].id, t: Date.now() }); schreib(K_LOG, L);
+    try { KAPITEL[n].oeffnet.forEach(function(id){ var b = BEREICHE[id]; if (b && b.zu != null && _sp && _sp.zuFrei) _sp.zuFrei(_sp.ZU_ALLE[b.zu]) }) } catch(e) {}
     if (!KAPITEL[n].live) wechsel(KAPITEL[n].id);
+    else if (typeof KAPITEL[n].danach === 'function') { var k_ = KAPITEL[n]; setTimeout(function(){ try { k_.danach(_sp) } catch(e) {} }, 300) }
     return true;
   }
 
@@ -367,8 +369,8 @@
   /* ---------- Kapitel 4: Backstube + Café gestalten ----------
      Wann: Paul war in der Garderobe, und seit Kapitel 3 ist mindestens eine Schicht vorbei.
      Szene (ohne Worte): Eine Spur aus Mehl führt durchs Café zur Backstubentür. Davor liegt ein
-     Rezeptkärtchen mit rotem Herz – die Handschrift der Blumenoma. Paul hebt es auf → Bildschirm
-     wird beige, „Am nächsten Morgen …“. Danach ist die Backstube offen, die Staffelei frei
+     Rezeptkärtchen mit rotem Herz – die Handschrift der Blumenoma. Paul hebt es auf → der Nebel über
+     der Backstube zieht ab. Die Backstube ist offen, die Staffelei frei
      (erste Farbe Kirschrot, wie bisher) und an der Backstubentür steigen Funken auf. */
   var BS_TUER = [334, 328];
   function backBereit(sp){
@@ -404,7 +406,7 @@
     return function(dt, sp2){
       var S = sp2.S; if (!S) return false;
       zeit += dt;
-      if (fertigT >= 0) { fertigT += dt; return fertigT > 3 }   // Seite lädt gleich neu
+      if (fertigT >= 0) { fertigT += dt; return fertigT > 1 }
       if (!S.vorOffen) { aufraeumen(); return true }
       teile.forEach(function(m){ if (m.userData.v != null) m.material.opacity = Math.min(.85, Math.max(0, (zeit - m.userData.v) * 2)) });
       kt.position.y = 2 + Math.abs(Math.sin(zeit * 2.2)) * 1.5;
@@ -456,7 +458,7 @@
     return function(dt, sp2){
       var S = sp2.S; if (!S) return false;
       zeit += dt;
-      if (fertigT >= 0) { fertigT += dt; return fertigT > 3 }
+      if (fertigT >= 0) { fertigT += dt; return fertigT > 1 }
       if (!S.vorOffen) { weg(); return true }      // aufgemacht → nächsten Morgen wieder
       ding.position.y = 2 + Math.abs(Math.sin(zeit * 2.2)) * 2.5; ding.rotation.y += dt * .8;
       glanz.material.opacity = .22 + .14 * Math.sin(zeit * 3);
@@ -477,7 +479,7 @@
   /* ---------- Kapitel 5: Kuhweide ----------
      Wann: Paul war in der Backstube, und seit Kapitel 4 ist mindestens eine Schicht vorbei.
      Szene: Hinten in der Backstube liegt eine kleine Kuhglocke mit rotem Band und einem
-     Gänseblümchen. Paul hebt sie auf → „Am nächsten Morgen …“ → die Kuhweide ist offen,
+     Gänseblümchen. Paul hebt sie auf → der Nebel zieht ab, die Kuhweide ist offen,
      es muht, Funken über der Weide. */
   function weideBereit(sp){ return ruhig(sp) && warIn('backstube') && schichtSeither(sp) }
   function glocke(sp){
@@ -501,7 +503,7 @@
   /* ---------- Kapitel 6: Rösterei ----------
      Wann: Paul war auf der Kuhweide und hat einmal gemolken, seit Kapitel 5 mindestens eine Schicht.
      Szene: Am Rand der Weide, Richtung Rösterei, steht ein kleiner Jutesack mit grünen Bohnen und
-     rotem Herz-Anhänger. Paul hebt ihn auf → „Am nächsten Morgen …“ → die Rösterei ist offen.
+     rotem Herz-Anhänger. Paul hebt ihn auf → der Nebel zieht ab, die Rösterei ist offen.
      Danach: Konfetti – alle Räume sind offen, ab hier Kreislauf (kommt später). */
   function roestBereit(sp){
     var gemolken = false; try { var L = JSON.parse(localStorage.getItem('mut_kuhmilch') || '{}'); gemolken = L && Object.keys(L).length > 0 } catch(e) {}
