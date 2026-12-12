@@ -6226,6 +6226,35 @@ TESTOK.then(ok=>{if(!ok)return;const w=new URLSearchParams(location.search).get(
 </script>
 
 <style id="modern1212">
+html body #pausemenu .pm-blatt .pm-tri{border-top-color:transparent!important;border-bottom-color:transparent!important;border-left-color:#fff!important}
+html body #labzu{border:0!important;border-radius:999px!important;background:#1d1d1b!important;color:#fff!important;height:48px!important}
+
+/* Pause-Blatt und alle übrigen Knöpfe im neuen Stil */
+html body #pausemenu .pm-blatt{background:#fbf8f2!important;border:0!important;border-radius:28px 28px 0 0!important;box-shadow:0 -10px 40px rgba(0,0,0,.25)!important}
+html body #pausemenu .pm-blatt *{border-color:#ece6db!important}
+html body #pausemenu .pm-los{border:0!important;border-radius:999px!important;box-shadow:none!important;background:#1d1d1b!important;color:#fff!important}
+html body #pausemenu .pm-los .pm-tri{border-left-color:#fff!important}
+html body #pausemenu .pm-zeilen{background:#fff!important;border:0!important;border-radius:18px!important;box-shadow:0 4px 14px rgba(0,0,0,.06)!important;overflow:hidden}
+html body .knopf{border:0!important;border-radius:999px!important;box-shadow:none!important;background:#1d1d1b!important;color:#fff!important}
+html body .knopf.hell{background:#fff!important;color:#1d1d1b!important;box-shadow:inset 0 0 0 1.5px #e3ddd2!important}
+
+/* 12.12.2026 (Paul): moderner Look für alle übrigen Fenster – Rezeptbuch, Latte-Art-Buch, Bohnenschrank, Pause, Abschlusskarten, Speisekarte */
+.zieldlg .k,#rezbuch>div,#labuchov>div,#pausemenu .k{background:#fbf8f2!important;border:0!important;border-radius:28px!important;box-shadow:0 20px 50px rgba(0,0,0,.35)!important;overflow:hidden}
+.zieldlg .k *,#rezbuch *,#labuchov *,#pausemenu .k *{border-color:#ece6db!important;box-shadow:none!important}
+.zieldlg .k h2,#rezbuch h2,#labuchov h2,#pausemenu h2{font-stretch:100%!important;text-transform:none!important;letter-spacing:0!important;color:#1d1d1b}
+.zieldlg .k:not(.nkk) h2{margin:0 0 14px!important;padding:22px 20px 18px!important;background:radial-gradient(120% 140% at 0% 0%,#fff3c4 0%,#f3cc3b 55%,#e9b92a 100%);font:900 22px/1.15 Archivo!important;text-align:left}
+.zieldlg .k:not(.nkk){padding:0 0 16px!important;text-align:left}
+.zieldlg .k:not(.nkk) p{margin:0 20px 12px!important;font:600 14px/1.45 Archivo!important;color:#3a3420}
+.zieldlg .knopf,#rezbuch .knopf,#labuchov .knopf,#pausemenu .knopf,.kzoom .knopf{border:0!important;border-radius:999px!important;box-shadow:none!important;background:#1d1d1b!important;color:#fff!important;font:900 16px Archivo!important;min-height:48px}
+.zieldlg .k:not(.nkk) .knopf{display:block;width:calc(100% - 32px)!important;margin:8px 16px 0!important}
+.zieldlg .knopf.hell,#pausemenu .knopf.hell,.zieldlg #aufnein,.zieldlg #finnein{background:#fff!important;color:#1d1d1b!important;box-shadow:inset 0 0 0 1.5px #e3ddd2!important}
+.zieldlg .nkk .nkh{background:radial-gradient(120% 140% at 0% 0%,#fff3c4 0%,#f3cc3b 55%,#e9b92a 100%)!important;border:0!important}
+.zieldlg .nkk .nkh h2{font:900 22px Archivo!important}
+.zieldlg .reiter button{border:0!important;border-radius:999px!important;background:rgba(255,255,255,.6)!important;color:#1d1d1b!important}
+.zieldlg .reiter button.an{background:#1d1d1b!important;color:#fff!important}
+.zieldlg .nkf{border:0!important;background:transparent!important}
+#rezbuch>div>div,#labuchov>div>div{border-radius:16px!important}
+
 /* 12.12.2026 (Paul): moderner Look für „Allein gegen den Ansturm?“ und „Mein mutterle“ (Bestenliste) */
 .zieldlg.modk .k{background:#fbf8f2!important;border:0!important;border-radius:28px!important;box-shadow:0 20px 50px rgba(0,0,0,.35)!important;overflow:hidden;font-family:Archivo,sans-serif}
 .zieldlg.modk .k:not(.nkk){padding:0 0 16px!important;text-align:left}
