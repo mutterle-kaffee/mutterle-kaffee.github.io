@@ -381,6 +381,9 @@
       key.scale.setScalar(2.4); key.position.set(V[0], 40, V[1]); sc.add(key); teile.push(key);
       var glanz = new T.Mesh(new T.CircleGeometry(9, 24), new T.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: .35, depthWrite: false }));
       glanz.rotation.x = -Math.PI / 2; glanz.position.set(B[0], .7, B[1]); sc.add(glanz); teile.push(glanz);
+      /* 12.12.2026 (Paul): schöner – goldener Lichtstrahl aus der Vase, Funkeln kreist um den Schlüssel (keine grünen Smileys) */
+      var strahl = new T.Mesh(new T.CylinderGeometry(3.2, 5.5, 70, 20, 1, true), new T.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: .16, depthWrite: false, side: T.DoubleSide }));
+      strahl.position.set(V[0], 35 + 18, V[1]); sc.add(strahl); teile.push(strahl);
       try { sp.ton(1568, .4, 'sine', .035); setTimeout(function(){ sp.ton(2093, .5, 'sine', .03) }, 200) } catch(e) {}
       schwenk(sp, B);
     }
@@ -391,12 +394,14 @@
       if (phase === 'vase') {
         key.position.y = 40 + Math.sin(zeit * 2.4) * 3; key.rotation.y += dt * 1.8;
         if (teile[1]) teile[1].material.opacity = .25 + .15 * Math.sin(zeit * 3);
-        funkT -= dt; if (funkT <= 0) { funkT = .7; try { sp2.ploppen(V[0] + (Math.random() - .5) * 10, 30, V[1] + (Math.random() - .5) * 8, true) } catch(e) {} }
+        if (teile[2]) { teile[2].material.opacity = .1 + .08 * Math.sin(zeit * 2.2); teile[2].rotation.y += dt * .6 }
+        key.scale.setScalar(2.4 * (1 + .06 * Math.sin(zeit * 4)));
+        funkT -= dt; if (funkT <= 0) { funkT = .13; try { var a_ = zeit * 3.1, r_ = 7 + Math.sin(zeit * 1.7) * 2; (sp2.funkeln || sp2.ploppen)(V[0] + Math.cos(a_) * r_, key.position.y - 2 + Math.sin(zeit * 5) * 3, V[1] + Math.sin(a_) * r_) } catch(e) {} }
         if (abst(S, B) < 22) {
           aufraeumen();
           try { sp2.gSet('mut_schluessel', 1) } catch(e) {}   // ab hier übernimmt das Spiel: Schlüssel in der Hand, Funkeln an der Tür
           try { [784, 988, 1175, 1568].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .16, 'triangle', .05) }, i * 90) }) } catch(e) {}
-          try { for (var i = 0; i < 8; i++) sp2.ploppen(S.px + (Math.random() - .5) * 16, 36, S.pz + (Math.random() - .5) * 16, true) } catch(e) {}
+          try { for (var i = 0; i < 18; i++) { var w_ = i / 18 * 6.283; (sp2.funkeln || sp2.ploppen)(S.px + Math.cos(w_) * (6 + (i % 3) * 4), 30 + (i % 4) * 3, S.pz + Math.sin(w_) * (6 + (i % 3) * 4)) } } catch(e) {}
           phase = 'tuer';
         }
         return false;
