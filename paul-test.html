@@ -3680,7 +3680,7 @@ function baristaStufe(x){x=x??baristaXP();let s=1;BARISTA.forEach((b,i)=>{if(x>=
 const BARISTA_PLUS=['','Der Mischtopf zieht schneller · neu zum Streichen: Espressomaschine, Kuchen-Topping','Dein Treffer-Feld ist breiter · neu zum Streichen: Bar-Front, Vitrine','Fläschchen reichen für 4 Flächen · neu zum Streichen: Wände im Café','Schneller und sicherer geht es nicht · neu zum Streichen: Boden im Café'];
 // einmalig: wer seine Stufe früher über Fotos bekam, behält sie
 function baristaMig(){try{if(localStorage.getItem('mut_barista_mig'))return;localStorage.setItem('mut_barista_mig','1');const n=laAlbum().length,x=baristaXP(),m=n>=25?180:n>=10?15:0;if(m>x)localStorage.setItem('mut_barista',String(m))}catch(e){}}
-function baristaPlus(){baristaMig();if(STORY_NEU)gSet('mut_t1_la',1);/* neue Story: erstes Latte-Art-Üben = Aufgabe des ersten Tages */const a=baristaXP(),s0=baristaStufe(a);try{localStorage.setItem('mut_barista',String(a+1))}catch(e){}const s1=baristaStufe(a+1);S._barBis=performance.now()+3000;S._barPuls=performance.now();if(s1>s0){S._barBis=performance.now()+7000;spaeter(500,()=>{try{abzeichen('☕ Stufe '+s1+': '+BARISTA[s1-1][1]+' – '+BARISTA_PLUS[s1-1]);konfetti();pling()}catch(e){}})}}
+function baristaPlus(){baristaMig();/* neue Story: erstes Latte-Art-Üben = Aufgabe des ersten Tages */const a=baristaXP(),s0=baristaStufe(a);try{localStorage.setItem('mut_barista',String(a+1))}catch(e){}const s1=baristaStufe(a+1);S._barBis=performance.now()+3000;S._barPuls=performance.now();if(s1>s0){S._barBis=performance.now()+7000;spaeter(500,()=>{try{abzeichen('☕ Stufe '+s1+': '+BARISTA[s1-1][1]+' – '+BARISTA_PLUS[s1-1]);konfetti();pling()}catch(e){}})}}
 function baristaNach(tr){S._train=0;if(tr)try{baristaPlus()}catch(e){}}
 let BARSCH=null;
 /* 10.12.2026: Barista-Level als Anstecker an Pauls Schürze: Holz → Kupfer → Silber → Gold → Gold mit Bohne */
@@ -6203,7 +6203,7 @@ function korbTick(dt){if(!KORB_AN||!S||!paul)return;try{roestereiTick(dt)}catch(
  KORBS.v+=(-(KORBS.a-ziel)*55-KORBS.v*5.5)*dt;KORBS.a+=KORBS.v*dt;KORBG.rotation.x=KORBS.a;KORBG.rotation.z=Math.sin(KORBS.ph*.5)*.06*lauf;
  const inh=KORBK.getObjectByName('inh');if(inh)inh.position.y=Math.abs(Math.sin(KORBS.ph))*.35*lauf;
  if(KORBS.hop>0){KORBS.hop=Math.max(0,KORBS.hop-dt*3);const q=KORBS.hop,k=1+Math.sin((1-q)*Math.PI*2)*.18*q;KORBK.scale.set(1.5*k,1.5/k,1.5*k)}}
-function uebSchlag(q){const g=S.giessen;if(!g||!g.ueb)return;g.ueb.erg.push(q);/* 12.12.2026 (Paul): auch ein Treffer beim Latte-Art-Üben hakt „Latte Art üben“ am ersten Tag ab */if(q>0&&typeof STORY_NEU!=='undefined'&&STORY_NEU)try{gSet('mut_t1_la',1)}catch(e){}if(q===2)S._ringBlitz=performance.now()+300;
+function uebSchlag(q){const g=S.giessen;if(!g||!g.ueb)return;g.ueb.erg.push(q);/* 12.12.2026 (Paul): auch ein Treffer beim Latte-Art-Üben hakt „Latte Art üben“ am ersten Tag ab */if(typeof STORY_NEU!=='undefined'&&STORY_NEU)try{let n_=0;for(let k=g.ueb.erg.length-1;k>=0&&g.ueb.erg[k]>0;k--)n_++;if(n_>=3)gSet('mut_t1_la',1)}catch(e){}/* 3 Treffer in Folge = Streak */if(q===2)S._ringBlitz=performance.now()+300;
  const E=g.ueb.erg;let ser=0;for(let k=E.length-1;k>=0&&E[k]===2;k--)ser++;
  if(E.length<5)try{uebMini(q,ser,(S.giessen&&S.giessen.dauer)||1)}catch(e){}
  try{if(q===2)ton([784,880,988,1175,1319][Math.min(4,ser-1)],.12,'sine',.05);else if(q===1)ton(659,.08,'sine',.03);else{ton(180,.09,'triangle',.05);ton(120,.12,'sine',.04)}}catch(e){}
