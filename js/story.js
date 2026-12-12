@@ -244,8 +244,18 @@
      das Beet will gegossen werden. */
   function kanneBereit(sp){
     if (!ruhig(sp) || !offen('garten') || !schichtSeither(sp)) return false;
-    var sm = null; try { sm = sp.schmuck() } catch(e) {}
-    return !!sm && (sm.alle || sm.ges || 0) >= 3;
+    return gartenTagSchritt(sp) == null;
+  }
+  /* 12.12.2026 (Paul): der Garten-Tag ist gefüllt – erste 10 Blumen pflücken, 3 Vasen, die große Vase für die Bewohner (ohne Text, nur Symbole), dann die Oma an der Staffelei */
+  function gartenTagSchritt(sp){
+    var G = null, sm = null; try { G = sp.garten(); sm = sp.schmuck() } catch(e) {}
+    var e = (G && G.ernte) || 0, v = sm ? (sm.alle || sm.ges || 0) : 0;
+    if (e < 10) return ['🌼', 'Als Nächstes: Pflück die ersten Blumen im Garten (' + Math.min(10, e) + '/10)'];
+    if (v < 3) return ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(3, v) + '/3)'];
+    var bvAn = true; try { bvAn = sp.bvAn() } catch(x) {}
+    if (bvAn && !sp.gLS('mut_story_bv', 0)) return ['🏥', ''];
+    if (bvAn && !sp.gLS('mut_story_sto', 0)) return ['🎨', ''];
+    return null;
   }
   function kanneSzene(sp, fertig){
     var T = sp.THREE, sc = sp.sc, K = sp.WZ.kanne, teile = [], oma = null, phase = 'warten', zeit = 0;
@@ -336,7 +346,7 @@
     var aufgabe = null;
     try {
       if (n === 0) { if (sp.gLS('mut_t1', '') !== 'fertig') return null }
-      else if (n === 1) { var sm = sp.schmuck(); if ((sm.alle || sm.ges || 0) < 3) aufgabe = ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(3, sm.alle || sm.ges || 0) + '/3)'] }
+      else if (n === 1) { aufgabe = gartenTagSchritt(sp) }
       else if (n === 2) { if (!hatSchluessel(sp)) { var G = sp.garten(); if (!((G.nass || 0) > 0)) aufgabe = ['💧', 'Als Nächstes: Gieß das Beet im Garten']; else if ((G.ernte || 0) < 15) aufgabe = ['🌼', 'Als Nächstes: Pflück Blumen – der Garten wächst (' + Math.min(15, G.ernte || 0) + '/15)']; else if (!sp.gLS('mut_halt_erst', 0)) aufgabe = ['🚏', 'Als Nächstes: Schau mal an der Haltestelle vorbei'] } }
       else if (n === 3) { var alt = lies('mut_story_outfit0', null), sm3 = sp.schmuck(), G3 = sp.garten(); if (alt == null || outfitJetzt() === alt) aufgabe = ['👕', 'Als Nächstes: Zieh dich in der Garderobe um']; else if ((sm3.alle || sm3.ges || 0) < 5) aufgabe = ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(5, sm3.alle || sm3.ges || 0) + '/5)']; else if ((G3.ernte || 0) < 50) aufgabe = ['🌼', 'Als Nächstes: Pflück Blumen – Garten-Stufe 3 (' + Math.min(50, G3.ernte || 0) + '/50)'] }
       else if (n === 4) { if (!((+lies('mut_story_backT', 0) || 0) > endeVon('backstube'))) aufgabe = ['🍰', 'Als Nächstes: Back in der Backstube einen Kuchen'] }
