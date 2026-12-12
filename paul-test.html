@@ -3330,7 +3330,7 @@ function t1Phase(){return gLS('mut_t1',0)}
 function t1Aktiv(){const p=t1Phase();return p==='vater'||p==='vitrine'}
 function t1Rep(){return !!gLS('mut_t1_rep',0)}
 function t1Kuchen(){try{return S.stuecke>0||kuchenDa()}catch(e){return false}}
-function t1Liste(T){const r=t1Rep(),b=(S.boden||[]).length;return [['🔧','Vitrine reparieren',r],['🍰','Kuchen in die Vitrine',r&&t1Kuchen()],...(MUEHLE_AN?[['🫘','Mühle befüllen',muN()>0]]:[]),['🧹',b?'Boden fegen ('+b+' übrig)':'Boden gefegt',!b],['🧽','Tische sauber',T.every(t=>!t.lvl)],['🗑️','Müll raus',S.muell!=='stinkt'],...(STORY_NEU?[['📄','Papierkram',!S.papier]]:[])]}
+function t1Liste(T){const r=t1Rep(),b=(S.boden||[]).length;return [['🔧','Vitrine reparieren',r],['🍰','Kuchen in die Vitrine',r&&t1Kuchen()],...(MUEHLE_AN?[['🫘','Mühle befüllen',muN()>0]]:[]),['🧹',b?'Boden fegen ('+b+' übrig)':'Boden gefegt',!b],['🧽','Tische sauber',T.every(t=>!t.lvl)],['🗑️','Müll raus',S.muell!=='stinkt'],...(STORY_NEU?[['📄','Papierkram',!S.papier],['☕','Latte Art üben',!!gLS('mut_t1_la',0)]]:[])]}
 let VIT1=null;const VIT_C=[186,258];
 function vit1Bauen(){if(VIT1)return;const g=new THREE.Group();sc.add(g);const V={g,p:0,fx:[],t:0,fl:0,funkT:1.2,rauchT:3};VIT1=V;
  /* Vitrinen-Glas finden und matt/dunkel machen */const bb=new THREE.Box3();sc.children.forEach(m=>{if(!m.isMesh||!m.material||!m.material.transparent)return;bb.setFromObject(m);if(Math.abs(bb.min.x-175)<2&&Math.abs(bb.max.x-197)<2&&Math.abs(bb.max.y-39.5)<1.5&&Math.abs(bb.min.z-233)<2){V.glas=m}});
@@ -3509,7 +3509,7 @@ function baristaStufe(x){x=x??baristaXP();let s=1;BARISTA.forEach((b,i)=>{if(x>=
 const BARISTA_PLUS=['','Der Mischtopf zieht schneller · neu zum Streichen: Espressomaschine, Kuchen-Topping','Dein Treffer-Feld ist breiter · neu zum Streichen: Bar-Front, Vitrine','Fläschchen reichen für 4 Flächen · neu zum Streichen: Wände im Café','Schneller und sicherer geht es nicht · neu zum Streichen: Boden im Café'];
 // einmalig: wer seine Stufe früher über Fotos bekam, behält sie
 function baristaMig(){try{if(localStorage.getItem('mut_barista_mig'))return;localStorage.setItem('mut_barista_mig','1');const n=laAlbum().length,x=baristaXP(),m=n>=25?180:n>=10?15:0;if(m>x)localStorage.setItem('mut_barista',String(m))}catch(e){}}
-function baristaPlus(){baristaMig();const a=baristaXP(),s0=baristaStufe(a);try{localStorage.setItem('mut_barista',String(a+1))}catch(e){}const s1=baristaStufe(a+1);S._barBis=performance.now()+3000;S._barPuls=performance.now();if(s1>s0){S._barBis=performance.now()+7000;spaeter(500,()=>{try{abzeichen('☕ Stufe '+s1+': '+BARISTA[s1-1][1]+' – '+BARISTA_PLUS[s1-1]);konfetti();pling()}catch(e){}})}}
+function baristaPlus(){baristaMig();if(STORY_NEU)gSet('mut_t1_la',1);/* neue Story: erstes Latte-Art-Üben = Aufgabe des ersten Tages */const a=baristaXP(),s0=baristaStufe(a);try{localStorage.setItem('mut_barista',String(a+1))}catch(e){}const s1=baristaStufe(a+1);S._barBis=performance.now()+3000;S._barPuls=performance.now();if(s1>s0){S._barBis=performance.now()+7000;spaeter(500,()=>{try{abzeichen('☕ Stufe '+s1+': '+BARISTA[s1-1][1]+' – '+BARISTA_PLUS[s1-1]);konfetti();pling()}catch(e){}})}}
 function baristaNach(tr){S._train=0;if(tr)try{baristaPlus()}catch(e){}}
 let BARSCH=null;
 /* 10.12.2026: Barista-Level als Anstecker an Pauls Schürze: Holz → Kupfer → Silber → Gold → Gold mit Bohne */
