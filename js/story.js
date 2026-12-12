@@ -45,8 +45,8 @@
     { id: 'giesskanne', oeffnet: ['giesskanne'],             bedingung: kanneBereit, szene: kanneSzene, live: true },
     { id: 'garderobe',  oeffnet: ['garderobe'],              bedingung: gardBereit, szene: gardSzene, live: true },
     { id: 'backstube',  oeffnet: ['backstube', 'gestalten'], bedingung: backBereit, szene: backSzene },
-    { id: 'kuhweide',   oeffnet: ['kuhweide'],               bedingung: null, szene: null },
-    { id: 'roesterei',  oeffnet: ['roesterei'],              bedingung: null, szene: null }
+    { id: 'kuhweide',   oeffnet: ['kuhweide'],               bedingung: weideBereit, szene: weideSzene },
+    { id: 'roesterei',  oeffnet: ['roesterei'],              bedingung: roestBereit, szene: roestSzene }
   ];
 
   function kapitel(){ var n = +lies(K_KAP, 0) || 0; return Math.max(0, Math.min(KAPITEL.length, n)) }
@@ -118,6 +118,7 @@
     spiel = spiel || {}; window.MUT_STORY._sp = spiel; _sp = spiel;   // nur zum Nachsehen in der Konsole
     try { dauerhaft(spiel) } catch(e) {}
     try { nachWechselTick(spiel) } catch(e) {}
+    try { besuchTick(spiel, dt) } catch(e) {}
     if (laufend) {   // Szene läuft
       try { if (laufend(dt, spiel) === true) laufend = null } catch(e) { window.MUT_STORY._fehler = String(e && e.stack || e) }
       return;
@@ -419,5 +420,107 @@
   KAPITEL[3].danach = function(sp){   // nach dem Neuladen: Funken an der Backstubentür
     try { [784, 1047, 1319, 1568].forEach(function(f, i){ setTimeout(function(){ sp.ton(f, .2, 'triangle', .05) }, i * 110) }) } catch(e) {}
     try { for (var i = 0; i < 12; i++) (function(i){ setTimeout(function(){ sp.ploppen(BS_TUER[0] + (Math.random() - .5) * 16, 30, BS_TUER[1] + (Math.random() - .5) * 16, true) }, i * 70) })(i) } catch(e) {}
+  };
+
+  /* ---------- Gemeinsames für Kapitel 5 + 6 ---------- */
+  // Merkt sich, ob Paul schon in einem freigeschalteten Raum war (mut_story_war_<raum>)
+  var _bt = 0;
+  function besuchTick(sp, dt){
+    var S = sp.S; if (!S || !sp.ZU_ALLE) return;
+    _bt -= dt || .016; if (_bt > 0) return; _bt = .5;
+    ['backstube', 'kuhweide', 'roesterei'].forEach(function(id){
+      var r = sp.ZU_ALLE[BEREICHE[id].zu];
+      if (offen(id) && r && S.px > r[0] && S.px < r[2] && S.pz > r[1] && S.pz < r[3] && !lies('mut_story_war_' + id, 0)) schreib('mut_story_war_' + id, 1);
+    });
+  }
+  function warIn(id){ return !!lies('mut_story_war_' + id, 0) }
+  function schichtSeither(sp){ var j = 0; try { j = sp.schichtenFertig() } catch(e) {} return j > (+lies('mut_story_sch', 0) || 0) }
+  // nächster begehbarer Punkt um ein Ziel herum
+  function platz(sp, z){
+    if (!sp.frei || sp.frei(z[0], z[1])) return z;
+    for (var r = 4; r <= 70; r += 4) for (var a = 0; a < 16; a++) {
+      var x = z[0] + Math.cos(a / 16 * Math.PI * 2) * r, y = z[1] + Math.sin(a / 16 * Math.PI * 2) * r;
+      if (sp.frei(x, y)) return [x, y];
+    }
+    return z;
+  }
+  // Ein Fundstück, das hüpft und funkelt; aufheben → Szenenwechsel
+  function fundSzene(sp, fertig, ding, ziel, tonFolge){
+    var T = sp.THREE, sc = sp.sc, P = platz(sp, ziel), zeit = 0, fertigT = -1, funkT = 0;
+    ding.position.set(P[0], 2, P[1]); sc.add(ding); window.MUT_STORY._fund = P;   // Fundort, zum Nachsehen in der Konsole
+    var glanz = new T.Mesh(new T.CircleGeometry(10, 24), new T.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: .3, depthWrite: false }));
+    glanz.rotation.x = -Math.PI / 2; glanz.position.set(P[0], .7, P[1]); sc.add(glanz);
+    try { (tonFolge || [1047, 1397]).forEach(function(f, i){ setTimeout(function(){ sp.ton(f, .5, 'sine', .035) }, i * 230) }) } catch(e) {}
+    function weg(){ [ding, glanz].forEach(function(m){ m.parent && m.parent.remove(m) }) }
+    return function(dt, sp2){
+      var S = sp2.S; if (!S) return false;
+      zeit += dt;
+      if (fertigT >= 0) { fertigT += dt; return fertigT > 3 }
+      if (!S.vorOffen) { weg(); return true }      // aufgemacht → nächsten Morgen wieder
+      ding.position.y = 2 + Math.abs(Math.sin(zeit * 2.2)) * 2.5; ding.rotation.y += dt * .8;
+      glanz.material.opacity = .22 + .14 * Math.sin(zeit * 3);
+      funkT -= dt; if (funkT <= 0) { funkT = .8; try { sp2.ploppen(P[0] + (Math.random() - .5) * 10, 18, P[1] + (Math.random() - .5) * 10, true) } catch(e) {} }
+      if (abst(S, P) < 16) {
+        weg(); fertigT = 0;
+        try { [659, 784, 1047, 1319].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .22, 'triangle', .05) }, i * 120) }) } catch(e) {}
+        try { for (var j = 0; j < 8; j++) sp2.ploppen(S.px + (Math.random() - .5) * 14, 32, S.pz + (Math.random() - .5) * 14, true) } catch(e) {}
+        setTimeout(fertig, 600);
+      }
+      return false;
+    };
+  }
+  function funkenBei(sp, x, z, n){
+    try { for (var i = 0; i < (n || 12); i++) (function(i){ setTimeout(function(){ sp.ploppen(x + (Math.random() - .5) * 20, 30, z + (Math.random() - .5) * 20, true) }, i * 70) })(i) } catch(e) {}
+  }
+
+  /* ---------- Kapitel 5: Kuhweide ----------
+     Wann: Paul war in der Backstube, und seit Kapitel 4 ist mindestens eine Schicht vorbei.
+     Szene: Hinten in der Backstube liegt eine kleine Kuhglocke mit rotem Band und einem
+     Gänseblümchen. Paul hebt sie auf → „Am nächsten Morgen …“ → die Kuhweide ist offen,
+     es muht, Funken über der Weide. */
+  function weideBereit(sp){ return ruhig(sp) && warIn('backstube') && schichtSeither(sp) }
+  function glocke(sp){
+    var T = sp.THREE, g = new T.Group();
+    var gl = new T.Mesh(new T.CylinderGeometry(2.2, 4, 6, 14, 1, true), mat(sp, '#d8a92c')); gl.position.y = 4; gl.material.side = T.DoubleSide; g.add(gl);
+    var kp = new T.Mesh(new T.SphereGeometry(2.2, 10, 8), mat(sp, '#d8a92c')); kp.position.y = 7; kp.scale.y = .5; g.add(kp);
+    var bd = new T.Mesh(new T.TorusGeometry(2.6, .6, 6, 18), mat(sp, '#e0533d')); bd.position.y = 8.6; g.add(bd);
+    var bl = new T.Mesh(new T.SphereGeometry(1.1, 8, 6), mat(sp, '#ffd23a')); bl.position.set(2.4, 9.2, 1); g.add(bl);
+    for (var i = 0; i < 6; i++) { var p = new T.Mesh(new T.SphereGeometry(.8, 6, 5), mat(sp, '#f4f1ea')); var a = i / 6 * Math.PI * 2; p.position.set(2.4 + Math.cos(a) * 1.4, 9.2 + Math.sin(a) * 1.4, 1); g.add(p) }
+    g.scale.setScalar(1.3); return g;
+  }
+  function weideSzene(sp, fertig){
+    var r = sp.ZU_ALLE[3];   // Backstube – Glocke hinten unten, Richtung Weide
+    return fundSzene(sp, fertig, glocke(sp), [(r[0] + r[2]) / 2, r[3] - 22], [880, 1175]);
+  }
+  KAPITEL[4].danach = function(sp){
+    try { sp.ton(140, .5, 'sawtooth', .04); setTimeout(function(){ sp.ton(110, .6, 'sawtooth', .035) }, 300) } catch(e) {}
+    var r = sp.ZU_ALLE[4]; funkenBei(sp, (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 14);
+  };
+
+  /* ---------- Kapitel 6: Rösterei ----------
+     Wann: Paul war auf der Kuhweide und hat einmal gemolken, seit Kapitel 5 mindestens eine Schicht.
+     Szene: Am Rand der Weide, Richtung Rösterei, steht ein kleiner Jutesack mit grünen Bohnen und
+     rotem Herz-Anhänger. Paul hebt ihn auf → „Am nächsten Morgen …“ → die Rösterei ist offen.
+     Danach: Konfetti – alle Räume sind offen, ab hier Kreislauf (kommt später). */
+  function roestBereit(sp){
+    var gemolken = false; try { var L = JSON.parse(localStorage.getItem('mut_kuhmilch') || '{}'); gemolken = L && Object.keys(L).length > 0 } catch(e) {}
+    return ruhig(sp) && warIn('kuhweide') && gemolken && schichtSeither(sp);
+  }
+  function sack(sp){
+    var T = sp.THREE, g = new T.Group();
+    var s_ = new T.Mesh(new T.CylinderGeometry(4, 4.8, 8, 12), mat(sp, '#b08a5a')); s_.position.y = 4; g.add(s_);
+    var z = new T.Mesh(new T.SphereGeometry(4.1, 12, 8), mat(sp, '#b08a5a')); z.position.y = 8; z.scale.y = .35; g.add(z);
+    for (var i = 0; i < 7; i++) { var b = new T.Mesh(new T.SphereGeometry(.9, 6, 5), mat(sp, '#8fb36a')); var a = i / 7 * Math.PI * 2; b.position.set(Math.cos(a) * 2, 9, Math.sin(a) * 2); b.scale.set(1, .6, 1.3); g.add(b) }
+    var h = new T.Mesh(new T.BoxGeometry(2.6, 2.6, .5), mat(sp, '#e0533d')); h.position.set(4.6, 6, 0); h.rotation.z = Math.PI / 4; g.add(h);
+    return g;
+  }
+  function roestSzene(sp, fertig){
+    var w = sp.ZU_ALLE[4], r = sp.ZU_ALLE[5];   // auf der Weide, so nah wie möglich an der Rösterei
+    return fundSzene(sp, fertig, sack(sp), [w[2] - 40, Math.max(w[1], r[1]) + 50], [784, 988, 1319]);
+  }
+  KAPITEL[5].danach = function(sp){
+    var r = sp.ZU_ALLE[5]; funkenBei(sp, (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 16);
+    try { setTimeout(function(){ sp.konfetti() }, 600) } catch(e) {}
+    try { [523, 659, 784, 1047, 1319].forEach(function(f, i){ setTimeout(function(){ sp.ton(f, .25, 'triangle', .05) }, 600 + i * 130) }) } catch(e) {}
   };
 })();
