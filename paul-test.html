@@ -3249,7 +3249,7 @@ function papierMalen(){if(PAPG){sc.remove(PAPG);PAPG=null}const n=S.papier||0;co
  if(n>=6)[[-9,0,6],[8,0,9],[-6,0,-9]].forEach(([x,y,z],k)=>{const b=box(9,.4,11,M('#ffffff'),x,y,z,g);b.rotation.y=k*.8});
  sc.add(g);PAPG=g;if(!PAPSP){PAPSP=sprite(140,20,()=>{},.5);sc.add(PAPSP)}PAPSP.visible=false;/* 10.12.2026: kein Schild mehr – Blätter rascheln, Stuhl wackelt */PAPSP.position.set(178,26+n*1.1,436);if(n>0)neuMalen(PAPSP,c=>textMalen(c,140,'📄 '+n+' Blätter – hinsetzen ✍️','#fff','#1d1d1b'))}
 function papierDazu(n){if(!S.vorOffen)return;S.papier=Math.min(14,(S.papier||0)+(n||1));papierMalen()}
-const PAPSTUHL=[164,436];function papierFrei(){return !!gLS('mut_papier_intro',0)||gardOffen()||!introLaeuft()}
+const PAPSTUHL=[164,436];function papierFrei(){if(STORY_NEU)return true;/* neue Story: Papierkram gehört schon zum ersten Tag */return !!gLS('mut_papier_intro',0)||gardOffen()||!introLaeuft()}
 const PAPA={bt:0,bn:1.5,st:0,sn:3};
 function papierAnim(dt){const g=PAPG;if(!g||!S.papier||!papierFrei()){return}const u=g.userData,sitzt=Math.hypot(S.px-PAPSTUHL[0],S.pz-PAPSTUHL[1])<10;
  if(u.blatt){PAPA.bn-=dt;if(PAPA.bn<=0&&PAPA.bt<=0){PAPA.bt=.9;PAPA.bn=1.6+Math.random()*2.2}if(PAPA.bt>0){PAPA.bt=Math.max(0,PAPA.bt-dt);const q=1-PAPA.bt/.9;u.blatt.rotation.z=-Math.sin(q*Math.PI)*1.25*(1-.25*Math.sin(q*Math.PI*3));u.blatt.rotation.y=Math.sin(q*Math.PI)*.12}else{u.blatt.rotation.z=0;u.blatt.rotation.y=0}}
@@ -3330,7 +3330,7 @@ function t1Phase(){return gLS('mut_t1',0)}
 function t1Aktiv(){const p=t1Phase();return p==='vater'||p==='vitrine'}
 function t1Rep(){return !!gLS('mut_t1_rep',0)}
 function t1Kuchen(){try{return S.stuecke>0||kuchenDa()}catch(e){return false}}
-function t1Liste(T){const r=t1Rep(),b=(S.boden||[]).length;return [['🔧','Vitrine reparieren',r],['🍰','Kuchen in die Vitrine',r&&t1Kuchen()],...(MUEHLE_AN?[['🫘','Mühle befüllen',muN()>0]]:[]),['🧹',b?'Boden fegen ('+b+' übrig)':'Boden gefegt',!b],['🧽','Tische sauber',T.every(t=>!t.lvl)],['🗑️','Müll raus',S.muell!=='stinkt']]}
+function t1Liste(T){const r=t1Rep(),b=(S.boden||[]).length;return [['🔧','Vitrine reparieren',r],['🍰','Kuchen in die Vitrine',r&&t1Kuchen()],...(MUEHLE_AN?[['🫘','Mühle befüllen',muN()>0]]:[]),['🧹',b?'Boden fegen ('+b+' übrig)':'Boden gefegt',!b],['🧽','Tische sauber',T.every(t=>!t.lvl)],['🗑️','Müll raus',S.muell!=='stinkt'],...(STORY_NEU?[['📄','Papierkram',!S.papier]]:[])]}
 let VIT1=null;const VIT_C=[186,258];
 function vit1Bauen(){if(VIT1)return;const g=new THREE.Group();sc.add(g);const V={g,p:0,fx:[],t:0,fl:0,funkT:1.2,rauchT:3};VIT1=V;
  /* Vitrinen-Glas finden und matt/dunkel machen */const bb=new THREE.Box3();sc.children.forEach(m=>{if(!m.isMesh||!m.material||!m.material.transparent)return;bb.setFromObject(m);if(Math.abs(bb.min.x-175)<2&&Math.abs(bb.max.x-197)<2&&Math.abs(bb.max.y-39.5)<1.5&&Math.abs(bb.min.z-233)<2){V.glas=m}});
