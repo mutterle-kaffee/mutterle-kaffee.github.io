@@ -455,6 +455,13 @@ const ZK=(()=>{try{const j=JSON.parse(localStorage.getItem('mutz_k')||'{}');retu
 const DEMO=(()=>{const q=(location.search.match(/[?&]demo=(\d)/)||[])[1];if(q!=null)return q==='1';if(location.pathname.indexOf('paul-test')>=0)return false;return ZK.version!=='voll'})();
 /* 12.12.2026 (Paul): neue Story – Gerüst. Nur an auf paul-test.html nach ?story=1 (js/story.js). Aus = Spiel exakt wie bisher. */
 const STORY_NEU=!DEMO&&location.pathname.indexOf('paul-test')>=0&&!!window.MUT_STORY;
+/* 12.12.2026 (Paul): Test-Abkürzungen nur auf der Testseite, ohne Konsole – einmalig, danach verschwindet der Parameter aus der Adresse.
+   ?kap=N (Story-Kapitel N) · ?hg=1 (120 Blumen → Rosenbogen-Szene) · ?halt=1 (Haltestellen-Oma von vorn) · ?probe=1 (Farbrolle-Probe von vorn, ohne Story) */
+(()=>{try{if(location.pathname.indexOf('paul-test')<0)return;const q=new URLSearchParams(location.search);const k=['kap','hg','halt','probe'].filter(x=>q.has(x));if(!k.length)return;const v=x=>q.get(x);k.forEach(x=>q.delete(x));const rest=q.toString();history.replaceState(null,'',location.pathname+(rest?'?'+rest:''));
+ if(k.includes('kap')&&window.MUT_STORY){MUT_STORY.setzen(+v('kap')||0);return}
+ if(k.includes('halt')){localStorage.removeItem('mut_halt_intro');localStorage.removeItem('mut_halt')}
+ if(k.includes('probe')){localStorage.removeItem('mut_malprobe');localStorage.setItem('mut_mal_offen','0');localStorage.setItem('mut_cafefarb2','{}')}
+ if(k.includes('hg')){localStorage.removeItem('mut_hg_auf');setTimeout(function w(){try{const G=garten2();G.ernte=Math.max(G.ernte||0,120);garten2Speichern(G);if(S)S._G=G}catch(e){setTimeout(w,1000)}},2500)}}catch(e){}})();
 // Aktionen aus der Zentrale, die heute laufen (Zeitraum von–bis), und ihr stärkster Bonus je Art
 const AKT=(()=>{try{const L=ZK.aktionen;if(!Array.isArray(L))return [];const d=new Date(),h=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),D=/^\d{4}-\d{2}-\d{2}$/;return L.filter(a=>a&&a.an!==false&&D.test(a.von||'')&&D.test(a.bis||'')&&a.von<=h&&h<=a.bis).slice(0,4)}catch(e){return []}})(),aktF=(k,erlaubt)=>AKT.reduce((m,a)=>erlaubt.includes(a[k])?Math.max(m,a[k]):m,1);
 const zkZ=(k,std,min,max)=>{const v=ZK[k];return typeof v==='number'&&v>=min&&v<=max?Math.round(v):std},zkT=(k,std,max)=>{const v=ZK[k];return typeof v==='string'&&v.trim()&&v.length<=max?v:std},zkOk=t=>typeof t==='string'&&!!t.trim()&&!/[<>&"]/.test(t),zkL=(k,std)=>{const v=ZK[k];return Array.isArray(v)&&v.length&&v.length<=40&&v.every(x=>typeof x==='string'&&x.trim()&&x.length<=100)?v:std};
