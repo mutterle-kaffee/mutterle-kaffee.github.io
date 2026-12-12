@@ -3502,7 +3502,7 @@ function t1Phase(){return gLS('mut_t1',0)}
 function t1Aktiv(){const p=t1Phase();return p==='vater'||p==='vitrine'}
 function t1Rep(){return !!gLS('mut_t1_rep',0)}
 function t1Kuchen(){try{return S.stuecke>0||kuchenDa()}catch(e){return false}}
-function t1Liste(T){const r=t1Rep(),b=(S.boden||[]).length;return [['🔧','Vitrine reparieren',r],['🍰','Kuchen in die Vitrine',r&&t1Kuchen()],...(MUEHLE_AN?[[MUEHLE_IC(muN()<=0),'Mühle befüllen – Bohnen aus dem Bohnenschrank',muN()>0]]:[]),['🧹',b?'Boden fegen ('+b+' übrig)':'Boden gefegt',!b],['🧽','Tische sauber',T.every(t=>!t.lvl)],['🗑️','Müll raus',S.muell!=='stinkt'],...(STORY_NEU?[['📄','Papierkram',!S.papier],['☕','Latte Art üben',!!gLS('mut_t1_la',0)]]:[])]}
+function t1Liste(T){const r=t1Rep(),b=(S.boden||[]).length;return [['🔧','Vitrine reparieren',r],['🍰','Kuchen in die Vitrine',r&&t1Kuchen()],...(MUEHLE_AN?[[MUEHLE_IC(muN()<=0),'Mühle befüllen – Bohnen aus dem Bohnenschrank',muN()>0]]:[]),['🧹',b?'Boden fegen ('+b+' übrig)':'Boden gefegt',!b],['🧽','Tische sauber',T.every(t=>!t.lvl)],['🗑️','Müll raus',S.muell!=='stinkt'],...(STORY_NEU?[['📄','Papierkram',!S.papier],(()=>{const ok=!!gLS('mut_t1_la',0),n=Math.min(3,S._laStr||0);return ['🤍',ok?'Drei Milchherzen am Stück':'Drei Milchherzen am Stück ('+n+'/3)',ok]})()]:[])]}
 let VIT1=null;const VIT_C=[186,258];
 function vit1Bauen(){if(VIT1)return;const g=new THREE.Group();sc.add(g);const V={g,p:0,fx:[],t:0,fl:0,funkT:1.2,rauchT:3};VIT1=V;
  /* Vitrinen-Glas finden und matt/dunkel machen */const bb=new THREE.Box3();sc.children.forEach(m=>{if(!m.isMesh||!m.material||!m.material.transparent)return;bb.setFromObject(m);if(Math.abs(bb.min.x-175)<2&&Math.abs(bb.max.x-197)<2&&Math.abs(bb.max.y-39.5)<1.5&&Math.abs(bb.min.z-233)<2){V.glas=m}});
@@ -6203,7 +6203,7 @@ function korbTick(dt){if(!KORB_AN||!S||!paul)return;try{roestereiTick(dt)}catch(
  KORBS.v+=(-(KORBS.a-ziel)*55-KORBS.v*5.5)*dt;KORBS.a+=KORBS.v*dt;KORBG.rotation.x=KORBS.a;KORBG.rotation.z=Math.sin(KORBS.ph*.5)*.06*lauf;
  const inh=KORBK.getObjectByName('inh');if(inh)inh.position.y=Math.abs(Math.sin(KORBS.ph))*.35*lauf;
  if(KORBS.hop>0){KORBS.hop=Math.max(0,KORBS.hop-dt*3);const q=KORBS.hop,k=1+Math.sin((1-q)*Math.PI*2)*.18*q;KORBK.scale.set(1.5*k,1.5/k,1.5*k)}}
-function uebSchlag(q){const g=S.giessen;if(!g||!g.ueb)return;g.ueb.erg.push(q);/* 12.12.2026 (Paul): auch ein Treffer beim Latte-Art-Üben hakt „Latte Art üben“ am ersten Tag ab */if(typeof STORY_NEU!=='undefined'&&STORY_NEU)try{let n_=0;for(let k=g.ueb.erg.length-1;k>=0&&g.ueb.erg[k]>0;k--)n_++;if(n_>=3)gSet('mut_t1_la',1)}catch(e){}/* 3 Treffer in Folge = Streak */if(q===2)S._ringBlitz=performance.now()+300;
+function uebSchlag(q){const g=S.giessen;if(!g||!g.ueb)return;g.ueb.erg.push(q);/* 12.12.2026 (Paul): auch ein Treffer beim Latte-Art-Üben hakt „Latte Art üben“ am ersten Tag ab */if(typeof STORY_NEU!=='undefined'&&STORY_NEU)try{let n_=0;for(let k=g.ueb.erg.length-1;k>=0&&g.ueb.erg[k]>0;k--)n_++;S._laStr=n_;try{const el_=$('heute');if(el_)el_._h=''}catch(e){}if(n_>=3)gSet('mut_t1_la',1)}catch(e){}/* 3 Treffer in Folge = Streak */if(q===2)S._ringBlitz=performance.now()+300;
  const E=g.ueb.erg;let ser=0;for(let k=E.length-1;k>=0&&E[k]===2;k--)ser++;
  if(E.length<5)try{uebMini(q,ser,(S.giessen&&S.giessen.dauer)||1)}catch(e){}
  try{if(q===2)ton([784,880,988,1175,1319][Math.min(4,ser-1)],.12,'sine',.05);else if(q===1)ton(659,.08,'sine',.03);else{ton(180,.09,'triangle',.05);ton(120,.12,'sine',.04)}}catch(e){}
