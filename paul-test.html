@@ -4033,6 +4033,16 @@ function legendeBauen(ko,add){if(LEG&&LEG.fx)LEG.fx.forEach(p=>sc.remove(p.m));c
   const h=new THREE.Group();h.add(me);sc.add(add(h));const A=new THREE.Object3D();A.position.set(-x,y,0);A.rotation.y=Math.PI;B.add(A);LEG.T.push({h,me,rand,A,k,ph:k*1.3+Math.random(),P:null,V:new THREE.Vector3()})});
  /* Saum in den 5 Markenfarben */for(let k=0;k<5;k++){const a=new THREE.Mesh(new THREE.TorusGeometry(5.55,.32,6,10,Math.PI*2/5-.08),new THREE.MeshStandardMaterial({color:LEG_C[k],emissive:LEG_C[k],emissiveIntensity:.6}));a.rotation.x=Math.PI/2;a.rotation.z=k*Math.PI*2/5;a.position.y=7.6;ko.add(add(a));LEG.T.push({saum:a,k})}}
 function legFunke(x,y,z,k,v){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:legTex(k),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));sp.position.set(x,y,z);const s=1.6+Math.random()*1.4;sp.scale.set(s,s,1);sc.add(sp);LEG.fx.push({m:sp,t:0,d:.7+Math.random()*.5,vx:(v&&v[0])||(Math.random()-.5)*4,vy:(v&&v[1])||6+Math.random()*8,vz:(v&&v[2])||(Math.random()-.5)*4,s,rot:(Math.random()-.5)*6})}
+/* Wohin flattert der Bote? [x,z,Form] – 0 gelb/Kreis, 1 hellblau/Rechteck, 2 orange/Dreieck, 3 blau/Quadrat, 4 rot/Halbkreis */
+function legHinweis(){const L=[],weit=(x,z)=>Math.hypot(S.px-x,S.pz-z)>45;
+ try{const H=S._halt;if(H&&H.ph===0&&H.wunsch)L.push([HALT[0]+4,HALT[1]+9,4,3])}catch(e){}
+ try{const z=zielFinden();if(z&&weit(z[0],z[1]))L.push([z[0],z[1],0,3])}catch(e){}
+ try{if(muLeer())L.push([REGAL[0],REGAL[1],0,2])}catch(e){}
+ try{const b=(S.boden||[])[0];if(b)L.push([b.x,b.z,3,2])}catch(e){}
+ try{const g=S.gaeste.find(g=>(g.art==='oma'||g.bewohner)&&g.mesh&&g.offen&&g.offen.length);if(g)L.push([g.mesh.position.x,g.mesh.position.z,4,2])}catch(e){}
+ try{if(SIEW&&SIEW.m&&SIEW.m.visible)L.push([SIEW_P[0],SIEW_P[1],2,1])}catch(e){}
+ try{if(S._halt&&S._halt.m)L.push([HALT[0]+4,HALT[1]+9,1,1])}catch(e){}
+ const M=L.filter(x=>weit(x[0],x[1]));if(!M.length)return null;/* wichtige zuerst, Figuren ab und zu */const top=Math.max(...M.map(x=>x[3]));const P=Math.random()<.25?M:M.filter(x=>x[3]===top);return wahl(P)}
 function legendeGeben(){const o=kleider();if(!o.includes('legende')){o.push('legende');gSet('mut_kleider',o)}try{neuMarken('legende')}catch(e){}gSet('mut_legende',1);gSet('mut_kleid_erst',1);const O=outfit();O.ober='legende';gSet('mut_outfit',O);try{paulOutfit()}catch(e){}if(S)S._legSpin=1}
 function legendeTick(dt){if(!S||!paul)return;const an=!!(LEG&&LEG.B&&LEG.B.parent);{const u_=paul.userData;if(u_._lgR===undefined)u_._lgR=u_.koerper.children.find(c=>c.isMesh&&c.material&&c.material.map&&c.position.z<-5)||null;if(u_._lgR)u_._lgR.visible=!an}
  if(LEG&&LEG.fx.length)LEG.fx=LEG.fx.filter(p=>{p.t+=dt;const q=p.t/p.d;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;p.vy*=.97;p.m.material.rotation+=p.rot*dt;p.m.material.opacity=q<.15?q/.15:1-(q-.15)/.85;const sc_=p.s*(1-q*.5);p.m.scale.set(sc_,sc_,1);if(q>=1){sc.remove(p.m);return false}return true});
@@ -4045,17 +4055,20 @@ function legendeTick(dt){if(!S||!paul)return;const an=!!(LEG&&LEG.B&&LEG.B.paren
   const puls=Math.max(0,Math.sin(t*2.4-o.k*1.25));o.me.material.emissiveIntensity=.5+.9*puls*puls+2.2*LEG.flash;o.rand.material.opacity=.18+.3*puls+.45*LEG.flash;
   /* Ziel: im Stand flach auf dem Rücken (wie das normale Logo); beim Rennen flattern sie wie ein kleiner Schmetterlingsschwarm hinterher */
   const WA=new THREE.Vector3(),QA=new THREE.Quaternion();o.A.getWorldPosition(WA);o.A.getWorldQuaternion(QA);if(!o.P){o.P=WA.clone()}
-  const flieg=LEG.fl,dir=LEG.dir;let T=WA;
-  if(flieg||LEG.orb>=0){T=new THREE.Vector3();if(LEG.orb>=0){const q=LEG.orb/1.4,a=q*Math.PI*2+o.k*Math.PI*2/5,R=11+3*Math.sin(q*Math.PI);T.set(p.x+Math.cos(a)*R,15+Math.sin(q*8+o.k)*3,p.z+Math.sin(a)*R)}
+  if(o.bote&&(LEG.fl||LEG.orb>=0))o.bote=null;  const flieg=LEG.fl||!!o.bote,dir=LEG.dir;let T=WA;
+  if(o.bote&&!LEG.fl&&LEG.orb<0){const B_=o.bote;B_.t+=dt;const zx=B_.z[0],zz=B_.z[1],dd=Math.hypot(o.P.x-zx,o.P.z-zz);if(!B_.da&&dd<10)B_.da=B_.t;T=new THREE.Vector3();if(B_.da){const a=(B_.t-B_.da)*3+o.k,R=8;T.set(zx+Math.cos(a)*R,20+Math.sin((B_.t-B_.da)*4)*3,zz+Math.sin(a)*R);if(Math.random()<dt*6)legFunke(o.P.x,o.P.y,o.P.z,o.k)}else T.set(zx,24,zz);if((B_.da&&B_.t-B_.da>3)||B_.t>14)o.bote=null}
+  else if(flieg||LEG.orb>=0){T=new THREE.Vector3();if(LEG.orb>=0){const q=LEG.orb/1.4,a=q*Math.PI*2+o.k*Math.PI*2/5,R=11+3*Math.sin(q*Math.PI);T.set(p.x+Math.cos(a)*R,15+Math.sin(q*8+o.k)*3,p.z+Math.sin(a)*R)}
    else{const d=9+o.k*5.5,sw=Math.sin(t*2.3+o.ph*1.7)*(4+o.k*1.2),hb=Math.sin(t*3.1+o.ph)*3;T.set(p.x-dir[0]*d+dir[1]*sw,16+o.k*.8+hb,p.z-dir[1]*d-dir[0]*sw)}}
   const kf=flieg||LEG.orb>=0?14:30,da=flieg||LEG.orb>=0?4.5:9;o.V.x+=((T.x-o.P.x)*kf-o.V.x*da)*dt;o.V.y+=((T.y-o.P.y)*kf-o.V.y*da)*dt;o.V.z+=((T.z-o.P.z)*kf-o.V.z*da)*dt;
   /* kleines Flattern im Flug */if(flieg){o.V.x+=Math.sin(t*9+o.ph*3)*dt*30;o.V.y+=Math.cos(t*11+o.ph*2)*dt*30}
+  if(o.bote){const sp_=o.V.length();if(sp_>50)o.V.multiplyScalar(50/sp_)}/* Bote flattert gemächlich */
   o.P.addScaledVector(o.V,dt);const dist=o.P.distanceTo(WA);
   if(!flieg&&LEG.orb<0&&dist<.35){if(!o.sitzt){o.sitzt=1;o.klick=1}o.P.copy(WA);o.V.set(0,0,0)}else o.sitzt=0;o.klick=Math.max(0,(o.klick||0)-dt*3);
   o.h.position.copy(o.P);
   if(o.sitzt){o.h.quaternion.copy(QA);o.me.scale.setScalar(1+.05*puls+.3*LEG.flash+.4*o.klick)}
   else{/* Flügelschlag: Form klappt um die eigene Achse wie ein Schmetterling, dreht sich zur Flugrichtung */o.h.lookAt(o.P.x+o.V.x,o.P.y+o.V.y+8,o.P.z+o.V.z);const fl=Math.abs(Math.sin(t*13+o.ph*2));const gr=Math.min(1,dist/6)*1.1+1.2;o.me.scale.set((gr+.3*LEG.flash)*(.3+.7*fl),gr+.3*LEG.flash,gr)}
   o.rand.material.opacity=o.sitzt?(.08+.2*puls+.4*LEG.flash+.5*o.klick):(.35+.3*puls)});
+ /* Hinweis-Boten: ab und zu flattert eine Form zur nächsten Aufgabe oder zu einer Figur, kreist dort und kommt zurück */try{if(S.vorOffen&&!S.dialog&&!LEG.fl&&LEG.orb<0&&!S._legSpin&&!LEG.T.some(o=>o.bote)){LEG.hT=(LEG.hT==null?12:LEG.hT)-dt;if(LEG.hT<=0){LEG.hT=30+Math.random()*12;const z=legHinweis();if(z){const o=LEG.T.find(x=>!x.saum&&x.k===z[2])||LEG.T[0];o.bote={z:[z[0],z[1]],t:0,da:0};try{ton(1175,.12,'sine',.03)}catch(e){}}}}}catch(e){}
  /* Funken steigen auf (Blizzard) – im Stand leise, beim Laufen mehr */LEG.st-=dt;if(LEG.st<=0&&LEG.fx.length<60){LEG.st=LEG.fl?.06:.6;const o=LEG.T[Math.floor(Math.random()*5)];const W=new THREE.Vector3();o.me.getWorldPosition(W);legFunke(W.x,W.y,W.z,o.k,v>.3?[(Math.random()-.5)*3,3+Math.random()*4,(Math.random()-.5)*3]:null)}
  /* Auspacken: Formen fliegen aus 5 Richtungen herein und setzen sich zusammen, Paul dreht sich im Lichtstrahl */
  if(S._legSpin&&!S.dialog&&S.laeuft){if(!LEG.sp){LEG.sp={t:0,r0:paul.rotation.y};try{const b=new THREE.Mesh(new THREE.CylinderGeometry(7,10,90,20,1,true),new THREE.MeshBasicMaterial({color:'#ffe27a',transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));b.position.set(p.x,45,p.z);sc.add(b);LEG.sp.b=b;[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>ton(f,.25,'triangle',.06),i*90))}catch(e){}}
