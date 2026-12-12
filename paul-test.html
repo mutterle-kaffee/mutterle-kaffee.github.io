@@ -1460,11 +1460,11 @@ function melkTick(dt){if(!KUHWEIDE_OFFEN||!S)return;fassBauen();milchKorbBauen()
   if(k.melkT<.8)return;k.melkT=0;const L=gLS('mut_kuhmilch',{});L[i]=Date.now()+MILCH_MS;gSet('mut_kuhmilch',L);try{ton(140,.35,'sawtooth',.04);setTimeout(()=>ton(110,.4,'sawtooth',.035),250)}catch(e){}MKA.mu=(MKA.mu||0)+1;const n0=milchN()+MKA.mu-1,p_=MK_POS[Math.min(MK_MAX-1,n0)];try{mxFlug('milch',ep,new THREE.Vector3(p_[0],10,p_[1]),()=>{MKA.mu=Math.max(0,(MKA.mu||0)-1);milchSet(milchN()+1);try{plopp();funkeln3(p_[0],12,p_[1])}catch(e){}})}catch(e){MKA.mu=Math.max(0,(MKA.mu||0)-1);milchSet(milchN()+1)}})}
 
 /* 12.12.2026 (Paul): Sie steht im Blazer vor der Kuhweide auf dem Gehweg, der Hund kommt zu ihr an den Zaun */
-let SIEW=null;const SIEW_P=[372,600];
+let SIEW=null;const SIEW_P=[261,599],SIEW_R=2.4;
 function sieWeideTick(dt){const zeig=!DEMO&&!S.szene&&!t1Aktiv();
- if(!SIEW){if(!zeig)return;const m=sieModern({look:'blazer',haar:'offen'});m.position.set(SIEW_P[0],0,SIEW_P[1]);m.rotation.y=Math.PI;SIEW={m};sperr(SIEW_P[0]-7,SIEW_P[1]-6,SIEW_P[0]+7,SIEW_P[1]+6)}
+ if(!SIEW){if(!zeig)return;const m=sieModern({look:'blazer',haar:'offen'});m.position.set(SIEW_P[0],0,SIEW_P[1]);m.rotation.y=SIEW_R;SIEW={m};sperr(SIEW_P[0]-7,SIEW_P[1]-6,SIEW_P[0]+7,SIEW_P[1]+6)}
  const m=SIEW.m;m.visible=zeig;if(!zeig)return;animiere(m,false,dt);const h=HUND,u=m.userData;
- let ziel=Math.PI;if(h){const dx=h.x-m.position.x,dz=h.z-m.position.z,d=Math.hypot(dx,dz);if(d<60){ziel=Math.atan2(dx,dz)}u.kopf.rotation.x+=((d<40?.32:.06)-u.kopf.rotation.x)*Math.min(1,dt*3)}
+ let ziel=SIEW_R;if(h){const dx=h.x-m.position.x,dz=h.z-m.position.z,d=Math.hypot(dx,dz);if(d<60){ziel=Math.atan2(dx,dz)}u.kopf.rotation.x+=((d<40?.32:.06)-u.kopf.rotation.x)*Math.min(1,dt*3)}
  let w=ziel-m.rotation.y;while(w>Math.PI)w-=6.2832;while(w<-Math.PI)w+=6.2832;m.rotation.y+=w*Math.min(1,dt*2.5)}
 function weideTick(dt){if(!S||!WEIDEG)return;try{sieWeideTick(dt)}catch(e){}if(KUHWEIDE_OFFEN)WEIDESP.forEach(s=>s.visible=false);dt=Math.min(.1,dt||.016);const hx=(cam.right-cam.left)/2,hz=(cam.top-cam.bottom)/2/Math.sin(ANG);WEIDEG.visible=camX+hx>WEIDE[0]-50&&camX-hx<WEIDE[2]+50&&camZ+hz>WEIDE[1]-70&&camZ-hz<WEIDE[3]+50;if(WEIDEA)WEIDEA.visible=WEIDEG.visible;if(WEIDEG.visible)try{huehnerTick(dt)}catch(e){}try{nestTick(dt)}catch(e){}try{melkTick(dt)}catch(e){}const d=Math.hypot(S.px-348,S.pz-(WEIDE[3]+16));WEIDESP.forEach((s,i)=>s.visible=!KETTE_AN&&WEIDEG.visible&&i===0&&d<70);if(!WEIDEG.visible)return;
  const [X1,Z1,X2,Z2]=WEIDE,dreh=(o,ziel,k)=>{let u=ziel-o.ry;while(u>Math.PI)u-=6.2832;while(u<-Math.PI)u+=6.2832;o.ry+=u*Math.min(1,k*dt);o.g.rotation.y=o.ry};
