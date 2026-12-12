@@ -205,14 +205,16 @@
       kr.rotation.z = Math.sin(zeit * 1.6) * .1;
       var d = abst(S, TUER);
       if (phase === 'warten' && d < 70) phase = 'oma_geht';
-      if (phase === 'oma_geht' && oma) {
-        var ziel = [TUER[0] - 90, TUER[1] - 55], dx = ziel[0] - oma.position.x, dz = ziel[1] - oma.position.z, dd = Math.hypot(dx, dz);
-        if (dd < 2) { oma.parent && oma.parent.remove(oma); oma = null }
-        else { var s = Math.min(dd, 34 * dt); oma.position.x += dx / dd * s; oma.position.z += dz / dd * s; oma.rotation.y = Math.atan2(dx, dz); try { sp2.animiere(oma, true, dt) } catch(e) {} }
+      /* 12.12.2026 (Paul): die Oma zieht quer durch den Garten zum verschlossenen Rosenbogentor (hinterer Obstgarten) und verschwindet dort im Nebel */
+      if ((phase === 'oma_geht' || phase === 'auf') && oma) {
+        if (!oma.userData._weg) oma.userData._weg = [[TUER[0] - 60, TUER[1] + 20], [130, -66], [-14, -66], [-18, -173], [-40, -173]];
+        var W_ = oma.userData._weg, ziel = W_[0], dx = ziel[0] - oma.position.x, dz = ziel[1] - oma.position.z, dd = Math.hypot(dx, dz);
+        if (dd < 2) { W_.shift(); if (!W_.length) { try { for (var q = 0; q < 8; q++) (sp2.funkeln || sp2.ploppen)(oma.position.x + (Math.random() - .5) * 10, 8 + Math.random() * 14, oma.position.z + (Math.random() - .5) * 10) } catch(e) {} oma.parent && oma.parent.remove(oma); oma = null } }
+        else { var s = Math.min(dd, (phase === 'auf' ? 46 : 34) * dt); oma.position.x += dx / dd * s; oma.position.z += dz / dd * s; oma.rotation.y = Math.atan2(dx, dz); try { sp2.animiere(oma, true, dt) } catch(e) {} if (W_.length === 1) oma.scale.setScalar(Math.min(1, Math.max(.05, dd / 22))) }
+        if (phase === 'auf' && oma) { S._kamZiel = [oma.position.x, oma.position.z]; S.stopp = Math.max(S.stopp || 0, .5) }
       }
       if (phase !== 'auf' && d < 16) {
         phase = 'auf'; zeit = 0;
-        if (oma && oma.parent) { oma.parent.remove(oma); oma = null }
         fertig();                                           // Kapitel 1 gespeichert → gartenOffen() ist jetzt wahr
         try { sp2.zuFrei(sp2.ZU_ALLE[0]) } catch(e) {}      // Nebel + Sperre über dem Garten weg
         try { [784, 988, 1175, 1568].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .2, 'triangle', .05) }, i * 110) }) } catch(e) {}
@@ -220,7 +222,8 @@
       }
       if (phase === 'auf') {
         teile.forEach(function(m){ if (m.userData.v != null) m.material.opacity = Math.max(0, .9 - zeit * .6) });
-        if (zeit > 2) { aufraeumen(false); return true }
+        if (zeit > 2 && !oma) { S._kamZiel = null; aufraeumen(false); return true }
+        if (zeit > 16) { S._kamZiel = null; aufraeumen(false); return true }
       }
       return false;
     };
