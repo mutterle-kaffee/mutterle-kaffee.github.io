@@ -751,7 +751,7 @@ function haltBauen(){if(HALTG)return;const g=new THREE.Group();g.position.set(HA
 function haltSt(){const h=gLS('mut_halt',{d:'',st:0});if(h.d!==heuteStr())return {d:heuteStr(),st:0};return h}
 function haltGeschenk(){const own=kleider(),frei=GARD_TEILE.filter(t=>!t.aus&&!own.includes(t.id)&&t.slot!=='spur');if(!frei.length||!gardOffen()){try{localStorage.setItem('mut_gsamen',String(goldSamen()+1))}catch(e){}return '🌱 Ein goldener Samen – „für deinen Garten, Junge“'}const bes=Math.random()<.04,P=frei.filter(t=>bes?(t.r||0)>=2:(t.r||0)<2),L=P.length?P:frei,t=wahl(L);own.push(t.id);gSet('mut_kleider',own);try{neuMarken(t.id)}catch(e){}try{kleidAnziehenWennZu(t.id)}catch(e){}return '🧶 Selbst gestrickt: '+t.e+' '+t.n+((t.r||0)>=2?' ✨':'')}
 function haltTick(dt){if(!S)return;try{haltBauen()}catch(e){return}const H=S._halt,vor=!!S.vorOffen&&S.laeuft;
- if(!H){if(!RC_OMA||!vor||!gartenOffen()||introLaeuft()||S._fin||S._gsz||S.szene||haltSt().st)return;const m=person(OMA_LOOK);m.position.set(HALT[0]+4,0,HALT[1]+9);m.rotation.y=0;m.scale.multiplyScalar(1.1);const ta=new THREE.Group();ta.position.set(HALT[0]+15,0,HALT[1]+9);sc.add(ta);zyl(4.2,3.4,5,M('#b9854a'),0,0,0,ta,14);zyl(4.4,4.4,.8,M('#8a5a35'),0,5,0,ta,14);{const hk=new THREE.Mesh(new THREE.TorusGeometry(3.6,.45,6,16,Math.PI),M('#8a5a35'));hk.position.y=5.4;ta.add(hk)}kug(1.5,M('#e0533d'),-1.2,6,.6,ta);kug(1.4,M('#3f9a5e'),1.3,6,-.4,ta);box(1.2,5,1.2,M('#e9dcc2'),.4,4.4,1.4,ta);S._halt={m,ta,ph:0,t:0,z:HALT_ZIEL[(new Date().getDate()+new Date().getMonth()*3)%HALT_ZIEL.length]};return}
+ if(!H){if(!RC_OMA||!vor||!gartenOffen()||introLaeuft()||S._fin||S._gsz||S.szene||haltSt().st)return;const m=haltOmaMesh();m.position.set(HALT[0]+4,0,HALT[1]+9);m.rotation.y=0;m.scale.multiplyScalar(1.1);const ta=new THREE.Group();ta.position.set(HALT[0]+15,0,HALT[1]+9);sc.add(ta);zyl(4.2,3.4,5,M('#b9854a'),0,0,0,ta,14);zyl(4.4,4.4,.8,M('#8a5a35'),0,5,0,ta,14);{const hk=new THREE.Mesh(new THREE.TorusGeometry(3.6,.45,6,16,Math.PI),M('#8a5a35'));hk.position.y=5.4;ta.add(hk)}kug(1.5,M('#e0533d'),-1.2,6,.6,ta);kug(1.4,M('#3f9a5e'),1.3,6,-.4,ta);box(1.2,5,1.2,M('#e9dcc2'),.4,4.4,1.4,ta);ta.visible=false;S._halt={m,ta,ph:0,t:0,z:HALT_ZIEL[(new Date().getDate()+new Date().getMonth()*3)%HALT_ZIEL.length]};return}
  H.t+=dt;const d=Math.hypot(S.px-(HALT[0]+4),S.pz-(HALT[1]+12));const sag=(t,s_)=>sprechen(H.m.position.x,H.m.position.z,t,'#fff',s_||3);
  if(!S.vorOffen&&H.ph<2){sc.remove(H.m);sc.remove(H.ta);S._halt=null;return}
  if(H.ph===0){animiere(H.m,false,dt);H.m.position.y=0;if(d>50)H._g=0;if(d<26&&!H._g&&S.laeuft){H._g=1;sag(H.z,3.2);if((S.blumen||[]).length<3)spaeter(3400,()=>{if(S._halt===H&&H.ph===0)sag('Ach, so ein kleiner Strauß wär jetzt schön … 💐',3)})}
@@ -2043,6 +2043,43 @@ function sieModern(o){
  {const tb=new THREE.Group();tb.position.set(6.4,8.4,1.4);K.add(tb);box(5.4,6.2,1.2,M('#efe6d6'),0,0,0,tb);box(4,1,.2,M('#e0533d'),0,3.2,.62,tb);box(1,6.2,4.4,M('#2f6e74'),-1,3.4,0,tb).scale.set(1,.5,.2);
   const st=box(.5,13,.4,M('#efe6d6'),0,0,0,tb);st.position.set(-2.6,9,0);st.rotation.z=.35}
  u.sie=true;return g}
+
+
+/* 12.12.2026 (Paul): Haltestellen-Oma mit eigenem Look */
+/* Die Haltestellen-Oma: rundlich, lila getönte Dauerwelle, Goldohrringe, Lippenstift, petrolfarbene Übergangsjacke, rosa Seidentuch, Handtasche, karierter Einkaufstrolley */
+function haltOmaMesh(){
+ const g=person({kleid:'#2f7f86',hose:'#cbbba0',haar:'#b8a2d8',s:.9});const u=g.userData,K=u.koerper,k=u.kopf;
+ K.children.forEach(c=>{if(c.geometry&&c.geometry.type==='CapsuleGeometry')c.scale.set(1.14,1,1.1)});
+ // Gesicht
+ [k.children[1],k.children[2]].forEach(a=>{a.scale.x=.85;kug(.3,M('#ffffff',{roughness:.2}),.32,.35,.72,a)});
+ {const l=new THREE.Mesh(new THREE.TorusGeometry(1,.34,8,16,Math.PI),M('#d23a4a',{roughness:.35}));l.rotation.z=Math.PI;l.position.set(0,-2,5.75);k.add(l)}
+ [-1,1].forEach(sx=>{const b=box(1.8,.32,.3,M('#8a7aa0'),0,0,0,k);b.position.set(sx*2.2,2.6,5.5);b.rotation.z=sx*-.25});
+ // Dauerwelle: viele kleine Locken
+ const hm=M('#b8a2d8',{roughness:.6}),hl=M('#a891cc',{roughness:.6});
+ for(let r=0;r<4;r++){const y=2+r*1.9,rad=6.4-r*1.3,n=Math.max(4,Math.round(13-r*2.5));for(let i=0;i<n;i++){const a=i/n*Math.PI*2+r*.4;const z=Math.cos(a)*rad-0.6,x=Math.sin(a)*rad;if(z>3.4&&y<4.6)continue;kug(r===3?2:1.9,(i+r)%2?hl:hm,x,y,z,k)}}
+ kug(2.2,hm,0,8.6,-.6,k);
+ // Goldohrringe
+ [-1,1].forEach(sx=>{const o=new THREE.Mesh(new THREE.TorusGeometry(.9,.25,6,16),M('#d9a63a',{metalness:.7,roughness:.25}));o.position.set(sx*6.1,-2.4,.6);o.rotation.y=Math.PI/2;k.add(o)});
+ // Jacke: Kragen, Knöpfe, Taschen, Saum
+ const jd=M('#246a70');
+ {const c=new THREE.Mesh(new THREE.TorusGeometry(3.9,.9,8,22),jd);c.rotation.x=Math.PI/2;c.position.y=20;K.add(c)}
+ [15.6,12.8,10].forEach(y=>kug(.55,M('#e9dcc2'),0,y,5.65,K));
+ [-1,1].forEach(sx=>box(2.8,2.6,.6,jd,sx*3.2,7.4,5.15,K));
+ zyl(5.6,6.3,4,M('#2f7f86'),0,3.2,0,K,22);
+ // rosa Seidentuch mit Knoten
+ {const t=new THREE.Mesh(new THREE.TorusGeometry(3.3,1,8,22),M('#ef8fb1',{roughness:.4}));t.rotation.x=Math.PI/2;t.position.y=20.9;K.add(t);kug(1.1,M('#ef8fb1',{roughness:.4}),1.6,19.6,4,K);const z1=box(1.4,2.6,.4,M('#e77aa2'),2.2,16.6,4.6,K);z1.rotation.z=.3}
+ // bequeme Schuhe
+ u.beine.forEach(b=>box(3.6,2,4.8,M('#8a6a4a'),0,-7.2,.7,b));
+ // Handtasche am linken Arm
+ {const h=new THREE.Group();h.position.set(-1,-6.8,1.4);u.arme[0].add(h);box(4,3.4,1.6,M('#7a2a33',{roughness:.4}),0,-3.4,0,h);const gr=new THREE.Mesh(new THREE.TorusGeometry(1.4,.25,6,14,Math.PI),M('#7a2a33'));gr.position.y=0;h.add(gr);kug(.35,M('#d9a63a',{metalness:.7}),0,-.8,.85,h)}
+ // karierter Einkaufstrolley an der rechten Hand
+ const tr=new THREE.Group();tr.position.set(10.4,0,1.5);g.add(tr);u.trolley=tr;
+ const kar=new THREE.MeshStandardMaterial({roughness:.85,map:(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d');c.fillStyle='#c93327';c.fillRect(0,0,64,64);c.fillStyle='rgba(20,40,80,.55)';c.fillRect(0,22,64,14);c.fillRect(22,0,14,64);c.fillStyle='rgba(255,230,120,.6)';c.fillRect(0,50,64,2);c.fillRect(50,0,2,64);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return t})()});
+ zyl(3.2,3.2,10,kar,0,2.6,0,tr,18);zyl(3.3,3.3,.8,M('#1d1d1b'),0,12.4,0,tr,18);
+ const gm=M('#9a9a9a',{metalness:.6,roughness:.3});[-2.6,2.6].forEach(x=>{zyl(.35,.35,18,gm,x,1,-3.4,tr,8);const r=zyl(1.3,1.3,.8,M('#1d1d1b'),0,0,0,tr,14);r.rotation.z=Math.PI/2;r.position.set(x,1.3,-3)});box(5.6,.8,.8,gm,0,18.6,-3.4,tr);
+ kug(1,M('#3f9a5e'),-1,13.6,.6,tr);kug(.9,M('#f3cc3b'),1.2,13.4,-.4,tr);{const l=box(1,4,1,M('#e9dcc2'),.4,12.4,1.2,tr);l.rotation.z=-.2}
+ u.arme[1].rotation.z=-.25;
+ u.haltoma=true;return g}
 
 function storyOma(){return storyOmaSchmuck(person(STORY_LOOK))}
 function abgang(m,w){S._abg=S._abg||[];S._abg.push({m,w,t:0})}
