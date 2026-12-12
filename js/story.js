@@ -120,6 +120,7 @@
     spiel = spiel || {}; window.MUT_STORY._sp = spiel; _sp = spiel;   // nur zum Nachsehen in der Konsole
     try { dauerhaft(spiel) } catch(e) {}
     try { besuchTick(spiel, dt) } catch(e) {}
+    try { omaWartet(spiel, dt) } catch(e) {}
     window.MUT_STORY._lauf = laufend ? (laufend._id || 'ja') : null;   // zum Nachsehen in der Konsole
     if (laufend) {   // Szene läuft
       try { if (laufend(dt, spiel) === true) laufend = null } catch(e) { window.MUT_STORY._fehler = String(e && e.stack || e) }
@@ -305,6 +306,23 @@
     };
   }
 
+  /* Nach dem ersten Tag: die Oma wartet am Aufsteller, bis Paul aufmacht – dann ist sie die erste Kundin.
+     Nach dem Neuladen steht sie wieder dort. */
+  function omaWartet(sp, dt){
+    if (!lies('mut_story_omaW', 0) || !sp.S || !sp.omaWarteMesh) return;
+    var S = sp.S, m = sp.omaWarteMesh();
+    if (!S.vorOffen) {                       // Schicht gestartet → sie kommt als erste Kundin rein
+      if (m && m.parent) m.parent.remove(m);
+      sp.omaWarteMesh(null); schreib('mut_story_omaW', 0);
+      try { sp.ersteKundin() } catch(e) {}
+      return;
+    }
+    if (S._fin) return;
+    if (!m) { try { m = sp.storyOma(); m.position.set(sp.AUF_IN[0] + 12, 0, sp.AUF_IN[1] - 16); sp.sc.add(m); sp.omaWarteMesh(m) } catch(e) { return } }
+    m.rotation.y = Math.atan2(S.px - m.position.x, S.pz - m.position.z);   // schaut Paul hinterher
+    try { sp.animiere(m, false, dt) } catch(e) {}
+  }
+
   /* „Als Nächstes“ für die Heute-Liste: sagt immer genau den nächsten Schritt der Story.
      Erst die Aufgabe im letzten Raum, dann „Mach auf – eine Schicht“, dann wartet am Morgen die Szene. */
   function naechstes(){
@@ -322,6 +340,7 @@
     } catch(e) {}
     if (aufgabe) return aufgabe;
     if (n === 2 && hatSchluessel(sp)) return ['🗝️', 'Der Schlüssel passt zur Garderobe'];
+    if (n === 0 && lies('mut_story_omaW', 0)) return ['☕', 'Als Nächstes: Mach auf – die Oma wartet'];
     if (n === 0 ? !((sp.schichtenFertig && sp.schichtenFertig()) >= 1) : !schichtSeither(sp)) return ['☕', n === 0 ? 'Als Nächstes: Mach auf – schaff deine erste Schicht' : 'Als Nächstes: Mach auf – schaff eine Schicht'];
     return ['🌙', 'Morgen früh wartet eine Überraschung'];
   }
