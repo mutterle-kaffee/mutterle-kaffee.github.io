@@ -6335,5 +6335,30 @@ html body #vsp#vsp .vp em{border:0!important;outline:0!important;background-colo
 html body #heute#heute b.hk s,html body #heute#heute div.hz em,html body #heute#heute span,html body #heute#heute small,html body #heute#heute u{border:0!important;box-shadow:none}
 html body #heute#heute div.hz.erst em{box-shadow:0 1px 4px rgba(0,0,0,.08)!important}
 </style>
+
+<script>
+/* 12.12.2026 (Paul): einheitlicher moderner Look überall – statt jedes Fenster einzeln anzufassen, werden harte schwarze Rahmen und harte Schatten in allen Stilen
+   und eingebetteten Stilen weich gemacht, große gelbe Knöpfe werden zu schwarzen Pillen, große Überschriften in normaler Schreibweise. Nichts an Funktion oder Inhalt. */
+(function(){
+ const istInk=v=>!!v&&(/var\(--ink\)/.test(v)||/#1d1d1b/i.test(v)||/rgb\(29,\s*29,\s*27\)/.test(v));
+ const SEITEN=['top','right','bottom','left'],HELL='#e6dfd3',WEICH='0 4px 14px rgba(0,0,0,.08)';
+ const ausgenommen=sel=>!!sel&&/#hud|#heute|#vsp|modern1212|#c\b|canvas|\.hw-|#hwring|#hwlatte|\.bw\b|\.bw-|#intro|#vorspann|\.szb|#zoom/.test(sel);
+ function decl(st,sel){if(!st)return;
+  if(SEITEN.every(k=>istInk(st.getPropertyValue('border-'+k+'-color')))&&SEITEN.some(k=>st.getPropertyValue('border-'+k+'-style')!=='none')){SEITEN.forEach(k=>st.setProperty('border-'+k+'-color',HELL,st.getPropertyPriority('border-'+k+'-color')))}
+  else{const bb=st.getPropertyValue('border'),bc=st.getPropertyValue('border-color');if(istInk(bb)||istInk(bc))st.setProperty('border-color',HELL,st.getPropertyPriority('border')||st.getPropertyPriority('border-color'))}
+  const bs=st.getPropertyValue('box-shadow');if(bs&&istInk(bs)&&!/inset/.test(bs))st.setProperty('box-shadow',WEICH,st.getPropertyPriority('box-shadow'));
+  if(sel&&/(^|[\s,>])h[12]\b|titel|\.ek\b/.test(sel)&&st.getPropertyValue('text-transform')==='uppercase')st.setProperty('text-transform','none',st.getPropertyPriority('text-transform'))}
+ function regeln(L){for(const r of L){try{if(r.cssRules)regeln(r.cssRules);if(r.style&&!r._m12&&!ausgenommen(r.selectorText)){r._m12=1;decl(r.style,r.selectorText)}}catch(e){}}}
+ function blaetter(){for(const sh of document.styleSheets){try{if(sh.ownerNode&&sh.ownerNode.id==='modern1212')continue;regeln(sh.cssRules)}catch(e){}}}
+ function inline(root){if(!root||root.nodeType!==1)return;if(root.closest&&root.closest('#hud,#heute,#vsp,.bw,#intro,#vorspann'))return;const L=root.querySelectorAll?[root,...root.querySelectorAll('[style]')]:[root];
+  L.forEach(el=>{if(!el.getAttribute||!el.getAttribute('style'))return;decl(el.style,'');
+   if(el.tagName==='BUTTON'&&/243,\s*204,\s*59|#f3cc3b/i.test(el.style.background+el.style.backgroundColor))el.classList.add('m12btn')});
+  root.querySelectorAll&&root.querySelectorAll('button,a').forEach(b=>{if(b.closest('#hud,#heute,#vsp,.bw'))return;const c=getComputedStyle(b).backgroundColor;if(/243,\s*204,\s*59/.test(c)&&b.offsetWidth>110)b.classList.add('m12btn')})}
+ let tH=0,neu=[];function bald(n){if(n)neu.push(n);if(tH)return;tH=setTimeout(()=>{tH=0;blaetter();const N=neu;neu=[];N.forEach(inline)},60)}
+ try{new MutationObserver(M=>{let st=false;M.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeName==='STYLE'||n.nodeName==='LINK')st=true;else if(n.nodeType===1&&n.parentNode===document.body)bald(n)}));if(st)bald()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+ window.addEventListener('load',()=>{blaetter();inline(document.body)});setTimeout(()=>{blaetter();inline(document.body)},1500);
+})();
+</script>
+<style>.m12btn{background:#1d1d1b!important;color:#fff!important;border:0!important;border-radius:999px!important;box-shadow:none!important}</style>
 </body>
 </html>
