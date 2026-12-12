@@ -1475,7 +1475,7 @@ function weideTick(dt){if(!S||!WEIDEG)return;try{sieWeideTick(dt)}catch(e){}if(K
    if(k.warte<=0){k.warte=5+Math.random()*9;for(let n=0;n<8;n++){const nx=Math.max(X1+52,Math.min(X2-20,k.hx+(Math.random()-.5)*56)),nz=Math.max(Z1+44,Math.min(Z2-26,k.hz+(Math.random()-.5)*50));if(KUEHE.every(o=>o===k||Math.hypot(o.zx-nx,o.zz-nz)>30)&&Math.hypot(nx-HUND.x,nz-HUND.z)>26){k.zx=nx;k.zz=nz;break}}}}});
  // Hund: kommt an den Zaun, wenn Paul in der Nähe ist, und freut sich
  const h=HUND;if(h){h.t+=dt;const nah=S.px>X1-70&&S.px<X2+70&&S.pz>Z1-70&&S.pz<Z2+75&&!(S.px>X1&&S.px<X2&&S.pz>Z1&&S.pz<Z2);let zx=h.hx,zz=h.hz;if(h.spiel&&h.spiel.t>0){h.spiel.t-=dt;h.spiel.a+=dt*2.4;const mk=KUEHE.find(o=>o.mini);if(mk&&!nah){zx=mk.x+Math.cos(h.spiel.a)*15;zz=mk.z+Math.sin(h.spiel.a)*11}}
-  if(nah){zx=Math.max(X1+9,Math.min(X2-9,S.px));zz=Math.max(Z1+9,Math.min(Z2-9,S.pz));if(zx<X1+70&&zz<Z1+50){zz=Z1+52}}const sieN=SIEW&&SIEW.m.visible&&(!nah||Math.hypot(S.px-SIEW_P[0],S.pz-SIEW_P[1])<120);if(sieN){zx=Math.max(X1+9,Math.min(X2-9,SIEW_P[0]));zz=Z2-9}
+  if(nah){zx=Math.max(X1+9,Math.min(X2-9,S.px));zz=Math.max(Z1+9,Math.min(Z2-9,S.pz));if(zx<X1+70&&zz<Z1+50){zz=Z1+52}}const sieN=!nah&&SIEW&&SIEW.m.visible;if(sieN){zx=Math.max(X1+9,Math.min(X2-9,SIEW_P[0]));zz=Z2-9}
   const dx=zx-h.x,dz=zz-h.z,dd=Math.hypot(dx,dz);
   if(dd>2){const v=(nah?62:30)*dt;h.x+=dx/dd*Math.min(v,dd);h.z+=dz/dd*Math.min(v,dd);dreh(h,Math.atan2(-dz,dx),9);h.g.position.set(h.x,Math.abs(Math.sin(h.t*13))*3.2,h.z);h.kopf.rotation.z=.1;h.bei=false}
   else if(sieN){dreh(h,Math.atan2(-(SIEW_P[1]-h.z),SIEW_P[0]-h.x),6);h.g.position.set(h.x,Math.abs(Math.sin(h.t*5))*.8,h.z);h.g.rotation.y=h.ry+Math.sin(h.t*12)*.09;h.kopf.rotation.z=.25+Math.sin(h.t*2)*.06;h.bei=false}
