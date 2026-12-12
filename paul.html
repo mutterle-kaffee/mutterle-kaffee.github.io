@@ -1894,7 +1894,7 @@ function schilder(dt){
   g.font='900 10.5px Archivo,sans-serif';g.textAlign='left';g.fillText(txt,x0+24,15.5);
   const bw=w-34;if(fertig){g.fillStyle='#d9d4c8';g.fillRect(x0+24,19,bw,2.5);g.fillStyle=S.ofenT/22<.3?'#c93327':'#d95727';g.fillRect(x0+24,19,bw*Math.min(1,S.ofenT/22),2.5)}
   if(z==='backt'){g.fillStyle='#d9d4c8';g.fillRect(x0+24,19,bw,2.5);g.fillStyle='#d95727';g.fillRect(x0+24,19,bw*Math.max(0,Math.min(1,1-S.ofenT/18)),2.5)}});
- ofenSchild.visible=z!=='leer'&&!(z==='fertig'&&(introRuhe()||S.vorOffen));
+ ofenSchild.visible=z!=='leer'&&!S.vorOffen&&!INTRO&&!introRuhe()/* 12.12.2026 (Paul): im ruhigen Café keine Hinweise – auch kein „backt …“ */;
  /* 11.12.2026 (Paul): keine rote Zahl an der Spüle – der Geschirrturm zeigt es */spuelSchild.visible=false}
 
 /* =================================================================== Gäste */
