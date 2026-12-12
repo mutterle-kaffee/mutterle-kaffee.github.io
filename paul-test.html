@@ -2081,6 +2081,27 @@ function haltOmaMesh(){
  u.arme[1].rotation.z=-.25;
  u.haltoma=true;return g}
 
+
+/* 12.12.2026 (Paul): Kekskind = Kleinkind im grünen Dino-Hoodie */
+/* Kleinkind-Proportionen: großer Kopf, kurze Beine, rundlicher Körper */
+function kleinKind(o){const g=person(Object.assign({s:.56},o));const u=g.userData,K=u.koerper,k=u.kopf;
+ u.beine.forEach(b=>{b.position.y=4.4;b.scale.set(1.15,.63,1.15)});
+ K.children.forEach(c=>{c.position.y-=2.6});
+ K.children.forEach(c=>{if(c.geometry&&c.geometry.type==='CapsuleGeometry')c.scale.set(1.08,.86,1.08)});
+ k.scale.setScalar(1.42);k.position.y=21.4;
+ [k.children[1],k.children[2]].forEach(a=>{a.scale.set(1.05,1,1);a.position.y=0;kug(.34,M('#ffffff',{roughness:.2}),.3,.35,.72,a)});
+ {const l=new THREE.Mesh(new THREE.TorusGeometry(.7,.2,6,14,Math.PI),M('#a0453a'));l.rotation.z=Math.PI;l.position.set(0,-2.2,5.75);k.add(l)}
+ [[1.4,-3.2,5.3],[1.9,-2.7,5.3]].forEach(p=>kug(.26,M('#b97a3a'),...p,k));
+  return {g,u,K,k}}
+function kekskindMesh(){
+ if(true){const {g,u,K,k}=kleinKind({kleid:'#5a9a4a',hose:'#5a9a4a',haar:'#4a3527'});u.dino=true;
+  {const h=kug(6.7,M('#5a9a4a'),0,2.4,-1.4,k);h.scale.set(1.04,.95,1.04);const r=new THREE.Mesh(new THREE.TorusGeometry(5.6,.9,8,26),M('#4a8a3c'));r.position.set(0,.6,2.6);r.rotation.x=-.2;k.add(r)}
+  [-1,1].forEach(sx=>{kug(1,M('#ffffff'),sx*1.8,7.2,3,k);kug(.5,M('#1d1d1b'),sx*1.8,7.4,3.8,k)});
+  for(let i=0;i<4;i++){const a=.2+i*.5;const z=new THREE.Mesh(new THREE.ConeGeometry(1.1,2.2,6),M('#f3cc3b'));z.position.set(0,2.4+Math.cos(a)*6.6,-1.4-Math.sin(a)*6.6);z.rotation.x=-a;k.add(z)}
+  {const t=new THREE.Group();t.position.set(0,5,-4.8);K.add(t);[[0,0,0,2.6],[0,-.8,-2.8,2],[0,-1.4,-5,1.4]].forEach(([x,y,z,r])=>kug(r,M('#5a9a4a'),x,y,z,t))}
+  u.beine.forEach(b=>box(3.6,2.4,4.8,M('#4a8a3c'),0,-7.4,.7,b));return g}
+}
+
 function storyOma(){return storyOmaSchmuck(person(STORY_LOOK))}
 function abgang(m,w){S._abg=S._abg||[];S._abg.push({m,w,t:0})}
 function abgangTick(dt){if(!S._abg||!S._abg.length)return;S._abg=S._abg.filter(a=>{a.t+=dt;if(laufe(a.m,a.w,dt,42)||a.t>45){sc.remove(a.m);return false}return true})}
@@ -2296,7 +2317,7 @@ function kinderwagen(nervig,ort){let moegl=ort?[ort]:KW_ORTE.filter(o=>Math.hypo
  const mama=person({kleid:wahl(['#d98bb0','#8bb0d9','#d9b38b','#9ad0a8']),haar:wahl(HAAR)});mama.position.set(o[0]+18,0,o[1]+4);mama.rotation.y=-.6;
  const sp=[o[0]-14,o[1]-10,o[0]+14,o[1]+10];extraSperr.push(sp);
  S.npc.push({typ:'kw',mesh:mama,extra:[g],sperr:sp,t:nervig?38:24,nervig:!!nervig,x:o[0]+18,z:o[1]+4});if(nervig)setTimeout(()=>sprechen(o[0]+18,o[1]+4,'Huhu! Kurze Frage …','#fff',2),300);neu('kw','Eine Mama mit Kinderwagen! Sie plaudert gern – wer zu nah vorbeigeht, wird kurz aufgehalten.')}
-function rennKind(o){o=o||{};const m=person({kleid:wahl(['#e06b4f','#3fae4f','#f3cc3b','#5b9bd5']),haar:wahl(['#e0b45a','#4a3527','#8b5a2b']),s:.62});m.position.set(o.x||120,0,o.z||220);
+function rennKind(o){o=o||{};const m=kekskindMesh();m.position.set(o.x||120,0,o.z||220);
  S.npc.push({typ:'kind',mesh:m,t:80,ziel:null,phase:'rennt',rennT:o.rennT||zufall(9,13),keks:o.keks!==false,jagt:!!o.jagt});neu('kind','Ein Kind rennt herum! Ausweichen – wenn es Paul anrempelt, fällt Geschirr runter',true)}
 const SPIELZEUG_ORTE=[[110,230],[140,360],[80,330],[255,90],[120,140],[110,460]];
 function spielzeug(pos,opt){opt=opt||{};const o=pos||wahl(SPIELZEUG_ORTE.filter(p=>Math.hypot(p[0]-S.px,p[1]-S.pz)>30));if(!o)return;const g=new THREE.Group();g.position.set(o[0],0,o[1]);sc.add(g);
