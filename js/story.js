@@ -305,12 +305,32 @@
     };
   }
 
-  /* Hinweis für die Endkarte (ersetzt die alten Story-Hinweise im Story-Modus) */
-  function chip(){ return '' }
+  /* „Als Nächstes“ für die Heute-Liste: sagt immer genau den nächsten Schritt der Story.
+     Erst die Aufgabe im letzten Raum, dann „Mach auf – eine Schicht“, dann wartet am Morgen die Szene. */
+  function naechstes(){
+    var sp = _sp; if (!sp || !sp.S) return null;
+    var n = kapitel(); if (n >= KAPITEL.length) return null;          // alles offen → freies Spiel
+    if (laufend) return ['✨', 'Da ist etwas passiert – schau dich um'];
+    var aufgabe = null;
+    try {
+      if (n === 0) { if (sp.gLS('mut_t1', '') !== 'fertig') return null }
+      else if (n === 1) { var sm = sp.schmuck(); if ((sm.ges || 0) < 3) aufgabe = ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(3, sm.ges || 0) + '/3)'] }
+      else if (n === 2) { if (!hatSchluessel(sp)) { var G = sp.garten(); if (!((G.nass || 0) > 0)) aufgabe = ['💧', 'Als Nächstes: Gieß das Beet im Garten'] } }
+      else if (n === 3) { var alt = lies('mut_story_outfit0', null); if (alt == null || outfitJetzt() === alt) aufgabe = ['👕', 'Als Nächstes: Zieh dich in der Garderobe um'] }
+      else if (n === 4) { if (!((+lies('mut_story_backT', 0) || 0) > endeVon('backstube'))) aufgabe = ['🍰', 'Als Nächstes: Back in der Backstube einen Kuchen'] }
+      else if (n === 5) { var mk = +lies('mut_story_melkT', 0) || 0; if (!mk) aufgabe = ['🐄', 'Als Nächstes: Melk eine Kuh auf der Weide']; else if (!((+lies('mut_story_backT', 0) || 0) > mk)) aufgabe = ['🍰', 'Als Nächstes: Back einen Kuchen mit frischer Milch'] }
+    } catch(e) {}
+    if (aufgabe) return aufgabe;
+    if (n === 2 && hatSchluessel(sp)) return ['🗝️', 'Der Schlüssel passt zur Garderobe'];
+    if (n === 0 ? !((sp.schichtenFertig && sp.schichtenFertig()) >= 1) : !schichtSeither(sp)) return ['☕', n === 0 ? 'Als Nächstes: Mach auf – schaff deine erste Schicht' : 'Als Nächstes: Mach auf – schaff eine Schicht'];
+    return ['🌙', 'Morgen früh wartet eine Überraschung'];
+  }
+  /* Hinweis für die Endkarte nach der Schicht */
+  function chip(){ var x = naechstes(); return x && x[0] !== '✨' ? x[0] + ' ' + x[1].replace(/^Als Nächstes: /, '') : '' }
 
   window.MUT_STORY = {
     BEREICHE: BEREICHE, KAPITEL: KAPITEL,
-    kapitel: kapitel, offen: offen, zu: zu, weiter: weiter, tick: tick, chip: chip, regalHTML: regalHTML,
+    kapitel: kapitel, offen: offen, zu: zu, weiter: weiter, tick: tick, chip: chip, regalHTML: regalHTML, naechstes: naechstes,
     /* zum Ausprobieren in der Konsole: MUT_STORY.setzen(3) → Kapitel 3, Seite lädt neu */
     setzen: function(n){ schreib(K_KAP, Math.max(0, Math.min(KAPITEL.length, +n || 0))); location.reload() }
   };
