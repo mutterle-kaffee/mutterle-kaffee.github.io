@@ -1,0 +1,24 @@
+# Hinweise für Claude – mutterle-kaffee.de / Spiel „Paul allein im Café“
+
+An diesem Repository arbeiten mehrere Chats parallel (Desktop und Handy). Damit nichts verloren geht:
+
+## Vor jeder Änderung
+1. **Immer zuerst den neuesten Stand holen** (`git pull` bzw. frisch klonen) – auch mitten im Chat, wenn länger nichts hochgeladen wurde.
+2. **Nie eine ältere Kopie einer Datei komplett drüberladen** (vor allem `paul-test.html` und `paul.html`). Änderungen immer gezielt in den aktuellen Stand einbauen.
+3. Wurde der Push abgelehnt, weil es neuere Änderungen gibt: erst holen und zusammenführen, nie erzwingen (`--force`).
+4. Hat ein Chat Sachen gebaut, die noch nicht hochgeladen sind: erst den neuesten Stand holen, dann prüfen, was davon schon da ist, und nur den Rest einbauen.
+
+## Testseite und Live
+- `paul-test.html` = Testseite. Änderungen dort direkt hochladen, ohne zu fragen.
+- `paul.html` = Live-Seite. **Nur mit Pauls ausdrücklichem Ja** für genau diese Änderung.
+- Wenn Paul „antworte“ / „antworte erst“ / „nichts verändern“ sagt: nur antworten, nichts ändern.
+
+## Neue Story (seit 12.12.2026, nur Testseite)
+- Läuft nur mit `paul-test.html?story=1` (startet frisch, sichert den eigenen Spielstand). Zurück: `?story=0`.
+- Story-Code steht in `js/story.js`. In `paul-test.html` hängt alles am Schalter `STORY_NEU` – ohne `?story=1` ist das Spiel unverändert.
+- Ablauf: erster Tag (inkl. Papierkram und Latte Art üben) → Oma-Szene „Mach auf – ich will deine erste Kundin sein“ → Garten → Gießkanne → Garderobe → Backstube + Gestalten → Kuhweide → Rösterei → Finale → freies Spiel. Zwischen zwei Kapiteln liegt immer eine Schicht. Veranstaltungsraum bleibt zu.
+- Verschlossene Räume sind wie in der Demo nur über Nebel + Sperre zu (`ZU_L`, `zuFrei`), die Raum-Schalter (`BACKSTUBE_OFFEN` usw.) bleiben an.
+- Offen: Die Blumen-Oma und der Stammgast wurden in einem anderen Chat neu designt, sind aber noch nicht im Spiel – die Story nutzt bis dahin `storyOma()`.
+
+## Außerdem auf der Testseite (für alle, nicht nur Story)
+- Lern-Hinweis im ruhigen Modus: beiger Ring + Punktspur nur beim allerersten Kassieren, Kaffee machen, Geschirr abholen und Spülen (`lernHinweis`, `mut_lern_*`).
