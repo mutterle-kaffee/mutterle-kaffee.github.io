@@ -2105,7 +2105,76 @@ function kekskindMesh(){
   u.beine.forEach(b=>box(3.6,2.4,4.8,M('#4a8a3c'),0,-7.4,.7,b));return g}
 }
 
-function storyOma(){return storyOmaSchmuck(person(STORY_LOOK))}
+/* 12.12.2026 (Paul): neu designte Blumenoma (Dutt mit Blüte, rote Brille, rosa Strickjacke, geblümter Rock, Rollator mit Blumenkorb) – für Story-Szenen und altes Spiel */
+/* Die Blumenoma: silberner Dutt mit roter Blüte, rote runde Brille, rosa Strickjacke über weißer Bluse, geblümter Rock, Perlenkette, Rollator mit Weidenkorb voller Blumen */
+function texB(w,h,fn){const cv=document.createElement('canvas');cv.width=w;cv.height=h;fn(cv.getContext('2d'),w,h);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
+function omaRockMat(){return new THREE.MeshStandardMaterial({roughness:.8,map:texB(256,128,(c,w,h)=>{c.fillStyle='#34508a';c.fillRect(0,0,w,h);let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;for(let i=0;i<34;i++){const x=rnd()*w,y=rnd()*h,f=['#f4f1ea','#f3cc3b','#e9a3bb'][i%3];c.fillStyle=f;for(let a=0;a<5;a++){c.beginPath();c.arc(x+Math.cos(a*1.257)*3.2,y+Math.sin(a*1.257)*3.2,2.4,0,7);c.fill()}c.fillStyle='#e0533d';c.beginPath();c.arc(x,y,1.6,0,7);c.fill()}})})}
+function omaKorb(){const g=new THREE.Group();const w=new THREE.MeshStandardMaterial({roughness:.9,map:texB(128,32,(c,w_,h)=>{c.fillStyle='#b9854a';c.fillRect(0,0,w_,h);c.strokeStyle='#8a5a35';c.lineWidth=2;for(let y=4;y<h;y+=7){c.beginPath();for(let x=0;x<=w_;x+=8)c.lineTo(x,y+(x/8%2?2:-2));c.stroke()}for(let x=0;x<w_;x+=10){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}})});
+ box(9,4.6,6.6,w,0,0,0,g);const hk=new THREE.Mesh(new THREE.TorusGeometry(3.6,.35,6,18,Math.PI),M('#8a5a35'));hk.position.y=4.4;g.add(hk);
+ [[-3,5,-1.6,'#e0533d'],[-1,5.6,1.2,'#f3cc3b'],[1.4,5.2,-1.8,'#e9a3bb'],[3,5.4,1,'#f4f1ea'],[0,6,-.2,'#e0533d'],[-2.6,5.2,1.8,'#9c6ad1'],[2.4,6,-.6,'#f3cc3b']].forEach(([x,y,z,f])=>{kug(.55,M('#3f9a5e'),x+.6,y-.9,z+.5,g);const b=kug(1.15,M(f),x,y,z,g);b.scale.set(1,.7,1);kug(.42,M(f==='#f3cc3b'?'#b5651d':'#f3cc3b'),x,y+.6,z,g)});return g}
+function omaRollator(){const rr=new THREE.Group();const rm=M('#c93327',{metalness:.3,roughness:.4}),sw=M('#2a2a2a');
+ [[-5,-4],[5,-4],[-5,4],[5,4]].forEach(([a,b])=>{zyl(.55,.55,12,rm,a,1.4,b,rr,8);const r=zyl(1.4,1.4,.8,sw,0,0,0,rr,14);r.rotation.z=Math.PI/2;r.position.set(a,1.4,b)});
+ [-5,5].forEach(a=>box(.9,.9,9,rm,a,12,0,rr));box(11,.9,.9,rm,0,12,4,rr);[-5,5].forEach(a=>{zyl(.55,.55,5,rm,a,12.5,-4,rr,8);const gr=zyl(.8,.8,2.4,sw,0,0,0,rr,10);gr.rotation.x=Math.PI/2;gr.position.set(a,17.6,-4.6)});
+ const k=omaKorb();k.position.set(0,7.4,.6);k.scale.setScalar(1.05);rr.add(k);rr.scale.setScalar(1/1.3);rr.position.set(0,0,9);return rr}
+function blumenOmaMesh(){
+ const g=person({kleid:'#e48aa6',hose:'#e6cdb5',haar:'#eeeae4',dutt:true,s:.93});const u=g.userData,K=u.koerper,k=u.kopf;
+ // leicht gebeugt
+ k.position.set(0,24.3,1.1);
+ // Haar: silberner Dutt mit Wellen, rote Blüte, Haarnadel
+ const hm=M('#eeeae4',{roughness:.5});[[-4.2,3.2,2.6],[4.2,3.2,2.6],[-5.2,.8,1],[5.2,.8,1]].forEach(([x,y,z])=>{const w=kug(2.1,hm,x,y,z,k);w.scale.set(1,.8,.9)});
+ {const d=kug(3.3,hm,0,6.9,-3.2,k);d.scale.set(1.05,1,1.05)}
+ [0,1.257,2.513,3.77,5.03].forEach(a=>{const p=kug(1.05,M('#e0533d'),2.6+Math.cos(a)*1.1,8.6+Math.sin(a)*1.1,-1.4,k);p.scale.z=.6});kug(.7,M('#ffd23a'),2.6,8.6,-.9,k);
+ {const n=zyl(.22,.22,4.4,M('#c9a24a',{metalness:.6,roughness:.3}),0,0,0,k,6);n.position.set(-1.6,7.6,-3.4);n.rotation.z=1.2}
+ // rote runde Brille
+ [-2.1,2.1].forEach(x=>{const r=new THREE.Mesh(new THREE.TorusGeometry(1.6,.3,6,16),M('#d9352b'));r.position.set(x,.6,5.95);k.add(r)});box(1.1,.3,.3,M('#d9352b'),0,.5,6.2,k);
+ // Lächeln
+ {const l=new THREE.Mesh(new THREE.TorusGeometry(1.1,.22,6,14,Math.PI),M('#7a3b30'));l.rotation.z=Math.PI;l.position.set(0,-2.2,5.75);k.add(l)}
+ // Bluse, Strickjacke, Perlenkette, Knöpfe, Taschen
+ {const c=new THREE.Mesh(new THREE.TorusGeometry(3.3,1,8,22),M('#f4f1ea'));c.rotation.x=Math.PI/2;c.position.y=20.3;K.add(c)}
+ for(let i=0;i<9;i++){const a=-Math.PI*.85+i*Math.PI*.7/8;kug(.5,M('#f6f1e6',{roughness:.25}),Math.cos(a)*3.9,19.2-Math.sin(a+Math.PI)*-.0,-Math.sin(a)*3.9,K)}
+ {const st=M('#c9667f');box(.7,12,.7,st,0,7.6,5.02,K);[16,13,10].forEach(y=>kug(.55,M('#f4f1ea'),.9,y,5.1,K));[-1,1].forEach(sx=>box(2.6,2.2,.6,st,sx*3,9.2,4.55,K))}
+ for(let i=0;i<4;i++){const ri=new THREE.Mesh(geo('oring',()=>new THREE.TorusGeometry(5.06,.32,6,26)),M('#f2b3c6'));ri.rotation.x=Math.PI/2;ri.position.y=8+i*2.6;K.add(ri)}
+ u.arme.forEach(a=>{const r=new THREE.Mesh(new THREE.TorusGeometry(1.6,.5,6,14),M('#c9667f'));r.rotation.x=Math.PI/2;r.position.y=-6;a.add(r)});
+ // geblümter Rock bis zur Wade
+ {const r=new THREE.Mesh(new THREE.CylinderGeometry(5.2,6.4,7,24,1,true),omaRockMat());r.material.side=THREE.DoubleSide;r.position.y=4.6;r.castShadow=true;K.add(r)}
+ // Schuhe
+ u.beine.forEach(b=>box(3.2,1.8,4.4,M('#5a3a2a'),0,-7.2,.7,b));
+ // Rollator mit Blumenkorb
+ const ro=omaRollator();g.add(ro);u.roll=ro;
+ // Hände am Griff
+ u.arme.forEach(a=>{a.rotation.x=-.75});
+ u.blumenoma=true;return g}
+
+/* 12.12.2026 (Paul): Stammgast Entwurf 1 (rote Schiebermütze, grauer Bart, Goldbrille, gelber Schal, Tweed) */
+/* Der Stammgast (Klavier, vierhändig, verliert seine Brille, Postkarten aus Italien): grauer Bart, rote Schiebermütze, gelber Schal, Tweed-Sakko mit Ellbogen-Flicken, Cordhose, Zeitung */
+function stammMesh(){
+ const g=person({kleid:'#7a6a4f',hose:'#5a3f2e',haar:'#c9c5bd',s:1.05});const u=g.userData,K=u.koerper,k=u.kopf;
+ // Tweed-Muster
+ const tw=new THREE.MeshStandardMaterial({roughness:.95,map:(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d');c.fillStyle='#7a6a4f';c.fillRect(0,0,64,64);for(let i=0;i<420;i++){c.fillStyle=['#8e7d5f','#64563f','#9a6a4a'][i%3];c.fillRect(Math.random()*64,Math.random()*64,2,1)}c.fillStyle='rgba(160,60,50,.35)';c.fillRect(0,30,64,1.5);c.fillRect(30,0,1.5,64);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);return t})()});
+ K.children.forEach(c=>{if(c.geometry&&c.geometry.type==='CapsuleGeometry')c.material=tw});u.arme.forEach(a=>{a.children[0].material=tw;const p=kug(1.3,M('#5a3f2e'),0,-4.4,-1.1,a);p.scale.set(.9,1.3,.5)});
+ // Gesicht: freundliche Augen, buschige Brauen, Schnurrbart + kurzer Vollbart, Brille auf der Nase
+ [k.children[1],k.children[2]].forEach(a=>{a.scale.x=.85;kug(.3,M('#ffffff',{roughness:.2}),.32,.35,.72,a)});
+ const gr=M('#c9c5bd',{roughness:.7});
+ [-1,1].forEach(sx=>{const b=kug(1.1,gr,sx*2.2,2.5,5.2,k);b.scale.set(1.4,.55,.6)});
+ {const b=kug(5.2,gr,0,-2.6,1.6,k);b.scale.set(1.05,.7,.95)}
+ {const s=kug(1.6,gr,0,-1.4,5.5,k);s.scale.set(1.9,.6,.7)}
+ kug(.7,M('#e8a58e'),0,-.3,6.1,k);
+ [-2.1,2.1].forEach(x=>{const r=new THREE.Mesh(new THREE.TorusGeometry(1.45,.22,6,16),M('#8a6a3a',{metalness:.5,roughness:.3}));r.position.set(x,.5,6);k.add(r)});box(1.2,.25,.25,M('#8a6a3a'),0,.5,6.2,k);
+ // rote Schiebermütze
+ {const c=kug(6.5,M('#b8323a',{roughness:.9}),0,4.3,-.6,k);c.scale.set(1.06,.45,1.1);const s=kug(3.6,M('#a02a31',{roughness:.9}),0,3.9,4.6,k);s.scale.set(1.3,.18,.75);kug(.6,M('#a02a31'),0,6.9,.6,k)}
+ // gelber Schal mit langem Ende
+ {const s=new THREE.Mesh(new THREE.TorusGeometry(3.6,1.3,8,22),M('#f3cc3b'));s.rotation.x=Math.PI/2;s.position.y=20.4;K.add(s);const e=box(2.2,8,.8,M('#f3cc3b'),-2,11.6,5.2,K);e.rotation.z=.12;[0,1,2].forEach(i=>box(.4,1,.8,M('#f3cc3b'),-2.9+i*.8,11,5.2,K))}
+ // Sakko: Revers, Knöpfe, Brusttasche mit Einstecktuch
+ [-1,1].forEach(sx=>{const r=box(2,7,.6,M('#64563f'),sx*2.4,11.8,5,K);r.rotation.z=sx*.35});
+ [11,8.4].forEach(y=>kug(.5,M('#3a2a1e'),1.3,y,5.05,K));box(2.2,.6,.6,M('#64563f'),3,15.6,4.6,K);{const t=box(1.2,1,.4,M('#e0533d'),3,16,4.7,K);t.rotation.z=.3}
+ zyl(5.25,5.6,3.4,tw,0,4.6,0,K,22);
+ // Cord-Rillen an der Hose, Schuhe
+ u.beine.forEach(b=>{for(let i=0;i<4;i++){const r=box(.25,6.6,.25,M('#4a3326'),0,0,0,b);const a=i/4*Math.PI*2;r.position.set(Math.sin(a)*1.6,-3.6,Math.cos(a)*1.6)}box(3.4,2,5,M('#3a2a1e',{roughness:.4}),0,-7.2,.8,b)});
+ // Zeitung unter dem Arm
+ {const z=box(5.6,.8,4,M('#efe8da'),0,0,0,u.arme[0]);z.position.set(1.4,-3.6,0);z.rotation.z=1.35;const z2=box(5.62,.2,1,M('#3a3a3a'),0,0,0,u.arme[0]);z2.position.set(1.42,-3.6,1.2);z2.rotation.z=1.35}
+ u.stamm=true;return g}
+
+function storyOma(){try{return blumenOmaMesh()}catch(e){return storyOmaSchmuck(person(STORY_LOOK))}}
 function abgang(m,w){S._abg=S._abg||[];S._abg.push({m,w,t:0})}
 function abgangTick(dt){if(!S._abg||!S._abg.length)return;S._abg=S._abg.filter(a=>{a.t+=dt;if(laufe(a.m,a.w,dt,42)||a.t>45){sc.remove(a.m);return false}return true})}
 const OMA_LOOK={kleid:'#8c6f9e',hose:'#5a5560',haar:'#e2ded7',dutt:true,strick:true,brille:true};
@@ -2115,7 +2184,7 @@ function neuerGast(bew){const mae=!bew&&S._maedels>0;if(mae)S._maedels--;
   mesh:person(bew?(gardOffen()?OMA_LOOK:STORY_LOOK):art==='oma'?{kleid:wahl(['#7b6596','#8c6f9e','#6f7f9e','#9e7b6f']),haar:wahl(['#e2ded7','#d9d5ce','#c8c3bb']),dutt:true,strick:true,brille:Math.random()<.5}:{kleid:wahl(KLEID),haar:wahl(HAAR),s:art==='jung'?.95:1})};
  const ph=phase(),n=ph<=1?(Math.random()<.15?2:1):ph===2?1+(Math.random()<.4?1:0):1+(Math.random()<.5?1:0)+(Math.random()<.2?1:0);g.bestellung=[];for(let i=0;i<n;i++)g.bestellung.push(wahl(S.stuecke>0?['kaffee','kaffee','kaffee','avo','kuchen']:['kaffee','kaffee','kaffee','avo']));if(bew){g.bewohner=true;g.bestellung=[wahl(kuchenDa()?['kaffee','kuchen','kuchen']:['kaffee'])]}
  if(art!=='oma'&&Math.random()<.12){const w=wagenBauen();w.scale.set(1/1.3,1/1.3,1/1.3);w.rotation.y=Math.PI/2;w.position.set(0,0,15);g.mesh.add(w);g.wagen=true}
- const auf=bew||mae||(S.ersterN&&art==='oma'&&Math.random()<.6);if(auf){if(bew&&!gardOffen()){storyOmaSchmuck(g.mesh);g.rollator=true}else if(Math.random()<.35){try{g.mesh.add(rollatorMesh());g.rollator=true}catch(e){}}g.weg=[[38,214],[44,252],[74,254],[78,300],[52,328]];g.mesh.position.set(14,0,214);g.ausAufzug=true;AUFZ.auf=2.6;spaeter(150,()=>{schweben(24,214,'🔔');ton(1568,.25,'sine',.05);setTimeout(()=>ton(1175,.35,'sine',.05),260)})}else{g.mesh.position.set(EIN[0][0],0,EIN[0][1]);if(!S.vorOffen&&Math.random()<.22&&(S._strT||0)<performance.now()){S._strT=performance.now()+25000;spaeter(zufall(1500,2300),()=>{try{if(S&&!S.vorOffen&&g.mesh&&S.gaeste.includes(g))plauder(g.mesh.position.x,g.mesh.position.z,wahl(['Oh, hier gibt’s richtig guten Kaffee – komm, das probieren wir!','Ah, das ist das mutterle!','Hier wollte ich schon lange mal rein.','Riecht das gut hier draußen …']),'#fff',2.8)}catch(e){}})}}S.gaeste.push(g);if(!S.vorOffen&&!bew&&g.art==='normal'&&S.ersterN&&Math.random()<.1){g.nerd=1;[zufall(7,10),zufall(17,23)].forEach(t=>spaeter(t*1000,()=>{try{if(S&&!S.vorOffen&&g.mesh&&S.gaeste.includes(g))sprechen(g.mesh.position.x,g.mesh.position.z,ausBeutel(NERD),'#fff',3.2)}catch(e){}}))}else if(!S.vorOffen&&!bew&&S.ersterN&&Math.random()<.08){const ms_=malSatz();if(ms_)spaeter(zufall(8,14)*1000,()=>{try{if(S&&!S.vorOffen&&g.mesh&&S.gaeste.includes(g))sprechen(g.mesh.position.x,g.mesh.position.z,ms_,'#fff',3)}catch(e){}})}if(!S.ersterN&&!bew){S.ersterN=g;g.bestellung=['kaffee'];g.wagen=false}}
+ const auf=bew||mae||(S.ersterN&&art==='oma'&&Math.random()<.6);if(auf){if(bew&&!gardOffen()){try{const nm=blumenOmaMesh();nm.position.copy(g.mesh.position);nm.rotation.copy(g.mesh.rotation);if(g.mesh.parent){g.mesh.parent.add(nm);g.mesh.parent.remove(g.mesh)}g.mesh=nm}catch(e){storyOmaSchmuck(g.mesh)}g.rollator=true}else if(Math.random()<.35){try{g.mesh.add(rollatorMesh());g.rollator=true}catch(e){}}g.weg=[[38,214],[44,252],[74,254],[78,300],[52,328]];g.mesh.position.set(14,0,214);g.ausAufzug=true;AUFZ.auf=2.6;spaeter(150,()=>{schweben(24,214,'🔔');ton(1568,.25,'sine',.05);setTimeout(()=>ton(1175,.35,'sine',.05),260)})}else{g.mesh.position.set(EIN[0][0],0,EIN[0][1]);if(!S.vorOffen&&Math.random()<.22&&(S._strT||0)<performance.now()){S._strT=performance.now()+25000;spaeter(zufall(1500,2300),()=>{try{if(S&&!S.vorOffen&&g.mesh&&S.gaeste.includes(g))plauder(g.mesh.position.x,g.mesh.position.z,wahl(['Oh, hier gibt’s richtig guten Kaffee – komm, das probieren wir!','Ah, das ist das mutterle!','Hier wollte ich schon lange mal rein.','Riecht das gut hier draußen …']),'#fff',2.8)}catch(e){}})}}S.gaeste.push(g);if(!S.vorOffen&&!bew&&g.art==='normal'&&S.ersterN&&Math.random()<.1){g.nerd=1;[zufall(7,10),zufall(17,23)].forEach(t=>spaeter(t*1000,()=>{try{if(S&&!S.vorOffen&&g.mesh&&S.gaeste.includes(g))sprechen(g.mesh.position.x,g.mesh.position.z,ausBeutel(NERD),'#fff',3.2)}catch(e){}}))}else if(!S.vorOffen&&!bew&&S.ersterN&&Math.random()<.08){const ms_=malSatz();if(ms_)spaeter(zufall(8,14)*1000,()=>{try{if(S&&!S.vorOffen&&g.mesh&&S.gaeste.includes(g))sprechen(g.mesh.position.x,g.mesh.position.z,ms_,'#fff',3)}catch(e){}})}if(!S.ersterN&&!bew){S.ersterN=g;g.bestellung=['kaffee'];g.wagen=false}}
 function schlangenPlatz(g){const q=S.gaeste.filter(x=>x.zustand==='schlange'||x.zustand==='zahlt');return q.indexOf(g)}
 function sitzRest(g){return Math.max(0,g.geduld)*(42+g.bestellung.length*10)/((g.kritiker?1.25:1)*schreiFaktor(g)*Math.min(2.2,1+.22*druck()))}
 function restSek(g){const i=schlangenPlatz(g);return g.geduld*(g.art==='oma'?62:48)/((i>3?1.4:1)*schreiFaktor(g)*(g.kritiker?1.25:1)*Math.min(2.2,1+.22*druck()))}
@@ -2690,8 +2759,7 @@ function geheimTick(dt){kritikerTick(dt);wgTick(dt);
   else if(st.zustand==='heim'){if(npcGehen(st,dt,62)){sc.remove(m);st.zustand='fort'}}}
  const k=S.gaeste.find(g=>g.kritiker&&['kommt','schlange','zumPlatz','sitzt'].includes(g.zustand));
  if(k){if(S.npc.some(n=>n.typ==='toy'||n.typ==='schrei')||S.muell==='stinkt')k.stoer=(k.stoer||0)+dt;if((k._sch=(k._sch??3)-dt)<=0&&k.mesh){k._sch=6;sprechen(k.mesh.position.x,k.mesh.position.z,'✍️','#fff',1.2)}}}
-function stammgastKommt(){if(S.stamm)return;const m=person({kleid:'#2f5d50',hose:'#3a3330',haar:'#d9d5ce',s:1.05});const u=m.userData;
- const b=kug(6.4,M('#b8323a'),0,4.6,-.4,u.kopf);b.scale.set(1.05,.42,1.05);kug(1.2,M('#b8323a'),0,7.4,-.4,u.kopf);zyl(5.4,5.6,2.6,M('#f3cc3b'),0,17.5,0,u.koerper);
+function stammgastKommt(){if(S.stamm)return;const m=stammMesh();const u=m.userData;
  m.position.set(EIN[0][0],0,EIN[0][1]);const bl=sprite(190,40,c=>stammBlaseMalen(c,'',''),.56);bl.renderOrder=14;bl.visible=false;
  S.stamm={mesh:m,zustand:'kommt',weg:EIN.map(p=>p.slice()).concat([[140,300],[160,250],[165,195],[200,120],[256,40]]),blase:bl,frage:wahl([['Ey Paul, na? 😊','Was machst du am Wochenende?','Arbeiten, was sonst! 😄'],['Ey Paul, na? 😊','Welche Bohnen hast du heute?','Richtig gute! ☕']]),stufe:0,aufgabe:wahl(['duett','espresso','brille'])};S.stammDa=true;gastBanner('🎹 Der Stammgast kommt!');ton(523,.2,'triangle',.07)}
 function stammBlaseMalen(c,a,b){c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=5;c.fillStyle='#f3cc3b';c.beginPath();c.roundRect(2,2,186,32,10);c.fill();c.shadowColor='transparent';c.strokeStyle='#1d1d1b';c.lineWidth=2;c.stroke();c.fillStyle='#1d1d1b';c.beginPath();c.moveTo(88,34);c.lineTo(95,40);c.lineTo(102,34);c.fill();c.font='900 12px Archivo';c.textAlign='center';c.fillText(a,95,16);c.font='800 11px Archivo';c.fillText(b,95,29)}
@@ -3453,8 +3521,7 @@ function muTick(dt){if(!MUEHLE_AN||!S||INTRO)return;muBauen();const U=MUG.userDa
   if(Z.t>=2.6){Z.bo.forEach(B=>sc.remove(B.b));sc.remove(g);S._muFuell=null;S._muSackG=null;const id=S.muSack;S.muSack=null;S.dialog=false;muSetz(MU_MAX);gSet('mutT_mu_voll',1);try{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>ton(f,.16,'triangle',.05),i*110))}catch(e){}sprechen(S.px,S.pz,'So, jetzt kann\'s losgehen. ☕','#fff',3);try{abzeichen('🫘 Mühle voll · '+muName(id))}catch(e){}const el=$('heute');if(el)el._h=''}}}
 
 // Stammgast kommt früh vorbei und hilft beim Fegen (nur vor der Öffnung)
-function fegerKommt(){if(S.feger||!S.vorOffen||(S.boden||[]).length<2)return;const m=person({kleid:'#2f5d50',hose:'#3a3330',haar:'#d9d5ce',s:1.05});const u=m.userData;
- const be=kug(6.4,M('#b8323a'),0,4.6,-.4,u.kopf);be.scale.set(1.05,.42,1.05);kug(1.2,M('#b8323a'),0,7.4,-.4,u.kopf);zyl(5.4,5.6,2.6,M('#f3cc3b'),0,17.5,0,u.koerper);
+function fegerKommt(){if(S.feger||!S.vorOffen||(S.boden||[]).length<2)return;const m=stammMesh();const u=m.userData;
  const b=besenMesh();b.position.set(0,-10,3);b.rotation.x=.5;u.arme[1].add(b);m.position.set(EIN[0][0],0,EIN[0][1]);
  S.feger={m,b,ph:'kommt',weg:EIN.map(p=>p.slice()),n:0,t:0};dingTon()}
 function fegerTick(dt){const F=S.feger;if(!F)return;const m=F.m,sag=(t,d)=>sprechen(m.position.x,m.position.z,t,'#fff',d||2.4);
