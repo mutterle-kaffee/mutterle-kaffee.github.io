@@ -32,14 +32,15 @@
     gestalten:      { name: 'Café gestalten',       zu: null },
     kuhweide:       { name: 'Kuhweide',             zu: 4 },
     roesterei:      { name: 'Rösterei',             zu: 5 },
-    veranstaltung:  { name: 'Veranstaltungsraum',   zu: 1 }      // noch nicht in der Reihenfolge – bleibt vorerst zu
+    veranstaltung:  { name: 'Veranstaltungsraum',   zu: 1 }      // bleibt vorerst geschlossen (Paul 12.12.2026)
   };
 
   /* Kapitel in Pauls Reihenfolge. Jedes Kapitel:
      - oeffnet: was nach dem Kapitel frei ist
      - bedingung(spiel): wann es losgeht (Fortschritt im letzten Raum) – noch leer, kommt Kapitel für Kapitel
      - szene: die Szene mit der Blumenoma (heimlicher Schutzengel) – noch leer
-     Nach dem letzten Kapitel: Kreislauf. */
+     Nach dem letzten Kapitel: keine Story mehr – freies Spiel (Farming, Leveln, Sammeln,
+     Entdecken, Stempel sammeln). Die Story macht dann nichts mehr. */
   var KAPITEL = [
     { id: 'garten',     oeffnet: ['garten'],                 bedingung: gartenBereit, szene: gartenSzene, live: true },
     { id: 'giesskanne', oeffnet: ['giesskanne'],             bedingung: kanneBereit, szene: kanneSzene, live: true },
@@ -124,7 +125,7 @@
       return;
     }
     _t -= dt || 0.016; if (_t > 0) return; _t = 1;
-    var n = kapitel(); if (n >= KAPITEL.length) return;   // Kreislauf – später
+    var n = kapitel(); if (n >= KAPITEL.length) return;   // alles offen → freies Spiel
     var k = KAPITEL[n];
     if (typeof k.bedingung === 'function' && k.bedingung(spiel)) {
       if (typeof k.szene === 'function') laufend = k.szene(spiel, weiter); else weiter();
