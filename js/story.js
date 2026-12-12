@@ -331,6 +331,7 @@
   function naechstes(){
     var sp = _sp; if (!sp || !sp.S) return null;
     var n = kapitel(); if (n >= KAPITEL.length) return null;          // alles offen → freies Spiel
+    if (laufend && laufend._id === 'backstube') return ['🫧', 'Als Nächstes: Spül das Geschirr in der Küche'];   // 12.12.2026 (Paul): an der Spüle findet Paul das Rezeptkärtchen
     if (laufend) return ['✨', 'Da ist etwas passiert – schau dich um'];
     var aufgabe = null;
     try {
@@ -463,7 +464,7 @@
       if (fertigT >= 0) { fertigT += dt; return fertigT > 1 }
       teile.forEach(function(m){ if (m.userData.v != null) m.material.opacity = Math.min(.85, Math.max(0, (zeit - m.userData.v) * 2)) });
       kt.position.y = 2 + Math.abs(Math.sin(zeit * 2.2)) * 1.5;
-      if (abst(S, K) < 16) {
+      if (abst(S, K) < 16 || abst(S, [331, 308]) < 22) {   // auch wer nur zum Spülen kommt, findet das Kärtchen
         aufraeumen(); fertigT = 0;
         try { sp2.malLos() } catch(e) {}
         try { [659, 784, 1047, 1319].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .22, 'triangle', .05) }, i * 120) }) } catch(e) {}
