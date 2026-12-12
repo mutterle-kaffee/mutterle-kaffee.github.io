@@ -43,7 +43,7 @@
   var KAPITEL = [
     { id: 'garten',     oeffnet: ['garten'],                 bedingung: gartenBereit, szene: gartenSzene, live: true },
     { id: 'giesskanne', oeffnet: ['giesskanne'],             bedingung: kanneBereit, szene: kanneSzene, live: true },
-    { id: 'garderobe',  oeffnet: ['garderobe'],              bedingung: null, szene: null },
+    { id: 'garderobe',  oeffnet: ['garderobe'],              bedingung: gardBereit, szene: gardSzene, live: true },
     { id: 'backstube',  oeffnet: ['backstube', 'gestalten'], bedingung: null, szene: null },
     { id: 'kuhweide',   oeffnet: ['kuhweide'],               bedingung: null, szene: null },
     { id: 'roesterei',  oeffnet: ['roesterei'],              bedingung: null, szene: null }
@@ -270,4 +270,62 @@
     /* zum Ausprobieren in der Konsole: MUT_STORY.setzen(3) → Kapitel 3, Seite lädt neu */
     setzen: function(n){ schreib(K_KAP, Math.max(0, Math.min(KAPITEL.length, +n || 0))); location.reload() }
   };
+
+  /* ---------- Kapitel 3: Garderobe ----------
+     Wann: Das Beet wurde zum ersten Mal gegossen, am Morgen vor dem Aufmachen.
+     Szene (ohne Worte, diesmal ohne Oma zu sehen): Aus der Vase an der Bar schaut ein goldener
+     Schlüssel heraus und funkelt. Paul läuft hin und nimmt ihn – den Rest macht das Spiel wie bisher:
+     Schlüssel in der Hand, Funkeln an der Garderobentür, hinlaufen → Tür geht auf.
+     Hat Paul den Schlüssel schon (z. B. nach dem Neuladen), geht es direkt bei der Tür weiter. */
+  function hatSchluessel(sp){ try { return !!sp.gLS('mut_schluessel', 0) } catch(e) { return false } }
+  function gardBereit(sp){
+    if (hatSchluessel(sp)) return true;
+    if (!ruhig(sp)) return false;
+    var G = null; try { G = sp.garten() } catch(e) {}
+    return !!G && (G.nass || 0) > 0;
+  }
+  function gardSzene(sp, fertig){
+    var T = sp.THREE, sc = sp.sc, B = sp.BAR, V = sp.DEKO_BAR, teile = [], zeit = 0, funkT = 0;
+    var phase = hatSchluessel(sp) ? 'tuer' : 'vase', key = null;
+    if (phase === 'vase') {
+      try { key = sp.schluesselMesh() } catch(e) {}
+      if (!key) {   // Ersatz, falls es das Schlüssel-Modell nicht gibt
+        key = new T.Group();
+        var gold = mat(sp, '#f2c230');
+        var ring = new T.Mesh(new T.TorusGeometry(2.2, .7, 6, 16), gold); ring.position.y = 3; key.add(ring);
+        var st = new T.Mesh(new T.BoxGeometry(.9, 6, .9), gold); key.add(st);
+      }
+      key.scale.setScalar(2.4); key.position.set(V[0], 40, V[1]); sc.add(key); teile.push(key);
+      var glanz = new T.Mesh(new T.CircleGeometry(9, 24), new T.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: .35, depthWrite: false }));
+      glanz.rotation.x = -Math.PI / 2; glanz.position.set(B[0], .7, B[1]); sc.add(glanz); teile.push(glanz);
+      try { sp.ton(1568, .4, 'sine', .035); setTimeout(function(){ sp.ton(2093, .5, 'sine', .03) }, 200) } catch(e) {}
+    }
+    function aufraeumen(){ teile.forEach(function(m){ m.parent && m.parent.remove(m) }); teile = [] }
+    return function(dt, sp2){
+      var S = sp2.S; if (!S) return false;
+      zeit += dt;
+      if (phase === 'vase') {
+        if (!S.vorOffen) { aufraeumen(); return true }   // aufgemacht → nächsten Morgen wieder
+        key.position.y = 40 + Math.sin(zeit * 2.4) * 3; key.rotation.y += dt * 1.8;
+        if (teile[1]) teile[1].material.opacity = .25 + .15 * Math.sin(zeit * 3);
+        funkT -= dt; if (funkT <= 0) { funkT = .7; try { sp2.ploppen(V[0] + (Math.random() - .5) * 10, 30, V[1] + (Math.random() - .5) * 8, true) } catch(e) {} }
+        if (abst(S, B) < 22) {
+          aufraeumen();
+          try { sp2.gSet('mut_schluessel', 1) } catch(e) {}   // ab hier übernimmt das Spiel: Schlüssel in der Hand, Funkeln an der Tür
+          try { [784, 988, 1175, 1568].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .16, 'triangle', .05) }, i * 90) }) } catch(e) {}
+          try { for (var i = 0; i < 8; i++) sp2.ploppen(S.px + (Math.random() - .5) * 16, 36, S.pz + (Math.random() - .5) * 16, true) } catch(e) {}
+          phase = 'tuer';
+        }
+        return false;
+      }
+      // phase 'tuer': das Spiel schließt auf, sobald Paul mit dem Schlüssel an der Tür ist
+      var auf = false; try { auf = localStorage.getItem('mut_garderobe') === '1' } catch(e) {}
+      if (auf) {
+        fertig();                                       // Kapitel 3 gespeichert → gardOffen() ist jetzt wahr
+        try { sp2.zuFrei(sp2.ZU_ALLE[2]) } catch(e) {}  // Nebel + Sperre über der Garderobe weg
+        return true;
+      }
+      return false;
+    };
+  }
 })();
