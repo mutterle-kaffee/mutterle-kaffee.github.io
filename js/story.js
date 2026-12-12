@@ -42,7 +42,7 @@
      Nach dem letzten Kapitel: Kreislauf. */
   var KAPITEL = [
     { id: 'garten',     oeffnet: ['garten'],                 bedingung: gartenBereit, szene: gartenSzene, live: true },
-    { id: 'giesskanne', oeffnet: ['giesskanne'],             bedingung: null, szene: null },
+    { id: 'giesskanne', oeffnet: ['giesskanne'],             bedingung: kanneBereit, szene: kanneSzene, live: true },
     { id: 'garderobe',  oeffnet: ['garderobe'],              bedingung: null, szene: null },
     { id: 'backstube',  oeffnet: ['backstube', 'gestalten'], bedingung: null, szene: null },
     { id: 'kuhweide',   oeffnet: ['kuhweide'],               bedingung: null, szene: null },
@@ -105,13 +105,13 @@
   /* Blumenkränzchen – das Zeichen der Blumenoma, bleibt nach dem Kapitel an der Tür hängen */
   function kraenzchen(sp){
     var T = sp.THREE, g = new T.Group();
-    var ring = new T.Mesh(new T.TorusGeometry(5, 1.1, 8, 24), mat(sp, '#5a9a4a')); g.add(ring);
+    var ring = new T.Mesh(new T.TorusGeometry(7, 1.6, 8, 28), mat(sp, '#5a9a4a')); g.add(ring);
     ['#e9a3bb', '#ffd23a', '#e0533d', '#f4f1ea', '#9b7fd6', '#e9a3bb', '#ffd23a', '#f4f1ea'].forEach(function(c, i){
-      var a = i / 8 * Math.PI * 2, b = new T.Mesh(new T.SphereGeometry(1.3, 8, 6), mat(sp, c));
-      b.position.set(Math.cos(a) * 5, Math.sin(a) * 5, 1); g.add(b);
+      var a = i / 8 * Math.PI * 2, b = new T.Mesh(new T.SphereGeometry(2, 8, 6), mat(sp, c));
+      b.position.set(Math.cos(a) * 7, Math.sin(a) * 7, 1.2); g.add(b);
     });
-    var sch = new T.Mesh(new T.BoxGeometry(2.4, 3.2, .6), mat(sp, '#e0533d')); sch.position.set(0, -5.6, 1); g.add(sch);
-    g.rotation.y = -Math.PI / 2;   // zeigt ins Café
+    var sch = new T.Mesh(new T.BoxGeometry(3.6, 4.4, .8), mat(sp, '#e0533d')); sch.position.set(0, -8, 1.2); g.add(sch);
+    g.rotation.x = -1.15;   // liegt schräg nach oben – von oben gut zu sehen
     return g;
   }
 
@@ -122,6 +122,7 @@
      geht die Tür auf, der Nebel über dem Garten zieht ab. Der hintere Obstgarten bleibt wie bisher
      an die Gartenstufe gebunden. */
   var TUER = [222, -119];          // Terrassentür (Schild „Terrasse“)
+  var KR_POS = [TUER[0] + 10, 30, TUER[1]];   // Kränzchen über der Tür, Café-Seite
   function gartenBereit(sp){
     if (!ruhig(sp)) return false;
     var t1 = sp.gLS && sp.gLS('mut_t1', '') === 'fertig';
@@ -131,7 +132,7 @@
   function gartenSzene(sp, fertig){
     var T = sp.THREE, sc = sp.sc, teile = [], oma = null, phase = 'warten', zeit = 0;
     // Kränzchen an der Tür
-    var kr = kraenzchen(sp); kr.position.set(TUER[0] + 2, 22, TUER[1]); sc.add(kr); teile.push(kr);
+    var kr = kraenzchen(sp); kr.position.set(KR_POS[0], KR_POS[1], KR_POS[2]); sc.add(kr); teile.push(kr);
     // Blütenblätter auf dem Boden: von der Tür ins Café hinein
     var farben = ['#e9a3bb', '#f4f1ea', '#e0533d', '#ffd23a'];
     for (var i = 0; i < 14; i++) {
@@ -156,7 +157,7 @@
       if (!S.vorOffen) { aufraeumen(true); return true }   // Café aufgemacht, bevor Paul hinging → nächsten Morgen wieder
       // Blätter erscheinen nacheinander
       teile.forEach(function(m){ if (m.userData.v != null) m.material.opacity = Math.min(.9, Math.max(0, (zeit - m.userData.v) * 2)) });
-      kr.rotation.z = Math.sin(zeit * 1.6) * .08;
+      kr.rotation.z = Math.sin(zeit * 1.6) * .1;
       var d = abst(S, TUER);
       if (phase === 'warten' && d < 70) phase = 'oma_geht';
       if (phase === 'oma_geht' && oma) {
@@ -184,7 +185,80 @@
   var _kr = null;
   function dauerhaft(sp){
     if (_kr || !sp.sc || !sp.THREE || kapitel() < 1 || laufend) return;
-    _kr = kraenzchen(sp); _kr.position.set(TUER[0] + 2, 22, TUER[1]); sp.sc.add(_kr);
+    _kr = kraenzchen(sp); _kr.position.set(KR_POS[0], KR_POS[1], KR_POS[2]); sp.sc.add(_kr);
+  }
+
+  /* ---------- Kapitel 2: Gießkanne ----------
+     Wann: drei Blumen stehen in Vasen (Fortschritt im Garten), am Morgen vor dem Aufmachen.
+     Szene (ohne Worte): Die Gießkanne im Garten fängt an zu leuchten und zu hüpfen, Blütenblätter
+     liegen im Kreis um sie. Hinter dem Beet huscht die Blumenoma davon. Läuft Paul zur Kanne,
+     gibt es einen hellen Glockenton und Tropfen steigen auf – die Kanne gehört jetzt ihm,
+     das Beet will gegossen werden. */
+  function kanneBereit(sp){
+    if (!ruhig(sp) || !offen('garten')) return false;
+    var sm = null; try { sm = sp.schmuck() } catch(e) {}
+    return !!sm && (sm.ges || 0) >= 3;
+  }
+  function kanneSzene(sp, fertig){
+    var T = sp.THREE, sc = sp.sc, K = sp.WZ.kanne, teile = [], oma = null, phase = 'warten', zeit = 0;
+    var km = null; try { km = sp.WZMESH().kanne } catch(e) {}
+    var y0 = km ? km.position.y : 0, s0 = km ? km.scale.x : 1;
+    // Lichtschein unter der Kanne
+    var glanz = new T.Mesh(new T.CircleGeometry(11, 28), new T.MeshBasicMaterial({ color: '#fff3b0', transparent: true, opacity: 0, depthWrite: false }));
+    glanz.rotation.x = -Math.PI / 2; glanz.position.set(K[0], .7, K[1]); sc.add(glanz); teile.push(glanz);
+    // Blütenblätter im Kreis
+    var farben = ['#e9a3bb', '#f4f1ea', '#e0533d', '#ffd23a'];
+    for (var i = 0; i < 12; i++) {
+      var a = i / 12 * Math.PI * 2, b = new T.Mesh(new T.CircleGeometry(1.4 + Math.random() * .7, 10),
+        new T.MeshBasicMaterial({ color: farben[i % 4], transparent: true, opacity: 0 }));
+      b.rotation.x = -Math.PI / 2; b.rotation.z = Math.random() * 6;
+      b.position.set(K[0] + Math.cos(a) * 16, .65, K[1] + Math.sin(a) * 16);
+      b.userData.v = i * .1; sc.add(b); teile.push(b);
+    }
+    try { oma = sp.storyOma(); oma.position.set(K[0] - 26, 0, K[1] - 22); oma.rotation.y = Math.PI; sc.add(oma) } catch(e) { oma = null }
+    try { sp.ton(1319, .5, 'sine', .04); setTimeout(function(){ sp.ton(1760, .6, 'sine', .03) }, 240) } catch(e) {}
+
+    function kanneRuhig(){ if (km) { km.position.y = y0; km.rotation.z = 0; km.scale.setScalar(s0) } }
+    function aufraeumen(){
+      teile.forEach(function(m){ m.parent && m.parent.remove(m) });
+      if (oma && oma.parent) oma.parent.remove(oma);
+      kanneRuhig();
+    }
+    return function(dt, sp2){
+      var S = sp2.S; if (!S) return false;
+      zeit += dt;
+      if (!S.vorOffen) { aufraeumen(); return true }   // aufgemacht → nächsten Morgen wieder
+      var d = abst(S, K);
+      if (phase !== 'auf') {
+        teile.forEach(function(m){ if (m.userData.v != null) m.material.opacity = Math.min(.9, Math.max(0, (zeit - m.userData.v) * 2)) });
+        glanz.material.opacity = .35 + .2 * Math.sin(zeit * 3);
+        if (km) {   // Kanne hüpft und wackelt
+          var ph = zeit % 1.8;
+          km.position.y = y0 + (ph < .5 ? Math.sin(ph / .5 * Math.PI) * 4 : 0);
+          km.rotation.z = ph < .5 ? 0 : Math.sin((ph - .5) * 9) * .12 * Math.max(0, 1 - (ph - .5));
+        }
+      }
+      if (phase === 'warten' && d < 80) phase = 'oma_geht';
+      if (phase === 'oma_geht' && oma) {
+        var ziel = [K[0] - 95, K[1] - 45], dx = ziel[0] - oma.position.x, dz = ziel[1] - oma.position.z, dd = Math.hypot(dx, dz);
+        if (dd < 2) { oma.parent && oma.parent.remove(oma); oma = null }
+        else { var st = Math.min(dd, 34 * dt); oma.position.x += dx / dd * st; oma.position.z += dz / dd * st; oma.rotation.y = Math.atan2(dx, dz); try { sp2.animiere(oma, true, dt) } catch(e) {} }
+      }
+      if (phase !== 'auf' && d < 18) {
+        phase = 'auf'; zeit = 0;
+        if (oma && oma.parent) { oma.parent.remove(oma); oma = null }
+        kanneRuhig();
+        fertig();                                     // Kapitel 2 gespeichert → kanneFrei() ist jetzt wahr
+        try { sp2.kanneLos() } catch(e) {}             // Beet ist trocken → will gegossen werden
+        try { [988, 1319, 1568, 1976].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .2, 'triangle', .05) }, i * 110) }) } catch(e) {}
+        try { for (var j = 0; j < 5; j++) sp2.schweben(K[0] + (Math.random() - .5) * 30, K[1] + (Math.random() - .5) * 20, '💧', 18 + Math.random() * 14) } catch(e) {}
+      }
+      if (phase === 'auf') {
+        teile.forEach(function(m){ m.material.opacity = Math.max(0, (m === glanz ? .5 : .9) - zeit * .6) });
+        if (zeit > 2) { aufraeumen(); return true }
+      }
+      return false;
+    };
   }
 
   /* Hinweis für die Endkarte (ersetzt die alten Story-Hinweise im Story-Modus) */
