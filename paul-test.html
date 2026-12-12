@@ -5539,7 +5539,10 @@ let GZAUN=null;function gartenZaunBauen(){if(GZAUN||location.pathname.indexOf('p
  [-D,D].forEach(dx=>[T1,T2].forEach(z=>{for(let y=2;y<H;y+=3){kug(1.4,(y|0)%2?gr:gr2,X+dx+(Math.random()-.5)*2.8,y,z+(Math.random()-.5)*2.4,g);if(Math.random()<.5)kug(1,ros[(Math.random()*4)|0],X+dx+(Math.random()<.5?-1.6:1.6),y+.5,z,g)}}));
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});SPERR.push([X-3,ZA,X+3,T1+1.5],[X-3,T2-1.5,X+3,ZB],[X-D-2,T1-2,X+D+2,T1+2],[X-D-2,T2-2,X+D+2,T2+2])}
 /* ===== 12.12.2026 (Paul): früher Dezemberabend – nur draußen dunkel; alle Räume im Gebäude bleiben exakt wie tagsüber. Shader-Abdunklung nach Weltposition (Innenböden ausgenommen), Lichtkreise an Laternen und um Paul (Testseite; ?tag schaltet aus) ===== */
-let ABEND=null;const AB_U={abR:{value:Array.from({length:24},()=>new THREE.Vector4())},abN:{value:0},abL:{value:Array.from({length:24},()=>new THREE.Vector4())},abLN:{value:0},abP:{value:new THREE.Vector3()},abAn:{value:1}};
+let ABEND=null;
+/* Innenräume = Holz-/Fliesenböden auf Höhe .2 – wird laufend neu geprüft, damit später gebaute Räume (Garderobe usw.) auch hell bleiben */
+function abendRaeume(){const v=new THREE.Vector3(),R=[];sc.traverse(m=>{if(!m.isMesh||m.geometry.type!=='PlaneGeometry'||Math.abs(m.rotation.x+1.5708)>.01||!m.material.map)return;const q=m.geometry.parameters;if(q.width>1000)return;m.getWorldPosition(v);if(Math.abs(v.y-.2)>.06)return;R.push([v.x-q.width/2,v.z-q.height/2,v.x+q.width/2,v.z+q.height/2])});
+ R.slice(0,24).forEach((r,i)=>AB_U.abR.value[i].set(r[0],r[1],r[2],r[3]));AB_U.abN.value=Math.min(24,R.length);if(ABEND)ABEND.R=R}const AB_U={abR:{value:Array.from({length:24},()=>new THREE.Vector4())},abN:{value:0},abL:{value:Array.from({length:24},()=>new THREE.Vector4())},abLN:{value:0},abP:{value:new THREE.Vector3()},abAn:{value:1}};
 const AB_SET=new WeakSet();function abendPatch(m){if(!m||AB_SET.has(m)||!(m.isMeshStandardMaterial||m.isMeshBasicMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshPhysicalMaterial||m.isMeshToonMaterial))return;AB_SET.add(m);const alt=m.onBeforeCompile;
  m.onBeforeCompile=(sh,rr)=>{if(alt)try{alt(sh,rr)}catch(e){}if(sh.vertexShader.indexOf('#include <project_vertex>')<0||sh.fragmentShader.indexOf('#include <dithering_fragment>')<0)return;Object.assign(sh.uniforms,AB_U);
   sh.vertexShader='varying vec3 vAbW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 abW=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nabW=instanceMatrix*abW;\n#endif\nvAbW=(modelMatrix*abW).xyz;');
@@ -5550,13 +5553,12 @@ vec3 c0=gl_FragColor.rgb;vec3 aus=mix(c0*vec3(.30,.36,.56),c0*vec3(1.,.9,.7),li)
  const k=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;m.customProgramCacheKey=()=>(k?k():'')+'|abend';m.needsUpdate=true}
 function abendTick(dt){if(location.pathname.indexOf('paul-test')<0||/[?&]tag\b/.test(location.search))return;
  if(!ABEND){ABEND={t:0};const W=new THREE.Group();sc.add(W);ABEND.W=W;const v=new THREE.Vector3();
-  /* Innenräume = Holz-/Fliesenböden auf Höhe .2 */const R=[];sc.traverse(m=>{if(!m.isMesh||m.geometry.type!=='PlaneGeometry'||Math.abs(m.rotation.x+1.5708)>.01||!m.material.map)return;const q=m.geometry.parameters;if(q.width>1000)return;m.getWorldPosition(v);if(Math.abs(v.y-.2)>.06)return;R.push([v.x-q.width/2,v.z-q.height/2,v.x+q.width/2,v.z+q.height/2])});
-  R.slice(0,24).forEach((r,i)=>AB_U.abR.value[i].set(r[0],r[1],r[2],r[3]));AB_U.abN.value=Math.min(24,R.length);ABEND.R=R;
+  abendRaeume();
   const glowT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,226,150,1)');r.addColorStop(.35,'rgba(255,200,110,.45)');r.addColorStop(1,'rgba(255,190,100,0)');g.fillStyle=r;g.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
   const seen=new Set();let n=0;sc.traverse(m=>{if(!m.isMesh||!m.material||!m.material.emissive||m.material.emissive.getHexString()!=='f3cc3b')return;m.getWorldPosition(v);const k=Math.round(v.x)+'_'+Math.round(v.z);if(seen.has(k))return;seen.add(k);m.material=m.material.clone();m.material.emissiveIntensity=2.4;AB_SET.add(m.material);
    if(n<24){AB_U.abL.value[n].set(v.x,v.y,v.z,1);n++}const h=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));h.scale.set(22,22,1);h.position.copy(v);W.add(h)});AB_U.abLN.value=n;
  }
- ABEND.t-=dt;if(ABEND.t<=0){ABEND.t=1;sc.background.set('#2a3352');sc.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>abendPatch(m))});
+ ABEND.t-=dt;if(ABEND.t<=0){ABEND.t=1;abendRaeume();sc.background.set('#2a3352');sc.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>abendPatch(m))});
   try{if(FOG.g)FOG.g.traverse(o=>{if(o.material&&o.material.color&&!o.userData.abend){o.userData.abend=1;o.material=o.material.clone();o.material.color.set('#4d5677')}})}catch(e){}}
  if(S)AB_U.abP.value.set(S.px,0,S.pz)}
 function roestereiTick(dt){try{gartenZaunBauen()}catch(e){}try{abendTick(dt)}catch(e){}try{fogTick(dt)}catch(e){}if(!ROESTEREI_OFFEN||!S)return;try{roe2Tick(dt)}catch(e){}try{bschrankTick(dt)}catch(e){fehlerMelden(e)}if(!ROA)return;const A=ROA,now=performance.now()/1000;
