@@ -1,4 +1,10 @@
-/* ===== Neue Story „Paul allein im Café“ – Gerüst (12.12.2026) =====
+/* ===== Neue Story „Paul allein im Café“ (12.12.2026) =====
+   Ablauf (am Stück spielbar, zwischen zwei Kapiteln liegt immer eine Schicht):
+   1 Garten (erster Tag geschafft) → 2 Gießkanne (3 Blumen in Vasen) → 3 Garderobe (einmal gegossen)
+   → 4 Backstube + Gestalten (einmal umgezogen) → 5 Kuhweide (erster Kuchen gebacken)
+   → 6 Rösterei (nach dem Melken einen Kuchen gebacken) → Finale (Blumenoma winkt) → freies Spiel.
+   Jede Szene beginnt mit einem kurzen Kameraschwenk, bricht beim Aufmachen nicht ab, und jedes
+   Fundstück landet als Andenken im Erinnerungsregal.
    Wird NUR geladen auf paul-test.html, nachdem man paul-test.html?story=1 aufgerufen hat.
    Ohne das läuft das Spiel exakt wie bisher (Schalter STORY_NEU im Spiel ist dann aus).
 
@@ -47,8 +53,32 @@
     { id: 'garderobe',  oeffnet: ['garderobe'],              bedingung: gardBereit, szene: gardSzene, live: true },
     { id: 'backstube',  oeffnet: ['backstube', 'gestalten'], bedingung: backBereit, szene: backSzene, live: true },
     { id: 'kuhweide',   oeffnet: ['kuhweide'],               bedingung: weideBereit, szene: weideSzene, live: true },
-    { id: 'roesterei',  oeffnet: ['roesterei'],              bedingung: roestBereit, szene: roestSzene, live: true }
+    { id: 'roesterei',  oeffnet: ['roesterei'],              bedingung: roestBereit, szene: roestSzene, live: true },
+    { id: 'finale',     oeffnet: [],                         bedingung: finaleBereit, szene: finaleSzene, live: true }
   ];
+
+  /* Andenken im Erinnerungsregal – eins pro Kapitel */
+  var ANDENKEN = [
+    ['garten',     '💐', 'Blumenkränzchen', 'hing an der Terrassentür'],
+    ['giesskanne', '🌸', 'Blütenblatt',     'lag um die Gießkanne'],
+    ['garderobe',  '🗝️', 'Goldener Schlüssel', 'steckte in der Bar-Vase'],
+    ['backstube',  '📜', 'Rezeptkärtchen',  'mit rotem Herz'],
+    ['kuhweide',   '🔔', 'Kuhglocke',       'vom ausgebüxten Kälbchen'],
+    ['roesterei',  '🫘', 'Jutesäckchen',    'am Ende der Kaffeeduft-Spur'],
+    ['finale',     '🌷', 'Letztes Kränzchen', 'von der Blumenoma']
+  ];
+  function regalHTML(){
+    var n = kapitel();
+    var k = ANDENKEN.map(function(a, i){
+      var an = i < n;
+      return '<div style="border:2.5px solid ' + (an ? '#1d1d1b' : '#c9bfae') + ';border-radius:12px;padding:7px 6px;text-align:center;background:' + (an ? '#fff' : '#efe7da') + ';min-width:0">'
+        + '<div style="font-size:24px;line-height:1.1;' + (an ? '' : 'filter:grayscale(1);opacity:.35') + '">' + (an ? a[1] : '❔') + '</div>'
+        + '<div style="font:800 11.5px/1.15 Archivo,sans-serif;color:' + (an ? '#1d1d1b' : '#9a8f80') + ';margin-top:3px">' + (an ? a[2] : '???') + '</div>'
+        + '<div style="font:600 10px/1.15 Archivo,sans-serif;color:#7a6a58">' + (an ? a[3] : 'noch nicht gefunden') + '</div></div>';
+    }).join('');
+    return '<div style="font:900 10.5px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#1d1d1b;text-align:left;margin:0 0 6px">🌸 Von der Blumenoma · ' + Math.min(n, ANDENKEN.length) + '/' + ANDENKEN.length + '</div>'
+      + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px">' + k + '</div>';
+  }
 
   function kapitel(){ var n = +lies(K_KAP, 0) || 0; return Math.max(0, Math.min(KAPITEL.length, n)) }
 
@@ -77,42 +107,11 @@
     try { schreib('mut_story_sch', _sp && _sp.schichtenFertig ? _sp.schichtenFertig() : 0) } catch(e) {}
     var L = lies(K_LOG, []); if (!Array.isArray(L)) L = [];
     L.push({ k: KAPITEL[n].id, t: Date.now() }); schreib(K_LOG, L);
+    if (KAPITEL[n].id === 'garderobe') schreib('mut_story_outfit0', outfitJetzt());
     try { KAPITEL[n].oeffnet.forEach(function(id){ var b = BEREICHE[id]; if (b && b.zu != null && _sp && _sp.zuFrei) _sp.zuFrei(_sp.ZU_ALLE[b.zu]) }) } catch(e) {}
-    if (!KAPITEL[n].live) wechsel(KAPITEL[n].id);
-    else if (typeof KAPITEL[n].danach === 'function') { var k_ = KAPITEL[n]; setTimeout(function(){ try { k_.danach(_sp) } catch(e) {} }, 300) }
+    if (typeof KAPITEL[n].danach === 'function') { var k_ = KAPITEL[n]; setTimeout(function(){ try { k_.danach(_sp) } catch(e) {} }, 300) }
     return true;
   }
-
-  /* Szenenwechsel für Räume, die nur beim Laden gebaut werden: Bildschirm wird beige,
-     „Am nächsten Morgen …“, Seite lädt dahinter neu und blendet wieder auf. */
-  var WK = 'mut_story_wechsel';
-  function vorhang(){
-    var d = document.getElementById('storyvorhang');
-    if (!d) {
-      d = document.createElement('div'); d.id = 'storyvorhang';
-      d.style.cssText = 'position:fixed;inset:0;z-index:90;background:#eeebe3;display:flex;align-items:center;justify-content:center;'
-        + 'font:900 22px Archivo,sans-serif;color:#1d1d1b;opacity:0;transition:opacity .9s;pointer-events:none';
-      d.textContent = 'Am nächsten Morgen …';
-      document.body.appendChild(d);
-    }
-    return d;
-  }
-  function wechsel(id){
-    try { sessionStorage.setItem(WK, id) } catch(e) {}
-    var d = vorhang(); d.style.pointerEvents = 'auto';
-    requestAnimationFrame(function(){ d.style.opacity = 1 });
-    setTimeout(function(){ try { location.reload() } catch(e) {} }, 1700);
-  }
-  var _nachWechsel = null;
-  try { _nachWechsel = sessionStorage.getItem(WK); if (_nachWechsel) { sessionStorage.removeItem(WK); document.addEventListener('DOMContentLoaded', function(){ var d = vorhang(); d.style.transition = 'none'; d.style.opacity = 1 }) } } catch(e) {}
-  function nachWechselTick(sp){
-    if (!_nachWechsel) return; var id = _nachWechsel; _nachWechsel = null;
-    var d = vorhang(); d.style.transition = 'opacity 1.4s'; setTimeout(function(){ d.style.opacity = 0; d.style.pointerEvents = 'none' }, 400);
-    var k = KAPITEL.filter(function(x){ return x.id === id })[0];
-    if (k && typeof k.danach === 'function') setTimeout(function(){ try { k.danach(sp) } catch(e) {} }, 900);
-  }
-  // Falls das Spiel noch im Intro steht, nicht ewig beige bleiben
-  setTimeout(function(){ if (_nachWechsel) { var d = document.getElementById('storyvorhang'); if (d) { d.style.transition = 'opacity 1.4s'; d.style.opacity = 0; d.style.pointerEvents = 'none' } } }, 2500);
 
   /* Läuft jede Spielrunde mit. Prüft die Bedingung des nächsten Kapitels – solange keine
      Bedingungen eingetragen sind, passiert hier nichts. */
@@ -120,8 +119,8 @@
   function tick(dt, spiel){
     spiel = spiel || {}; window.MUT_STORY._sp = spiel; _sp = spiel;   // nur zum Nachsehen in der Konsole
     try { dauerhaft(spiel) } catch(e) {}
-    try { nachWechselTick(spiel) } catch(e) {}
     try { besuchTick(spiel, dt) } catch(e) {}
+    window.MUT_STORY._lauf = laufend ? (laufend._id || 'ja') : null;   // zum Nachsehen in der Konsole
     if (laufend) {   // Szene läuft
       try { if (laufend(dt, spiel) === true) laufend = null } catch(e) { window.MUT_STORY._fehler = String(e && e.stack || e) }
       return;
@@ -130,7 +129,7 @@
     var n = kapitel(); if (n >= KAPITEL.length) return;   // alles offen → freies Spiel
     var k = KAPITEL[n];
     if (typeof k.bedingung === 'function' && k.bedingung(spiel)) {
-      if (typeof k.szene === 'function') laufend = k.szene(spiel, weiter); else weiter();
+      if (typeof k.szene === 'function') { laufend = k.szene(spiel, weiter); if (laufend) laufend._id = k.id } else weiter();
     }
   }
 
@@ -138,6 +137,14 @@
   function ruhig(sp){ var S = sp.S; return !!(S && S.vorOffen && S.laeuft && !S.dialog && !S.szene && !S._fin && !(sp.introLaeuft && sp.introLaeuft())) }
   function abst(S, p){ return Math.hypot(S.px - p[0], S.pz - p[1]) }
   function mat(sp, c){ return new sp.THREE.MeshLambertMaterial({ color: c }) }
+  // Kurzer Kameraschwenk zum Ort der Szene und zurück – das Zeichen ohne Worte, dass etwas passiert ist
+  function schwenk(sp, P){
+    var S = sp.S; if (!S || !P) return;
+    var z = [P[0], P[1]]; S._kamZiel = z; S.stopp = Math.max(S.stopp || 0, 2.4);
+    setTimeout(function(){ try { if (sp.S && sp.S._kamZiel === z) sp.S._kamZiel = null } catch(e) {} }, 2300);
+  }
+  function endeVon(id){ var L = lies(K_LOG, []), t = 0; if (Array.isArray(L)) L.forEach(function(x){ if (x && x.k === id) t = x.t || 0 }); return t }
+  function outfitJetzt(){ try { var o = JSON.parse(localStorage.getItem('mut_outfit') || '{}') || {}; delete o._shirt26; return JSON.stringify(Object.keys(o).sort().map(function(k){ return [k, o[k]] })) } catch(e) { return '' } }
 
   /* Blumenkränzchen – das Zeichen der Blumenoma, bleibt nach dem Kapitel an der Tür hängen */
   function kraenzchen(sp){
@@ -182,6 +189,7 @@
     // Blumenoma hinter der Tür, mit dem Rücken zum Café
     try { oma = sp.storyOma(); oma.position.set(TUER[0] - 16, 0, TUER[1] + 3); oma.rotation.y = -Math.PI / 2; sc.add(oma) } catch(e) { oma = null }
     try { sp.ton(1175, .5, 'sine', .04); setTimeout(function(){ sp.ton(1568, .6, 'sine', .035) }, 220) } catch(e) {}
+    schwenk(sp, TUER);
 
     function aufraeumen(alles){
       teile.forEach(function(m){ if (alles || m !== kr) m.parent && m.parent.remove(m) });
@@ -191,7 +199,6 @@
     return function(dt, sp2){
       var S = sp2.S; if (!S) return false;
       zeit += dt;
-      if (!S.vorOffen) { aufraeumen(true); return true }   // Café aufgemacht, bevor Paul hinging → nächsten Morgen wieder
       // Blätter erscheinen nacheinander
       teile.forEach(function(m){ if (m.userData.v != null) m.material.opacity = Math.min(.9, Math.max(0, (zeit - m.userData.v) * 2)) });
       kr.rotation.z = Math.sin(zeit * 1.6) * .1;
@@ -232,7 +239,7 @@
      gibt es einen hellen Glockenton und Tropfen steigen auf – die Kanne gehört jetzt ihm,
      das Beet will gegossen werden. */
   function kanneBereit(sp){
-    if (!ruhig(sp) || !offen('garten')) return false;
+    if (!ruhig(sp) || !offen('garten') || !schichtSeither(sp)) return false;
     var sm = null; try { sm = sp.schmuck() } catch(e) {}
     return !!sm && (sm.ges || 0) >= 3;
   }
@@ -254,6 +261,7 @@
     }
     try { oma = sp.storyOma(); oma.position.set(K[0] - 26, 0, K[1] - 22); oma.rotation.y = Math.PI; sc.add(oma) } catch(e) { oma = null }
     try { sp.ton(1319, .5, 'sine', .04); setTimeout(function(){ sp.ton(1760, .6, 'sine', .03) }, 240) } catch(e) {}
+    schwenk(sp, K);
 
     function kanneRuhig(){ if (km) { km.position.y = y0; km.rotation.z = 0; km.scale.setScalar(s0) } }
     function aufraeumen(){
@@ -264,7 +272,6 @@
     return function(dt, sp2){
       var S = sp2.S; if (!S) return false;
       zeit += dt;
-      if (!S.vorOffen) { aufraeumen(); return true }   // aufgemacht → nächsten Morgen wieder
       var d = abst(S, K);
       if (phase !== 'auf') {
         teile.forEach(function(m){ if (m.userData.v != null) m.material.opacity = Math.min(.9, Math.max(0, (zeit - m.userData.v) * 2)) });
@@ -303,7 +310,7 @@
 
   window.MUT_STORY = {
     BEREICHE: BEREICHE, KAPITEL: KAPITEL,
-    kapitel: kapitel, offen: offen, zu: zu, weiter: weiter, tick: tick, chip: chip,
+    kapitel: kapitel, offen: offen, zu: zu, weiter: weiter, tick: tick, chip: chip, regalHTML: regalHTML,
     /* zum Ausprobieren in der Konsole: MUT_STORY.setzen(3) → Kapitel 3, Seite lädt neu */
     setzen: function(n){ schreib(K_KAP, Math.max(0, Math.min(KAPITEL.length, +n || 0))); location.reload() }
   };
@@ -317,7 +324,7 @@
   function hatSchluessel(sp){ try { return !!sp.gLS('mut_schluessel', 0) } catch(e) { return false } }
   function gardBereit(sp){
     if (hatSchluessel(sp)) return true;
-    if (!ruhig(sp)) return false;
+    if (!ruhig(sp) || !schichtSeither(sp)) return false;
     var G = null; try { G = sp.garten() } catch(e) {}
     return !!G && (G.nass || 0) > 0;
   }
@@ -336,13 +343,13 @@
       var glanz = new T.Mesh(new T.CircleGeometry(9, 24), new T.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: .35, depthWrite: false }));
       glanz.rotation.x = -Math.PI / 2; glanz.position.set(B[0], .7, B[1]); sc.add(glanz); teile.push(glanz);
       try { sp.ton(1568, .4, 'sine', .035); setTimeout(function(){ sp.ton(2093, .5, 'sine', .03) }, 200) } catch(e) {}
+      schwenk(sp, B);
     }
     function aufraeumen(){ teile.forEach(function(m){ m.parent && m.parent.remove(m) }); teile = [] }
     return function(dt, sp2){
       var S = sp2.S; if (!S) return false;
       zeit += dt;
       if (phase === 'vase') {
-        if (!S.vorOffen) { aufraeumen(); return true }   // aufgemacht → nächsten Morgen wieder
         key.position.y = 40 + Math.sin(zeit * 2.4) * 3; key.rotation.y += dt * 1.8;
         if (teile[1]) teile[1].material.opacity = .25 + .15 * Math.sin(zeit * 3);
         funkT -= dt; if (funkT <= 0) { funkT = .7; try { sp2.ploppen(V[0] + (Math.random() - .5) * 10, 30, V[1] + (Math.random() - .5) * 8, true) } catch(e) {} }
@@ -367,18 +374,17 @@
   }
 
   /* ---------- Kapitel 4: Backstube + Café gestalten ----------
-     Wann: Paul war in der Garderobe, und seit Kapitel 3 ist mindestens eine Schicht vorbei.
+     Wann: Paul hat sich in der Garderobe einmal umgezogen, und seit Kapitel 3 ist eine Schicht vorbei.
      Szene (ohne Worte): Eine Spur aus Mehl führt durchs Café zur Backstubentür. Davor liegt ein
      Rezeptkärtchen mit rotem Herz – die Handschrift der Blumenoma. Paul hebt es auf → der Nebel über
      der Backstube zieht ab. Die Backstube ist offen, die Staffelei frei
      (erste Farbe Kirschrot, wie bisher) und an der Backstubentür steigen Funken auf. */
   var BS_TUER = [334, 328];
   function backBereit(sp){
-    if (!ruhig(sp)) return false;
-    var war = false; try { war = localStorage.getItem('mut_gard_intro') === '1' } catch(e) {}
-    var seit = +lies('mut_story_sch', 0) || 0, jetzt = 0;
-    try { jetzt = sp.schichtenFertig() } catch(e) {}
-    return war && jetzt > seit;
+    if (!ruhig(sp) || !schichtSeither(sp)) return false;
+    var alt = lies('mut_story_outfit0', null);
+    if (alt == null) { schreib('mut_story_outfit0', outfitJetzt()); return false }
+    return outfitJetzt() !== alt;
   }
   function karte(sp){
     var T = sp.THREE, g = new T.Group();
@@ -402,12 +408,12 @@
       m.userData.v = i * .1; sc.add(m); teile.push(m);
     }
     try { sp.ton(1047, .5, 'sine', .04); setTimeout(function(){ sp.ton(1397, .6, 'sine', .03) }, 230) } catch(e) {}
+    schwenk(sp, K);
     function aufraeumen(){ teile.forEach(function(m){ m.parent && m.parent.remove(m) }); teile = [] }
     return function(dt, sp2){
       var S = sp2.S; if (!S) return false;
       zeit += dt;
       if (fertigT >= 0) { fertigT += dt; return fertigT > 1 }
-      if (!S.vorOffen) { aufraeumen(); return true }
       teile.forEach(function(m){ if (m.userData.v != null) m.material.opacity = Math.min(.85, Math.max(0, (zeit - m.userData.v) * 2)) });
       kt.position.y = 2 + Math.abs(Math.sin(zeit * 2.2)) * 1.5;
       if (abst(S, K) < 16) {
@@ -415,12 +421,12 @@
         try { sp2.malLos() } catch(e) {}
         try { [659, 784, 1047, 1319].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .22, 'triangle', .05) }, i * 120) }) } catch(e) {}
         try { for (var j = 0; j < 8; j++) sp2.ploppen(S.px + (Math.random() - .5) * 14, 32, S.pz + (Math.random() - .5) * 14, true) } catch(e) {}
-        setTimeout(fertig, 600);          // Kapitel 4 gespeichert → Szenenwechsel + Neuladen
+        setTimeout(fertig, 600);          // Kapitel 4 gespeichert → Nebel über der Backstube zieht ab
       }
       return false;
     };
   }
-  KAPITEL[3].danach = function(sp){   // nach dem Neuladen: Funken an der Backstubentür
+  KAPITEL[3].danach = function(sp){   // Funken an der Backstubentür
     try { [784, 1047, 1319, 1568].forEach(function(f, i){ setTimeout(function(){ sp.ton(f, .2, 'triangle', .05) }, i * 110) }) } catch(e) {}
     try { for (var i = 0; i < 12; i++) (function(i){ setTimeout(function(){ sp.ploppen(BS_TUER[0] + (Math.random() - .5) * 16, 30, BS_TUER[1] + (Math.random() - .5) * 16, true) }, i * 70) })(i) } catch(e) {}
   };
@@ -431,6 +437,10 @@
   function besuchTick(sp, dt){
     var S = sp.S; if (!S || !sp.ZU_ALLE) return;
     _bt -= dt || .016; if (_bt > 0) return; _bt = .5;
+    // erster/letzter gebackener Kuchen (Kuchenstapel) und erstes Melken
+    try { var KV = JSON.parse(localStorage.getItem('mut_kvorrat') || '[]'), mx = +lies('mut_story_backT', 0) || 0;
+      if (Array.isArray(KV)) KV.forEach(function(x){ if (x && x.t > mx) mx = x.t }); if (mx > (+lies('mut_story_backT', 0) || 0)) schreib('mut_story_backT', mx) } catch(e) {}
+    try { if (!lies('mut_story_melkT', 0)) { var ML = JSON.parse(localStorage.getItem('mut_kuhmilch') || '{}'); if (ML && Object.keys(ML).length) schreib('mut_story_melkT', Date.now()) } } catch(e) {}
     ['backstube', 'kuhweide', 'roesterei'].forEach(function(id){
       var r = sp.ZU_ALLE[BEREICHE[id].zu];
       if (offen(id) && r && S.px > r[0] && S.px < r[2] && S.pz > r[1] && S.pz < r[3] && !lies('mut_story_war_' + id, 0)) schreib('mut_story_war_' + id, 1);
@@ -447,7 +457,7 @@
     }
     return z;
   }
-  // Ein Fundstück, das hüpft und funkelt; aufheben → Szenenwechsel
+  // Ein Fundstück, das hüpft und funkelt; aufheben → Kapitel fertig
   function fundSzene(sp, fertig, ding, ziel, tonFolge){
     var T = sp.THREE, sc = sp.sc, P = platz(sp, ziel), zeit = 0, fertigT = -1, funkT = 0;
     ding.position.set(P[0], 2, P[1]); sc.add(ding); window.MUT_STORY._fund = P;   // Fundort, zum Nachsehen in der Konsole
@@ -459,7 +469,6 @@
       var S = sp2.S; if (!S) return false;
       zeit += dt;
       if (fertigT >= 0) { fertigT += dt; return fertigT > 1 }
-      if (!S.vorOffen) { weg(); return true }      // aufgemacht → nächsten Morgen wieder
       ding.position.y = 2 + Math.abs(Math.sin(zeit * 2.2)) * 2.5; ding.rotation.y += dt * .8;
       glanz.material.opacity = .22 + .14 * Math.sin(zeit * 3);
       funkT -= dt; if (funkT <= 0) { funkT = .8; try { sp2.ploppen(P[0] + (Math.random() - .5) * 10, 18, P[1] + (Math.random() - .5) * 10, true) } catch(e) {} }
@@ -477,11 +486,11 @@
   }
 
   /* ---------- Kapitel 5: Kuhweide ----------
-     Wann: Paul war in der Backstube, und seit Kapitel 4 ist mindestens eine Schicht vorbei.
-     Szene: Hinten in der Backstube liegt eine kleine Kuhglocke mit rotem Band und einem
-     Gänseblümchen. Paul hebt sie auf → der Nebel zieht ab, die Kuhweide ist offen,
-     es muht, Funken über der Weide. */
-  function weideBereit(sp){ return ruhig(sp) && warIn('backstube') && schichtSeither(sp) }
+     Wann: Der erste Kuchen ist gebacken, und seit Kapitel 4 ist eine Schicht vorbei.
+     Szene: Ein Kälbchen ist aus dem Nebel in die Backstube gebüxt. Es bimmelt und läuft immer ein
+     Stück voraus, sobald Paul näher kommt – nach hinten Richtung Weide. Dort verschwindet es im Nebel
+     und verliert seine Kuhglocke. Paul hebt sie auf → der Nebel zieht ab, die Kuhweide ist offen. */
+  function weideBereit(sp){ return ruhig(sp) && schichtSeither(sp) && (+lies('mut_story_backT', 0) || 0) > endeVon('backstube') }
   function glocke(sp){
     var T = sp.THREE, g = new T.Group();
     var gl = new T.Mesh(new T.CylinderGeometry(2.2, 4, 6, 14, 1, true), mat(sp, '#d8a92c')); gl.position.y = 4; gl.material.side = T.DoubleSide; g.add(gl);
@@ -491,9 +500,44 @@
     for (var i = 0; i < 6; i++) { var p = new T.Mesh(new T.SphereGeometry(.8, 6, 5), mat(sp, '#f4f1ea')); var a = i / 6 * Math.PI * 2; p.position.set(2.4 + Math.cos(a) * 1.4, 9.2 + Math.sin(a) * 1.4, 1); g.add(p) }
     g.scale.setScalar(1.3); return g;
   }
+  function kaelbchen(sp){
+    var K = null; try { K = sp.kuehe() } catch(e) {}
+    var vorl = null; if (K && K.length) { vorl = K.filter(function(k){ return (k.s || 1) < .8 })[0] || K[0] }
+    var g = null;
+    if (vorl && vorl.g) { g = vorl.g.clone(true); g.scale.setScalar(.6); g.rotation.set(0, 0, 0) }
+    else {   // Ersatz: einfaches Kälbchen aus Kugeln
+      var T = sp.THREE; g = new T.Group();
+      var k = new T.Mesh(new T.SphereGeometry(5, 12, 8), mat(sp, '#fffaf2')); k.scale.set(1.5, 1, 1); k.position.y = 7; g.add(k);
+      var f = new T.Mesh(new T.SphereGeometry(2, 8, 6), mat(sp, '#3b2f2a')); f.position.set(-2, 10, 3); g.add(f);
+      var h = new T.Mesh(new T.SphereGeometry(3, 10, 8), mat(sp, '#fffaf2')); h.position.set(8, 9, 0); g.add(h);
+    }
+    return g;
+  }
   function weideSzene(sp, fertig){
-    var r = sp.ZU_ALLE[3];   // Backstube – Glocke hinten unten, Richtung Weide
-    return fundSzene(sp, fertig, glocke(sp), [(r[0] + r[2]) / 2, r[3] - 22], [880, 1175]);
+    var r = sp.ZU_ALLE[3], mx = (r[0] + r[2]) / 2;
+    var weg = [platz(sp, [mx - 20, r[1] + 70]), platz(sp, [mx, r[1] + 120]), platz(sp, [mx, r[3] - 22]), [mx, r[3] + 30]];
+    var kalb = kaelbchen(sp), sc = sp.sc, i = 0, zeit = 0, bimT = 0, fund = null;
+    kalb.position.set(weg[0][0], 0, weg[0][1]); sc.add(kalb); i = 1;
+    try { sp.ton(140, .4, 'sawtooth', .035) } catch(e) {}
+    schwenk(sp, weg[0]);
+    return function(dt, sp2){
+      if (fund) return fund(dt, sp2);
+      var S = sp2.S; if (!S) return false;
+      zeit += dt;
+      var p = kalb.position, z = weg[i], dx = z[0] - p.x, dz = z[1] - p.z, d = Math.hypot(dx, dz);
+      var paulNah = Math.hypot(S.px - p.x, S.pz - p.z) < 50;
+      if (d > 1.5 && (paulNah || i === weg.length - 1)) {      // läuft voraus, wenn Paul kommt
+        var st = Math.min(d, 46 * dt); p.x += dx / d * st; p.z += dz / d * st;
+        kalb.rotation.y = Math.atan2(dx, dz) - Math.PI / 2; p.y = Math.abs(Math.sin(zeit * 12)) * 1.4;
+        bimT -= dt; if (bimT <= 0) { bimT = .45; try { sp2.ton(1760 + Math.random() * 200, .08, 'triangle', .03) } catch(e) {} }
+      } else { p.y = 0; if (d <= 1.5 && i < weg.length - 1) i++ }
+      if (!paulNah && d <= 1.5 && Math.random() < dt * .4) { try { sp2.ton(150, .35, 'sawtooth', .03) } catch(e) {} }   // muht, wenn Paul trödelt
+      if (i === weg.length - 1 && d <= 1.5) {    // im Nebel verschwunden → Glocke bleibt liegen
+        kalb.parent && kalb.parent.remove(kalb);
+        fund = fundSzene(sp2, fertig, glocke(sp2), weg[2], [1760, 1568]);
+      }
+      return false;
+    };
   }
   KAPITEL[4].danach = function(sp){
     try { sp.ton(140, .5, 'sawtooth', .04); setTimeout(function(){ sp.ton(110, .6, 'sawtooth', .035) }, 300) } catch(e) {}
@@ -501,13 +545,13 @@
   };
 
   /* ---------- Kapitel 6: Rösterei ----------
-     Wann: Paul war auf der Kuhweide und hat einmal gemolken, seit Kapitel 5 mindestens eine Schicht.
-     Szene: Am Rand der Weide, Richtung Rösterei, steht ein kleiner Jutesack mit grünen Bohnen und
-     rotem Herz-Anhänger. Paul hebt ihn auf → der Nebel zieht ab, die Rösterei ist offen.
-     Danach: Konfetti – alle Räume sind offen, ab hier Kreislauf (kommt später). */
+     Wann: Paul hat gemolken und danach einen Kuchen gebacken, seit Kapitel 5 eine Schicht.
+     Szene: Kaffeeduft zieht durchs Café – kleine Duftwölkchen, eins nach dem anderen, immer wenn
+     Paul beim letzten ankommt. Die Spur führt über die Weide zu einem Jutesäckchen mit grünen Bohnen
+     und rotem Herz. Paul hebt es auf → der Nebel zieht ab, die Rösterei ist offen. */
   function roestBereit(sp){
-    var gemolken = false; try { var L = JSON.parse(localStorage.getItem('mut_kuhmilch') || '{}'); gemolken = L && Object.keys(L).length > 0 } catch(e) {}
-    return ruhig(sp) && warIn('kuhweide') && gemolken && schichtSeither(sp);
+    var melk = +lies('mut_story_melkT', 0) || 0;
+    return ruhig(sp) && schichtSeither(sp) && melk > 0 && (+lies('mut_story_backT', 0) || 0) > melk;
   }
   function sack(sp){
     var T = sp.THREE, g = new T.Group();
@@ -517,13 +561,79 @@
     var h = new T.Mesh(new T.BoxGeometry(2.6, 2.6, .5), mat(sp, '#e0533d')); h.position.set(4.6, 6, 0); h.rotation.z = Math.PI / 4; g.add(h);
     return g;
   }
+  function duft(sp){
+    var T = sp.THREE, g = new T.Group();
+    for (var i = 0; i < 3; i++) {
+      var m = new T.Mesh(new T.SphereGeometry(2.6 - i * .5, 10, 8), new T.MeshBasicMaterial({ color: i ? '#c9a36a' : '#9a6a3c', transparent: true, opacity: .5, depthWrite: false }));
+      m.userData.ph = i * 2.1; g.add(m);
+    }
+    return g;
+  }
   function roestSzene(sp, fertig){
-    var w = sp.ZU_ALLE[4], r = sp.ZU_ALLE[5];   // auf der Weide, so nah wie möglich an der Rösterei
-    return fundSzene(sp, fertig, sack(sp), [w[2] - 40, Math.max(w[1], r[1]) + 50], [784, 988, 1319]);
+    var b = sp.ZU_ALLE[3], w = sp.ZU_ALLE[4], r = sp.ZU_ALLE[5], bx = (b[0] + b[2]) / 2;
+    var ende = platz(sp, [w[2] - 40, Math.max(w[1], r[1]) + 50]);
+    var spur = [[262, 300], [BS_TUER[0], BS_TUER[1] + 6], [bx, b[1] + 120], [bx, b[3] - 22], [ende[0], w[1] + 20]].map(function(p){ return platz(sp, p) });
+    var sc = sp.sc, wolken = [], i = 0, zeit = 0, fund = null;
+    function zeig(k){ var d = duft(sp); d.position.set(spur[k][0], 8, spur[k][1]); sc.add(d); wolken.push(d); try { sp.ton(880 + k * 90, .25, 'sine', .03) } catch(e) {} }
+    zeig(0); schwenk(sp, spur[0]);
+    return function(dt, sp2){
+      if (fund) return fund(dt, sp2);
+      var S = sp2.S; if (!S) return false;
+      zeit += dt;
+      wolken.forEach(function(d){ d.children.forEach(function(m){ var q = ((zeit + m.userData.ph) % 3) / 3; m.position.set(Math.sin((zeit + m.userData.ph) * 2) * 2, q * 18, 0); m.material.opacity = .5 * (1 - q) }) });
+      if (Math.hypot(S.px - spur[i][0], S.pz - spur[i][1]) < 28) {
+        i++;
+        if (i < spur.length) zeig(i);
+        else {   // Ende der Spur → Säckchen
+          wolken.forEach(function(d){ d.parent && d.parent.remove(d) }); wolken = [];
+          fund = fundSzene(sp2, fertig, sack(sp2), ende, [784, 988, 1319]);
+        }
+      }
+      return false;
+    };
   }
   KAPITEL[5].danach = function(sp){
     var r = sp.ZU_ALLE[5]; funkenBei(sp, (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 16);
-    try { setTimeout(function(){ sp.konfetti() }, 600) } catch(e) {}
-    try { [523, 659, 784, 1047, 1319].forEach(function(f, i){ setTimeout(function(){ sp.ton(f, .25, 'triangle', .05) }, 600 + i * 130) }) } catch(e) {}
   };
+
+  /* ---------- Finale ----------
+     Wann: Die Rösterei ist offen, und seitdem ist eine Schicht vorbei.
+     Szene: Die Blumenoma steht auf der Terrasse – diesmal bleibt sie. Kommt Paul näher, winkt sie,
+     dreht sich um und geht durch den Garten davon. Wo sie stand, liegt ein letztes Kränzchen.
+     Paul hebt es auf → Konfetti, kleine Melodie. Ab hier freies Spiel. */
+  function finaleBereit(sp){ return ruhig(sp) && schichtSeither(sp) }
+  function finaleSzene(sp, fertig){
+    var sc = sp.sc, P = platz(sp, [TUER[0] - 32, TUER[1] - 14]), oma = null, phase = 'warten', zeit = 0, fund = null;
+    try { oma = sp.storyOma(); oma.position.set(P[0], 0, P[1]); oma.rotation.y = Math.PI / 2; sc.add(oma) } catch(e) {}
+    try { [659, 880].forEach(function(f, i){ setTimeout(function(){ sp.ton(f, .6, 'sine', .035) }, i * 260) }) } catch(e) {}
+    schwenk(sp, P);
+    return function(dt, sp2){
+      if (fund) return fund(dt, sp2);
+      var S = sp2.S; if (!S) return false;
+      zeit += dt;
+      if (!oma) { fund = finaleFund(sp2, fertig, P); return false }
+      var arm = null; try { arm = oma.userData.arme[1] } catch(e) {}
+      if (phase === 'warten') {
+        oma.rotation.y = Math.atan2(S.px - oma.position.x, S.pz - oma.position.z);   // schaut zu Paul
+        if (Math.hypot(S.px - P[0], S.pz - P[1]) < 60) { phase = 'winkt'; zeit = 0; try { sp2.ton(1047, .3, 'triangle', .04) } catch(e) {} }
+      } else if (phase === 'winkt') {
+        if (arm) arm.rotation.z = -2.4 + Math.sin(zeit * 9) * .35;
+        if (zeit > 2.6) { phase = 'geht'; if (arm) arm.rotation.z = 0 }
+      } else {
+        var ziel = [P[0] - 110, P[1] - 110], dx = ziel[0] - oma.position.x, dz = ziel[1] - oma.position.z, dd = Math.hypot(dx, dz);
+        if (dd < 2) { oma.parent && oma.parent.remove(oma); oma = null }
+        else { var st = Math.min(dd, 30 * dt); oma.position.x += dx / dd * st; oma.position.z += dz / dd * st; oma.rotation.y = Math.atan2(dx, dz); try { sp2.animiere(oma, true, dt) } catch(e) {} }
+      }
+      return false;
+    };
+  }
+  function finaleFund(sp, fertig, P){
+    var kr = kraenzchen(sp); kr.rotation.set(-Math.PI / 2, 0, 0); kr.scale.setScalar(.8);
+    var f = fundSzene(sp, function(){
+      fertig();
+      try { sp.konfetti() } catch(e) {}
+      try { [523, 659, 784, 1047, 1319, 1568].forEach(function(x, i){ setTimeout(function(){ sp.ton(x, .25, 'triangle', .05) }, 300 + i * 130) }) } catch(e) {}
+    }, kr, P, [1319, 1568]);
+    return f;
+  }
 })();
