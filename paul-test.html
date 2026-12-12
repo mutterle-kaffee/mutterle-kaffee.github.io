@@ -6203,7 +6203,7 @@ function korbTick(dt){if(!KORB_AN||!S||!paul)return;try{roestereiTick(dt)}catch(
  KORBS.v+=(-(KORBS.a-ziel)*55-KORBS.v*5.5)*dt;KORBS.a+=KORBS.v*dt;KORBG.rotation.x=KORBS.a;KORBG.rotation.z=Math.sin(KORBS.ph*.5)*.06*lauf;
  const inh=KORBK.getObjectByName('inh');if(inh)inh.position.y=Math.abs(Math.sin(KORBS.ph))*.35*lauf;
  if(KORBS.hop>0){KORBS.hop=Math.max(0,KORBS.hop-dt*3);const q=KORBS.hop,k=1+Math.sin((1-q)*Math.PI*2)*.18*q;KORBK.scale.set(1.5*k,1.5/k,1.5*k)}}
-function uebSchlag(q){const g=S.giessen;if(!g||!g.ueb)return;g.ueb.erg.push(q);if(q===2)S._ringBlitz=performance.now()+300;
+function uebSchlag(q){const g=S.giessen;if(!g||!g.ueb)return;g.ueb.erg.push(q);/* 12.12.2026 (Paul): auch ein Treffer beim Latte-Art-Üben hakt „Latte Art üben“ am ersten Tag ab */if(q>0&&typeof STORY_NEU!=='undefined'&&STORY_NEU)try{gSet('mut_t1_la',1)}catch(e){}if(q===2)S._ringBlitz=performance.now()+300;
  const E=g.ueb.erg;let ser=0;for(let k=E.length-1;k>=0&&E[k]===2;k--)ser++;
  if(E.length<5)try{uebMini(q,ser,(S.giessen&&S.giessen.dauer)||1)}catch(e){}
  try{if(q===2)ton([784,880,988,1175,1319][Math.min(4,ser-1)],.12,'sine',.05);else if(q===1)ton(659,.08,'sine',.03);else{ton(180,.09,'triangle',.05);ton(120,.12,'sine',.04)}}catch(e){}
