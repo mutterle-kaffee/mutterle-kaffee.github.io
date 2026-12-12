@@ -44,7 +44,7 @@
     { id: 'garten',     oeffnet: ['garten'],                 bedingung: gartenBereit, szene: gartenSzene, live: true },
     { id: 'giesskanne', oeffnet: ['giesskanne'],             bedingung: kanneBereit, szene: kanneSzene, live: true },
     { id: 'garderobe',  oeffnet: ['garderobe'],              bedingung: gardBereit, szene: gardSzene, live: true },
-    { id: 'backstube',  oeffnet: ['backstube', 'gestalten'], bedingung: null, szene: null },
+    { id: 'backstube',  oeffnet: ['backstube', 'gestalten'], bedingung: backBereit, szene: backSzene },
     { id: 'kuhweide',   oeffnet: ['kuhweide'],               bedingung: null, szene: null },
     { id: 'roesterei',  oeffnet: ['roesterei'],              bedingung: null, szene: null }
   ];
@@ -73,18 +73,51 @@
     var n = kapitel();
     if (n >= KAPITEL.length) return false;
     schreib(K_KAP, n + 1);
+    try { schreib('mut_story_sch', _sp && _sp.schichtenFertig ? _sp.schichtenFertig() : 0) } catch(e) {}
     var L = lies(K_LOG, []); if (!Array.isArray(L)) L = [];
     L.push({ k: KAPITEL[n].id, t: Date.now() }); schreib(K_LOG, L);
-    if (!KAPITEL[n].live) try { setTimeout(function(){ location.reload() }, 600) } catch(e) {}
+    if (!KAPITEL[n].live) wechsel(KAPITEL[n].id);
     return true;
   }
 
+  /* Szenenwechsel für Räume, die nur beim Laden gebaut werden: Bildschirm wird beige,
+     „Am nächsten Morgen …“, Seite lädt dahinter neu und blendet wieder auf. */
+  var WK = 'mut_story_wechsel';
+  function vorhang(){
+    var d = document.getElementById('storyvorhang');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'storyvorhang';
+      d.style.cssText = 'position:fixed;inset:0;z-index:90;background:#eeebe3;display:flex;align-items:center;justify-content:center;'
+        + 'font:900 22px Archivo,sans-serif;color:#1d1d1b;opacity:0;transition:opacity .9s;pointer-events:none';
+      d.textContent = 'Am nächsten Morgen …';
+      document.body.appendChild(d);
+    }
+    return d;
+  }
+  function wechsel(id){
+    try { sessionStorage.setItem(WK, id) } catch(e) {}
+    var d = vorhang(); d.style.pointerEvents = 'auto';
+    requestAnimationFrame(function(){ d.style.opacity = 1 });
+    setTimeout(function(){ try { location.reload() } catch(e) {} }, 1700);
+  }
+  var _nachWechsel = null;
+  try { _nachWechsel = sessionStorage.getItem(WK); if (_nachWechsel) { sessionStorage.removeItem(WK); document.addEventListener('DOMContentLoaded', function(){ var d = vorhang(); d.style.transition = 'none'; d.style.opacity = 1 }) } } catch(e) {}
+  function nachWechselTick(sp){
+    if (!_nachWechsel) return; var id = _nachWechsel; _nachWechsel = null;
+    var d = vorhang(); d.style.transition = 'opacity 1.4s'; setTimeout(function(){ d.style.opacity = 0; d.style.pointerEvents = 'none' }, 400);
+    var k = KAPITEL.filter(function(x){ return x.id === id })[0];
+    if (k && typeof k.danach === 'function') setTimeout(function(){ try { k.danach(sp) } catch(e) {} }, 900);
+  }
+  // Falls das Spiel noch im Intro steht, nicht ewig beige bleiben
+  setTimeout(function(){ if (_nachWechsel) { var d = document.getElementById('storyvorhang'); if (d) { d.style.transition = 'opacity 1.4s'; d.style.opacity = 0; d.style.pointerEvents = 'none' } } }, 2500);
+
   /* Läuft jede Spielrunde mit. Prüft die Bedingung des nächsten Kapitels – solange keine
      Bedingungen eingetragen sind, passiert hier nichts. */
-  var _t = 0, laufend = null;
+  var _t = 0, laufend = null, _sp = null;
   function tick(dt, spiel){
-    spiel = spiel || {}; window.MUT_STORY._sp = spiel;   // nur zum Nachsehen in der Konsole
+    spiel = spiel || {}; window.MUT_STORY._sp = spiel; _sp = spiel;   // nur zum Nachsehen in der Konsole
     try { dauerhaft(spiel) } catch(e) {}
+    try { nachWechselTick(spiel) } catch(e) {}
     if (laufend) {   // Szene läuft
       try { if (laufend(dt, spiel) === true) laufend = null } catch(e) { window.MUT_STORY._fehler = String(e && e.stack || e) }
       return;
@@ -328,4 +361,63 @@
       return false;
     };
   }
+
+  /* ---------- Kapitel 4: Backstube + Café gestalten ----------
+     Wann: Paul war in der Garderobe, und seit Kapitel 3 ist mindestens eine Schicht vorbei.
+     Szene (ohne Worte): Eine Spur aus Mehl führt durchs Café zur Backstubentür. Davor liegt ein
+     Rezeptkärtchen mit rotem Herz – die Handschrift der Blumenoma. Paul hebt es auf → Bildschirm
+     wird beige, „Am nächsten Morgen …“. Danach ist die Backstube offen, die Staffelei frei
+     (erste Farbe Kirschrot, wie bisher) und an der Backstubentür steigen Funken auf. */
+  var BS_TUER = [334, 328];
+  function backBereit(sp){
+    if (!ruhig(sp)) return false;
+    var war = false; try { war = localStorage.getItem('mut_gard_intro') === '1' } catch(e) {}
+    var seit = +lies('mut_story_sch', 0) || 0, jetzt = 0;
+    try { jetzt = sp.schichtenFertig() } catch(e) {}
+    return war && jetzt > seit;
+  }
+  function karte(sp){
+    var T = sp.THREE, g = new T.Group();
+    var p = new T.Mesh(new T.BoxGeometry(12, .6, 8), mat(sp, '#f4f1ea')); g.add(p);
+    [-1.6, 0, 1.6].forEach(function(z){ var l = new T.Mesh(new T.BoxGeometry(7, .2, .4), mat(sp, '#8a6a4a')); l.position.set(-1, .4, z); g.add(l) });
+    var h1 = new T.Mesh(new T.SphereGeometry(1, 8, 6), mat(sp, '#e0533d')); h1.position.set(4, .6, -.5); h1.scale.y = .4; g.add(h1);
+    var h2 = h1.clone(); h2.position.set(4.9, .6, .4); g.add(h2);
+    return g;
+  }
+  function backSzene(sp, fertig){
+    var T = sp.THREE, sc = sp.sc, teile = [], zeit = 0, fertigT = -1;
+    var K = [BS_TUER[0] - 18, BS_TUER[1] - 6];
+    var kt = karte(sp); kt.position.set(K[0], 2, K[1]); kt.rotation.y = .4; sc.add(kt); teile.push(kt);
+    // Mehlspur: von der Mitte des Cafés zur Karte
+    var von = [220, 250];
+    for (var i = 0; i < 16; i++) {
+      var q = i / 15, m = new T.Mesh(new T.CircleGeometry(1.6 + Math.random() * 1, 9),
+        new T.MeshBasicMaterial({ color: '#d9c7a3', transparent: true, opacity: 0 }));   // Mehl, etwas dunkler als der helle Boden
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(von[0] + (K[0] - von[0]) * q + (Math.random() - .5) * 4, .62, von[1] + (K[1] - von[1]) * q + Math.sin(q * 9) * 4);
+      m.userData.v = i * .1; sc.add(m); teile.push(m);
+    }
+    try { sp.ton(1047, .5, 'sine', .04); setTimeout(function(){ sp.ton(1397, .6, 'sine', .03) }, 230) } catch(e) {}
+    function aufraeumen(){ teile.forEach(function(m){ m.parent && m.parent.remove(m) }); teile = [] }
+    return function(dt, sp2){
+      var S = sp2.S; if (!S) return false;
+      zeit += dt;
+      if (fertigT >= 0) { fertigT += dt; return fertigT > 3 }   // Seite lädt gleich neu
+      if (!S.vorOffen) { aufraeumen(); return true }
+      teile.forEach(function(m){ if (m.userData.v != null) m.material.opacity = Math.min(.85, Math.max(0, (zeit - m.userData.v) * 2)) });
+      kt.position.y = 2 + Math.abs(Math.sin(zeit * 2.2)) * 1.5;
+      if (abst(S, K) < 16) {
+        aufraeumen(); fertigT = 0;
+        try { sp2.malLos() } catch(e) {}
+        try { [659, 784, 1047, 1319].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .22, 'triangle', .05) }, i * 120) }) } catch(e) {}
+        try { for (var j = 0; j < 8; j++) sp2.ploppen(S.px + (Math.random() - .5) * 14, 32, S.pz + (Math.random() - .5) * 14, true) } catch(e) {}
+        setTimeout(fertig, 600);          // Kapitel 4 gespeichert → Szenenwechsel + Neuladen
+      }
+      return false;
+    };
+  }
+  KAPITEL[3].danach = function(sp){   // nach dem Neuladen: Funken an der Backstubentür
+    try { [784, 1047, 1319, 1568].forEach(function(f, i){ setTimeout(function(){ sp.ton(f, .2, 'triangle', .05) }, i * 110) }) } catch(e) {}
+    try { for (var i = 0; i < 12; i++) (function(i){ setTimeout(function(){ sp.ploppen(BS_TUER[0] + (Math.random() - .5) * 16, 30, BS_TUER[1] + (Math.random() - .5) * 16, true) }, i * 70) })(i) } catch(e) {}
+  };
 })();
