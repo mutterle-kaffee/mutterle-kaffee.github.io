@@ -2036,7 +2036,9 @@ function sauerText(){const c={};(S.gruende||[]).forEach(g=>c[g]=(c[g]||0)+1);con
 /* 12.12.2026 (Paul, Testseite): Uhr = echte Stuttgarter Zeit. In der Schicht läuft sie ab der echten Startzeit bis 17:00 (Spielzeit bleibt 10 Minuten); danach wieder Echtzeit. Start vor 9 oder nach 16:30 → wie bisher 9:00–17:00. */
 const ECHTZEIT=true;let _bmC={t:0,v:0};
 function berlinMin(){const n=Date.now();if(n-_bmC.t<1000)return _bmC.v;let v=0;try{const p=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(n));v=(+p.find(x=>x.type==='hour').value)*60+(+p.find(x=>x.type==='minute').value)}catch(e){const d=new Date(n);v=d.getHours()*60+d.getMinutes()}_bmC={t:n,v};return v}
-function uhrMin(){if(!ECHTZEIT||!S)return 9*60+Math.floor(Math.max(0,180-((S&&S.zeit)||180))*.8);if(!S.vorOffen){if(S._uStart==null){const b=berlinMin();S._uStart=b>=9*60&&b<=16*60+30?b:9*60}const e=Math.max(0,180-S.zeit);return Math.min(17*60,Math.floor(S._uStart+(17*60-S._uStart)*Math.min(1,e/600)))}return berlinMin()}
+/* Uhr-Basis: Zentrale „uhr“ (0 Echtzeit, 1 feste Uhrzeit uhr_zeit in Minuten); zum Ausprobieren auch ?uhr=16:30 */
+function basisMin(){const q=(location.search.match(/[?&]uhr=(\d{1,2}):?(\d{2})/)||[]);if(q[1])return Math.min(1439,(+q[1])*60+(+q[2]));if(ZK.uhr===1&&typeof ZK.uhr_zeit==='number'&&ZK.uhr_zeit>=0&&ZK.uhr_zeit<1440)return Math.round(ZK.uhr_zeit);return berlinMin()}
+function uhrMin(){if(!ECHTZEIT||!S)return 9*60+Math.floor(Math.max(0,180-((S&&S.zeit)||180))*.8);if(!S.vorOffen){if(S._uStart==null){const b=basisMin();S._uStart=b>=9*60&&b<=16*60+30?b:9*60}const e=Math.max(0,180-S.zeit);return Math.min(17*60,Math.floor(S._uStart+(17*60-S._uStart)*Math.min(1,e/600)))}return basisMin()}
 function uhrText(m){return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}
 /* Datum (UTC) zur angezeigten Uhrzeit – für den Sonnenstand beim Licht „Automatisch“ */
 function uhrDatum(){const n=new Date(),off=((berlinMin()-(n.getUTCHours()*60+n.getUTCMinutes()))%1440+2160)%1440-720;return new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate())+(uhrMin()-off)*6e4)}
