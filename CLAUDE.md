@@ -16,7 +16,7 @@ An diesem Repository arbeiten mehrere Chats parallel (Desktop und Handy). Damit 
 ## Neue Story (seit 12.12.2026, nur Testseite)
 - Läuft nur mit `paul-test.html?story=1` (startet frisch, sichert den eigenen Spielstand). Zurück: `?story=0`.
 - Story-Code steht in `js/story.js`. In `paul-test.html` hängt alles am Schalter `STORY_NEU` – ohne `?story=1` ist das Spiel unverändert.
-- Ablauf: erster Tag (inkl. Papierkram und Latte Art üben) → Oma-Szene „Mach auf – ich will deine erste Kundin sein“ → Garten → Gießkanne → Garderobe → Backstube + Gestalten → Kuhweide → Rösterei → Finale → freies Spiel. Zwischen zwei Kapiteln liegt immer eine Schicht. Veranstaltungsraum bleibt zu.
+- Ablauf (seit 13.12.2026): erster Tag (inkl. Papierkram und Latte Art üben) → Oma-Szene am Aufsteller → Garten + gleich die Gießkanne (Garten-Tag: gießen, 10 Blumen, 3 Vasen, Bewohner-Vase, Oma an der Staffelei) → hinterer Garten/Rosenbogen (erst nur Farbe mischen, Fläschchen im Regal am Mischtopf; Obst erst ab Backstube) → Backstube → Kuhweide → Garderobe → Rösterei → Café gestalten → Finale → freies Spiel. Zwischen zwei Kapiteln liegt eine Schicht (außer Garten → Gießkanne). Veranstaltungsraum bleibt zu.
 - Verschlossene Räume sind wie in der Demo nur über Nebel + Sperre zu (`ZU_L`, `zuFrei`), die Raum-Schalter (`BACKSTUBE_OFFEN` usw.) bleiben an.
 - Blumen-Oma und Stammgast im neuen Design sind auf der Testseite eingebaut (12.12., 18:05): `storyOma()` liefert jetzt `blumenOmaMesh()` (Story-Szenen, Garten-Szene, Bewohnerin mit Rollator), Stammgast und Feger nutzen `stammMesh()`. Entwürfe aller Figuren: Projekt-Dokument „Figuren – Aussehen“.
 

@@ -36,6 +36,7 @@
     garderobe:      { name: 'Garderobe',            zu: 2 },
     backstube:      { name: 'Backstube',            zu: 3 },
     gestalten:      { name: 'Café gestalten',       zu: null },
+    hintergarten:   { name: 'Hinterer Garten',      zu: null },  // Rosenbogen: Obstgarten + Mischtopf (Spiel: mut_hg_auf)
     kuhweide:       { name: 'Kuhweide',             zu: 4 },
     roesterei:      { name: 'Rösterei',             zu: 5 },
     veranstaltung:  { name: 'Veranstaltungsraum',   zu: 1 }      // bleibt vorerst geschlossen (Paul 12.12.2026)
@@ -48,23 +49,29 @@
      Nach dem letzten Kapitel: keine Story mehr – freies Spiel (Farming, Leveln, Sammeln,
      Entdecken, Stempel sammeln). Die Story macht dann nichts mehr. */
   var KAPITEL = [
-    { id: 'garten',     oeffnet: ['garten'],                 bedingung: gartenBereit, szene: gartenSzene, live: true },
-    { id: 'giesskanne', oeffnet: ['giesskanne'],             bedingung: kanneBereit, szene: kanneSzene, live: true },
-    { id: 'garderobe',  oeffnet: ['garderobe'],              bedingung: gardBereit, szene: gardSzene, live: true },
-    { id: 'backstube',  oeffnet: ['backstube', 'gestalten'], bedingung: backBereit, szene: backSzene, live: true },
-    { id: 'kuhweide',   oeffnet: ['kuhweide'],               bedingung: weideBereit, szene: weideSzene, live: true },
-    { id: 'roesterei',  oeffnet: ['roesterei'],              bedingung: roestBereit, szene: roestSzene, live: true },
-    { id: 'finale',     oeffnet: [],                         bedingung: finaleBereit, szene: finaleSzene, live: true }
+    /* 13.12.2026 (Paul): neue Reihenfolge – Garten (gleich mit Gießkanne) → hinterer Garten (erst nur Farbe mischen)
+       → Backstube (ab jetzt Obst ernten) → Kuhweide → Garderobe → Rösterei → Café gestalten → Finale */
+    { id: 'garten',       oeffnet: ['garten'],        bedingung: gartenBereit, szene: gartenSzene, live: true },
+    { id: 'giesskanne',   oeffnet: ['giesskanne'],    bedingung: kanneBereit,  szene: kanneSzene,  live: true },
+    { id: 'hintergarten', oeffnet: ['hintergarten'],  bedingung: hgKapBereit,  szene: null,        live: true },
+    { id: 'backstube',    oeffnet: ['backstube'],     bedingung: backBereit,   szene: backSzene,   live: true },
+    { id: 'kuhweide',     oeffnet: ['kuhweide'],      bedingung: weideBereit,  szene: weideSzene,  live: true },
+    { id: 'garderobe',    oeffnet: ['garderobe'],     bedingung: gardBereit,   szene: gardSzene,   live: true },
+    { id: 'roesterei',    oeffnet: ['roesterei'],     bedingung: roestBereit,  szene: roestSzene,  live: true },
+    { id: 'gestalten',    oeffnet: ['gestalten'],     bedingung: gestaltBereit, szene: gestaltSzene, live: true },
+    { id: 'finale',       oeffnet: [],                bedingung: finaleBereit, szene: finaleSzene, live: true }
   ];
 
   /* Andenken im Erinnerungsregal – eins pro Kapitel */
   var ANDENKEN = [
     ['garten',     '💐', 'Blumenkränzchen', 'hing an der Terrassentür'],
     ['giesskanne', '🌸', 'Blütenblatt',     'lag um die Gießkanne'],
-    ['garderobe',  '🗝️', 'Goldener Schlüssel', 'steckte in der Bar-Vase'],
+    ['hintergarten','🌹', 'Rosenblüte',     'vom Rosenbogen'],
     ['backstube',  '📜', 'Rezeptkärtchen',  'mit rotem Herz'],
     ['kuhweide',   '🔔', 'Kuhglocke',       'vom ausgebüxten Kälbchen'],
+    ['garderobe',  '🗝️', 'Goldener Schlüssel', 'steckte in der Bar-Vase'],
     ['roesterei',  '🫘', 'Jutesäckchen',    'am Ende der Kaffeeduft-Spur'],
+    ['gestalten',  '🖌️', 'Farbrolle',       'lehnte an der Staffelei'],
     ['finale',     '🌷', 'Letztes Kränzchen', 'von der Blumenoma']
   ];
   function regalHTML(){
@@ -242,14 +249,15 @@
      liegen im Kreis um sie. Hinter dem Beet huscht die Blumenoma davon. Läuft Paul zur Kanne,
      gibt es einen hellen Glockenton und Tropfen steigen auf – die Kanne gehört jetzt ihm,
      das Beet will gegossen werden. */
-  function kanneBereit(sp){
-    if (!ruhig(sp) || !offen('garten') || !schichtSeither(sp)) return false;
-    return gartenTagSchritt(sp) == null;
-  }
+  function kanneBereit(sp){ return ruhig(sp) && offen('garten') }   // 13.12.2026 (Paul): gleich wenn der Garten offen ist
+  /* Hinterer Garten: das Spiel spielt die Rosenbogen-Szene, sobald die Story es erlaubt (hgDarf) – Kapitel fertig, wenn das Tor offen ist */
+  function hgDarf(){ var sp = _sp; return !!(sp && sp.S && kapitel() === 2 && schichtSeither(sp) && gartenTagSchritt(sp) == null) }
+  function hgKapBereit(sp){ try { return !!sp.gLS('mut_hg_auf', 0) } catch(e) { return false } }
   /* 12.12.2026 (Paul): der Garten-Tag ist gefüllt – erste 10 Blumen pflücken, 3 Vasen, die große Vase für die Bewohner (ohne Text, nur Symbole), dann die Oma an der Staffelei */
   function gartenTagSchritt(sp){
     var G = null, sm = null; try { G = sp.garten(); sm = sp.schmuck() } catch(e) {}
     var e = (G && G.ernte) || 0, v = sm ? (sm.alle || sm.ges || 0) : 0;
+    if (!((G && G.nass) > 0)) return ['💧', 'Als Nächstes: Gieß das Beet im Garten'];
     if (e < 10) return ['🌼', 'Als Nächstes: Pflück die ersten Blumen im Garten (' + Math.min(10, e) + '/10)'];
     if (v < 3) return ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(3, v) + '/3)'];
     var bvAn = true; try { bvAn = sp.bvAn() } catch(x) {}
@@ -346,14 +354,14 @@
     var aufgabe = null;
     try {
       if (n === 0) { if (sp.gLS('mut_t1', '') !== 'fertig') return null }
-      else if (n === 1) { aufgabe = gartenTagSchritt(sp) }
-      else if (n === 2) { if (!hatSchluessel(sp)) { var G = sp.garten(); if (!((G.nass || 0) > 0)) aufgabe = ['💧', 'Als Nächstes: Gieß das Beet im Garten']; else if ((G.ernte || 0) < 15) aufgabe = ['🌼', 'Als Nächstes: Pflück Blumen – der Garten wächst (' + Math.min(15, G.ernte || 0) + '/15)']; else if (!sp.gLS('mut_halt_erst', 0)) aufgabe = ['🚏', 'Als Nächstes: Schau mal an der Haltestelle vorbei'] } }
-      else if (n === 3) { var alt = lies('mut_story_outfit0', null), sm3 = sp.schmuck(), G3 = sp.garten(); if (alt == null || outfitJetzt() === alt) aufgabe = ['👕', 'Als Nächstes: Zieh dich in der Garderobe um']; else if ((sm3.alle || sm3.ges || 0) < 5) aufgabe = ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(5, sm3.alle || sm3.ges || 0) + '/5)']; else if ((G3.ernte || 0) < 50) aufgabe = ['🌼', 'Als Nächstes: Pflück Blumen – Garten-Stufe 3 (' + Math.min(50, G3.ernte || 0) + '/50)'] }
+      else if (n === 1) { aufgabe = ['🌱', 'Als Nächstes: Schau dich im Garten um'] }
+      else if (n === 2) { aufgabe = gartenTagSchritt(sp); if (!aufgabe && schichtSeither(sp)) aufgabe = ['🌹', 'Als Nächstes: Schau mal zum Rosenbogen'] }
+      else if (n === 3) { aufgabe = backTagSchritt(sp) }
       else if (n === 4) { if (!((+lies('mut_story_backT', 0) || 0) > endeVon('backstube'))) aufgabe = ['🍰', 'Als Nächstes: Back in der Backstube einen Kuchen'] }
-      else if (n === 5) { var mk = +lies('mut_story_melkT', 0) || 0; if (!mk) aufgabe = ['🐄', 'Als Nächstes: Melk eine Kuh auf der Weide']; else if (!((+lies('mut_story_backT', 0) || 0) > mk)) aufgabe = ['🍰', 'Als Nächstes: Back einen Kuchen mit frischer Milch'] }
+      else if (n === 5) { if (hatSchluessel(sp)) aufgabe = ['🗝️', 'Als Nächstes: Der Schlüssel passt zur Garderobe']; else { var mk = +lies('mut_story_melkT', 0) || 0; if (!mk) aufgabe = ['🐄', 'Als Nächstes: Melk eine Kuh auf der Weide']; else if (!((+lies('mut_story_backT', 0) || 0) > mk)) aufgabe = ['🍰', 'Als Nächstes: Back einen Kuchen mit frischer Milch'] } }
+      else if (n === 6) { var alt = lies('mut_story_outfit0', null), sm3 = sp.schmuck(), G3 = sp.garten(); if (alt == null || outfitJetzt() === alt) aufgabe = ['👕', 'Als Nächstes: Zieh dich in der Garderobe um']; else if ((sm3.alle || sm3.ges || 0) < 5) aufgabe = ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(5, sm3.alle || sm3.ges || 0) + '/5)']; else if ((G3.ernte || 0) < 50) aufgabe = ['🌼', 'Als Nächstes: Pflück Blumen – Garten-Stufe 3 (' + Math.min(50, G3.ernte || 0) + '/50)'] }
     } catch(e) {}
     if (aufgabe) return aufgabe;
-    if (n === 2 && hatSchluessel(sp)) return ['🗝️', 'Der Schlüssel passt zur Garderobe'];
     if (n === 0 && lies('mut_story_omaW', 0)) return ['☕', 'Als Nächstes: Mach auf – die Oma wartet'];
     if (n === 0 ? !((sp.schichtenFertig && sp.schichtenFertig()) >= 1) : !schichtSeither(sp)) return ['☕', n === 0 ? 'Als Nächstes: Mach auf – schaff deine erste Schicht' : 'Als Nächstes: Mach auf – schaff eine Schicht'];
     return ['🌙', 'Morgen früh wartet eine Überraschung'];
@@ -363,7 +371,7 @@
 
   window.MUT_STORY = {
     BEREICHE: BEREICHE, KAPITEL: KAPITEL,
-    kapitel: kapitel, offen: offen, zu: zu, weiter: weiter, tick: tick, chip: chip, regalHTML: regalHTML, naechstes: naechstes,
+    kapitel: kapitel, offen: offen, hgDarf: hgDarf, zu: zu, weiter: weiter, tick: tick, chip: chip, regalHTML: regalHTML, naechstes: naechstes,
     /* zum Ausprobieren in der Konsole: MUT_STORY.setzen(3) → Kapitel 3, Seite lädt neu */
     setzen: function(n){ schreib(K_KAP, Math.max(0, Math.min(KAPITEL.length, +n || 0))); location.reload() }
   };
@@ -385,8 +393,8 @@
   }
   function gardBereit(sp){
     if (hatSchluessel(sp)) return true;
-    if (!ruhig(sp) || !schichtSeither(sp)) return false;
-    return kanneTagFertig(sp);
+    var melk = +lies('mut_story_melkT', 0) || 0;
+    return ruhig(sp) && schichtSeither(sp) && melk > 0 && (+lies('mut_story_backT', 0) || 0) > melk;   // 13.12.2026: nach der Kuhweide
   }
   function gardSzene(sp, fertig){
     var T = sp.THREE, sc = sp.sc, B = sp.BAR, V = sp.DEKO_BAR, teile = [], zeit = 0, funkT = 0;
@@ -445,11 +453,14 @@
      der Backstube zieht ab. Die Backstube ist offen, die Staffelei frei
      (erste Farbe Kirschrot, wie bisher) und an der Backstubentür steigen Funken auf. */
   var BS_TUER = [334, 328];
-  function backBereit(sp){
-    if (!ruhig(sp) || !schichtSeither(sp)) return false;
-    var alt = lies('mut_story_outfit0', null);
-    if (alt == null) { schreib('mut_story_outfit0', outfitJetzt()); return false }
-    return outfitJetzt() !== alt && gardTagFertig(sp);
+  function backBereit(sp){ return ruhig(sp) && schichtSeither(sp) && backTagSchritt(sp) == null }
+  /* 13.12.2026 (Paul): Tag nach dem Rosenbogen – erste Farbe mischen, Garten auf Stufe 2, an der Haltestelle vorbeischauen */
+  function backTagSchritt(sp){
+    var G = null, F = 0; try { G = sp.garten(); F = sp.flaschenN() } catch(e) {}
+    if (!F && !sp.gLS('mut_faerb_erst', 0)) return ['🧪', 'Als Nächstes: Misch deine erste Farbe im Mischtopf'];
+    if (((G && G.ernte) || 0) < 15) return ['🌼', 'Als Nächstes: Pflück Blumen – der Garten wächst (' + Math.min(15, (G && G.ernte) || 0) + '/15)'];
+    if (!sp.gLS('mut_halt_erst', 0)) return ['🚏', 'Als Nächstes: Schau mal an der Haltestelle vorbei'];
+    return null;
   }
   /* 12.12.2026 (Paul): der Tag der Garderobe ist gefüllt – umziehen, fünf Blumen in Vasen, Garten auf Stufe 3 (50 Blumen) */
   function gardTagFertig(sp){
@@ -488,7 +499,6 @@
       kt.position.y = 2 + Math.abs(Math.sin(zeit * 2.2)) * 1.5;
       if (abst(S, K) < 16 || abst(S, [331, 308]) < 22) {   // auch wer nur zum Spülen kommt, findet das Kärtchen
         aufraeumen(); fertigT = 0;
-        try { sp2.malLos() } catch(e) {}
         try { [659, 784, 1047, 1319].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .22, 'triangle', .05) }, i * 120) }) } catch(e) {}
         try { for (var j = 0; j < 8; j++) sp2.ploppen(S.px + (Math.random() - .5) * 14, 32, S.pz + (Math.random() - .5) * 14, true) } catch(e) {}
       }
@@ -618,8 +628,22 @@
      Paul beim letzten ankommt. Die Spur führt über die Weide zu einem Jutesäckchen mit grünen Bohnen
      und rotem Herz. Paul hebt es auf → der Nebel zieht ab, die Rösterei ist offen. */
   function roestBereit(sp){
-    var melk = +lies('mut_story_melkT', 0) || 0;
-    return ruhig(sp) && schichtSeither(sp) && melk > 0 && (+lies('mut_story_backT', 0) || 0) > melk;
+    if (!ruhig(sp) || !schichtSeither(sp)) return false;
+    var alt = lies('mut_story_outfit0', null);
+    if (alt == null) { schreib('mut_story_outfit0', outfitJetzt()); return false }
+    return outfitJetzt() !== alt && gardTagFertig(sp);   // 13.12.2026: nach der Garderobe
+  }
+  /* 13.12.2026 (Paul): Café gestalten als eigenes Kapitel nach der Rösterei – an der Staffelei lehnt eine Farbrolle */
+  function gestaltBereit(sp){ return ruhig(sp) && schichtSeither(sp) }
+  function rolle(sp){
+    var T = sp.THREE, g = new T.Group();
+    var w = new T.Mesh(new T.CylinderGeometry(2.2, 2.2, 8, 14), mat(sp, '#e0533d')); w.rotation.z = Math.PI / 2; w.position.y = 2.4; g.add(w);
+    var b = new T.Mesh(new T.BoxGeometry(.7, 7, .7), mat(sp, '#8a5a35')); b.position.set(0, 7, 0); g.add(b);
+    var h = new T.Mesh(new T.CylinderGeometry(.9, .9, 4, 10), mat(sp, '#1d1d1b')); h.position.set(0, 11.5, 0); g.add(h);
+    return g;
+  }
+  function gestaltSzene(sp, fertig){
+    return fundSzene(sp, function(){ try { sp.malLos() } catch(e) {} fertig() }, rolle(sp), [84, 166], [784, 1047, 1319]);
   }
   function sack(sp){
     var T = sp.THREE, g = new T.Group();
@@ -660,7 +684,7 @@
       return false;
     };
   }
-  KAPITEL[5].danach = function(sp){
+  KAPITEL.filter(function(k){ return k.id === 'roesterei' })[0].danach = function(sp){
     var r = sp.ZU_ALLE[5]; funkenBei(sp, (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 16);
   };
 
