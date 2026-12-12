@@ -2034,7 +2034,7 @@ function zielCheck(){/* Stempel 1: Tagesziel gibt einen Stempel, in der Zentrale
  for(let i=0;i<14;i++){const h=sprite(20,18,c=>herzMalen(c,['#e5484d','#f3cc3b','#4a65b5','#3fae4f'][i%4]),.6);h.renderOrder=13;h.position.set(S.px+zufall(-30,30),40+zufall(0,20),S.pz+zufall(-10,10));effekte.push({sp:h,t:-i*.05,dauer:1.6,dy:26,sway:5,x0:h.position.x,ph:Math.random()*6})}}
 function sauerText(){const c={};(S.gruende||[]).forEach(g=>c[g]=(c[g]||0)+1);const t=[];if(c.gast)t.push(c.gast===1?'1 Gast sauer gegangen':c.gast+' Gäste sauer gegangen');if(c.tuer)t.push(c.tuer===1?'1 Gast kam nicht durch die Tür':c.tuer+' Gäste kamen nicht durch die Tür');if(c.kind)t.push(c.kind===1?'Kind zu lange geschrien':c.kind+'× Kind zu lange geschrien');if(c.paket)t.push('Paketbote musste warten');return t.length?t.join(', '):'drei Mal Ärger'}
 /* 12.12.2026 (Paul, Testseite): Uhr = echte Stuttgarter Zeit. In der Schicht läuft sie ab der echten Startzeit bis 17:00 (Spielzeit bleibt 10 Minuten); danach wieder Echtzeit. Start vor 9 oder nach 16:30 → wie bisher 9:00–17:00. */
-const ECHTZEIT=location.pathname.indexOf('paul-test')>=0;let _bmC={t:0,v:0};
+const ECHTZEIT=true;let _bmC={t:0,v:0};
 function berlinMin(){const n=Date.now();if(n-_bmC.t<1000)return _bmC.v;let v=0;try{const p=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(n));v=(+p.find(x=>x.type==='hour').value)*60+(+p.find(x=>x.type==='minute').value)}catch(e){const d=new Date(n);v=d.getHours()*60+d.getMinutes()}_bmC={t:n,v};return v}
 function uhrMin(){if(!ECHTZEIT||!S)return 9*60+Math.floor(Math.max(0,180-((S&&S.zeit)||180))*.8);if(!S.vorOffen){if(S._uStart==null){const b=berlinMin();S._uStart=b>=9*60&&b<=16*60+30?b:9*60}const e=Math.max(0,180-S.zeit);return Math.min(17*60,Math.floor(S._uStart+(17*60-S._uStart)*Math.min(1,e/600)))}return berlinMin()}
 function uhrText(m){return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}
@@ -5535,7 +5535,7 @@ function fogTick(dt){if(!FOG.an)return;fogBauen();if(!FOG.g)return;const now=per
  if(FOG.weg>=1){sc.remove(FOG.g);FOG.g=null;FOG.P=[];FOG.an=false}}
 function fogLichten(){if(FOG.g&&!FOG.weg)FOG.weg=.001}
 /* ===== 12.12.2026 (Paul): eigener Gartenbereich hinter der letzten Beetreihe (Bäume, Karotten, Farbtopf, Prunktopf) – weißer Zaun mit Rosenbogentor (Testseite; Tor steht vorerst offen) ===== */
-let GZAUN=null;function gartenZaunBauen(){if(GZAUN||location.pathname.indexOf('paul-test')<0)return;const g=new THREE.Group();sc.add(g);GZAUN=g;const X=6,ZA=-223,ZB=-57,T1=-190,T2=-156;
+let GZAUN=null;function gartenZaunBauen(){if(GZAUN)return;const g=new THREE.Group();sc.add(g);GZAUN=g;const X=6,ZA=-223,ZB=-57,T1=-190,T2=-156;
  const w=M('#b98252',{roughness:.75}),wd=M('#8f5f38',{roughness:.8});
  const seg=(z0,z1)=>{const L=z1-z0;box(1.4,1.2,L,wd,X,6,(z0+z1)/2,g);box(1.4,1.2,L,wd,X,12,(z0+z1)/2,g);for(let z=z0+2;z<=z1-1;z+=4.2){box(1.6,15,2.6,w,X,0,z,g);const sp=new THREE.Mesh(new THREE.ConeGeometry(1.25,2.2,4),w);sp.position.set(X,16.1,z);sp.rotation.y=Math.PI/4;g.add(sp)}};
  seg(ZA,T1);seg(T2,ZB);
@@ -5562,12 +5562,12 @@ vec2 q=vAbW.xz*.011+vec2(abT*.018,abT*.007);float ne=abNz(q)*.6+abNz(q*2.3+7.1)*
 gl_FragColor.rgb=mix(mix(c0,aus,abS),c0,inn);}`)};
  const k=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;m.customProgramCacheKey=()=>(k?k():'')+'|abend';m.needsUpdate=true}
 /* Licht-Stufe: Zentrale „licht“ (0 Tag, 1 Dämmerung, 2 Abend, 3 automatisch nach Stuttgarter Sonnenstand); auf der Testseite auch per ?licht=tag|daemmer|abend|auto. Ohne Einstellung zeigt die Testseite den Abend. */
-function lichtModus(){const q=(location.search.match(/[?&]licht=(\w+)/)||[])[1];if(q)return q;if(/[?&]tag\b/.test(location.search))return 'tag';const z=ZK.licht;if(typeof z==='number')return ['tag','daemmer','abend','auto'][z]||'tag';return 'abend'}
+function lichtModus(){const q=(location.search.match(/[?&]licht=(\w+)/)||[])[1];if(q)return q;if(/[?&]tag\b/.test(location.search))return 'tag';const z=ZK.licht;if(typeof z==='number')return ['tag','daemmer','abend','auto'][z]||'auto';return 'auto'}
 function sonnenHoehe(d){const lat=48.78*Math.PI/180,lon=9.18,st=Date.UTC(d.getUTCFullYear(),0,0),n=Math.floor((d-st)/864e5),h=d.getUTCHours()+d.getUTCMinutes()/60,g=2*Math.PI/365*(n-1+(h-12)/24);
  const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
  const ha=((h*60+eq+4*lon)/4-180)*Math.PI/180;return Math.asin(Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(ha))*180/Math.PI}
 function lichtZiel(){const m=lichtModus();if(m==='tag')return 0;if(m==='daemmer')return .7;if(m==='auto'){const e=sonnenHoehe(uhrDatum());return Math.max(0,Math.min(1,(3-e)/11))}return 1}
-function abendTick(dt){if(location.pathname.indexOf('paul-test')<0)return;
+function abendTick(dt){
  if(!ABEND){ABEND={t:0,s:-1,lm:[],sp:[],bg0:sc.background.clone()};const W=new THREE.Group();sc.add(W);ABEND.W=W;const FW=new THREE.Group();W.add(FW);ABEND.FW=FW;const v=new THREE.Vector3();
   abendRaeume();
   const glowT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,226,150,1)');r.addColorStop(.35,'rgba(255,200,110,.45)');r.addColorStop(1,'rgba(255,190,100,0)');g.fillStyle=r;g.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
