@@ -457,8 +457,9 @@ const DEMO=(()=>{const q=(location.search.match(/[?&]demo=(\d)/)||[])[1];if(q!=n
 const STORY_NEU=!DEMO&&location.pathname.indexOf('paul-test')>=0&&!!window.MUT_STORY;
 /* 12.12.2026 (Paul): Test-Abkürzungen nur auf der Testseite, ohne Konsole – einmalig, danach verschwindet der Parameter aus der Adresse.
    ?kap=N (Story-Kapitel N) · ?hg=1 (120 Blumen → Rosenbogen-Szene) · ?halt=1 (Haltestellen-Oma von vorn) · ?probe=1 (Farbrolle-Probe von vorn, ohne Story) */
-(()=>{try{if(location.pathname.indexOf('paul-test')<0)return;const q=new URLSearchParams(location.search);const k=['kap','hg','halt','probe'].filter(x=>q.has(x));if(!k.length)return;const v=x=>q.get(x);k.forEach(x=>q.delete(x));const rest=q.toString();history.replaceState(null,'',location.pathname+(rest?'?'+rest:''));
+(()=>{try{if(location.pathname.indexOf('paul-test')<0)return;const q=new URLSearchParams(location.search);const k=['kap','hg','halt','probe','legende'].filter(x=>q.has(x));if(!k.length)return;const v=x=>q.get(x);k.forEach(x=>q.delete(x));const rest=q.toString();history.replaceState(null,'',location.pathname+(rest?'?'+rest:''));
  if(k.includes('kap')&&window.MUT_STORY){MUT_STORY.setzen(+v('kap')||0);return}
+ if(k.includes('legende')){/* ?legende=1: sofort anziehen + Auspack-Drehung · ?legende=paket: kommt mit dem nächsten Postboten-Paket */if(v('legende')==='paket'){localStorage.removeItem('mut_legende');const U=JSON.parse(localStorage.getItem('mut_ueb')||'{}');U.st=0;localStorage.setItem('mut_ueb',JSON.stringify(U))}else setTimeout(function w(){try{if(!S||!S.laeuft)throw 0;legendeGeben()}catch(e){setTimeout(w,1000)}},3000)}
  if(k.includes('halt')){localStorage.removeItem('mut_halt_intro');localStorage.removeItem('mut_halt')}
  if(k.includes('probe')){localStorage.removeItem('mut_malprobe');localStorage.setItem('mut_mal_offen','0');localStorage.setItem('mut_cafefarb2','{}')}
  if(k.includes('hg')){localStorage.removeItem('mut_hg_auf');setTimeout(function w(){try{const G=garten2();G.ernte=Math.max(G.ernte||0,120);garten2Speichern(G);if(S)S._G=G}catch(e){setTimeout(w,1000)}},2500)}}catch(e){}})();
