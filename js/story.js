@@ -245,7 +245,7 @@
   function kanneBereit(sp){
     if (!ruhig(sp) || !offen('garten') || !schichtSeither(sp)) return false;
     var sm = null; try { sm = sp.schmuck() } catch(e) {}
-    return !!sm && (sm.ges || 0) >= 3;
+    return !!sm && (sm.alle || sm.ges || 0) >= 3;
   }
   function kanneSzene(sp, fertig){
     var T = sp.THREE, sc = sp.sc, K = sp.WZ.kanne, teile = [], oma = null, phase = 'warten', zeit = 0;
@@ -336,7 +336,7 @@
     var aufgabe = null;
     try {
       if (n === 0) { if (sp.gLS('mut_t1', '') !== 'fertig') return null }
-      else if (n === 1) { var sm = sp.schmuck(); if ((sm.ges || 0) < 3) aufgabe = ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(3, sm.ges || 0) + '/3)'] }
+      else if (n === 1) { var sm = sp.schmuck(); if ((sm.alle || sm.ges || 0) < 3) aufgabe = ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(3, sm.alle || sm.ges || 0) + '/3)'] }
       else if (n === 2) { if (!hatSchluessel(sp)) { var G = sp.garten(); if (!((G.nass || 0) > 0)) aufgabe = ['💧', 'Als Nächstes: Gieß das Beet im Garten']; else if ((G.ernte || 0) < 15) aufgabe = ['🌼', 'Als Nächstes: Pflück Blumen – der Garten wächst (' + Math.min(15, G.ernte || 0) + '/15)']; else if (!sp.gLS('mut_halt_erst', 0)) aufgabe = ['🚏', 'Als Nächstes: Schau mal an der Haltestelle vorbei'] } }
       else if (n === 3) { var alt = lies('mut_story_outfit0', null); if (alt == null || outfitJetzt() === alt) aufgabe = ['👕', 'Als Nächstes: Zieh dich in der Garderobe um'] }
       else if (n === 4) { if (!((+lies('mut_story_backT', 0) || 0) > endeVon('backstube'))) aufgabe = ['🍰', 'Als Nächstes: Back in der Backstube einen Kuchen'] }
