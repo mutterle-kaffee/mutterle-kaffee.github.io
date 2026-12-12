@@ -337,7 +337,7 @@
     try {
       if (n === 0) { if (sp.gLS('mut_t1', '') !== 'fertig') return null }
       else if (n === 1) { var sm = sp.schmuck(); if ((sm.ges || 0) < 3) aufgabe = ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(3, sm.ges || 0) + '/3)'] }
-      else if (n === 2) { if (!hatSchluessel(sp)) { var G = sp.garten(); if (!((G.nass || 0) > 0)) aufgabe = ['💧', 'Als Nächstes: Gieß das Beet im Garten'] } }
+      else if (n === 2) { if (!hatSchluessel(sp)) { var G = sp.garten(); if (!((G.nass || 0) > 0)) aufgabe = ['💧', 'Als Nächstes: Gieß das Beet im Garten']; else if ((G.ernte || 0) < 15) aufgabe = ['🌼', 'Als Nächstes: Pflück Blumen – der Garten wächst (' + Math.min(15, G.ernte || 0) + '/15)']; else if (!sp.gLS('mut_halt_erst', 0)) aufgabe = ['🚏', 'Als Nächstes: Schau mal an der Haltestelle vorbei'] } }
       else if (n === 3) { var alt = lies('mut_story_outfit0', null); if (alt == null || outfitJetzt() === alt) aufgabe = ['👕', 'Als Nächstes: Zieh dich in der Garderobe um'] }
       else if (n === 4) { if (!((+lies('mut_story_backT', 0) || 0) > endeVon('backstube'))) aufgabe = ['🍰', 'Als Nächstes: Back in der Backstube einen Kuchen'] }
       else if (n === 5) { var mk = +lies('mut_story_melkT', 0) || 0; if (!mk) aufgabe = ['🐄', 'Als Nächstes: Melk eine Kuh auf der Weide']; else if (!((+lies('mut_story_backT', 0) || 0) > mk)) aufgabe = ['🍰', 'Als Nächstes: Back einen Kuchen mit frischer Milch'] }
@@ -365,11 +365,18 @@
      Schlüssel in der Hand, Funkeln an der Garderobentür, hinlaufen → Tür geht auf.
      Hat Paul den Schlüssel schon (z. B. nach dem Neuladen), geht es direkt bei der Tür weiter. */
   function hatSchluessel(sp){ try { return !!sp.gLS('mut_schluessel', 0) } catch(e) { return false } }
+  /* 12.12.2026 (Paul): der Tag mit der Gießkanne ist gefüllt – gießen, Garten auf Stufe 2 (15 Blumen), der Haltestellen-Oma drei Blumen bringen; erst dann wieder eine Schicht */
+  function kanneTagFertig(sp){
+    var G = null; try { G = sp.garten() } catch(e) {}
+    if (!G || !((G.nass || 0) > 0)) return false;
+    if ((G.ernte || 0) < 15) return false;
+    var h = 0; try { h = sp.gLS('mut_halt_erst', 0) } catch(e) {}
+    return !!h;
+  }
   function gardBereit(sp){
     if (hatSchluessel(sp)) return true;
     if (!ruhig(sp) || !schichtSeither(sp)) return false;
-    var G = null; try { G = sp.garten() } catch(e) {}
-    return !!G && (G.nass || 0) > 0;
+    return kanneTagFertig(sp);
   }
   function gardSzene(sp, fertig){
     var T = sp.THREE, sc = sp.sc, B = sp.BAR, V = sp.DEKO_BAR, teile = [], zeit = 0, funkT = 0;
