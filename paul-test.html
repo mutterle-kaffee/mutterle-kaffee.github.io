@@ -4025,12 +4025,12 @@ function legShape(k,r){const sh=new THREE.Shape();if(k===0)sh.absellipse(0,0,r*1
 function legTex(k){legTex.T=legTex.T||[];if(legTex.T[k])return legTex.T[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.translate(32,32);g.fillStyle=LEG_H[k];g.shadowColor=LEG_C[k];g.shadowBlur=14;g.beginPath();if(k===0)g.ellipse(0,0,15,13,0,0,7);else if(k===1)g.rect(-18,-7,36,14);else if(k===2){g.moveTo(-16,-9);g.lineTo(16,-9);g.lineTo(0,13)}else if(k===3)g.rect(-11,-11,22,22);else{g.moveTo(0,-14);g.arc(0,0,14,-Math.PI/2,Math.PI/2);g.closePath()}g.fill();const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return legTex.T[k]=t}
 function legGold(){try{return baristaStufe()>=5}catch(e){return false}}
 function legendeBauen(ko,add){if(LEG&&LEG.fx)LEG.fx.forEach(p=>sc.remove(p.m));const gold=legGold();LEG={T:[],t:0,flash:0,fx:[],px:null,pz:null,st:0,v:0,orb:-1,gold};
- const B=new THREE.Group();B.position.set(0,17.5,-8);B.rotation.x=-1.0;/* schräg nach oben gekippt, damit man die Formen von oben sieht */ko.add(add(B));LEG.B=B;
+ const B=new THREE.Group();B.position.set(.2,14.4,-5.45);ko.add(add(B));LEG.B=B;/* Anker = Logo auf dem Rücken; die Formen selbst fliegen frei in der Welt (Schwarm) */
  const POS=[[-2.6,2.4],[2.8,2.6],[.1,-.3],[-2.8,-3],[2.9,-2.8]];
- POS.forEach(([x,y],k)=>{const geo=new THREE.ExtrudeGeometry(legShape(k,1.7),{depth:.7,bevelEnabled:true,bevelThickness:.25,bevelSize:.2,bevelSegments:2});geo.center();
+ const POS2=[[-1.3,1.25],[1.45,1.35],[0,-.1],[-1.45,-1.5],[1.5,-1.45]];POS2.forEach(([x,y],k)=>{const geo=new THREE.ExtrudeGeometry(legShape(k,.95),{depth:.35,bevelEnabled:true,bevelThickness:.25,bevelSize:.2,bevelSegments:2});geo.center();
   const c=gold?'#ffc81e':LEG_C[k];const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.55,roughness:.25,metalness:gold?.7:.15});const me=new THREE.Mesh(geo,m);
   /* Blizzard-Kante: leuchtender Rand dahinter */const rand=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:gold?LEG_C[k]:LEG_H[k],transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));rand.scale.setScalar(1.22);rand.position.z=.3;me.add(rand);
-  const h=new THREE.Group();h.position.set(x,y,0);h.rotation.y=Math.PI;h.add(me);B.add(h);LEG.T.push({h,me,rand,x,y,k,ph:k*1.3})});
+  const h=new THREE.Group();h.add(me);sc.add(add(h));const A=new THREE.Object3D();A.position.set(-x,y,0);A.rotation.y=Math.PI;B.add(A);LEG.T.push({h,me,rand,A,k,ph:k*1.3+Math.random(),P:null,V:new THREE.Vector3()})});
  /* Saum in den 5 Markenfarben */for(let k=0;k<5;k++){const a=new THREE.Mesh(new THREE.TorusGeometry(5.55,.32,6,10,Math.PI*2/5-.08),new THREE.MeshStandardMaterial({color:LEG_C[k],emissive:LEG_C[k],emissiveIntensity:.6}));a.rotation.x=Math.PI/2;a.rotation.z=k*Math.PI*2/5;a.position.y=7.6;ko.add(add(a));LEG.T.push({saum:a,k})}}
 function legFunke(x,y,z,k,v){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:legTex(k),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));sp.position.set(x,y,z);const s=1.6+Math.random()*1.4;sp.scale.set(s,s,1);sc.add(sp);LEG.fx.push({m:sp,t:0,d:.7+Math.random()*.5,vx:(v&&v[0])||(Math.random()-.5)*4,vy:(v&&v[1])||6+Math.random()*8,vz:(v&&v[2])||(Math.random()-.5)*4,s,rot:(Math.random()-.5)*6})}
 function legendeGeben(){const o=kleider();if(!o.includes('legende')){o.push('legende');gSet('mut_kleider',o)}try{neuMarken('legende')}catch(e){}gSet('mut_legende',1);gSet('mut_kleid_erst',1);const O=outfit();O.ober='legende';gSet('mut_outfit',O);try{paulOutfit()}catch(e){}if(S)S._legSpin=1}
@@ -4039,19 +4039,28 @@ function legendeTick(dt){if(!S||!paul)return;const an=!!(LEG&&LEG.B&&LEG.B.paren
  if(!an)return;LEG.t+=dt;const t=LEG.t,p=paul.position;
  /* Tempo */let mv=0;if(LEG.px!=null)mv=Math.hypot(p.x-LEG.px,p.z-LEG.pz)/Math.max(dt,.001);LEG.px=p.x;LEG.pz=p.z;LEG.v+=(Math.min(1,mv/60)-LEG.v)*Math.min(1,dt*6);const v=LEG.v;
  /* zufriedener Gast → Formen kreisen einmal um Paul */const gl=S.gluecklich||0;if(LEG.gl==null)LEG.gl=gl;if(gl>LEG.gl){LEG.gl=gl;LEG.orb=0;LEG.flash=1}
- if(LEG.orb>=0){LEG.orb+=dt;if(LEG.orb>1.2){LEG.orb=-1;LEG.flash=1;const W=new THREE.Vector3();LEG.B.getWorldPosition(W);for(let i=0;i<14;i++)legFunke(W.x,W.y,W.z,i%5,[Math.cos(i)*16,4+Math.random()*10,Math.sin(i)*16])}}
- LEG.flash=Math.max(0,LEG.flash-dt*1.8);
+ if(LEG.orb>=0){LEG.orb+=dt;if(LEG.orb>1.4){LEG.orb=-1;LEG.flash=1;const W=new THREE.Vector3();LEG.B.getWorldPosition(W);for(let i=0;i<14;i++)legFunke(W.x,W.y,W.z,i%5,[Math.cos(i)*16,4+Math.random()*10,Math.sin(i)*16])}}
+ LEG.flash=Math.max(0,LEG.flash-dt*1.8);{if(LEG.lx!=null){const dx=p.x-LEG.lx,dz=p.z-LEG.lz,d=Math.hypot(dx,dz);if(d>.05){const nd=[dx/d,dz/d];LEG.dir=LEG.dir?[LEG.dir[0]+(nd[0]-LEG.dir[0])*Math.min(1,dt*5),LEG.dir[1]+(nd[1]-LEG.dir[1])*Math.min(1,dt*5)]:nd;const l=Math.hypot(LEG.dir[0],LEG.dir[1])||1;LEG.dir=[LEG.dir[0]/l,LEG.dir[1]/l]}}LEG.lx=p.x;LEG.lz=p.z;if(!LEG.dir)LEG.dir=[0,1];if(v>.35)LEG.fl=1;else if(v<.12)LEG.fl=0}
  LEG.T.forEach(o=>{if(o.saum){o.saum.material.emissiveIntensity=.45+.5*Math.max(0,Math.sin(t*3-o.k*1.25))+1.2*LEG.flash;return}
   const puls=Math.max(0,Math.sin(t*2.4-o.k*1.25));o.me.material.emissiveIntensity=.5+.9*puls*puls+2.2*LEG.flash;o.rand.material.opacity=.18+.3*puls+.45*LEG.flash;
-  let x=o.x,y=o.y+Math.sin(t*2+o.ph)*.6,z=0;
-  /* laufen: Schweif nach hinten */x*=1-.6*v;y=y*(1-.5*v)+o.k*-.4*v;z=-o.k*3.2*v;
-  if(LEG.orb>=0){const q=LEG.orb/1.2,e=Math.sin(q*Math.PI),a=q*Math.PI*2+o.k*Math.PI*2/5;x=x*(1-e)+Math.cos(a)*14*e;z=z*(1-e)+(Math.sin(a)*14+8.5)*e;y=y*(1-e)+(Math.sin(q*6+o.k)*2-4)*e}
-  o.h.position.set(x,y,z);o.h.rotation.z=Math.sin(t*1.6+o.ph)*.18;o.h.rotation.x=Math.sin(t*1.1+o.ph)*.15;o.me.scale.setScalar(1+.12*puls+.3*LEG.flash)});
- /* Funken steigen auf (Blizzard) – im Stand leise, beim Laufen mehr */LEG.st-=dt;if(LEG.st<=0&&LEG.fx.length<60){LEG.st=v>.3?.05:.22;const o=LEG.T[Math.floor(Math.random()*5)];const W=new THREE.Vector3();o.me.getWorldPosition(W);legFunke(W.x,W.y,W.z,o.k,v>.3?[(Math.random()-.5)*3,3+Math.random()*4,(Math.random()-.5)*3]:null)}
+  /* Ziel: im Stand flach auf dem Rücken (wie das normale Logo); beim Rennen flattern sie wie ein kleiner Schmetterlingsschwarm hinterher */
+  const WA=new THREE.Vector3(),QA=new THREE.Quaternion();o.A.getWorldPosition(WA);o.A.getWorldQuaternion(QA);if(!o.P){o.P=WA.clone()}
+  const flieg=LEG.fl,dir=LEG.dir;let T=WA;
+  if(flieg||LEG.orb>=0){T=new THREE.Vector3();if(LEG.orb>=0){const q=LEG.orb/1.4,a=q*Math.PI*2+o.k*Math.PI*2/5,R=11+3*Math.sin(q*Math.PI);T.set(p.x+Math.cos(a)*R,15+Math.sin(q*8+o.k)*3,p.z+Math.sin(a)*R)}
+   else{const d=9+o.k*5.5,sw=Math.sin(t*2.3+o.ph*1.7)*(4+o.k*1.2),hb=Math.sin(t*3.1+o.ph)*3;T.set(p.x-dir[0]*d+dir[1]*sw,16+o.k*.8+hb,p.z-dir[1]*d-dir[0]*sw)}}
+  const kf=flieg||LEG.orb>=0?14:30,da=flieg||LEG.orb>=0?4.5:9;o.V.x+=((T.x-o.P.x)*kf-o.V.x*da)*dt;o.V.y+=((T.y-o.P.y)*kf-o.V.y*da)*dt;o.V.z+=((T.z-o.P.z)*kf-o.V.z*da)*dt;
+  /* kleines Flattern im Flug */if(flieg){o.V.x+=Math.sin(t*9+o.ph*3)*dt*30;o.V.y+=Math.cos(t*11+o.ph*2)*dt*30}
+  o.P.addScaledVector(o.V,dt);const dist=o.P.distanceTo(WA);
+  if(!flieg&&LEG.orb<0&&dist<.35){if(!o.sitzt){o.sitzt=1;o.klick=1}o.P.copy(WA);o.V.set(0,0,0)}else o.sitzt=0;o.klick=Math.max(0,(o.klick||0)-dt*3);
+  o.h.position.copy(o.P);
+  if(o.sitzt){o.h.quaternion.copy(QA);o.me.scale.setScalar(1+.05*puls+.3*LEG.flash+.4*o.klick)}
+  else{/* Flügelschlag: Form klappt um die eigene Achse wie ein Schmetterling, dreht sich zur Flugrichtung */o.h.lookAt(o.P.x+o.V.x,o.P.y+o.V.y+8,o.P.z+o.V.z);const fl=Math.abs(Math.sin(t*13+o.ph*2));const gr=Math.min(1,dist/6)*1.1+1.2;o.me.scale.set((gr+.3*LEG.flash)*(.3+.7*fl),gr+.3*LEG.flash,gr)}
+  o.rand.material.opacity=o.sitzt?(.08+.2*puls+.4*LEG.flash+.5*o.klick):(.35+.3*puls)});
+ /* Funken steigen auf (Blizzard) – im Stand leise, beim Laufen mehr */LEG.st-=dt;if(LEG.st<=0&&LEG.fx.length<60){LEG.st=LEG.fl?.06:.6;const o=LEG.T[Math.floor(Math.random()*5)];const W=new THREE.Vector3();o.me.getWorldPosition(W);legFunke(W.x,W.y,W.z,o.k,v>.3?[(Math.random()-.5)*3,3+Math.random()*4,(Math.random()-.5)*3]:null)}
  /* Auspacken: Formen fliegen aus 5 Richtungen herein und setzen sich zusammen, Paul dreht sich im Lichtstrahl */
  if(S._legSpin&&!S.dialog&&S.laeuft){if(!LEG.sp){LEG.sp={t:0,r0:paul.rotation.y};try{const b=new THREE.Mesh(new THREE.CylinderGeometry(7,10,90,20,1,true),new THREE.MeshBasicMaterial({color:'#ffe27a',transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));b.position.set(p.x,45,p.z);sc.add(b);LEG.sp.b=b;[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>ton(f,.25,'triangle',.06),i*90))}catch(e){}}
   const Q=LEG.sp;Q.t+=dt;const q=Math.min(1,Q.t/1.6),e=1-Math.pow(1-q,3);paul.rotation.y=Q.r0+e*Math.PI*4;paul.position.y=Math.sin(q*Math.PI)*4;
-  LEG.T.forEach(o=>{if(o.saum)return;const a=o.k*Math.PI*2/5,R=40*(1-e);o.h.position.x+=Math.cos(a)*R;o.h.position.y+=Math.sin(a)*R*.6+R*.4;o.h.rotation.z+=(1-e)*6});
+  if(!Q.st){Q.st=1;LEG.T.forEach(o=>{if(o.saum||!o.P)return;const a=o.k*Math.PI*2/5;o.P.set(p.x+Math.cos(a)*45,40,p.z+Math.sin(a)*45);o.V.set(0,0,0)})}
   if(q>=1&&!Q.f){Q.f=1;LEG.flash=1.5;for(let i=0;i<24;i++)legFunke(p.x,16,p.z,i%5,[Math.cos(i*.9)*22,6+Math.random()*12,Math.sin(i*.9)*22]);try{ton(1568,.4,'sine',.06)}catch(e){}}
   if(Q.b){Q.b.material.opacity=.28*(1-Math.max(0,(Q.t-1.4)/.8));Q.b.position.set(p.x,45,p.z)}
   if(Q.t>2.3){paul.position.y=0;if(Q.b)sc.remove(Q.b);LEG.sp=null;S._legSpin=0}}}
