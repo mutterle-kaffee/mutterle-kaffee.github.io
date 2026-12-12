@@ -483,7 +483,7 @@
     return function(dt, sp2){
       var S = sp2.S; if (!S) return false;
       zeit += dt;
-      if (fertigT >= 0) { fertigT += dt; return fertigT > 1 }
+      if (fertigT >= 0) { fertigT += dt; if (fertigT > .6 && fertig) { var f_ = fertig; fertig = null; f_() } return fertigT > 1 && !fertig }   /* 13.12.2026: Kapitel genau einmal speichern (Spielzeit statt setTimeout – sonst konnte die Szene neu starten und mehrere Kapitel überspringen) */
       teile.forEach(function(m){ if (m.userData.v != null) m.material.opacity = Math.min(.85, Math.max(0, (zeit - m.userData.v) * 2)) });
       kt.position.y = 2 + Math.abs(Math.sin(zeit * 2.2)) * 1.5;
       if (abst(S, K) < 16 || abst(S, [331, 308]) < 22) {   // auch wer nur zum Spülen kommt, findet das Kärtchen
@@ -491,7 +491,6 @@
         try { sp2.malLos() } catch(e) {}
         try { [659, 784, 1047, 1319].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .22, 'triangle', .05) }, i * 120) }) } catch(e) {}
         try { for (var j = 0; j < 8; j++) sp2.ploppen(S.px + (Math.random() - .5) * 14, 32, S.pz + (Math.random() - .5) * 14, true) } catch(e) {}
-        setTimeout(fertig, 600);          // Kapitel 4 gespeichert → Nebel über der Backstube zieht ab
       }
       return false;
     };
@@ -538,7 +537,7 @@
     return function(dt, sp2){
       var S = sp2.S; if (!S) return false;
       zeit += dt;
-      if (fertigT >= 0) { fertigT += dt; return fertigT > 1 }
+      if (fertigT >= 0) { fertigT += dt; if (fertigT > .6 && fertig) { var f_ = fertig; fertig = null; f_() } return fertigT > 1 && !fertig }   /* 13.12.2026: Kapitel genau einmal speichern (Spielzeit statt setTimeout – sonst konnte die Szene neu starten und mehrere Kapitel überspringen) */
       ding.position.y = 2 + Math.abs(Math.sin(zeit * 2.2)) * 2.5; ding.rotation.y += dt * .8;
       glanz.material.opacity = .22 + .14 * Math.sin(zeit * 3);
       funkT -= dt; if (funkT <= 0) { funkT = .8; try { sp2.ploppen(P[0] + (Math.random() - .5) * 10, 18, P[1] + (Math.random() - .5) * 10, true) } catch(e) {} }
@@ -546,7 +545,6 @@
         weg(); fertigT = 0;
         try { [659, 784, 1047, 1319].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .22, 'triangle', .05) }, i * 120) }) } catch(e) {}
         try { for (var j = 0; j < 8; j++) sp2.ploppen(S.px + (Math.random() - .5) * 14, 32, S.pz + (Math.random() - .5) * 14, true) } catch(e) {}
-        setTimeout(fertig, 600);
       }
       return false;
     };
