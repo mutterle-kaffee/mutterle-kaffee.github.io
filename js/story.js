@@ -338,7 +338,7 @@
       if (n === 0) { if (sp.gLS('mut_t1', '') !== 'fertig') return null }
       else if (n === 1) { var sm = sp.schmuck(); if ((sm.alle || sm.ges || 0) < 3) aufgabe = ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(3, sm.alle || sm.ges || 0) + '/3)'] }
       else if (n === 2) { if (!hatSchluessel(sp)) { var G = sp.garten(); if (!((G.nass || 0) > 0)) aufgabe = ['💧', 'Als Nächstes: Gieß das Beet im Garten']; else if ((G.ernte || 0) < 15) aufgabe = ['🌼', 'Als Nächstes: Pflück Blumen – der Garten wächst (' + Math.min(15, G.ernte || 0) + '/15)']; else if (!sp.gLS('mut_halt_erst', 0)) aufgabe = ['🚏', 'Als Nächstes: Schau mal an der Haltestelle vorbei'] } }
-      else if (n === 3) { var alt = lies('mut_story_outfit0', null); if (alt == null || outfitJetzt() === alt) aufgabe = ['👕', 'Als Nächstes: Zieh dich in der Garderobe um'] }
+      else if (n === 3) { var alt = lies('mut_story_outfit0', null), sm3 = sp.schmuck(), G3 = sp.garten(); if (alt == null || outfitJetzt() === alt) aufgabe = ['👕', 'Als Nächstes: Zieh dich in der Garderobe um']; else if ((sm3.alle || sm3.ges || 0) < 5) aufgabe = ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(5, sm3.alle || sm3.ges || 0) + '/5)']; else if ((G3.ernte || 0) < 50) aufgabe = ['🌼', 'Als Nächstes: Pflück Blumen – Garten-Stufe 3 (' + Math.min(50, G3.ernte || 0) + '/50)'] }
       else if (n === 4) { if (!((+lies('mut_story_backT', 0) || 0) > endeVon('backstube'))) aufgabe = ['🍰', 'Als Nächstes: Back in der Backstube einen Kuchen'] }
       else if (n === 5) { var mk = +lies('mut_story_melkT', 0) || 0; if (!mk) aufgabe = ['🐄', 'Als Nächstes: Melk eine Kuh auf der Weide']; else if (!((+lies('mut_story_backT', 0) || 0) > mk)) aufgabe = ['🍰', 'Als Nächstes: Back einen Kuchen mit frischer Milch'] }
     } catch(e) {}
@@ -439,7 +439,12 @@
     if (!ruhig(sp) || !schichtSeither(sp)) return false;
     var alt = lies('mut_story_outfit0', null);
     if (alt == null) { schreib('mut_story_outfit0', outfitJetzt()); return false }
-    return outfitJetzt() !== alt;
+    return outfitJetzt() !== alt && gardTagFertig(sp);
+  }
+  /* 12.12.2026 (Paul): der Tag der Garderobe ist gefüllt – umziehen, fünf Blumen in Vasen, Garten auf Stufe 3 (50 Blumen) */
+  function gardTagFertig(sp){
+    var sm = null, G = null; try { sm = sp.schmuck(); G = sp.garten() } catch(e) {}
+    return !!sm && (sm.alle || sm.ges || 0) >= 5 && !!G && (G.ernte || 0) >= 50;
   }
   function karte(sp){
     var T = sp.THREE, g = new T.Group();
