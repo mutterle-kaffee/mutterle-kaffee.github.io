@@ -7003,7 +7003,38 @@ function snTick(dt){if(!snAn())return;snIntro();if(!S.laeuft)return;
   if(g._snZ!==st){const vor=g._snZ;g._snZ=st;if(st==='isst'&&vor==='sitzt'&&g.geduld>.45&&Math.random()<.3)snSag(x,z,'lob')}});
  (S.npc||[]).forEach(n=>{if(n._snA)return;n._snA=1;const m=n.mesh,x=m?m.position.x:n.x,z=m?m.position.z:n.z;if(x==null||z==null)return;if(n.typ==='paket'&&n.phase!=='weg')snSag(x,z,'paket',1);else if(n.typ==='windel')snSag(x,z,'windel',1)})}
 
-function zielUpdate(dt){try{if(SN)snTick(dt)}catch(e){}spurUpdate(dt);try{lernHinweis(dt)}catch(e){}wackelUpdate();zielT-=dt;if(zielT<=0){zielT=.25;const z=S&&S.laeuft&&!ruhigCasual()&&!snAn()?zielFinden():null;/* 11.12.2026 (Paul): im Casual-Modus kein gelber Ziel-Pfeil mit Schild */marker.visible=!!z;markerText.visible=!!z;if(z){marker.userData.ziel=z;if(z[2]!==markerTextAlt){markerTextAlt=z[2];const w=Math.max(50,z[2].length*6.6+14);neuMalen(markerText,g=>{g.translate((130-w)/2,0);textMalen(g,w,z[2],'#f3cc3b','#1d1d1b')})}}}
+/* ===== 13.12.2026 (Paul): Vorschau im echten Spiel – Paul und die Oma sitzen am grünen Tisch am Eck, Paul trinkt Kaffee
+   und schenkt ihr Tee ein (sie mag keinen Kaffee). Nur Testseite mit ?tee=1 – noch nicht im Ablauf. ===== */
+const TEE_T=[66,574],TEE_P=[53,565],TEE_O=[79,583];let TEE=null;
+function teeSitz(m,k,tief){const u=m.userData;if(!u||!u.beine)return;u.koerper.position.y=-tief*k;u.koerper.rotation.x=0;u.beine.forEach(b=>{b.position.y=7-tief*k;b.rotation.x=-1.45*k;b.rotation.z=0})}
+function teeTasse(x,z,inhalt){const g=new THREE.Group();zyl(1.25,1,2.4,M('#fffdf6'),0,1.2,0,g,16);const f=zyl(1.1,1.1,.15,M(inhalt),0,2.3,0,g,16);const h=new THREE.Mesh(new THREE.TorusGeometry(.65,.22,6,12),M('#fffdf6'));h.position.set(1.3,1.2,0);g.add(h);g.position.set(x,11.6,z);g.scale.setScalar(1.5);sc.add(g);g.userData.f=f;return g}
+function teeStart(){if(TEE)return;const o=blumenOmaMesh();try{if(o.userData.roll)o.userData.roll.visible=false}catch(e){}o.position.set(TEE_O[0],0,TEE_O[1]);o.rotation.y=Math.atan2(TEE_T[0]-TEE_O[0],TEE_T[1]-TEE_O[1]);
+ const tp=teeTasse(60,570,'#5a3418'),to=teeTasse(72.5,578.5,'#fffdf6');to.userData.f.visible=false;
+ const kanne=new THREE.Group();const k=new THREE.Group();kanne.add(k);const w=M('#a0bccf');kug(2.4,w,0,1.9,0,k).scale.set(1,.85,1);zyl(.9,.9,.5,w,0,3.9,0,k,12);kug(.5,M('#1d1d1b'),0,4.3,0,k);const tl=zyl(.35,.55,3,w,2.7,2.4,0,k,8);tl.rotation.z=-1;const gr=new THREE.Mesh(new THREE.TorusGeometry(1.2,.3,6,12),w);gr.position.set(-2.5,2.2,0);gr.rotation.x=Math.PI/2;k.add(gr);const sp=new THREE.Object3D();sp.position.set(3.9,3.4,0);k.add(sp);kanne.position.set(60.5,11.6,576.5);kanne.scale.setScalar(1.7);sc.add(kanne);
+ const strahl=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,1,8),M('#c98a45'));strahl.visible=false;sc.add(strahl);
+ TEE={o,tp,to,kanne,k,sp,strahl,t:0};S.stopp=99}
+function teeTick(dt){if(!TEE){if(!window.__teeLos&&/[?&]tee=1/.test(location.search)&&location.pathname.indexOf('paul-test')>=0&&S&&S.laeuft&&!S.dialog&&!introLaeuft()){window.__teeLos=1;teeStart()}return}
+ const T=TEE;T.t+=dt;const t=T.t,cl=(x)=>Math.max(0,Math.min(1,x)),sg=(a,b)=>cl((t-a)/(b-a)),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,lp=(a,b,q)=>a+(b-a)*q;
+ const o=T.o,ou=o.userData,pu=paul.userData;if(T.frei){if(o.parent){animiere(o,true,dt);o.rotation.y=Math.PI/2;o.position.x+=24*dt;if(o.position.x>200)sc.remove(o)}return}S._kamZiel=[TEE_T[0],TEE_T[1]-4];
+ /* Paul sitzt, bis er austrinkt */const pSitz=t<9.2?1:1-eio(sg(9.2,9.8));
+ if(t<9.8){S.stopp=Math.max(S.stopp||0,.3);S.px=TEE_P[0];S.pz=TEE_P[1];paul.position.set(S.px,0,S.pz);paul.rotation.y=Math.atan2(TEE_T[0]-TEE_P[0],TEE_T[1]-TEE_P[1])}
+ teeSitz(paul,pSitz,2.95);pu.arme.forEach(a=>{a.rotation.x=0;a.rotation.z=0});pu.kopf.rotation.x=0;
+ /* Kanne: heben, kippen, einschenken, absetzen */const heb=eio(sg(2.0,2.7)),kip=eio(sg(2.7,3.2)),ab=eio(sg(4.6,5.2)),ein=heb*(1-ab);
+ T.kanne.position.set(lp(60.5,66,ein),11.6+ein*10,lp(576.5,573,ein));T.kanne.rotation.y=-.6;T.k.rotation.z=-1.05*kip*(1-ab);pu.arme[1].rotation.x=-1.5*ein;pu.arme[0].rotation.x=-.5*ein;
+ T.strahl.visible=t>3.05&&t<4.75;if(T.strahl.visible){const a=new THREE.Vector3(),b=new THREE.Vector3(T.to.position.x,T.to.position.y+2.4,T.to.position.z);T.sp.getWorldPosition(a);const L=a.distanceTo(b);T.strahl.position.copy(a).add(b).multiplyScalar(.5);T.strahl.scale.set(1,L,1);T.strahl.lookAt(b);T.strahl.rotateX(Math.PI/2)}
+ if(t>3.4){T.to.userData.f.visible=true;T.to.userData.f.material.color.set('#c98a45')}
+ /* Paul trinkt seinen Kaffee */const tr=sg(7.8,8.8);if(tr>0&&tr<1){const s_=Math.sin(tr*Math.PI);pu.arme[1].rotation.x=-2.3*s_;pu.kopf.rotation.x=-.25*s_;T.tp.position.set(lp(60,55.5,s_),11.6+s_*9,lp(570,566.5,s_))}else T.tp.position.set(60,11.6,570);
+ /* Oma: sitzt, trinkt, tätschelt die Hand, steht auf, geht */
+ if(t<7.0){teeSitz(o,1,1.6);ou.arme.forEach(a=>{a.rotation.x=0;a.rotation.z=0});ou.kopf.rotation.x=0;
+  const lach=t>3.3&&t<4.8?Math.abs(Math.sin((t-3.3)*9))*.5:0;ou.koerper.rotation.x=lach*.12;
+  const sip=sg(5.4,6.2);if(sip>0&&sip<1){const s_=Math.sin(sip*Math.PI);ou.arme[0].rotation.x=-2.2*s_;ou.kopf.rotation.x=-.25*s_;T.to.position.set(lp(72.5,76.5,s_),11.6+s_*8,lp(578.5,581,s_))}else T.to.position.set(72.5,11.6,578.5);
+  if(t>6.3){const q=sg(6.3,6.9);ou.arme[1].rotation.x=-1.3-.15*Math.abs(Math.sin(q*Math.PI*3));ou.koerper.rotation.x=.2}}
+ else if(t<7.6){const q=eio(sg(7.0,7.6));teeSitz(o,1-q,1.6);ou.arme.forEach(a=>a.rotation.set(0,0,0))}
+ else{if(!T.weg){T.weg=1}animiere(o,true,dt);o.rotation.y=Math.PI/2;o.position.x+=24*dt;o.position.z+=Math.max(0,598-o.position.z)*dt*.8;if(o.position.x>200&&o.parent){sc.remove(o)}}
+ /* Ende: Paul steht auf und ist frei */if(t>9.8&&!T.frei){T.frei=1;S.stopp=0;S._kamZiel=null;teeSitz(paul,0,0)}
+ if(t>16){try{sc.remove(o)}catch(e){}TEE.ende=1}}
+
+function zielUpdate(dt){try{if(SN)snTick(dt)}catch(e){}try{teeTick(dt)}catch(e){}spurUpdate(dt);try{lernHinweis(dt)}catch(e){}wackelUpdate();zielT-=dt;if(zielT<=0){zielT=.25;const z=S&&S.laeuft&&!ruhigCasual()&&!snAn()?zielFinden():null;/* 11.12.2026 (Paul): im Casual-Modus kein gelber Ziel-Pfeil mit Schild */marker.visible=!!z;markerText.visible=!!z;if(z){marker.userData.ziel=z;if(z[2]!==markerTextAlt){markerTextAlt=z[2];const w=Math.max(50,z[2].length*6.6+14);neuMalen(markerText,g=>{g.translate((130-w)/2,0);textMalen(g,w,z[2],'#f3cc3b','#1d1d1b')})}}}
  const z=marker.userData.ziel;if(z&&marker.visible){marker.position.set(z[0],0,z[1]);const p=1+Math.sin(performance.now()/400)*.05;marker.children[0].scale.set(p,p,1);marker.children[1].position.y=44+Math.abs(Math.sin(performance.now()/450))*3;{const ueber=[tassenSchild,kuchenSchild,spuelSchild,ofenSchild].some(q=>q&&q.visible!==false&&Math.abs(q.position.x-z[0])<48&&Math.abs(q.position.z-z[1])<20);{const amOfen=Math.hypot(z[0]-STATION.ofen.x,z[1]-STATION.ofen.z)<22;markerText.position.set(z[0],amOfen?30:ueber?88:60,z[1])}markerText.renderOrder=16}const nah=Math.hypot(S.px-z[0],S.pz-z[1])<18;marker.children[1].visible=!nah;markerText.visible=!nah&&!(ofenSchild.visible&&Math.hypot(z[0]-STATION.ofen.x,z[1]-STATION.ofen.z)<22)}}
 const tischKreise=[];for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.RingGeometry(24,28,40),new THREE.MeshBasicMaterial({color:'#3fae4f',transparent:true,opacity:.55,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.9;m.visible=false;sc.add(m);tischKreise.push(m)}
 function tischKreiseUpdate(){let i=0;if(S&&S.laeuft&&!ruhigCasual()){const gesehen=new Set();S.gaeste.forEach(g=>{if(g.zustand!=='sitzt'||!g.offen.some(t=>S.stapel.includes(t)))return;const k=g.platz.t.join(',');if(gesehen.has(k)||i>=tischKreise.length)return;gesehen.add(k);const m=tischKreise[i++];m.position.set(g.platz.t[0],.9,g.platz.t[1]);m.visible=true;const p=1+Math.sin(performance.now()/450)*.04;m.scale.set(p,p,1)})}for(;i<tischKreise.length;i++)tischKreise[i].visible=false}
