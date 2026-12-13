@@ -510,11 +510,11 @@ function syncStart(web, nurLesen) {
   if (!web || !web.ok) { syncAn = false; return syncStatus('Nur auf diesem Gerät gespeichert – Verbindung fehlt noch', 'aus'); }
   syncAn = !nurLesen; const w = SYNC.lies();
   if (web.leer) { if (syncAn) syncHoch(); }
-  else if (web.t > (w.s || 0) || (!w.dirty && web.daten && web.daten !== datenFuerServer())) { if (!w.dirty) vomServer(web); else konflikt({t: web.t, geraet: web.geraet, daten: web.daten}); }
+  else if (web.t > (w.s || 0) || (!w.dirty && web.daten && web.daten !== datenFuerServer())) { const erstes = !w.s && web.daten !== datenFuerServer() && (M.uebernommen || JSON.stringify(M.seiten) !== JSON.stringify(vervollstaendigen(tief(START)).seiten) || M.uploads.length); if (!w.dirty && !erstes) vomServer(web); else konflikt({t: web.t, geraet: web.geraet, daten: web.daten}); }
   else if (w.dirty && syncAn) syncHoch(); else syncStatus('In der Zentrale gespeichert ' + uhrzeit(w.s), 'ok');
   fotosHolen();
 }
-function vomServer(w) { let m; try { m = JSON.parse(w.daten); } catch (e) { return; } const nf = M.fotoNotfall; M = vervollstaendigen(m); if (nf) M.fotoNotfall = nf;
+function vomServer(w) { let m; try { m = JSON.parse(w.daten); } catch (e) { return; } try { versionSpeichern('Vor dem Laden aus der Zentrale', true); } catch (e) {} const nf = M.fotoNotfall; M = vervollstaendigen(m); if (nf) M.fotoNotfall = nf;
   SYNC.setz({s: w.t, dirty: false}); try { localStorage.setItem(SCHLUESSEL, JSON.stringify(M)); } catch (e) {} letzter = JSON.stringify(M); if (S >= M.seiten.length) S = 0; if (wahl && wahl !== 'hero' && absIndex(wahl) < 0) wahl = null;
   zeichneTafel(); vorschau(); syncStatus('Neuester Stand aus der Zentrale · ' + uhrzeit(w.t), 'ok'); fotosHolen(); }
 function syncPlanen() { if (!syncAn || laedtVomServer) return; SYNC.setz({dirty: true}); clearTimeout(syncT); syncT = setTimeout(() => syncHoch(), 2500); syncStatus('Speichert gleich …', 'warte'); }
