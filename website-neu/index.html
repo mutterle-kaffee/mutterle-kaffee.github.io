@@ -192,6 +192,10 @@ dialog .inhalt{padding:14px 16px;overflow:auto;max-height:70vh}
 .datumreihe{display:flex;align-items:center;gap:8px}.datumreihe input{flex:1}
 .schriftsel{font-size:15px}
 [hidden]{display:none!important}
+body.ansehen .oben,body.ansehen .feld-links,body.ansehen .vorschau-leiste{display:none!important}body.ansehen .app{grid-template-rows:minmax(0,1fr)!important;grid-template-columns:1fr!important;height:100vh;height:100dvh}body.ansehen .vorschau{grid-row:1!important;grid-column:1!important;display:flex!important}body.ansehen .rahmen{padding:0!important}body.ansehen .rahmen iframe{border-radius:0!important;max-width:none!important}
+.ansehen-leiste{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));translate:-50% 0;z-index:50;display:flex;gap:4px;align-items:center;background:#1d1d1bee;color:#fff;border-radius:99px;padding:5px 6px 5px 14px;font:700 12.5px Archivo,sans-serif;box-shadow:0 8px 24px #0004;white-space:nowrap}.ansehen-leiste a{color:#1d1d1b;background:#fff;border-radius:99px;padding:7px 11px;text-decoration:none}.ansehen-leiste a:last-child{background:var(--gelb)}
+@media(max-width:860px){.ansehen-leiste{bottom:auto;top:calc(70px + env(safe-area-inset-top));left:auto;right:8px;translate:none;padding:4px;font-size:12px}.ansehen-leiste span{display:none}.ansehen-leiste a{padding:6px 10px}}
+.ansehen-zu{position:fixed;inset:0;z-index:60;background:var(--creme);display:grid;place-items:center;padding:24px;text-align:center}.ansehen-zu b{font-size:24px}.ansehen-zu a{text-decoration:none}.ansehen-zu p{max-width:30em;margin:10px auto 18px}
 #stand[data-art=ok]{color:#2e7d43}#stand[data-art=warte]{color:#9a6b00}#stand[data-art=fehler],#stand[data-art=aus]{color:var(--rot)}body:not(.in-zentrale) .nur-z{display:none}
 .zentrale-box{padding:14px;border-radius:14px;background:#fff;border:2px solid var(--ink);margin-bottom:12px}.zentrale-box b{display:block;font-size:15px}.zentrale-box p{margin:6px 0}
 .ueb-zeile{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--linie)}.ueb-zeile>span{flex:1;display:grid}.ueb-zeile small{color:var(--grau);font-size:12px}
@@ -501,7 +505,11 @@ addEventListener('message', e => { if (e.source !== parent) return; if (e.data?.
 let API_URL = '', GERAET = (() => { try { return localStorage.getItem('mut_geraet') || 'Gerät'; } catch (e) { return 'Gerät'; } })();
 const SYNC = {lies() { try { return JSON.parse(localStorage.getItem('mut_editor_sync') || '{}') || {}; } catch (e) { return {}; } }, setz(o) { try { localStorage.setItem('mut_editor_sync', JSON.stringify(Object.assign(SYNC.lies(), o))); } catch (e) {} }};
 let rpcNr = 0; const rpcWarten = {};
-function rpc(d) { return new Promise(res => { const nr = ++rpcNr; rpcWarten[nr] = res; parent.postMessage({art: 'web-anfrage', nr, d}, '*'); setTimeout(() => { if (rpcWarten[nr]) { delete rpcWarten[nr]; res({ok: false, fehler: 'Keine Antwort'}); } }, 60000); }); }
+const API_DIREKT = 'https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
+const Z_TOKEN = (() => { try { const j = JSON.parse(localStorage.getItem('mutz_token') || 'null'); return j && j.bis > Date.now() ? j.t : ''; } catch (e) { return ''; } })();
+const ANSEHEN = new URLSearchParams(location.search).has('ansehen');
+async function direkt(d) { try { const r = await fetch(API_DIREKT, {method: 'POST', body: JSON.stringify(Object.assign({token: Z_TOKEN}, d)), headers: {'Content-Type': 'text/plain;charset=utf-8'}, credentials: 'omit', redirect: 'follow'}); return await r.json(); } catch (e) { return {ok: false, fehler: String(e.message || e)}; } }
+function rpc(d) { if (!IN_Z) return Z_TOKEN ? direkt(d) : Promise.resolve({ok: false, fehler: 'Nicht angemeldet'}); return new Promise(res => { const nr = ++rpcNr; rpcWarten[nr] = res; parent.postMessage({art: 'web-anfrage', nr, d}, '*'); setTimeout(() => { if (rpcWarten[nr]) { delete rpcWarten[nr]; res({ok: false, fehler: 'Keine Antwort'}); } }, 60000); }); }
 let syncAn = false, syncLaeuft = false, syncNochmal = false, syncT, laedtVomServer = false;
 const uhrzeit = t => new Date(t).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'});
 function syncStatus(t, art) { const el = $('#stand'); if (!el) return; el.textContent = t; el.dataset.art = art || ''; }
@@ -1320,7 +1328,7 @@ addEventListener('message',e=>{const d=e.data||{};
   if(d.art==='markiere'){gew=d.id;document.querySelectorAll('[data-abs]').forEach(x=>x.classList.toggle('gewaehlt',x.dataset.abs===d.id));griffe();
     if(d.scroll){const z=document.querySelector('[data-abs="'+d.id+'"]');if(z)z.scrollIntoView({behavior:'smooth',block:'start'})}}
   if(d.art==='css'){document.getElementById('stil').textContent=d.css;live.textContent='';SK=d.skal;anwenden();griffe()}
-  if(d.art==='sauber')document.body.classList.toggle('sauber',d.an);});
+  if(d.art==='sauber'){document.body.classList.toggle('sauber',d.an);document.querySelectorAll('[data-p]').forEach(el=>{if(d.an){el.dataset.ce=el.contentEditable;el.contentEditable='false'}else if(el.dataset.ce)el.contentEditable=el.dataset.ce})}});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)&&!e.target.closest('[data-p]')){e.preventDefault();send({art:'taste',k:e.key.toLowerCase(),s:e.shiftKey})}});
 addEventListener('resize',()=>griffe());
 addEventListener('scroll',()=>send({art:'scroll',y:scrollY}),{passive:true});
@@ -1347,6 +1355,7 @@ addEventListener('message', async e => {
   if (e.source !== $('#vs').contentWindow) return; const d = e.data || {};
   if (d.art === 'bereit') { try { $('#vs').contentWindow.scrollTo(0, scrollY0); if (sauber) $('#vs').contentWindow.postMessage({art: 'sauber', an: true}, '*'); } catch (x) {} markiereVorschau(); }
   if (d.art === 'scroll') scrollY0 = d.y;
+  if (ANSEHEN && !/^(navi|bereit|scroll)$/.test(d.art)) return;
   if (d.art === 'text') { tippt = true; setz(d.p, d.v.replace(/\n+$/, '')); gespeichert(false, false); }
   if (d.art === 'fertig') { tippt = false; zeichneTafel(); }
   if (d.art === 'stil') { const t = d.p.split('.'), k = t.pop(), o = lies(t.join('.')); if (!o) return; o._st ??= {}; if (Object.keys(d.st).length) o._st[k] = d.st; else delete o._st[k]; tippt = true; gespeichert(false, false); tippt = false; }
@@ -1540,7 +1549,12 @@ $('#zuruecksetzen').onclick = () => { verlauf.push(JSON.stringify(M)); M = tief(
 if (IN_Z) { parent.postMessage({art: 'editor-bereit'}, '*'); document.body.classList.add('in-zentrale'); const z = document.createElement('button'); z.className = 'pill zur-zentrale'; z.innerHTML = '‹ Zentrale'; z.title = 'Zurück zur Kommandozentrale'; z.onclick = () => parent.postMessage({art: 'zentrale-zu'}, '*'); $('.oben').prepend(z); if (innerWidth < 900) $('#veroeff').textContent = 'Speichern';
   $('#pubDlg .hinweisbox').innerHTML = '<b>Live schalten:</b> Dein Entwurf ist sicher gespeichert, mit Versionen. Dein Entwurf wird automatisch in der Zentrale gespeichert und ist auf allen Geräten gleich. Live geht erst etwas, wenn du im Bereich „Website“ umschaltest.'; }
 if (Q.get('reiter') && REITER.some(([k]) => k === Q.get('reiter'))) { reiter = Q.get('reiter'); markiereReiter(); }
-(async () => { await ladeFotos(); try { localStorage.setItem(SCHLUESSEL, JSON.stringify(M)); } catch (e) {} zeichneTafel(); vorschau(); knoepfe(); checkZaehler();
+if (ANSEHEN) { document.body.classList.add('ansehen'); sauber = true; $('#app').dataset.ansicht = 'vorschau';
+  const l = document.createElement('div'); l.className = 'ansehen-leiste'; l.innerHTML = '<span>Neue Website · Vorschau</span><a href="/">Zur aktuellen Seite</a><a href="/zentrale.html">Bearbeiten</a>'; document.body.appendChild(l);
+  if (!Z_TOKEN) { const h = document.createElement('div'); h.className = 'ansehen-zu'; h.innerHTML = '<div><b>Nur für Paul</b><p>Diese Vorschau zeigt den Entwurf der neuen Website. Melde dich dafür einmal in der Zentrale an.</p><a class="pill gelb" href="/zentrale.html">Zur Zentrale</a> <a class="pill" href="/">Zurück</a></div>'; document.body.appendChild(h); } }
+(async () => { await ladeFotos(); if (!ANSEHEN) try { localStorage.setItem(SCHLUESSEL, JSON.stringify(M)); } catch (e) {} zeichneTafel(); if (!ANSEHEN || Z_TOKEN) vorschau(); knoepfe(); checkZaehler();
+  if (!IN_Z && Z_TOKEN) { API_URL = API_DIREKT; GERAET = (() => { try { return localStorage.getItem('mut_geraet') || 'Gerät'; } catch (e) { return 'Gerät'; } })(); const web = await direkt({aktion: 'z_web_lesen'}); if (ANSEHEN) { if (web.ok && !web.leer) { try { const m = JSON.parse(web.daten); const nf = M.fotoNotfall; M = vervollstaendigen(m); if (nf) M.fotoNotfall = nf; S = 0; vorschau(); fotosHolen(); } catch (e) {} } } else syncStart(web); }
+  if (ANSEHEN) return;
   if (Q.has('check')) setTimeout(checkOeffnen, 300); else if (Q.has('versionen')) setTimeout(() => $('#veroeff').click(), 300); else if (Q.has('ansehen')) setTimeout(() => { $('#sauber').click(); if (innerWidth < 900) $('#umschalt').click(); }, 300);
   else try { if (!localStorage.getItem('mut_editor_tour')) setTimeout(() => tour(0), 700); } catch (e) {} })();
 }

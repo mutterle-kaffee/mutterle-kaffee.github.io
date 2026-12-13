@@ -400,6 +400,9 @@ function zeig(k){k=k||{};try{if(window.lpMalen)lpMalen(k)}catch(e){}var T=Array.
  f.onsubmit=async e=>{e.preventDefault();let ok=false;try{ok=(await hash(inp.value.trim().toLowerCase()))==='b7dc5a1cd975b75ff1f4a2a0ec618614af3b11a65e23144ae865233de75c59d1'}catch(err){}
   if(!ok){fehl.textContent='Der Code stimmt leider nicht.';inp.select();return}
   try{sessionStorage.setItem('mut_stamm','1')}catch(err){}document.documentElement.classList.remove('zu');window.scrollTo(0,0)}}
+/* versteckt: 7× schnell aufs Logo tippen → Vorschau der neuen Website (nur mit Anmeldung in der Zentrale) */
+;(function(){var n=0,t0=0,tz=null;function tipp(){var j=Date.now();if(j-t0>700)n=0;t0=j;n++;clearTimeout(tz);tz=setTimeout(function(){n=0},700);if(n>=7){n=0;location.href='website-neu/?ansehen=1'}}
+ [document.querySelector('#tor .gross'),document.querySelector('#home img')].forEach(function(el){if(el)el.addEventListener('pointerup',tipp)})})();
 </script>
 <div class="wrap"><header class="top"><a class="logo" href="#" id="home"><img src="img/logo.png" alt="mutterle"></a><div class="formen" aria-hidden="true"><span class="f1"></span><span class="f2"></span><span class="f3"></span><span class="f4"></span><span class="f5"></span></div></header></div>
 
