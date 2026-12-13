@@ -500,7 +500,75 @@ html:not(.zu) footer.vfuss{text-align:left;border:0;margin:44px 16px 0;padding:2
  .vraum{padding:34px 36px}.vraumt{max-width:680px}.vbar img{aspect-ratio:21/9}.vfg{grid-template-columns:repeat(3,1fr)}
 }
 
-</style></head>
+</style><style id="anim">
+/* Bewegung – nur wenn das Gerät Bewegung erlaubt */
+@media (prefers-reduced-motion:no-preference){
+:root{--ez:cubic-bezier(.2,.75,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+html:not(.zu) .vnav{animation:aNav .7s var(--ez) .1s both}
+html:not(.zu) .vnav .vz>*{transform-box:fill-box;transform-origin:center;animation:aPop .6s var(--spring) both}
+html:not(.zu) .vnav .vz>*:nth-child(1){animation-delay:.35s}
+html:not(.zu) .vnav .vz>*:nth-child(2){animation-delay:.45s}
+html:not(.zu) .vnav .vz>*:nth-child(3){animation-delay:.55s}
+html:not(.zu) .vnav .vz>*:nth-child(4){animation-delay:.65s}
+html:not(.zu) .vhero{overflow:hidden}
+html:not(.zu) .vhero>img{animation:aZoom 2.2s var(--ez) both;translate:0 var(--py,0px);will-change:scale,translate}
+html:not(.zu) .vht>*{animation:aAuf .9s var(--ez) both}
+html:not(.zu) .vht>*:nth-child(1){animation-delay:.25s}
+html:not(.zu) .vht>*:nth-child(2){animation-delay:.38s}
+html:not(.zu) .vht>*:nth-child(3){animation-delay:.52s}
+html:not(.zu) .vht>*:nth-child(4){animation-delay:.66s}
+html:not(.zu) .vst{animation:aPop .8s var(--spring) both,aSchweb 6s ease-in-out 1.6s infinite}
+html:not(.zu) .vst.a{animation-delay:.8s,1.6s}
+html:not(.zu) .vst.b{animation-delay:.95s,2.4s}
+/* Beim Scrollen einblenden */
+.rv{opacity:0;translate:0 26px;transition:opacity .8s var(--ez),translate .8s var(--ez);transition-delay:var(--d,0s)}
+.rv.da{opacity:1;translate:0 0}
+.rv img{scale:1.06;transition:scale 1.2s var(--ez);transition-delay:var(--d,0s)}
+.rv.da img{scale:1}
+/* Antippen und Hover */
+html:not(.zu) .vb,html:not(.zu) .vzeile,html:not(.zu) .vapp,html:not(.zu) .vreihe figure,html:not(.zu) .vbohnen figure{transition:transform .35s var(--ez),box-shadow .35s var(--ez),opacity .8s var(--ez),translate .8s var(--ez);transition-delay:0s,0s,var(--d,0s),var(--d,0s)}
+html:not(.zu) .vb:active,html:not(.zu) .vzeile:active,html:not(.zu) .vapp:active,html:not(.zu) .vtipp:active{transform:scale(.97);transition-duration:.1s}
+@media (hover:hover){
+ html:not(.zu) .vb:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(29,29,27,.14)}
+ html:not(.zu) .vreihe figure:hover,html:not(.zu) .vbohnen figure:hover,html:not(.zu) .vapp:hover,html:not(.zu) .vzeile:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(29,29,27,.12)}
+ html:not(.zu) .vreihe figure img,html:not(.zu) .vzeile img,html:not(.zu) .vbohnen figure img{transition:scale .7s var(--ez)}
+ html:not(.zu) .vreihe figure:hover img,html:not(.zu) .vzeile:hover img,html:not(.zu) .vbohnen figure:hover img{scale:1.05}
+ html:not(.zu) .vapp:hover .vz>*{animation:aWipp .6s var(--spring)}
+}
+html:not(.zu) .vapp .vz>*{transform-box:fill-box;transform-origin:center}
+/* Kaffee-Fenster */
+.vsheet .vsh{transform:translateY(48px) scale(.98)!important;opacity:0;transition:transform .5s var(--ez),opacity .3s ease}
+.vsheet.an .vsh{transform:none!important;opacity:1}
+.vsheet .vsh>*{opacity:0;translate:0 14px;transition:opacity .5s var(--ez),translate .5s var(--ez)}
+.vsheet.an .vsh>*{opacity:1;translate:0 0}
+.vsheet.an .vsh>*:nth-child(2){transition-delay:.08s}.vsheet.an .vsh>*:nth-child(3){transition-delay:.14s}
+.vsheet.an .vsh>*:nth-child(4){transition-delay:.2s}.vsheet.an .vsh>*:nth-child(n+5){transition-delay:.26s}
+.vsheet.an .vshbild{animation:aZoom 1.4s var(--ez) both}
+@keyframes aNav{from{translate:0 -100%;opacity:0}}
+@keyframes aZoom{from{scale:1.14}}
+@keyframes aAuf{from{opacity:0;translate:0 22px;filter:blur(6px)}}
+@keyframes aPop{from{opacity:0;scale:0;rotate:-35deg}}
+@keyframes aSchweb{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes aWipp{40%{rotate:-12deg;scale:1.12}}
+}
+</style>
+<script id="animjs">
+document.addEventListener('DOMContentLoaded',function(){
+ if(!matchMedia('(prefers-reduced-motion:no-preference)').matches||!('IntersectionObserver'in window))return;
+ var gruppen=document.querySelectorAll('#start .vinfo,#start .vkopf,#start .vreihe,#start .vliste,#start .vapp,#start .vbohnen,#start .vraumt,#start .vbar,#start ~ footer.vfuss,#start footer.vfuss');
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);(e.target._rv||[]).forEach(function(k){k.classList.add('da')})})},{rootMargin:'0px 0px -8% 0px',threshold:.12});
+ gruppen.forEach(function(g){
+  var viele=/vinfo|vreihe|vliste|vbohnen|vraumt/.test(g.className);
+  var ks=viele?Array.prototype.slice.call(g.children):[g];
+  ks.forEach(function(k,i){k.classList.add('rv');k.style.setProperty('--d',(g.classList.contains('vinfo')?.7:0)+i*.08+'s')});
+  g._rv=ks;io.observe(g);
+ });
+ var H=document.querySelector('.vhero>img'),t=false;
+ function par(){t=false;var y=Math.min(scrollY,800);if(H)H.style.setProperty('--py',(y*.28).toFixed(1)+'px')}
+ addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(par)}},{passive:true});
+});
+</script>
+</head>
 <body>
 <div id="tor" aria-label="Café mutterle">
  <div id="lphero" hidden></div>
