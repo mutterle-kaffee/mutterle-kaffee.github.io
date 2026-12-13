@@ -192,6 +192,7 @@ dialog .inhalt{padding:14px 16px;overflow:auto;max-height:70vh}
 .datumreihe{display:flex;align-items:center;gap:8px}.datumreihe input{flex:1}
 .schriftsel{font-size:15px}
 [hidden]{display:none!important}
+#stand[data-art=ok]{color:#2e7d43}#stand[data-art=warte]{color:#9a6b00}#stand[data-art=fehler],#stand[data-art=aus]{color:var(--rot)}body:not(.in-zentrale) .nur-z{display:none}
 .zentrale-box{padding:14px;border-radius:14px;background:#fff;border:2px solid var(--ink);margin-bottom:12px}.zentrale-box b{display:block;font-size:15px}.zentrale-box p{margin:6px 0}
 .ueb-zeile{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--linie)}.ueb-zeile>span{flex:1;display:grid}.ueb-zeile small{color:var(--grau);font-size:12px}
 .umwandeln{padding:12px;border-radius:12px;background:#fff7d6;border:1.5px solid #e6d79c;margin-bottom:10px}.umwandeln b{display:block;margin-bottom:4px}
@@ -229,7 +230,7 @@ dialog .inhalt{padding:14px 16px;overflow:auto;max-height:70vh}
 <dialog id="bibDlg" class="breit-dlg"><div class="kopf"><b>Abschnitt hinzufügen</b><button class="mini" data-zu aria-label="Schließen">✕</button></div><div class="inhalt"><div class="bibliothek" id="bibGal"></div></div></dialog>
 <dialog id="pubDlg" class="breit-dlg"><div class="kopf"><b>Speichern & Veröffentlichen</b><button class="mini" data-zu aria-label="Schließen">✕</button></div><div class="inhalt">
   <p class="hinweisbox"><b>Vorschau:</b> Hier wird noch nichts veröffentlicht. Zum Start speichert dieser Knopf deinen Stand in der Kommandozentrale, und die Website zeigt ihn sofort an.</p>
-  <h4 class="zw" style="border:0;padding:0">Versionen</h4><p class="hilfe">Der Editor speichert beim Arbeiten alle 20 Minuten automatisch eine Version. Du kannst auch selbst einen Stand mit Namen sichern und jederzeit zurückholen.</p><div class="reihe-knopf"><input id="versName" placeholder="Name, z. B. „Weihnachten 2026“"><button class="pill gelb" id="versNeu">Stand speichern</button></div><ul class="versliste" id="versListe"></ul><h4 class="zw">Als Datei (inkl. Fotos)</h4>
+  <h4 class="zw" style="border:0;padding:0">Versionen</h4><p class="hilfe">Der Editor speichert beim Arbeiten alle 20 Minuten automatisch eine Version. Du kannst auch selbst einen Stand mit Namen sichern und jederzeit zurückholen.</p><div class="reihe-knopf"><input id="versName" placeholder="Name, z. B. „Weihnachten 2026“"><button class="pill gelb" id="versNeu">Stand speichern</button></div><ul class="versliste" id="versListe"></ul><div class="nur-z"><h4 class="zw">Gespeicherte Stände in der Zentrale</h4><p class="hilfe">Jeder Stand, der in der Zentrale gespeichert wurde – von allen Geräten.</p><ul class="versliste" id="zStaende"></ul></div><h4 class="zw">Als Datei (inkl. Fotos)</h4>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" id="sichern">Sicherung herunterladen</button><button class="pill" id="einspielen">Sicherung laden</button><button class="pill" id="kopieren">Inhalt kopieren</button><button class="pill rot" id="zuruecksetzen">Alles zurücksetzen</button></div>
 </div></dialog>
 <dialog id="elDlg" class="breit-dlg"><div class="kopf"><b>Element hinzufügen</b><button class="mini" data-zu aria-label="Schließen">✕</button></div><div class="inhalt"><div class="bibliothek klein" id="elGal"></div></div></dialog>
@@ -241,6 +242,7 @@ dialog .inhalt{padding:14px 16px;overflow:auto;max-height:70vh}
   <h4 class="zw" style="border:0;padding:0">In der Vorschau</h4><ul class="hilfeliste"><li><b>Abschnitt anklicken</b> – blaue Griffe ↕ für Abstände, an den Seiten für die Breite, Leiste oben rechts zum Verschieben, Kopieren, Löschen</li><li><b>Gelber Griff ⤡ auf jedem Foto</b> – ziehen für Größe, Doppelklick zurück · <b>✥</b> verschiebt den Ausschnitt</li><li><b>Text antippen</b> – schreiben; Leiste für Größe (⟷ ziehen), Schriftart, Farbe, fett, Ausrichtung</li><li><b>Blaues +</b> – Abschnitt oder Vorlage einfügen · <b>+ Element</b> – etwas in einen Abschnitt</li><li><b>Foto hineinziehen</b> – vom Computer oder aus „Fotos“, oder zwei Fotos tauschen</li></ul>
   <h4 class="zw">Tastatur</h4><ul class="hilfeliste tasten"><li><kbd>Strg</kbd>+<kbd>K</kbd> Suchen</li><li><kbd>Strg</kbd>+<kbd>Z</kbd> / <kbd>Strg</kbd>+<kbd>Y</kbd> Rückgängig / Wiederholen</li><li><kbd>Strg</kbd>+<kbd>S</kbd> Stand als Version speichern</li><li><kbd>Strg</kbd>+<kbd>D</kbd> Abschnitt duplizieren</li><li><kbd>Entf</kbd> Abschnitt löschen</li><li><kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> Abschnitt verschieben</li><li><kbd>Esc</kbd> Auswahl aufheben · <kbd>?</kbd> diese Hilfe</li></ul>
 </div></dialog>
+<dialog id="syncDlg" class="tour-dlg"><div class="inhalt"><h3>Zwei Stände</h3><p id="syncText"></p><div class="tour-knoepfe" style="flex-wrap:wrap"><button class="pill" id="syncHier">Meinen hier behalten</button><button class="pill gelb" id="syncDort">Den anderen laden</button></div><p class="klein-hilfe" style="margin-top:10px">Keine Sorge: Der Stand, der nicht gewinnt, bleibt unter „Speichern“ → Versionen erhalten.</p></div></dialog>
 <input type="file" id="datei" accept="image/*" hidden><input type="file" id="jsondatei" accept="application/json,.json" hidden>
 <div class="toast" id="toast" role="status"></div>
 
@@ -468,6 +470,7 @@ function gespeichert(feld = true, vs = true) {
   catch (e) { $('#stand').textContent = 'Nicht gespeichert (Speicher voll – weniger eigene Fotos)'; }
   if (feld) zeichneTafel(); if (vs) vorschau(); else sendeCss();
   clearTimeout(gespeichert._t); gespeichert._t = setTimeout(() => { checkZaehler(); autoVersion(); }, 900);
+  if (jetzt !== (gespeichert._letzt || '')) { gespeichert._letzt = jetzt; syncPlanen(); }
 }
 function springe(von, nach, t) { if (!von.length) return; nach.push(JSON.stringify(M)); M = JSON.parse(von.pop()); letzter = JSON.stringify(M); sperre = 0;
   vervollstaendigen(M); if (S >= M.seiten.length) S = 0; if (wahl && wahl !== 'hero' && absIndex(wahl) < 0) wahl = null; gespeichert(); toast(t); }
@@ -490,10 +493,64 @@ function uebernehmen(k) { const L = ZD.live, ab = M.seiten[0].abschnitte; M.uebe
   if (k === 'ang') ab.push(abschnitt('kacheln', {titel: 'Was wir noch machen', spalten: String(Math.min(3, Math.max(2, L.lp_ang.length))), kacheln: L.lp_ang.map(a => ({titel: a.titel, text: a.text || '', foto: {kaffee: 'drei-tassen', catering: 'brett', raum: 'terrasse'}[a.id] || 'holztisch', mehr: 'Mehr erfahren', link: {catering: 'vorbestellen', raum: 'raumform'}[a.id] || ''}))}));
   if (k === 'hinweis') M.hero.ort = 'Gänsheidestraße 49 · ' + L.lp_hinweis.replace(/\.$/, '');
   M.uebernommen[k] = Date.now(); S = 0; gespeichert(); toast('Übernommen – ' + (k === 'hinweis' ? 'steht im Startbereich' : 'neuer Abschnitt am Ende der Startseite')); }
-function zentraleDaten(d) { ZD = d; const z = d.zeiten; if (!z) return; const hh = n => String(n).padStart(2, '0') + ':00';
+function zentraleDaten(d) { ZD = d; API_URL = d.api || ''; GERAET = d.geraet || GERAET; syncStart(d.web, d.lesen); const z = d.zeiten; if (!z) return; const hh = n => String(n).padStart(2, '0') + ':00';
   M.zeiten.tage = z.tage; M.zeiten.von = hh(z.von); M.zeiten.bis = hh(z.bis); M.zeiten.quelle = 'zentrale'; M.zeiten.status = {pause: z.pause, pw_titel: z.pw_titel, zu_bis: z.zu_bis, zu_text: z.zu_text};
   try { localStorage.setItem(SCHLUESSEL, JSON.stringify(M)); } catch (e) {} letzter = JSON.stringify(M); zeichneTafel(); vorschau(); }
-addEventListener('message', e => { if (e.source === parent && e.data?.art === 'zentrale-daten') zentraleDaten(e.data); });
+addEventListener('message', e => { if (e.source !== parent) return; if (e.data?.art === 'zentrale-daten') zentraleDaten(e.data); if (e.data?.art === 'web-antwort') { const f = rpcWarten[e.data.nr]; if (f) { delete rpcWarten[e.data.nr]; f(e.data.res || {ok: false}); } } });
+/* ---------- Sync mit der Zentrale ---------- */
+let API_URL = '', GERAET = (() => { try { return localStorage.getItem('mut_geraet') || 'Gerät'; } catch (e) { return 'Gerät'; } })();
+const SYNC = {lies() { try { return JSON.parse(localStorage.getItem('mut_editor_sync') || '{}') || {}; } catch (e) { return {}; } }, setz(o) { try { localStorage.setItem('mut_editor_sync', JSON.stringify(Object.assign(SYNC.lies(), o))); } catch (e) {} }};
+let rpcNr = 0; const rpcWarten = {};
+function rpc(d) { return new Promise(res => { const nr = ++rpcNr; rpcWarten[nr] = res; parent.postMessage({art: 'web-anfrage', nr, d}, '*'); setTimeout(() => { if (rpcWarten[nr]) { delete rpcWarten[nr]; res({ok: false, fehler: 'Keine Antwort'}); } }, 60000); }); }
+let syncAn = false, syncLaeuft = false, syncNochmal = false, syncT, laedtVomServer = false;
+const uhrzeit = t => new Date(t).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'});
+function syncStatus(t, art) { const el = $('#stand'); if (!el) return; el.textContent = t; el.dataset.art = art || ''; }
+function datenFuerServer() { const k = tief(M); delete k.fotoNotfall; return JSON.stringify(k); }
+function syncStart(web, nurLesen) {
+  if (!web || !web.ok) { syncAn = false; return syncStatus('Nur auf diesem Gerät gespeichert – Verbindung fehlt noch', 'aus'); }
+  syncAn = !nurLesen; const w = SYNC.lies();
+  if (web.leer) { if (syncAn) syncHoch(); }
+  else if (web.t > (w.s || 0) || (!w.dirty && web.daten && web.daten !== datenFuerServer())) { if (!w.dirty) vomServer(web); else konflikt({t: web.t, geraet: web.geraet, daten: web.daten}); }
+  else if (w.dirty && syncAn) syncHoch(); else syncStatus('In der Zentrale gespeichert ' + uhrzeit(w.s), 'ok');
+  fotosHolen();
+}
+function vomServer(w) { let m; try { m = JSON.parse(w.daten); } catch (e) { return; } const nf = M.fotoNotfall; M = vervollstaendigen(m); if (nf) M.fotoNotfall = nf;
+  SYNC.setz({s: w.t, dirty: false}); try { localStorage.setItem(SCHLUESSEL, JSON.stringify(M)); } catch (e) {} letzter = JSON.stringify(M); if (S >= M.seiten.length) S = 0; if (wahl && wahl !== 'hero' && absIndex(wahl) < 0) wahl = null;
+  zeichneTafel(); vorschau(); syncStatus('Neuester Stand aus der Zentrale · ' + uhrzeit(w.t), 'ok'); fotosHolen(); }
+function syncPlanen() { if (!syncAn || laedtVomServer) return; SYNC.setz({dirty: true}); clearTimeout(syncT); syncT = setTimeout(() => syncHoch(), 2500); syncStatus('Speichert gleich …', 'warte'); }
+async function syncHoch(erzwingen) {
+  if (!syncAn) return; if (syncLaeuft) { syncNochmal = true; return; } syncLaeuft = true; syncStatus('Speichert in der Zentrale …', 'warte');
+  const r = await rpc({aktion: 'z_web_speichern', daten: datenFuerServer(), basis: SYNC.lies().s || 0, geraet: GERAET, erzwingen: !!erzwingen});
+  syncLaeuft = false;
+  if (r.ok) { SYNC.setz({s: r.t, dirty: false}); syncStatus('In der Zentrale gespeichert ' + uhrzeit(r.t), 'ok'); fotosHoch(); }
+  else if (r.konflikt) { syncStatus('Auf einem anderen Gerät geändert', 'fehler'); syncNochmal = false; return konflikt(r); }
+  else { syncStatus('Nicht in der Zentrale gespeichert – versuche es gleich nochmal', 'fehler'); setTimeout(() => syncHoch(), 30000); }
+  if (syncNochmal) { syncNochmal = false; syncHoch(); }
+}
+async function konflikt(r) {
+  const g = String(r.geraet || 'einem anderen Gerät').replace(/-\w{4}$/, '');
+  $('#syncText').textContent = `Auf ${g} wurde die Website um ${uhrzeit(r.t)} geändert – nach deinem letzten Speichern hier. Welcher Stand soll gelten?`;
+  $('#syncDlg').showModal();
+  $('#syncDort').onclick = async () => { $('#syncDlg').close(); let w = r; if (!w.daten) w = await rpc({aktion: 'z_web_lesen'}); if (w.ok !== false && w.daten) { await versionSpeichern('Vor dem Laden vom anderen Gerät', true); vomServer(w); toast('Stand vom anderen Gerät geladen – deiner liegt unter Versionen'); } };
+  $('#syncHier').onclick = () => { $('#syncDlg').close(); syncHoch(true); toast('Dein Stand gilt jetzt überall'); };
+}
+/* Fotos: hochladen in den Fotospeicher der Zentrale, auf anderen Geräten nachladen */
+let fotoLaeuft = false;
+function jpegKlein(url) { return new Promise(res => { const im = new Image(); im.onload = () => { let w = im.width, h = im.height, f = Math.min(1, 1400 / Math.max(w, h)), q = .82, d = '';
+  for (let i = 0; i < 9; i++) { const c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); d = c.toDataURL('image/jpeg', q).split(',')[1]; if (d.length <= 210000) break; f *= .85; q = Math.max(.6, q - .04); }
+  res(d.length <= 210000 ? d : ''); }; im.onerror = () => res(''); im.src = url; }); }
+async function fotosHoch() {
+  if (!syncAn || fotoLaeuft) return; fotoLaeuft = true; M.fotoServer ??= {}; let neu = 0;
+  for (const id of M.uploads) { if (M.fotoServer[id] || !FOTOS[id]) continue; const d = await jpegKlein(FOTOS[id]); if (!d) continue;
+    const sid = 'z:web:' + Date.now(); const r = await rpc({aktion: 'z_bild', id: sid, daten: d}); if (r.ok) { M.fotoServer[id] = sid; neu++; } else break; }
+  fotoLaeuft = false; if (neu) gespeichert(false, false);
+}
+async function fotosHolen() {
+  if (!API_URL || !M.fotoServer) return; let neu = 0;
+  for (const id of M.uploads) { if (FOTOS[id] || !M.fotoServer[id]) continue;
+    try { const j = await (await fetch(API_URL + '?format=json&a=bild&id=' + encodeURIComponent(M.fotoServer[id]), {credentials: 'omit', redirect: 'follow'})).json(); if (j.ok && j.d) { FOTOS[id] = j.d; neu++; try { await idb.set('fotos', id, j.d); } catch (e) {} } } catch (e) {} }
+  if (neu) { zeichneTafel(); vorschau(); }
+}
 let S = 0;
 const SEITE = () => M.seiten[S], AB = () => SEITE().abschnitte, AP = () => `seiten.${S}.abschnitte`;
 const absIndex = id => AB().findIndex(a => a.id === id);
@@ -1427,7 +1484,12 @@ async function versionSpeichern(name, auto) {
   const v = {t: Date.now(), name: name || '', auto: !!auto, data: JSON.stringify(M)};
   try { await idb.set('versionen', v.t, v); if (auto) { const ks = (await idb.keys('versionen')).sort(); const autos = []; for (const k of ks) { const x = await idb.get('versionen', k); if (x?.auto) autos.push(k); } while (autos.length > 40) await idb.del('versionen', autos.shift()); } return true; } catch (e) { return false; }
 }
-async function versionenZeigen() {
+async function staendeZeigen() { const el = $('#zStaende'); if (!el) return; if (!syncAn) { el.innerHTML = ''; return; } el.innerHTML = '<li class="leise">Lädt …</li>';
+  const r = await rpc({aktion: 'z_web_staende'}); if (!r.ok) { el.innerHTML = '<li class="leise">Konnte nicht geladen werden.</li>'; return; }
+  el.innerHTML = r.staende.slice(0, 30).map(x => `<li><span><b>${esc(String(x.geraet).replace(/-\w{4}$/, '') || 'Gerät')}</b><small>${new Date(x.t).toLocaleString('de-DE', {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})} · ${Math.round(x.laenge / 1024)} KB</small></span><button type="button" class="pill" data-zstand="${x.z}">Zurückholen</button></li>`).join('') || '<li class="leise">Noch nichts gespeichert.</li>'; }
+$('#zStaende')?.addEventListener('click', async e => { const b = e.target.closest('[data-zstand]'); if (!b) return; b.disabled = true; const r = await rpc({aktion: 'z_web_stand', zeile: +b.dataset.zstand}); if (!r.ok) return toast('Ging nicht'); await versionSpeichern('Vor dem Zurückholen', true);
+  verlauf.push(JSON.stringify(M)); let m; try { m = JSON.parse(r.daten); } catch (x) { return toast('Stand unlesbar'); } const nf = M.fotoNotfall; M = vervollstaendigen(m); if (nf) M.fotoNotfall = nf; S = 0; wahl = null; $('#pubDlg').close(); gespeichert(); toast('Stand zurückgeholt – gilt jetzt überall'); });
+async function versionenZeigen() { staendeZeigen();
   let ks = []; try { ks = (await idb.keys('versionen')).sort((a, b) => b - a); } catch (e) {}
   const L = []; for (const k of ks.slice(0, 60)) { const v = await idb.get('versionen', k); if (v) L.push(v); }
   $('#versListe').innerHTML = L.length ? L.map(v => `<li><span><b>${v.name ? esc(v.name) : v.auto ? 'Automatisch' : 'Gespeichert'}</b><small>${new Date(v.t).toLocaleString('de-DE', {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</small></span><button type="button" class="pill" data-vers="${v.t}">Wiederherstellen</button>${v.auto ? '' : `<button type="button" class="mini" data-vers-weg="${v.t}" aria-label="Löschen">✕</button>`}</li>`).join('') : '<li class="leise">Noch keine Versionen. Der Editor legt beim Arbeiten alle 20 Minuten automatisch eine an.</li>';
@@ -1476,7 +1538,7 @@ $('#jsondatei').onchange = async () => { const f = $('#jsondatei').files[0]; if 
 $('#zuruecksetzen').onclick = () => { verlauf.push(JSON.stringify(M)); M = tief(START); letzter = JSON.stringify(M); S = 0; wahl = null; $('#pubDlg').close(); gespeichert(); toast('Zurückgesetzt – mit ↶ zurückholen'); };
 
 if (IN_Z) { parent.postMessage({art: 'editor-bereit'}, '*'); document.body.classList.add('in-zentrale'); const z = document.createElement('button'); z.className = 'pill zur-zentrale'; z.innerHTML = '‹ Zentrale'; z.title = 'Zurück zur Kommandozentrale'; z.onclick = () => parent.postMessage({art: 'zentrale-zu'}, '*'); $('.oben').prepend(z); if (innerWidth < 900) $('#veroeff').textContent = 'Speichern';
-  $('#pubDlg .hinweisbox').innerHTML = '<b>Live schalten:</b> Dein Entwurf ist sicher gespeichert, mit Versionen. Damit Änderungen auf mutterle-kaffee.de erscheinen, wird die Website mit der Zentrale verbunden – das schalten wir zusammen frei. Bis dahin geht hier nichts live.'; }
+  $('#pubDlg .hinweisbox').innerHTML = '<b>Live schalten:</b> Dein Entwurf ist sicher gespeichert, mit Versionen. Dein Entwurf wird automatisch in der Zentrale gespeichert und ist auf allen Geräten gleich. Live geht erst etwas, wenn du im Bereich „Website“ umschaltest.'; }
 if (Q.get('reiter') && REITER.some(([k]) => k === Q.get('reiter'))) { reiter = Q.get('reiter'); markiereReiter(); }
 (async () => { await ladeFotos(); try { localStorage.setItem(SCHLUESSEL, JSON.stringify(M)); } catch (e) {} zeichneTafel(); vorschau(); knoepfe(); checkZaehler();
   if (Q.has('check')) setTimeout(checkOeffnen, 300); else if (Q.has('versionen')) setTimeout(() => $('#veroeff').click(), 300); else if (Q.has('ansehen')) setTimeout(() => { $('#sauber').click(); if (innerWidth < 900) $('#umschalt').click(); }, 300);
