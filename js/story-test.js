@@ -197,7 +197,7 @@
     if (!ruhig(sp)) return false;
     var t1 = sp.gLS && sp.gLS('mut_t1', '') === 'fertig';
     var sch = sp.schichtenFertig ? sp.schichtenFertig() >= 1 : false;
-    return t1 && sch && !!sp.gLS('mut_sie_m1', 0);   // 13.12.2026 (Paul): erst Sie an der Kuhweide, dann der Garten
+    return t1 && sch;   // 13.12.2026 abends (Paul): Sie an der Kuhweide ist nur Nebenentdeckung – nach der ersten Schicht ist der Garten das Ziel
   }
   /* 13.12.2026 (Paul): neue Garten-Szene. Die Oma wartet an der Terrassentür, Paul bleibt stehen.
      „Und? Wie hat den Leut dein Kuchen gschmeckt?“ – „Komm, mir pflücket a paar Blumen für deine Tisch. Dann sieht’s glei hübsch aus.“
@@ -356,7 +356,7 @@
     S._hundRuf = 1; var P = sp.SIEW_P || [261, 599];
     if (abst(S, P) < 110) return;
     try { [0, 260, 900].forEach(function(t){ setTimeout(function(){ sp.ton(330, .09, 'square', .04); setTimeout(function(){ sp.ton(262, .1, 'square', .035) }, 90) }, t) }) } catch(e) {}
-    schwenk(sp, [P[0] + 30, P[1] - 30]);
+    /* 13.12.2026 abends (Paul): kein Kameraschwenk mehr zu Ihr – nur ein kleines Bellen für Neugierige */
   }
 
   /* 13.12.2026 (Paul): die zweite Skizze von Ihr hängt irgendwann am Rosenbogen – einige Minuten nach der Garten-Szene, wenn Paul im Garten ist */
@@ -414,17 +414,18 @@
   /* Hinterer Garten: das Spiel spielt die Rosenbogen-Szene, sobald die Story es erlaubt (hgDarf) – Kapitel fertig, wenn das Tor offen ist */
   function hgDarf(){ var sp = _sp; return !!(sp && sp.S && naechsteId() === 'hintergarten' && schichtSeither(sp) && gardTagSchritt(sp) == null) }
   /* 13.12.2026: Tag nach der Garderobe – umziehen, 5 Vasen, Garten-Stufe 3 */
-  function gardTagSchritt(sp){ var alt = lies('mut_story_outfit0', null), sm3 = null, G3 = null; try { sm3 = sp.schmuck(); G3 = sp.garten() } catch(e) {} if (alt == null || outfitJetzt() === alt) return ['👕', 'Als Nächstes: Zieh dich in der Garderobe um']; if (sm3 && (sm3.alle || sm3.ges || 0) < 5) return ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(5, sm3.alle || sm3.ges || 0) + '/5)']; if (G3 && (G3.ernte || 0) < 50) return ['🌼', 'Als Nächstes: Pflück Blumen – Garten-Stufe 3 (' + Math.min(50, G3.ernte || 0) + '/50)']; return null }
+  function gardTagSchritt(sp){ var alt = lies('mut_story_outfit0', null), sm3 = null, G3 = null; try { sm3 = sp.schmuck(); G3 = sp.garten() } catch(e) {} if (alt == null || outfitJetzt() === alt) return ['👕', 'Als Nächstes: Zieh dich in der Garderobe um']; if (sm3 && (sm3.ges || 0) < 5) return ['💐', 'Als Nächstes: Schmück die Vasen']; return null }   // 13.12.2026 abends: keine 50-Blumen-Zählerei mehr
   function hgKapBereit(sp){ try { return !!sp.gLS('mut_hg_auf', 0) } catch(e) { return false } }
   /* 12.12.2026 (Paul): der Garten-Tag ist gefüllt – erste 10 Blumen pflücken, 3 Vasen, die große Vase für die Bewohner (ohne Text, nur Symbole), dann die Oma an der Staffelei */
   function gartenTagSchritt(sp){
     var G = null, sm = null; try { G = sp.garten(); sm = sp.schmuck() } catch(e) {}
     var e = (G && G.ernte) || 0, v = sm ? (sm.alle || sm.ges || 0) : 0;
     if (!((G && G.nass) > 0)) return ['💧', 'Als Nächstes: Gieß das Beet im Garten'];
-    if (e < 10) return ['🌼', 'Als Nächstes: Pflück die ersten Blumen im Garten (' + Math.min(10, e) + '/10)'];
-    if (v < 3) return ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(3, v) + '/3)'];
+    /* 13.12.2026 abends (Paul): Ziel statt Zähler – die 5 festen Vasen (2 oben, Bar, 2 unten) und die Vase der Pflegerin schmücken.
+       Leere Hände: Symbole am Beet. Blumen in der Hand: je ein Symbol über einer leeren Vase. */
     var bvAn = true; try { bvAn = sp.bvAn() } catch(x) {}
-    if (bvAn && !sp.gLS('mut_story_bv', 0)) return ['🏥', ''];
+    var fix = sm ? (sm.ges || 0) : 0;
+    if (fix < 5 || (bvAn && !sp.gLS('mut_story_bv', 0))) return ['💐', 'Als Nächstes: Schmück die Vasen'];
     if (bvAn && !sp.gLS('mut_story_sto', 0)) return ['🎨', ''];
     return null;
   }
@@ -520,7 +521,7 @@
     if (laufend) return ['✨', 'Da ist etwas passiert – schau dich um'];
     var aufgabe = null, n0 = id === 'garten';
     try {
-      if (id === 'garten') { if (sp.gLS('mut_t1', '') !== 'fertig') return null; if ((sp.schichtenFertig && sp.schichtenFertig()) >= 1 && !sp.gLS('mut_sie_m1', 0)) aufgabe = ['🐕', 'Als Nächstes: Schau mal zur Kuhweide'] }
+      if (id === 'garten') { if (sp.gLS('mut_t1', '') !== 'fertig') return null; }
       else if (id === 'giesskanne') { aufgabe = ['🌱', 'Als Nächstes: Schau dich im Garten um'] }
       else if (id === 'garderobe') { aufgabe = gartenTagSchritt(sp) }
       else if (id === 'hintergarten') { aufgabe = gardTagSchritt(sp); if (!aufgabe && schichtSeither(sp)) aufgabe = ['🌹', 'Als Nächstes: Schau mal zum Rosenbogen'] }
@@ -615,7 +616,6 @@
   function kanneTagFertig(sp){
     var G = null; try { G = sp.garten() } catch(e) {}
     if (!G || !((G.nass || 0) > 0)) return false;
-    if ((G.ernte || 0) < 15) return false;
     var h = 0; try { h = sp.gLS('mut_halt_erst', 0) } catch(e) {}
     return !!h;
   }
@@ -684,14 +684,16 @@
   function backTagSchritt(sp){
     var G = null, F = 0; try { G = sp.garten(); F = sp.flaschenN() } catch(e) {}
     if (!F && !sp.gLS('mut_faerb_erst', 0)) return ['🧪', 'Als Nächstes: Misch deine erste Farbe im Mischtopf'];
-    if (((G && G.ernte) || 0) < 15) return ['🌼', 'Als Nächstes: Pflück Blumen – der Garten wächst (' + Math.min(15, (G && G.ernte) || 0) + '/15)'];
+    /* 13.12.2026 abends (Paul): statt 15 Blumen pflücken – alle Tische schmücken (jeder Tisch + Bar) */
+    var sm = null; try { sm = sp.schmuck() } catch(e) {}
+    if (sm && sm.tn && ((sm.tv || 0) < sm.tn || !sm.bar)) return ['💐', 'Als Nächstes: Schmück alle Tische'];
     if (!sp.gLS('mut_halt_erst', 0)) return ['🚏', 'Als Nächstes: Schau mal an der Haltestelle vorbei'];
     return null;
   }
   /* 12.12.2026 (Paul): der Tag der Garderobe ist gefüllt – umziehen, fünf Blumen in Vasen, Garten auf Stufe 3 (50 Blumen) */
   function gardTagFertig(sp){
     var sm = null, G = null; try { sm = sp.schmuck(); G = sp.garten() } catch(e) {}
-    return !!sm && (sm.alle || sm.ges || 0) >= 5 && !!G && (G.ernte || 0) >= 50;
+    return !!sm && (sm.ges || 0) >= 5;
   }
   function karte(sp){
     var T = sp.THREE, g = new T.Group();
