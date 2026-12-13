@@ -1827,6 +1827,7 @@ function brArt(x,z){const K={kasse:4,kaffee:0,avo:2,vitrine:2,ablage:3,ofen:2,sp
 function brMalen(B){const c=B.cv,g=B.cx,G=128,R=40,k=B.k,q=B.q;g.clearRect(0,0,G,G);g.save();g.translate(G/2,G/2);g.lineJoin='round';g.lineCap='round';
  /* Grundform ganz leicht, dann läuft der Fortschritt am Rand der Logo-Form entlang – wie beim Ladering */
  brForm(g,k,R);g.fillStyle=BR_F[k];g.globalAlpha=.16;g.fill();g.globalAlpha=1;g.lineWidth=9;g.strokeStyle='rgba(29,29,27,.2)';g.stroke();
+ /* 14.12.2026 (Paul): Kaffee = Logo-Kreis – füllt sich von innen zur vollen gelben Scheibe (sonst sähe er aus wie ein normaler Ladekreis) */if(k===0){if(q>0){const r_=Math.max(2,R*Math.sqrt(q));g.beginPath();g.arc(0,0,r_,0,Math.PI*2);g.fillStyle=BR_F[0];g.fill()}g.beginPath();g.arc(0,0,R,0,Math.PI*2);g.lineWidth=7;g.strokeStyle='#1d1d1b';g.stroke();g.restore();B.tex.needsUpdate=true;return}
  if(q>0){const L={0:2*Math.PI*R,1:R*7.7,2:R*6.6,3:R*7.6,4:R*6.2}[k];g.setLineDash([L*q,L+10]);g.lineWidth=9;g.strokeStyle='#fffdf6';g.stroke();g.lineWidth=6;g.strokeStyle=BR_F[k];g.stroke();g.setLineDash([])}
  g.restore();B.tex.needsUpdate=true}
 let BR_FX=[];
