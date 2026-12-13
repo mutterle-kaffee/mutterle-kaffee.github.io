@@ -192,11 +192,17 @@
      Tür auf, beide gehen ins Beet, Paul pflückt eine Blume und steckt sie ihr in den Dutt. Sie lacht, tätschelt seine Wange,
      gibt ihm die Gießkanne („Und gieß se, sonst lasset se d’Köpf hänge.“). Schwenk: oben im Park sitzt Sie auf der Bank und zeichnet.
      Dann geht die Oma – und steht kurz vor dem Spiegel in der Garderobe: im Spiegel schwebt nur die Blume. */
+  /* 13.12.2026 (Paul): Omas besondere Blume – gibt es sonst nirgends: groß, fünf breite Blätter in mutterle-Blau, goldene Mitte, schimmert leise */
   function blume(sp){
     var T = sp.THREE, g = new T.Group();
-    var st = new T.Mesh(new T.CylinderGeometry(.18, .18, 4, 5), mat(sp, '#4f8a3c')); st.position.y = -2; g.add(st);
-    for (var i = 0; i < 6; i++) { var a = i / 6 * 6.283, b = new T.Mesh(new T.SphereGeometry(.9, 7, 5), mat(sp, '#d9352b')); b.position.set(Math.cos(a) * 1, 0, Math.sin(a) * 1); b.scale.y = .5; g.add(b) }
-    var m = new T.Mesh(new T.SphereGeometry(.6, 7, 5), mat(sp, '#ffd23a')); m.position.y = .3; g.add(m);
+    var st = new T.Mesh(new T.CylinderGeometry(.2, .22, 4.4, 5), mat(sp, '#4f8a3c')); st.position.y = -2.2; g.add(st);
+    var kopf = new T.Group(); kopf.rotation.x = .35; g.add(kopf);
+    for (var i = 0; i < 5; i++) { var a = i / 5 * 6.283, pg = new T.Group(); pg.rotation.y = a; kopf.add(pg);
+      var b = new T.Mesh(new T.SphereGeometry(1, 10, 7), mat(sp, '#4a65b5')); b.scale.set(1.3, .34, .95); b.position.set(1.25, 0, 0); pg.add(b);
+      var b2 = new T.Mesh(new T.SphereGeometry(.62, 8, 6), mat(sp, '#7f9be6')); b2.scale.set(1.2, .3, .8); b2.position.set(1.6, .14, 0); pg.add(b2) }
+    var m = new T.Mesh(new T.SphereGeometry(.62, 8, 6), new T.MeshLambertMaterial({ color: '#f3cc3b', emissive: '#7a5a00', emissiveIntensity: .35 })); m.scale.y = .7; m.position.y = .2; kopf.add(m);
+    var cv = document.createElement('canvas'); cv.width = cv.height = 64; var c = cv.getContext('2d'), q = c.createRadialGradient(32, 32, 2, 32, 32, 31); q.addColorStop(0, 'rgba(200,220,255,.85)'); q.addColorStop(1, 'rgba(160,190,255,0)'); c.fillStyle = q; c.fillRect(0, 0, 64, 64);
+    var gl = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), transparent: true, opacity: .55, depthWrite: false, blending: T.AdditiveBlending })); gl.scale.set(7, 7, 1); gl.renderOrder = -1; g.add(gl);
     return g;
   }
   function gartenSzene(sp, fertig){
@@ -255,13 +261,23 @@
       if (phase === 'gehen') {
         var a1 = hin(oma, OF, 30, dt), a2 = paulHin(S, PF, 32, dt);
         S._kamZiel = [(S.px + oma.position.x) / 2, (S.pz + oma.position.z) / 2];
-        if ((a1 && a2) || zeit > 9) { S.px = PF[0]; S.pz = PF[1]; oma.position.set(OF[0], 0, OF[1]); phase = 'pflueck'; zeit = 0; schau(oma, PF); try { sp2.paul.rotation.y = Math.PI } catch(e) {} }
+        if ((a1 && a2) || zeit > 9) { S.px = PF[0]; S.pz = PF[1]; oma.position.set(OF[0], 0, OF[1]); phase = 'zeig'; zeit = 0; var BP = [PF[0] + 7, PF[1] + 8]; schau(oma, BP); try { sp2.paul.rotation.y = Math.atan2(BP[0] - S.px, BP[1] - S.pz) } catch(e) {} bl = blume(sp2); bl.scale.setScalar(.01); bl.position.set(BP[0], 4, BP[1]); sc.add(bl) }
+        return false;
+      }
+      if (phase === 'zeig') {
+        /* zwischen den anderen geht eine einzelne blaue Blume auf – die Oma zeigt drauf */
+        var gq = Math.min(1, zeit / 1.2), ge = gq * gq * (3 - 2 * gq); bl.scale.setScalar(Math.max(.01, 2.3 * ge * (1 + .12 * Math.sin(zeit * 6) * (1 - gq)))); bl.position.y = 2 + 4 * ge; bl.rotation.y += dt * .6;
+        if (zeit > .2 && !gesagt.z0) { gesagt.z0 = 1; try { sp2.ton(1319, .3, 'sine', .04); setTimeout(function(){ sp2.ton(1760, .4, 'sine', .035) }, 160) } catch(e) {} }
+        if ((gesagt.zf = (gesagt.zf || 0) - dt) <= 0) { gesagt.zf = .25; try { sp2.funkeln(bl.position.x + (Math.random() - .5) * 6, bl.position.y + Math.random() * 5, bl.position.z + (Math.random() - .5) * 4) } catch(e) {} }
+        try { var oz = oma.userData.arme[0]; oz.rotation.x = zeit > .6 ? -1.6 : -.75 } catch(e) {}
+        if (zeit > .8 && !gesagt.z) { gesagt.z = 1; sag('Die da. Die erschte isch immer die schönste.', 3.2) }
+        if (zeit > 3.8) { phase = 'pflueck'; zeit = 0; try { oma.userData.arme[0].rotation.x = -.75 } catch(e) {} }
         return false;
       }
       if (phase === 'pflueck') {
         pose.kn = Math.min(1, zeit / .3) * (zeit < 1.5 ? 1 : Math.max(0, 1 - (zeit - 1.5) / .3));
-        try { sp2.paul.position.set(S.px, 0, S.pz); sp2.paul.rotation.y = Math.PI } catch(e) {}
-        if (zeit > .9 && !bl) { bl = blume(sp2); bl.scale.setScalar(1.3); try { sp2.paul.userData.arme[1].add(bl); bl.position.set(0, -9, 1.5) } catch(e) {} try { sp2.ton(1319, .15, 'triangle', .05) } catch(e) {} }
+        try { sp2.paul.position.set(S.px, 0, S.pz) } catch(e) {}
+        if (zeit > .9 && bl && bl.parent === sc) { try { sc.remove(bl); sp2.paul.userData.arme[1].add(bl); bl.position.set(0, -9, 1.5); bl.rotation.set(0, 0, 0); bl.scale.setScalar(1.1) } catch(e) {} try { sp2.ton(1319, .15, 'triangle', .05) } catch(e) {} }
         if (zeit > 1.9) { phase = 'dutt'; zeit = 0; try { sp2.paul.rotation.y = Math.atan2(OF[0] - S.px, OF[1] - S.pz) } catch(e) {} }
         return false;
       }
@@ -269,7 +285,7 @@
         try { sp2.paul.position.set(S.px, 0, S.pz); sp2.paul.rotation.y = Math.atan2(OF[0] - S.px, OF[1] - S.pz) } catch(e) {}
         pose.arm = zeit < 1.1 ? Math.min(1, zeit / .6) : Math.max(0, 1 - (zeit - 1.1) / .4);
         if (zeit > 1.0 && bl && oma && bl.parent !== oma.userData.kopf) {   // Blume wandert in ihren Dutt
-          try { oma.userData.kopf.add(bl); bl.position.set(-2.6, 9.2, -2.4); bl.rotation.set(.3, 0, .5); bl.scale.setScalar(1.1) } catch(e) {}
+          try { oma.userData.kopf.add(bl); bl.position.set(-2.6, 9.6, -2.4); bl.rotation.set(.3, 0, .5); bl.scale.setScalar(1.05) } catch(e) {}
           try { sp2.ton(1568, .2, 'sine', .05); for (var q = 0; q < 6; q++) sp2.funkeln(oma.position.x + (Math.random() - .5) * 6, 26 + Math.random() * 6, oma.position.z + (Math.random() - .5) * 6) } catch(e) {}
         }
         // sie lacht (kleiner Hüpfer) und tätschelt seine Wange
@@ -300,7 +316,7 @@
           var SP = sp2.SPIEGEL || [364, -228];
           try { omaS = sp2.storyOma(); omaS.userData.szene = 1; omaS.position.set(SP[0] - 6, 0, SP[1] + 12); omaS.rotation.y = Math.atan2(11, -21); sc.add(omaS); if (omaS.userData.roll) omaS.userData.roll.visible = false; if (bl) { omaS.userData.kopf.add(bl); bl.position.set(-2.6, 9.2, -2.4) } } catch(e) { omaS = null }
           // im Spiegel: nur die Blume
-          var sb = blume(sp2); sb.scale.setScalar(1.6); sb.position.set(SP[0] + 7.5, 25, SP[1] - 11.5); sb.rotation.x = -.75; sc.add(sb); teile.push(sb);
+          var sb = blume(sp2); sb.scale.setScalar(1.5); sb.position.set(SP[0] + 7.5, 25, SP[1] - 11.5); sb.rotation.x = -.75; sc.add(sb); teile.push(sb);
           try { sp2.ton(523, .8, 'sine', .03); setTimeout(function(){ sp2.ton(494, 1, 'sine', .028) }, 500) } catch(e) {}
         }
         return false;
