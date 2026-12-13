@@ -493,7 +493,7 @@ html.sn .ek .ek-zu{opacity:.85;transform:scale(.94)}
 /* Einstellungen aus der Kommandozentrale: beim letzten Start geholt und gemerkt. Fehlt etwas, gilt der eingebaute Wert. */
 const ZK=(()=>{try{const j=JSON.parse(localStorage.getItem('mutz_k')||'{}');return j&&typeof j==='object'?j:{}}catch(e){return {}}})();
 /* 13.12.2026 (Paul): Schicht neu – nur Testseite, ?schicht=neu an / ?schicht=alt aus */
-var SN=(function(){try{const q=new URLSearchParams(location.search).get('schicht');if(q==='neu')localStorage.setItem('mut_sn','1');if(q==='alt')localStorage.removeItem('mut_sn');return location.pathname.indexOf('paul-test')>=0&&localStorage.getItem('mut_sn')==='1'}catch(e){return false}})();try{document.documentElement.classList.toggle('sn',SN)}catch(e){}
+/* 13.12.2026 (Paul): neue Schicht für alle (live) – ?schicht=alt schaltet auf diesem Gerät zurück, ?schicht=neu wieder an */var SN=(function(){try{const q=new URLSearchParams(location.search).get('schicht');if(q==='neu')localStorage.setItem('mut_sn','1');if(q==='alt')localStorage.setItem('mut_sn','0');return localStorage.getItem('mut_sn')!=='0'}catch(e){return true}})();try{document.documentElement.classList.toggle('sn',SN)}catch(e){}
 /* 12.12.2026 (Paul): Demo-Version – live nur Intro + erster Tag, alle anderen Räume zu, verdunkelt und im Nebel. Schalter in der Zentrale („Spielversion“: demo/voll). Testseite immer voll, außer ?demo=1. */
 const DEMO=(()=>{const q=(location.search.match(/[?&]demo=(\d)/)||[])[1];if(q!=null)return q==='1';if(location.pathname.indexOf('paul-test')>=0)return false;return ZK.version!=='voll'})();
 /* 12.12.2026 (Paul): neue Story – Gerüst. Nur an auf paul-test.html nach ?story=1 (js/story.js). Aus = Spiel exakt wie bisher. */
