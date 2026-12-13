@@ -456,6 +456,21 @@ html:not(.zu) .flitzer,html:not(.zu) .fping{display:none!important}
 .nfuss p{font:500 13px/1.5 Archivo,Arial,sans-serif;color:#8a857b;margin:12px 0 0}
 .nfuss p a{color:inherit}
 .nfuss .nkn a{background:#fff}
+.nst{position:absolute;display:block;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.18))}
+.st1{right:18px;top:20px;width:46px;height:46px;border-radius:50%;background:#f3cc3b;transform:rotate(-8deg)}
+.st2{right:64px;top:54px;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:28px solid #d95727;transform:rotate(12deg)}
+.st3{left:18px;top:26px;width:16px;height:32px;border-radius:32px 0 0 32px;background:#c93327;transform:rotate(-14deg)}
+.npill.auf{background:#e3f8e8;color:#11612a}.npill.zu{background:#fbe8e1;color:#a33a14}
+.s4{width:18px;height:9px;background:#a0bccf}
+.nbohnen{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}.nbohnen::-webkit-scrollbar{display:none}
+.nbohnen figure{flex:0 0 42%;margin:0;background:#fff;border-radius:22px;padding:10px 10px 12px;scroll-snap-align:start}
+.nbohnen img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:14px;background:#fff}
+.nbohnen figcaption{padding:8px 4px 0}.nbohnen b{display:block;font:800 14.5px Archivo,Arial,sans-serif}.nbohnen small{display:block;font:500 12px Archivo,Arial,sans-serif;color:#8a857b;margin-top:2px}
+.nbohnen .bald{background:#1d1d1b;color:#fff}.nbohnen .bald small{color:#f3cc3b;font-weight:700}
+.nleiste{position:fixed;left:50%;top:10px;z-index:9;display:flex;align-items:center;gap:12px;transform:translate(-50%,-90px);transition:transform .3s ease;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:99px;padding:7px 7px 7px 18px;box-shadow:0 6px 20px rgba(29,29,27,.12)}
+.nleiste.an{transform:translate(-50%,0)}.nleiste img{height:22px;width:auto}.nleiste a{font:700 14px Archivo,Arial,sans-serif;background:#f3cc3b;color:#1d1d1b;text-decoration:none;border-radius:99px;padding:8px 15px}
+.weich{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}.weich.da{opacity:1;transform:none}
+@media(min-width:900px){.nbohnen{margin:0;padding:0;overflow:visible}.nbohnen figure{flex:1}}
 @media(min-width:900px){.neu{max-width:1040px}.nhero{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:0;margin:24px 24px 0}.nbild{border-radius:32px;height:620px}.nkarte{margin:0 0 0 -60px;padding:30px 28px}.nlogo{margin-top:0}.nab{margin:48px 24px 0}.nreihe{margin:0;padding:0;overflow:visible}.nreihe figure{flex:1}.nangebote{grid-template-columns:repeat(4,1fr)}.nraum{display:block}.nbar img{aspect-ratio:21/9}}
 </style></head>
 <body>
@@ -557,12 +572,12 @@ function zeig(k){k=k||{};try{if(window.lpMalen)lpMalen(k)}catch(e){}var T=Array.
 <!-- START -->
 <main id="start" class="neu">
  <header class="nhero">
-  <img class="nbild" src="img/web/cafe.jpg" alt="Das Café mutterle von innen, mit Blick in den Garten">
+  <img class="nbild" src="img/web/cafe.jpg" alt="Das Café mutterle von innen, mit Blick in den Garten"><span class="nst st1"></span><span class="nst st2"></span><span class="nst st3"></span>
   <div class="nkarte">
    <div class="nlogo"><svg class="nz" viewBox="14 16 74 68" aria-hidden="true"><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></svg><img src="img/logo.png" alt="mutterle"></div>
    <p class="nwer">Nachbarschaftscafé am Bubenbad</p>
-   <span class="npill">Mi–So geöffnet</span>
-   <p class="nzeit">Mi–So 9–17 Uhr</p>
+   <span class="npill" id="nost">Mi–So geöffnet</span>
+   <p class="nzeit" id="nzeit">Mi–So 9–17 Uhr</p>
    <p class="nort">Gänsheidestraße 49 · Stuttgart</p>
    <div class="nkn"><a class="ngelb" href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route</a><a href="#karte">Speisekarte</a><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a></div>
   </div>
@@ -587,6 +602,17 @@ function zeig(k){k=k||{};try{if(window.lpMalen)lpMalen(k)}catch(e){}var T=Array.
    <button class="nang" data-modus="g"><img src="img/web/gruppe.jpg" alt=""><span><b>Gruppen ab 10</b><small>Tisch & Essen für eure Runde</small><em>Anfragen</em></span></button>
    <button class="nang" data-modus="r"><img src="img/web/raum.jpg" alt=""><span><b>Raum mieten</b><small>Mehrzweckraum mit Bewirtung, bis 40 Gäste</small><em>Raum anfragen</em></span></button>
    <button class="nang" data-modus="k"><img src="img/web/kurs.jpg" alt=""><span><b>Barista-Kurs</b><small>Espresso, Milchschaum & Latte Art – auch als Gutschein</small><em>Kurs anfragen</em></span></button>
+  </div>
+ </section>
+
+ <section class="nab">
+  <h2><i class="s4"></i>Ganze Bohnen für zu Hause</h2>
+  <p>Unseren Kaffee gibt’s auch zum Mitnehmen – ganze Bohne, frisch von guten Röstereien.</p>
+  <div class="nbohnen">
+   <figure class="bald"><img src="img/bohne-kenia.jpg" alt="mutterle Kaffee"><figcaption><b>mutterle Kaffee</b><small>Bald im mutterle</small></figcaption></figure>
+   <figure><img src="img/bohne-mbili.jpg" alt="Mbili"><figcaption><b>Mbili</b><small>Ruanda · Kakao, Honig</small></figcaption></figure>
+   <figure><img src="img/bohne-darkchoc.jpg" alt="Dark Chocolate"><figcaption><b>Dark Chocolate</b><small>Brasilien · Schokolade, Kakao</small></figcaption></figure>
+   <figure><img src="img/bohne-plumberry.jpg" alt="Plum Berry"><figcaption><b>Plum Berry</b><small>Brasilien · Pflaume, Beeren</small></figcaption></figure>
   </div>
  </section>
 
@@ -624,7 +650,19 @@ function zeig(k){k=k||{};try{if(window.lpMalen)lpMalen(k)}catch(e){}var T=Array.
   <p><a href="impressum.html#impressum">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>
  </footer>
 </main>
-
+<div class="nleiste" id="nleiste"><img src="img/logo.png" alt="mutterle"><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route</a></div>
+<script>
+(function(){
+ /* Öffnungszeit wie auf der Startseite (aus der Zentrale) übernehmen */
+ function sync(){try{var a=document.getElementById('ost'),b=document.getElementById('ozeit');if(a&&a.textContent.trim()){var p=document.getElementById('nost');p.textContent=a.textContent;p.className='npill '+(a.classList.contains('auf')?'auf':a.classList.contains('zu')?'zu':'')}if(b&&b.textContent.trim())document.getElementById('nzeit').textContent=b.textContent}catch(e){}}
+ sync();setTimeout(sync,1200);setTimeout(sync,4000);
+ /* Kopfleiste erscheint nach dem großen Foto */
+ var L=document.getElementById('nleiste'),H=document.querySelector('.nhero');
+ addEventListener('scroll',function(){var st=document.getElementById('start');L.classList.toggle('an',!!(st&&st.style.display!=='none'&&H&&H.getBoundingClientRect().bottom<0))},{passive:true});
+ /* Abschnitte blenden sanft ein */
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('da');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});document.querySelectorAll('.nab,.nfuss').forEach(function(x){x.classList.add('weich');io.observe(x)})}
+})();
+</script>
 <!-- ABLAUF -->
 <main id="ablauf" class="wrap">
  <div class="kopf"><button class="btn hell f-links" id="zurueck">Zurück</button><span class="fortschritt" id="fortschritt">Schritt 1 von 2 · unverbindlich</span></div>
