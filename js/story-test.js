@@ -65,7 +65,18 @@
   var K_FERTIG = 'mut_story_fertig', ALT_REIHE = ['garten','giesskanne','hintergarten','backstube','kuhweide','garderobe','roesterei','gestalten','finale'];
   function fertigL(){ var d = lies(K_FERTIG, null); if (!Array.isArray(d)) { var n = +lies(K_KAP, 0) || 0; d = ALT_REIHE.slice(0, Math.max(0, Math.min(ALT_REIHE.length, n))); schreib(K_FERTIG, d) } return d }
   function istFertig(id){ return fertigL().indexOf(id) >= 0 }
-  function naechsteId(){ var n = kapitel(); return n < KAPITEL.length ? KAPITEL[n].id : null }
+  /* 13.12.2026 (Paul): Wie weit die Story geht, stellt die Kommandozentrale ein („Story bis …“, Schlüssel story_bis).
+     Live ohne Einstellung: bis einschließlich Garderobe. Testseite: ganze Story – oder ?bis=garderobe zum Ausprobieren (bleibt gemerkt, ?bis=alles zurück). */
+  function grenzeId(){
+    var q = (location.search.match(/[?&]bis=([a-z]+)/) || [])[1];
+    var test = location.pathname.indexOf('paul-test') >= 0;
+    if (test) { if (q) { if (q === 'alles') { try { localStorage.removeItem('mut_story_bis_test') } catch(e) {} } else schreib('mut_story_bis_test', q) } var t = lies('mut_story_bis_test', null); return t || 'finale' }
+    var z = lies('mutz_k', {}) || {}; return z.story_bis || 'garderobe';
+  }
+  try { grenzeId() } catch(e) {}   // ?bis=… gleich beim Laden merken
+  function grenzeIdx(){ var id = grenzeId(); if (id === 'garten') id = 'giesskanne'; for (var i = 0; i < KAPITEL.length; i++) if (KAPITEL[i].id === id) return i; return KAPITEL.length - 1 }
+  function hinterGrenze(n){ return n > grenzeIdx() && n < KAPITEL.length }   // Story pausiert hier (Fortsetzung folgt)
+  function naechsteId(){ var n = kapitel(); return n < KAPITEL.length && !hinterGrenze(n) ? KAPITEL[n].id : null }
 
   /* Andenken im Erinnerungsregal – eins pro Kapitel */
   var ANDENKEN = [
@@ -141,6 +152,7 @@
     }
     _t -= dt || 0.016; if (_t > 0) return; _t = 1;
     var n = kapitel(); if (n >= KAPITEL.length) return;   // alles offen → freies Spiel
+    if (hinterGrenze(n)) { if (lies('mut_story_schluss', '') !== grenzeId() && schlussBereit(spiel)) { laufend = schlussSzene(spiel); if (laufend) laufend._id = 'schluss' } return }   // Story bis hier – Schlussmoment, dann freies Spiel
     var k = KAPITEL[n];
     if (typeof k.bedingung === 'function' && k.bedingung(spiel)) {
       if (typeof k.szene === 'function') { laufend = k.szene(spiel, weiter); if (laufend) laufend._id = k.id } else weiter();
@@ -499,7 +511,9 @@
      Erst die Aufgabe im letzten Raum, dann „Mach auf – eine Schicht“, dann wartet am Morgen die Szene. */
   function naechstes(){
     var sp = _sp; if (!sp || !sp.S) return null;
-    var id = naechsteId(); if (!id) return null;          // alles offen → freies Spiel
+    if (laufend && laufend._id === 'schluss') return null;
+    var id = naechsteId();
+    if (!id) { var n_ = kapitel(); if (hinterGrenze(n_) && lies('mut_story_schluss', '') !== grenzeId() && schlussOrt(sp).spiegel) return ['🪞', 'Als Nächstes: Schau mal in den Spiegel']; if (hinterGrenze(n_) && lies('mut_story_schluss', '') !== grenzeId()) return ['🌸', 'Als Nächstes: Schau mal zur Terrassentür']; return null }          // alles offen → freies Spiel
     if (laufend && laufend._id === 'backstube') return ['🫧', 'Als Nächstes: Spül das Geschirr in der Küche'];
     if (laufend && laufend._id === 'garderobe') return ['🗝️', 'Als Nächstes: Da steckt ein Schlüssel in der Garderobentür'];
     if (laufend && laufend._id === 'garten') return ['🌸', 'Als Nächstes: Die Oma wartet an der Terrassentür'];
@@ -524,10 +538,71 @@
 
   window.MUT_STORY = {
     BEREICHE: BEREICHE, KAPITEL: KAPITEL,
-    kapitel: kapitel, offen: offen, hgDarf: hgDarf, zu: zu, weiter: weiter, tick: tick, chip: chip, regalHTML: regalHTML, naechstes: naechstes,
+    kapitel: kapitel, grenze: grenzeId, offen: offen, hgDarf: hgDarf, zu: zu, weiter: weiter, tick: tick, chip: chip, regalHTML: regalHTML, naechstes: naechstes,
     /* zum Ausprobieren in der Konsole: MUT_STORY.setzen(3) → Kapitel 3, Seite lädt neu */
     setzen: function(n){ n = Math.max(0, Math.min(KAPITEL.length, +n || 0)); schreib(K_FERTIG, KAPITEL.slice(0, n).map(function(k){ return k.id })); schreib(K_KAP, n); location.reload() }
   };
+
+  /* ---------- Schlussmoment (13.12.2026, Paul): die Story ist bis zur eingestellten Grenze durch ----------
+     Paul tritt vor den Spiegel in der Garderobe (sonst an die Terrassentür). Hinter ihm steht ganz kurz die Oma,
+     lächelt, nickt – und ist weg. Am Spiegel steckt eine dritte Skizze von Ihr: fast leer, nur „Fortsetzung folgt …“.
+     Ohne Worte. Danach: freies Spiel. */
+  function schlussOrt(sp){
+    if (offen('garderobe')) { var SP = sp.SPIEGEL || [364, -228]; return { spiegel: 1, steh: [SP[0] - 6, SP[1] + 12], oma: [SP[0] - 13, SP[1] + 24], sk: [SP[0] + 4, SP[1] - 7] } }
+    var T_ = [222, -119]; return { spiegel: 0, steh: [T_[0], T_[1] + 16], oma: [T_[0] - 6, T_[1] + 30], sk: [T_[0], T_[1] + 2] };
+  }
+  function schlussBereit(sp){
+    var S = sp.S; if (!S || !ruhig(sp)) return false;
+    var d = fertigL(), letzt = d[d.length - 1]; if (letzt && Date.now() - endeVon(letzt) < 25000) return false;   // nicht direkt nach der letzten Szene
+    return abst(S, schlussOrt(sp).steh) < 24;
+  }
+  function schlussSzene(sp){
+    var T = sp.THREE, sc = sp.sc, O = schlussOrt(sp), S = sp.S, teile = [], zeit = 0, phase = 'oma', funkT = 0, oma = null, sk = null, gl = null;
+    function weg(m){ if (m && m.parent) m.parent.remove(m) }
+    try { S.stopp = Math.max(S.stopp || 0, 1); var r = O.spiegel ? [O.sk[0], O.sk[1]] : [O.sk[0], O.sk[1]]; sp.paul.rotation.y = Math.atan2(r[0] - S.px, r[1] - S.pz) } catch(e) {}
+    try {
+      oma = sp.storyOma(); oma.userData.szene = 1; if (oma.userData.roll) oma.userData.roll.visible = false;
+      oma.position.set(O.oma[0], 0, O.oma[1]); oma.rotation.y = Math.atan2(S.px - O.oma[0], S.pz - O.oma[1]);
+      var bo = blume(sp); oma.userData.kopf.add(bo); bo.position.set(4.6, 4.8, .6); bo.rotation.set(0, 0, -.9); bo.scale.setScalar(.95);
+      oma.scale.setScalar(.01); sc.add(oma); teile.push(oma);
+    } catch(e) { oma = null }
+    try { sp.ton(880, .5, 'sine', .03); setTimeout(function(){ sp.ton(1320, .6, 'sine', .025) }, 220) } catch(e) {}
+    return function(dt, sp2){
+      var S = sp2.S; if (!S) return false; zeit += dt;
+      if (phase === 'oma') {
+        S.stopp = Math.max(S.stopp || 0, .2);
+        if (oma) {
+          oma.scale.setScalar(Math.min(1, zeit / .6));
+          oma.rotation.y = Math.atan2(S.px - O.oma[0], S.pz - O.oma[1]);
+          try { var k = oma.userData.kopf; if (k) k.rotation.x = zeit > 1.4 && zeit < 2.4 ? Math.sin((zeit - 1.4) * Math.PI) * .35 : 0 } catch(e) {}   // nickt
+          try { sp2.animiere(oma, false, dt) } catch(e) {}
+        }
+        funkT -= dt; if (funkT <= 0) { funkT = .25; try { sp2.funkeln(O.oma[0] + (Math.random() - .5) * 8, 6 + Math.random() * 18, O.oma[1] + (Math.random() - .5) * 8) } catch(e) {} }
+        if (zeit > 3.4) {
+          try { for (var i = 0; i < 14; i++) sp2.funkeln(O.oma[0] + (Math.random() - .5) * 10, 4 + Math.random() * 22, O.oma[1] + (Math.random() - .5) * 10); sp2.ton(1568, .4, 'sine', .035) } catch(e) {}
+          weg(oma); oma = null; teile = [];
+          var m = new T.Mesh(new T.PlaneGeometry(8, 9.4), new T.MeshBasicMaterial({ map: sp2.skizzeTex(3), side: T.DoubleSide, transparent: true, fog: false }));
+          m.position.set(O.sk[0], 17, O.sk[1]); m.rotation.x = -.55; m.rotation.z = -.06; m.scale.setScalar(.01); sc.add(m); sk = m;
+          gl = new T.Sprite(new T.SpriteMaterial({ color: '#ffe9a8', transparent: true, opacity: .35, depthWrite: false, blending: T.AdditiveBlending })); gl.scale.set(20, 20, 1); gl.position.set(O.sk[0], 16, O.sk[1] + 2); sc.add(gl);
+          phase = 'skizze'; zeit = 0;
+        }
+        return false;
+      }
+      if (phase === 'skizze') {
+        sk.scale.setScalar(Math.min(1, zeit / .4)); sk.rotation.z = -.06 + Math.sin(zeit * 1.6) * .04; gl.material.opacity = .25 + .15 * Math.sin(zeit * 2.6);
+        funkT -= dt; if (funkT <= 0) { funkT = .35; try { sp2.funkeln(O.sk[0] + (Math.random() - .5) * 8, 12 + Math.random() * 10, O.sk[1] + (Math.random() - .5) * 4) } catch(e) {} }
+        if (zeit > .8 && (abst(S, [O.sk[0], O.sk[1] + 6]) < 22 || zeit > 20)) {
+          weg(sk); weg(gl); sk = gl = null;
+          schreib('mut_story_schluss', grenzeId());
+          try { sp2.skizzeZeigen(3); sp2.kratzen() } catch(e) {}
+          try { for (var j = 0; j < 10; j++) sp2.funkeln(S.px + (Math.random() - .5) * 10, 12 + Math.random() * 10, S.pz + (Math.random() - .5) * 10); sp2.ton(1175, .2, 'sine', .05); setTimeout(function(){ sp2.ton(1568, .3, 'sine', .05) }, 150) } catch(e) {}
+          return true;
+        }
+        return false;
+      }
+      return true;
+    };
+  }
 
   /* ---------- Kapitel 3: Garderobe ----------
      Wann: Das Beet wurde zum ersten Mal gegossen, am Morgen vor dem Aufmachen.
