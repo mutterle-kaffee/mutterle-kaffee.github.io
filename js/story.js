@@ -520,7 +520,7 @@
     return ['🌙', 'Morgen früh wartet eine Überraschung'];
   }
   /* Hinweis für die Endkarte nach der Schicht */
-  function chip(){ var x = naechstes(); return x && x[0] !== '✨' ? x[0] + ' ' + x[1].replace(/^Als Nächstes: /, '') : '' }
+  function chip(){ return '' }   // 13.12.2026 (Paul): keine Story-Hinweise mehr auf der Endkarte – das machen die Symbole
 
   window.MUT_STORY = {
     BEREICHE: BEREICHE, KAPITEL: KAPITEL,
