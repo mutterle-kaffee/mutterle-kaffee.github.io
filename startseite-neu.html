@@ -187,7 +187,7 @@ textarea.feld{max-width:660px;min-height:96px}
 #tor .passknopf{display:flex;flex-direction:column;align-items:center;margin-bottom:10px;background:var(--gelb,#f3cc3b);color:#1d1d1b;text-decoration:none;font:900 18px Archivo,Arial,sans-serif;padding:12px 26px;border:2.5px solid #1d1d1b;border-radius:22px 8px 20px 10px;box-shadow:4px 4px 0 #1d1d1b}#tor .passknopf span{font:700 12.5px Archivo,Arial,sans-serif;margin-top:2px}
 .passknopf2{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 auto 22px;padding:16px 20px;max-width:440px;background:var(--gelb);color:var(--ink);text-decoration:none;box-shadow:7px 7px 0 var(--ink);transform:rotate(2deg)}.passknopf2 b{display:block;font:900 22px/1.1 Archivo;font-stretch:115%}.passknopf2 small{display:block;font:700 13px/1.3 Archivo;margin-top:4px}.passknopf2 i{font:800 15px Archivo;font-style:normal;white-space:nowrap}
 [hidden]{display:none!important}</style>
-<script>try{localStorage.removeItem('mut_stamm')}catch(e){}(function(){var st=false;try{st=sessionStorage.getItem('mut_stamm')==='1'}catch(e){}/* Vorschau neue Website: direkt die ganze Seite */})()</script>
+<script>try{localStorage.removeItem('mut_stamm')}catch(e){}(function(){var st=false;try{st=sessionStorage.getItem('mut_stamm')==='1'}catch(e){}/* Vorschau neue Website */})()</script>
 <style>
 html.zu body>*:not(#tor):not(.flitzer):not(#karteZoom):not(script){display:none!important}
 #tor{display:none}
@@ -314,7 +314,7 @@ html.zu .flitzer{display:none!important}
 html:not(.zu) body{background:#eeebe3}
 html:not(.zu) .wrap{max-width:560px}
 html:not(.zu) header.top{flex-direction:column-reverse;justify-content:center;gap:12px;padding:34px 0 6px}
-html:not(.zu) .kzeichen{width:84px;height:78px;display:block}html:not(.zu) .flitzer,html:not(.zu) .fping{display:none!important}
+html:not(.zu) .formen{transform:scale(1.15)}
 html:not(.zu) .logo img{height:40px}
 html:not(.zu) .hero{text-align:center;padding:14px 0 0;max-width:none}
 html:not(.zu) .hero .kicker{display:inline-block;text-transform:none;letter-spacing:0;font:700 13px/1.35 Archivo,Arial,sans-serif;color:#55534d;background:#fff;border-radius:99px;padding:6px 14px;margin:0 0 16px}
@@ -395,7 +395,69 @@ html:not(.zu) .mehr,html:not(.zu) .zus .aendern{color:#1d1d1b;text-decoration:un
 html:not(.zu) #danke .dankeformen span{border-radius:6px}
 @media(min-width:900px){html:not(.zu) .wrap{max-width:760px}html:not(.zu) .knoepfe{grid-template-columns:repeat(4,1fr)}html:not(.zu) .raum .grid{grid-template-columns:1.2fr 1fr!important}html:not(.zu) .karte{grid-template-columns:1fr 1fr}}
 </style>
-</head>
+<style id="neu2">
+/* 13.12.2026: neue Startseite mit Fotos */
+html:not(.zu) header.top{display:none}
+html:not(.zu) .flitzer,html:not(.zu) .fping{display:none!important}
+.neu{max-width:560px;margin:0 auto;padding:0 0 30px}
+.nhero{position:relative;margin:0 0 8px}
+.nbild{display:block;width:100%;height:min(62vh,520px);object-fit:cover;border-radius:0 0 32px 32px}
+.nkarte{position:relative;margin:-110px 16px 0;background:#fff;border-radius:28px;padding:22px 20px 20px;text-align:center;box-shadow:0 10px 30px rgba(29,29,27,.08)}
+.nlogo{display:flex;flex-direction:column;align-items:center;gap:8px;margin:-60px 0 12px}
+.nlogo .nz{width:74px;height:68px;background:#fff;border-radius:22px;padding:10px;box-sizing:content-box}
+.nlogo img{height:34px;width:auto}
+.nwer{font:700 15px Archivo,Arial,sans-serif;color:#55534d;margin:0 0 12px}
+.npill{display:inline-block;font:700 13px Archivo,Arial,sans-serif;padding:5px 12px;border-radius:99px;background:#eeebe3;color:#55534d}
+.nzeit{font:900 clamp(24px,7vw,30px)/1.1 Archivo,Arial,sans-serif;font-stretch:115%;margin:10px 0 2px}
+.nort{font:700 15.5px Archivo,Arial,sans-serif;margin:0 0 16px}
+.nkn{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.nkn a{font:700 14.5px Archivo,Arial,sans-serif;padding:11px 17px;border-radius:99px;background:#eeebe3;color:#1d1d1b;text-decoration:none}
+.nkn a.ngelb{background:#f3cc3b}
+.nab{margin:34px 16px 0}
+.nab h2{display:flex;align-items:center;gap:10px;font:900 22px/1.15 Archivo,Arial,sans-serif;font-stretch:112%;margin:0 4px 10px}
+.nab h2 i{display:block;flex:none}
+.s1{width:16px;height:16px;border-radius:50%;background:#f3cc3b}
+.s2{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:15px solid #d95727}
+.s3{width:15px;height:15px;background:#4a65b5}
+.nab>p{font:500 15.5px/1.55 Archivo,Arial,sans-serif;color:#3a362f;margin:0 4px 14px}
+.nreihe{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}
+.nreihe::-webkit-scrollbar{display:none}
+.nreihe figure{flex:0 0 46%;margin:0;scroll-snap-align:start;position:relative}
+.nreihe img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:22px}
+.nreihe figcaption{position:absolute;left:10px;bottom:10px;background:#fff;border-radius:99px;padding:5px 11px;font:700 13px Archivo,Arial,sans-serif}
+.nlink{display:inline-block;margin:10px 4px 0;font:700 14.5px Archivo,Arial,sans-serif;color:#1d1d1b}
+.nangebote{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nang{display:flex;flex-direction:column;text-align:left;border:0;padding:0;background:#fff;border-radius:24px;overflow:hidden;cursor:pointer;font:inherit;color:#1d1d1b;transition:transform .15s}
+.nang:active{transform:scale(.97)}
+.nang img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.nang span{display:flex;flex-direction:column;gap:4px;padding:12px 14px 14px;flex:1}
+.nang b{font:800 16px/1.2 Archivo,Arial,sans-serif}
+.nang small{font:500 12.5px/1.35 Archivo,Arial,sans-serif;color:#8a857b;flex:1}
+.nang em{font-style:normal;align-self:flex-start;margin-top:8px;background:#f3cc3b;border-radius:99px;padding:7px 13px;font:700 13px Archivo,Arial,sans-serif}
+.napp{display:flex;align-items:center;gap:14px;background:#f3cc3b;border-radius:26px;padding:16px 18px;text-decoration:none;color:#1d1d1b}
+.napp span:nth-child(2){flex:1}
+.napp b{display:block;font:900 18px Archivo,Arial,sans-serif;font-stretch:110%}
+.napp small{display:block;font:600 13px/1.35 Archivo,Arial,sans-serif;color:#4a4232;margin-top:2px}
+.napp em{font-style:normal;background:#fff;border-radius:99px;padding:9px 15px;font:700 14px Archivo,Arial,sans-serif}
+.nappform{position:relative;flex:none;width:52px;height:52px;background:#fff;border-radius:14px}
+.nappform i{position:absolute;display:block}
+.nappform i:nth-child(1){left:8px;top:8px;width:15px;height:14px;border-radius:50%;background:#f3cc3b}
+.nappform i:nth-child(2){left:27px;top:10px;width:17px;height:8px;background:#a0bccf}
+.nappform i:nth-child(3){left:19px;top:24px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:12px solid #d95727}
+.nappform i:nth-child(4){left:8px;top:31px;width:13px;height:13px;background:#4a65b5}
+.nappform i:nth-child(5){left:36px;top:28px;width:8px;height:16px;border-radius:16px 0 0 16px;background:#c93327}
+.nraum{background:#fff;border-radius:26px;padding:20px 18px 22px}
+.nraum h2{margin-left:0}.nraum>p{margin-left:0}
+.nraum .btn{margin-top:16px}
+.nbar{position:relative}
+.nbar img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:26px}
+.nbar p{position:absolute;left:16px;bottom:16px;margin:0;background:#fff;border-radius:99px;padding:9px 16px;font:800 15px Archivo,Arial,sans-serif}
+.nfuss{text-align:center;margin:30px 16px 0;padding:0 0 30px}
+.nfuss p{font:500 13px/1.5 Archivo,Arial,sans-serif;color:#8a857b;margin:12px 0 0}
+.nfuss p a{color:inherit}
+.nfuss .nkn a{background:#fff}
+@media(min-width:900px){.neu{max-width:1040px}.nhero{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:0;margin:24px 24px 0}.nbild{border-radius:32px;height:620px}.nkarte{margin:0 0 0 -60px;padding:30px 28px}.nlogo{margin-top:0}.nab{margin:48px 24px 0}.nreihe{margin:0;padding:0;overflow:visible}.nreihe figure{flex:1}.nangebote{grid-template-columns:repeat(4,1fr)}.nraum{display:block}.nbar img{aspect-ratio:21/9}}
+</style></head>
 <body>
 <div id="tor" aria-label="Café mutterle">
  <div id="lphero" hidden></div>
@@ -487,65 +549,79 @@ function zeig(k){k=k||{};try{if(window.lpMalen)lpMalen(k)}catch(e){}var T=Array.
   if(!ok){fehl.textContent='Der Code stimmt leider nicht.';inp.select();return}
   try{sessionStorage.setItem('mut_stamm','1')}catch(err){}document.documentElement.classList.remove('zu');window.scrollTo(0,0)}}
 </script>
-<div class="wrap"><header class="top"><a class="logo" href="#" id="home"><img src="img/logo.png" alt="mutterle"></a><svg class="kzeichen" viewBox="14 16 74 68" aria-hidden="true"><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></svg></header></div>
+<div class="wrap"><header class="top"><a class="logo" href="#" id="home"><img src="img/logo.png" alt="mutterle"></a><div class="formen" aria-hidden="true"><span class="f1"></span><span class="f2"></span><span class="f3"></span><span class="f4"></span><span class="f5"></span></div></header></div>
 
 <script>
 {const id=(()=>{try{return localStorage.getItem('mut_pass_id')||''}catch(e){return ''}})();if(id)fetch('https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec?format=json&a=pass&id='+encodeURIComponent(id),{credentials:'omit'}).then(r=>r.json()).then(s=>{if(!s.ok)return;const t=s.stempel.length+'/'+s.felder+(s.offen.length?' · '+s.offen.length+' wartet':'');document.querySelectorAll('.passstand').forEach(e=>e.textContent=t)}).catch(()=>{})}
 </script>
 <!-- START -->
-<main id="start">
- <div class="wrap">
-  <section class="hero">
-   <p class="kicker">Café · Specialty Coffee · frische Säfte · Frühstück & Kuchen · <a href="#karte">Zur Karte →</a></p>
-   <h1>Was dürfen wir für euch tun?</h1>
-   <p>Café mutterle ist ein Nachbarschaftscafé im Veronika-Haus in Stuttgart. Einfach antippen:</p>
-  </section>
-  <nav class="knoepfe" aria-label="Was möchten Sie tun?">
-   <span class="deko" style="left:67%;top:3%;width:4.5%;height:0;padding-bottom:4.5%;border-radius:50%;background:var(--rot)"></span>
-   <button class="fb v" data-modus="v"><span class="sch"><span class="form"><b>Vor&shy;bestellen</b><em>Kaffee, Essen & Kuchen</em><i>Los →</i></span></span></button>
-   <button class="fb r" data-modus="r"><span class="sch"><span class="form"><b>Raum mieten</b><em></em><i>Los →</i></span></span></button>
-   <button class="fb g" data-modus="g"><span class="sch"><span class="form"><b>Reservierung ab 10 Pers.</b><em>Tisch & Essen für eure Gruppe</em><i>Los →</i></span></span></button>
-   <button class="fb k" data-modus="k"><span class="sch"><span class="form"><b>Barista-Kurs</b><em></em><i>Los →</i></span></span></button>
-  </nav>
-  <a class="karteknopf" href="#karte"><span><b>Speise&shy;karte</b><small>Kaffee, Frühstück, Kuchen & Säfte – vegan, glutenfrei, vegetarisch</small></span><i>Ansehen →</i></a>
-  <a class="passknopf2" href="pass.html"><span><b>🎫 Mein Stempelpass</b><small class="passstand">Jeder 10. Kaffee geht aufs Haus – im Spiel schneller sammeln</small></span><i>Öffnen →</i></a>
-  <p class="klein" style="margin-top:6px">Raum mieten: Mehrzweckraum mit Bewirtung, bis 40 Gäste · Barista-Kurs: Espresso, Milchschaum & Latte Art, auch als Gutschein</p>
-  <p class="klein" style="margin-top:14px">Mi–So 9–17 Uhr · Gänsheidestraße 49 · 70184 Stuttgart</p>
-  <div class="schnell"><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route & Bewertungen auf Google</a><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">@mutterle.kaffee auf Instagram</a><a href="#karte">Speisekarte ansehen</a></div>
-
-
-
-  <section class="raum" id="raum">
-   <div class="grid">
-    <div>
-     <h2>Mehrzweckraum mit Bewirtung</h2>
-     <p>Ein großer Raum mit schönem Parkettboden, in dem schon alles da ist. Hier feiert, tagt und lauscht ihr mit bis zu 40 Gästen an Tischen. Ihr bringt die Leute mit, wir kümmern uns um Kaffee von unserer Bar, frisch gepresste Säfte, Kuchen und Herzhaftes. Habt ihr Sonderwünsche? Sagt's uns, dann bekommt ihr ein Angebot.</p>
-     <div class="anlaesse"><span>Geburtstag</span><span>Taufe & Babyparty</span><span>Team-Frühstück</span><span>Workshop & Seminar</span><span>Lesung & Kultur</span><span>Kurse & Tanz</span><span>Vereinstreffen</span></div>
-     <p class="klein">Hier hat schon eine Lesung mit der Autorin Alena Schröder stattgefunden. Die Bewirtung rechnet mutterle ab, die Raummiete das Haus Veronika.</p>
-    </div>
-    <div>
-     <ul class="fakten">
-      <li>Tische und Stühle für bis zu 40 Personen</li>
-      <li>Großer Fernseher für Präsentationen</li>
-      <li>Podium und Whiteboard</li>
-      <li>Mikrofon und Lautsprecher auf Anfrage</li>
-      <li>Tanzboden kann verlegt werden</li>
-      <li>Bewirtung aus unserer Karte oder nach Wunsch</li>
-     </ul>
-     <div style="margin-top:22px"><button class="btn" data-modus="r">Raum anfragen</button></div>
-    </div>
-   </div>
-  </section>
- </div>
-
- <footer class="wrap">
-  <h3>Bleibt in Kontakt</h3>
-  <div class="zeilen">
-   <a class="btn hell icon" id="insta" href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor"/></svg>Folgt uns auf Instagram</a>
-   <a class="btn hell icon" id="google" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Route & Bewertungen auf Google</a>
+<main id="start" class="neu">
+ <header class="nhero">
+  <img class="nbild" src="img/web/cafe.jpg" alt="Das Café mutterle von innen, mit Blick in den Garten">
+  <div class="nkarte">
+   <div class="nlogo"><svg class="nz" viewBox="14 16 74 68" aria-hidden="true"><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></svg><img src="img/logo.png" alt="mutterle"></div>
+   <p class="nwer">Nachbarschaftscafé am Bubenbad</p>
+   <span class="npill">Mi–So geöffnet</span>
+   <p class="nzeit">Mi–So 9–17 Uhr</p>
+   <p class="nort">Gänsheidestraße 49 · Stuttgart</p>
+   <div class="nkn"><a class="ngelb" href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route</a><a href="#karte">Speisekarte</a><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a></div>
   </div>
-  <p class="klein">mutterle · Gänsheidestraße 49 · 70184 Stuttgart · Mi–So 9–17 Uhr</p>
-  <p class="klein"><a href="impressum.html#impressum" style="color:inherit">Impressum</a> · <a href="impressum.html#datenschutz" style="color:inherit">Datenschutz</a></p>
+ </header>
+
+ <section class="nab">
+  <h2><i class="s1"></i>Was es bei uns gibt</h2>
+  <p>Specialty Coffee von der Bar, hausgemachter Kuchen, frisch gepresste Säfte und Frühstück – vegan, glutenfrei und vegetarisch gibt’s auch. Keine Reservierung, einfach vorbeikommen.</p>
+  <div class="nreihe">
+   <figure><img src="img/web/latte.jpg" alt="Zwei Cappuccino mit Latte Art"><figcaption>Kaffee</figcaption></figure>
+   <figure><img src="img/web/kuchen.jpg" alt="Selbstgebackener Streuselkuchen"><figcaption>Kuchen</figcaption></figure>
+   <figure><img src="img/web/avocado.jpg" alt="Brot mit Avocado"><figcaption>Frühstück</figcaption></figure>
+   <figure><img src="img/web/saft.jpg" alt="Frisch gepresster Saft"><figcaption>Säfte</figcaption></figure>
+  </div>
+  <a class="nlink" href="#karte">Zur Speisekarte →</a>
+ </section>
+
+ <section class="nab">
+  <h2><i class="s2"></i>Für euch da</h2>
+  <div class="nangebote">
+   <button class="nang" data-modus="v"><img src="img/web/herz.jpg" alt=""><span><b>Vorbestellen</b><small>Kaffee, Essen & Kuchen zum Abholen oder Hier-Essen</small><em>Vorbestellen</em></span></button>
+   <button class="nang" data-modus="g"><img src="img/web/gruppe.jpg" alt=""><span><b>Gruppen ab 10</b><small>Tisch & Essen für eure Runde</small><em>Anfragen</em></span></button>
+   <button class="nang" data-modus="r"><img src="img/web/raum.jpg" alt=""><span><b>Raum mieten</b><small>Mehrzweckraum mit Bewirtung, bis 40 Gäste</small><em>Raum anfragen</em></span></button>
+   <button class="nang" data-modus="k"><img src="img/web/kurs.jpg" alt=""><span><b>Barista-Kurs</b><small>Espresso, Milchschaum & Latte Art – auch als Gutschein</small><em>Kurs anfragen</em></span></button>
+  </div>
+ </section>
+
+ <section class="nab">
+  <a class="napp" href="app.html">
+   <span class="nappform"><i></i><i></i><i></i><i></i><i></i></span>
+   <span><b>mutterle-App</b><small>Stempel sammeln und „Paul allein im Café“ spielen</small></span>
+   <em>Öffnen</em>
+  </a>
+ </section>
+
+ <section class="nab nraum" id="raum">
+  <h2><i class="s3"></i>Der Mehrzweckraum</h2>
+  <p>Ein großer Raum mit schönem Parkettboden, in dem schon alles da ist. Hier feiert, tagt und lauscht ihr mit bis zu 40 Gästen. Ihr bringt die Leute mit, wir kümmern uns um Kaffee, frische Säfte, Kuchen und Herzhaftes.</p>
+  <div class="anlaesse"><span>Geburtstag</span><span>Taufe & Babyparty</span><span>Team-Frühstück</span><span>Workshop & Seminar</span><span>Lesung & Kultur</span><span>Kurse & Tanz</span><span>Vereinstreffen</span></div>
+  <ul class="fakten">
+   <li>Tische und Stühle für bis zu 40 Personen</li>
+   <li>Großer Fernseher für Präsentationen</li>
+   <li>Podium und Whiteboard</li>
+   <li>Mikrofon und Lautsprecher auf Anfrage</li>
+   <li>Tanzboden kann verlegt werden</li>
+   <li>Bewirtung aus unserer Karte oder nach Wunsch</li>
+  </ul>
+  <button class="btn" data-modus="r">Raum anfragen</button>
+ </section>
+
+ <section class="nab nbar">
+  <img src="img/web/bar.jpg" alt="Die Bar im mutterle">
+  <p>Wir freuen uns auf euch.</p>
+ </section>
+
+ <footer class="nfuss">
+  <div class="nkn"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a><a id="google" href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">Route & Bewertungen</a></div>
+  <p>mutterle · Gänsheidestraße 49 · 70184 Stuttgart · Mi–So 9–17 Uhr</p>
+  <p><a href="impressum.html#impressum">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>
  </footer>
 </main>
 
