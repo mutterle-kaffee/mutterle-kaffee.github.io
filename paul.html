@@ -452,6 +452,17 @@ html.sn .ek .ek-reihe{display:flex;justify-content:center;gap:18px}
 html.sn .ek .ek-reihe button{background:none!important;box-shadow:none!important;border:0!important;color:#55534d!important;font:700 13px Archivo!important;text-decoration:underline;padding:6px 0!important;min-height:0!important;width:auto!important}
 html.sn .ek .ek-zu{opacity:.85;transform:scale(.94)}
 </style>
+<style id="intro-v2">
+/* 13.12.2026 (Paul): Intro ohne Hinweis-Kasten – Text direkt im Bild, wie ein Filmtitel */
+#intro{left:0!important;right:0!important;bottom:0!important;transform:none!important;width:auto!important;max-width:none!important;background:linear-gradient(to top,rgba(20,18,15,.82),rgba(20,18,15,.45) 55%,rgba(20,18,15,0))!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:90px 26px calc(34px + env(safe-area-inset-bottom))!important;text-align:left!important;pointer-events:none}
+#introort{display:block;font:800 12px Archivo;letter-spacing:.14em;text-transform:uppercase;color:#f3cc3b;margin-bottom:8px;animation:inEin .6s cubic-bezier(.25,1,.5,1) .2s both}
+#intro b{font:900 32px/1.06 Archivo!important;font-stretch:112%!important;letter-spacing:-.4px;max-width:560px;text-wrap:balance}
+#intro b.neu{animation:inEin .55s cubic-bezier(.25,1,.5,1) both}
+#intro small#introhint{position:absolute;right:20px;bottom:calc(14px + env(safe-area-inset-bottom));margin:0!important;font:600 11px Archivo!important;opacity:.5;animation:inHint .5s 1.6s both}
+@keyframes inEin{from{opacity:0;transform:translateY(10px)}}
+@keyframes inHint{from{opacity:0}}
+@media (min-width:700px){#intro{padding-left:max(26px,calc(50vw - 300px))!important}#intro b{font-size:40px!important}}
+</style>
 </head>
 <body>
 <div id="hud">
@@ -465,7 +476,7 @@ html.sn .ek .ek-zu{opacity:.85;transform:scale(.94)}
 </div>
 <div id="zettel" aria-label="Bestellungen"></div>
 <canvas id="c"></canvas><div id="vorspann"><span class="vf a"></span><span class="vf b"></span><span class="vf c"></span><span class="vf d"></span><img src="img/logo.png" alt="mutterle"><small>Gänsheidestraße 49 · 70184 Stuttgart</small></div>
-<div id="flow"><div class="fllin"></div><div class="flrand"></div></div><div id="flowbar"><b>🦢 BARISTA FLOW</b><span><i id="flowrest"></i></span></div><div id="flowbig"><div class="blitz"></div><h2><small>🦢 Schwan!</small>Barista<br>Flow</h2></div><div id="flashlicht"></div><div id="tipp"></div><div id="intro" hidden><b id="introtxt"></b><small id="introhint">Tippen zum Überspringen</small><span id="introziel" hidden></span><button id="introknopf" class="knopf" hidden>▶ Schicht starten</button><a id="intropass" href="pass.html" hidden>🎫 Mein Stempelpass <small id="intropassst"></small></a><a id="introtb" href="teilnahme.html" hidden>Extra-Stempel zu gewinnen · Teilnahmebedingungen</a></div><div id="auf"></div>
+<div id="flow"><div class="fllin"></div><div class="flrand"></div></div><div id="flowbar"><b>🦢 BARISTA FLOW</b><span><i id="flowrest"></i></span></div><div id="flowbig"><div class="blitz"></div><h2><small>🦢 Schwan!</small>Barista<br>Flow</h2></div><div id="flashlicht"></div><div id="tipp"></div><div id="intro" hidden><span id="introort">Stuttgart · Gänsheide</span><b id="introtxt"></b><small id="introhint">Tippen zum Überspringen</small><span id="introziel" hidden></span><button id="introknopf" class="knopf" hidden>▶ Schicht starten</button><a id="intropass" href="pass.html" hidden>🎫 Mein Stempelpass <small id="intropassst"></small></a><a id="introtb" href="teilnahme.html" hidden>Extra-Stempel zu gewinnen · Teilnahmebedingungen</a></div><div id="auf"></div>
 <div id="joy"><i></i></div>
 <button id="zoom" aria-label="Zoom">🔍 <b id="zoomtxt">nah</b></button>
 
@@ -6684,8 +6695,8 @@ function starten(){$('start').hidden=true;$('ende').hidden=true;neuesSpiel();sch
  S.px=212;S.pz=300;paul.position.set(212,0,300);paul.rotation.y=0;let _st=false;try{_st=localStorage.getItem('mut_story')==='1'}catch(e){}INTRO={t:0,txt:'',story:false,k:5.6};document.body.classList.add('imintro');$('intro').hidden=false;$('introknopf').hidden=true;$('introziel').hidden=true;$('introhint').hidden=false;musikStart();ton(523,.25,'triangle',.05);setTimeout(()=>ton(659,.35,'triangle',.05),220)}
 function introTick(dt){INTRO.t+=dt;const t=INTRO.t;bahn.position.x=-150+t*150;animiere(paul,false,dt);
  if(INTRO.story&&t>=4.4&&!INTRO.logo){INTRO.logo=1;const d=document.createElement('div');d.className='istempel';d.innerHTML='<img src="img/logo.png" alt="mutterle">';document.body.appendChild(d);setTimeout(()=>d.remove(),2300);ton(330,.12,'triangle',.07);setTimeout(()=>ton(660,.3,'triangle',.06),90);vib(40)}
- const txt=INTRO.story?(t<2.4?'Gänsheide, Stuttgart. Die U15 rattert vorbei …':t<4.4?'Hier im Haus wohnte eine Frau, die alle nur so nannten:':t<6.4?'„Mutterle“':'Heute ist hier ihr Café. Und ihr Enkel Paul schmeißt es ganz allein. ☕'):(t<2.4?'9 Uhr, Gänsheide. Die U15 rattert vorbei …':t<4.6?'Paul schließt das mutterle auf.':'Heute schmeißt er den Laden ganz allein. ☕');
- if(txt!==INTRO.txt){INTRO.txt=txt;$('introtxt').textContent=txt}
+ const txt=INTRO.story?(t<2.4?'Gänsheide, Stuttgart. Die U15 rattert vorbei …':t<4.4?'Hier im Haus wohnte eine Frau, die alle nur so nannten:':t<6.4?'„Mutterle“':'Heute ist hier ihr Café. Und ihr Enkel Paul schmeißt es ganz allein. ☕'):(t<2.4?'Kurz vor neun.':t<4.6?'Paul schließt auf.':'Heute macht er alles allein.');
+ if(txt!==INTRO.txt){INTRO.txt=txt;const el_=$('introtxt');el_.textContent=txt;el_.classList.remove('neu');void el_.offsetWidth;el_.classList.add('neu')}
  if(t>=INTRO.k&&!INTRO.knopf){INTRO.knopf=true;introEnde();return;try{localStorage.setItem('mut_story','1')}catch(e){}$('introknopf').hidden=false;$('intropass').hidden=!passOffen();$('intropassst').textContent=PASS_ST?passStandText(PASS_ST):'';$('introtb').hidden=!passOffen();$('introtxt').textContent='Paul allein im mutterle';$('introziel').innerHTML=!passOffen()?'<span class="iz1">⏰ Schaffst du’s bis 17 Uhr?</span><span class="iz2">Halte die ganze Schicht durch und hol 5 ★ vom Kritiker – dann öffnet sich ein geheimer Bereich 🔒</span><span class="iz3">🎯 Tagesziel heute: '+tagesziel()+' glückliche Gäste'+(ZK.tz_stempel!==false&&!VORAB?' = 🎫 Stempel':'')+' · '+SAUER_MAX+'× Ärger = Feierabend</span>':'<span class="iz1">⏰ Schaffst du’s bis 17 Uhr?</span>'+(WEG_S?'<span class="iz2">'+(ST_STERNE?'Mit '+ST_STERNE+' ★ vom Kritiker ':'')+'= Stempel für deinen Stempelpass 🎫</span>':'')+'<span class="iz3">🎯 Tagesziel heute: '+tagesziel()+' glückliche Gäste'+(ZK.tz_stempel!==false&&!VORAB?' = 🎫 Stempel':'')+' · '+SAUER_MAX+'× Ärger = Feierabend</span>'+(WEG_G?'<span class="iz3">🔓 Wochen-Geheimnis = noch ein Stempel · Hinweis an der Pinnwand</span>':'');$('introziel').hidden=false;$('introhint').hidden=true}}
 function hudTour(){if(SN){try{localStorage.setItem('mut_paul_tour','1')}catch(e){}return}const hb={bottom:$('hud').getBoundingClientRect().bottom+64},vw=innerWidth;const dim=document.createElement('div');dim.className='tourdim';const box=document.createElement('div');box.className='tourin';
  const rect=ids=>{const rs=ids.map(i=>$(i).getBoundingClientRect());return {l:Math.min(...rs.map(r=>r.left)),r:Math.max(...rs.map(r=>r.right)),b:Math.max(...rs.map(r=>r.bottom))}};
