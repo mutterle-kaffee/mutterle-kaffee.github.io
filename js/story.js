@@ -249,7 +249,7 @@
     }
     return function(dt, sp2){
       var S = sp2.S; if (!S) return false;
-      zeit += dt;
+      zeit += dt * .8;   // 13.12.2026 abends (Paul): ruhiger – alles etwas langsamer
       teile.forEach(function(m){ if (m.userData.v != null) m.material.opacity = phase === 'warten' ? Math.min(.9, Math.max(0, (zeit - m.userData.v) * 2)) : Math.max(0, m.material.opacity - dt) });
       if (phase !== 'warten') S.stopp = Math.max(S.stopp || 0, .3);
       if (phase === 'warten') {
@@ -271,7 +271,7 @@
         return false;
       }
       if (phase === 'gehen') {
-        var a1 = hin(oma, OF, 30, dt), a2 = paulHin(S, PF, 32, dt);
+        var a1 = hin(oma, OF, 24, dt), a2 = paulHin(S, PF, 26, dt);
         S._kamZiel = [(S.px + oma.position.x) / 2, (S.pz + oma.position.z) / 2];
         if ((a1 && a2) || zeit > 9) { S.px = PF[0]; S.pz = PF[1]; oma.position.set(OF[0], 0, OF[1]); phase = 'zeig'; zeit = 0; schau(oma, BP); try { if (z0 == null) { z0 = sp2.zoom() } } catch(e) {} try { sp2.paul.rotation.y = Math.atan2(BP[0] - S.px, BP[1] - S.pz) } catch(e) {} bl = blume(sp2); bl.scale.setScalar(.01); bl.position.set(BP[0], 4, BP[1]); sc.add(bl) }
         return false;
@@ -290,7 +290,7 @@
       if (phase === 'pflueck') {
         S._kamZiel = [(S.px + OF[0]) / 2, BP[1] - 6];
         var PB = [BP[0] - 6, BP[1] - 5];
-        if (zeit < 1.2) { paulHin(S, PB, 24, dt); return false }
+        if (zeit < 1.2) { paulHin(S, PB, 20, dt); return false }
         var zk = zeit - 1.2;
         pose.kn = Math.min(1, zk / .3) * (zk < 1.5 ? 1 : Math.max(0, 1 - (zk - 1.5) / .3));
         try { sp2.paul.position.set(S.px, 0, S.pz); sp2.paul.rotation.y = Math.atan2(BP[0] - S.px, BP[1] - S.pz) } catch(e) {}
@@ -300,7 +300,7 @@
       }
       if (phase === 'dutt') {
         S._kamZiel = [(S.px + OF[0]) / 2, OF[1] - 2];
-        if (zeit < 0) { paulHin(S, [OF[0] - 10, OF[1] + 1], 24, dt); return false }
+        if (zeit < 0) { paulHin(S, [OF[0] - 10, OF[1] + 1], 20, dt); return false }
         try { sp2.paul.position.set(S.px, 0, S.pz); sp2.paul.rotation.y = Math.atan2(OF[0] - S.px, OF[1] - S.pz) } catch(e) {}
         pose.arm = zeit < 1.1 ? Math.min(1, zeit / .6) : Math.max(0, 1 - (zeit - 1.1) / .4);
         if (zeit > 1.0 && bl && oma && bl.parent !== oma.userData.kopf) {   // Blume wandert in ihren Dutt
