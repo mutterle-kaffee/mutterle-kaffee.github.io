@@ -163,11 +163,11 @@
   function ruhig(sp){ var S = sp.S; return !!(S && S.vorOffen && S.laeuft && !S.dialog && !S.szene && !S._fin && !(sp.introLaeuft && sp.introLaeuft())) }
   function abst(S, p){ return Math.hypot(S.px - p[0], S.pz - p[1]) }
   function mat(sp, c){ return new sp.THREE.MeshLambertMaterial({ color: c }) }
-  // Kurzer Kameraschwenk zum Ort der Szene und zurück – das Zeichen ohne Worte, dass etwas passiert ist
+  /* 13.12.2026 abends (Paul): kein Kameraschwenk mehr – statt dessen fliegen alle 5 Symbole zum Ort (Key-Moment), einer als Begleiter vor Paul.
+     Nur der Schwenk zu Ihr auf der Parkbank in der Garten-Szene bleibt (läuft in der Szene selbst). */
   function schwenk(sp, P){
     var S = sp.S; if (!S || !P) return;
-    var z = [P[0], P[1]]; S._kamZiel = z; S.stopp = Math.max(S.stopp || 0, 2.4);
-    setTimeout(function(){ try { if (sp.S && sp.S._kamZiel === z) sp.S._kamZiel = null } catch(e) {} }, 2300);
+    S._keyZiel = [P[0], P[1], Date.now()];
   }
   function endeVon(id){ var L = lies(K_LOG, []), t = 0; if (Array.isArray(L)) L.forEach(function(x){ if (x && x.k === id) t = x.t || 0 }); return t }
   function outfitJetzt(){ try { var o = JSON.parse(localStorage.getItem('mut_outfit') || '{}') || {}; delete o._shirt26; return JSON.stringify(Object.keys(o).sort().map(function(k){ return [k, o[k]] })) } catch(e) { return '' } }
@@ -254,7 +254,7 @@
       if (phase !== 'warten') S.stopp = Math.max(S.stopp || 0, .3);
       if (phase === 'warten') {
         if (oma) schau(oma, [S.px, S.pz]);
-        if (oma && abst(S, TUER) < 34) { phase = 'rede'; zeit = 0; try { sp2.paul.rotation.y = Math.atan2(O[0] - S.px, O[1] - S.pz) } catch(e) {} }
+        if (oma && abst(S, TUER) < 34) { phase = 'rede'; zeit = 0; S._keyZiel = null; try { sp2.paul.rotation.y = Math.atan2(O[0] - S.px, O[1] - S.pz) } catch(e) {} }
         return false;
       }
       if (phase === 'rede') {
@@ -646,7 +646,7 @@
         gl.material.opacity = .22 + .14 * Math.sin(zeit * 3);
         fb.rotation.z = Math.sin(zeit * 2) * .15;
         funkT -= dt; if (funkT <= 0) { funkT = .3; try { sp2.funkeln(D[0] - 3 + (Math.random() - .5) * 6, 12 + Math.random() * 8, D[1] + (Math.random() - .5) * 6) } catch(e) {} }
-        if (abst(S, D) < 20) { phase = 'dreh'; zeit = 0; S.stopp = Math.max(S.stopp || 0, 1.2); try { sp2.paul.rotation.y = Math.atan2(D[0] - S.px, D[1] - S.pz) } catch(e) {} }
+        if (abst(S, D) < 20) { phase = 'dreh'; zeit = 0; S._keyZiel = null; S.stopp = Math.max(S.stopp || 0, 1.2); try { sp2.paul.rotation.y = Math.atan2(D[0] - S.px, D[1] - S.pz) } catch(e) {} }
         return false;
       }
       if (phase === 'dreh') {
