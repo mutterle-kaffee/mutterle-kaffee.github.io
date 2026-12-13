@@ -417,6 +417,7 @@ body #vsp .vp.wart{background:#f4f1ea!important;color:#6b665c!important}
 html.sn #hud:not(.vor)+#zettel{display:none!important}
 html.sn .eroeff{top:96px;background:#fff;border:0;border-radius:99px;padding:8px 16px;box-shadow:0 4px 14px rgba(29,29,27,.15)}html.sn .eroeff b{display:none}html.sn .eroeff span{margin:0;font:800 14px Archivo}
 html.sn .hplus,html.sn .hflug{display:none!important}
+html.sn #hud .froh.snziel{color:#3fae4f!important}
 html.sn #hud #herzen,html.sn #hud .marke,html.sn #hud #hilfe,html.sn #hud #musik{display:none!important}
 html.sn #hud:not(.vor) .reihe{background:#fff;border-radius:18px;padding:5px 5px 5px 12px;box-shadow:0 2px 10px rgba(29,29,27,.08);align-items:center;gap:12px!important}
 html.sn #hud:not(.vor) .uhr{background:none!important;box-shadow:none!important;border:0!important;padding:0 0 5px!important;height:auto!important;min-width:0!important;font:800 14px Archivo!important;color:var(--ink)!important;position:relative;flex:1 1 auto;justify-content:flex-start!important}
@@ -1134,6 +1135,14 @@ function schwung(sek,f){if(S.schwungT>0&&S.schwungF>f)return;S.schwungF=f;S.schw
 function kombo(n){const x=S.px,z=S.pz;S.sprungT=1;S.frostT=5+(n-3);S.kombT=6+(n-3);schwung(6+(n-3),1.5);
  const sp=sprite(110,30,c=>{c.fillStyle='#4a65b5';c.strokeStyle='#1d1d1b';c.lineWidth=2;c.beginPath();c.roundRect(2,2,106,26,12);c.fill();c.stroke();c.fillStyle='#fff';c.font='900 15px Archivo';c.textAlign='center';c.fillText('Kombo ×'+n+'! 🧊',55,20)},.62);sp.renderOrder=13;sp.position.set(x,80,z);effekte.push({sp,t:0,dauer:1.3,dy:6,pop:true,bw:sp.scale.x,bh:sp.scale.y});
  [784,988,1175,1568].forEach((f,i)=>setTimeout(()=>ton(f,.14,'square',.04),i*80));vib([30,40,60])}
+/* 13.12.2026 (Paul): statt Smiley und Herzen beim Servieren – eine mutterle-Form springt vom Gast hoch und fliegt in den Zähler oben, der kurz aufploppt */
+function formZumZaehler(x,z){const ziel=$('froh');if(!ziel)return;const a=welt2bild(x,46,z),r=ziel.getBoundingClientRect(),tx=r.left+r.width*.3,ty=r.top+r.height/2;
+ const k=Math.floor(Math.random()*5),f=['#f3cc3b','#a0bccf','#d95727','#4a65b5','#c93327'][k];const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');g.scale(2,2);formMalen(g,k,f);
+ cv.style.cssText='position:fixed;left:0;top:0;width:30px;height:30px;z-index:31;pointer-events:none;will-change:transform';document.body.appendChild(cv);
+ const sx=a[0]-15,sy=a[1]-15,ex=tx-15,ey=ty-15,mx=sx+(ex-sx)*.3+(Math.random()-.5)*50,my=ey+(sy-ey)*.4;
+ const an=cv.animate([{transform:'translate('+sx+'px,'+sy+'px) scale(.2) rotate(0deg)',opacity:0},{transform:'translate('+sx+'px,'+(sy-26)+'px) scale(1.25) rotate(-12deg)',opacity:1,offset:.22},{transform:'translate('+mx+'px,'+my+'px) scale(1) rotate(90deg)',offset:.6},{transform:'translate('+ex+'px,'+ey+'px) scale(.55) rotate(200deg)',opacity:1}],{duration:820,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'});
+ an.onfinish=()=>{cv.remove();ziel.classList.remove('hpuls','snziel');void ziel.offsetWidth;ziel.classList.add('hpuls','snziel');setTimeout(()=>ziel.classList.remove('snziel'),500);try{ton(1568,.08,'sine',.04)}catch(e){}}}
+
 function freude(g){const x=g.mesh.position.x,z=g.mesh.position.z,oma=g.art==='oma';vib(30);
  if(g.art==='stamm'){S.stammOk=true;spaeter(1300,()=>sprechen(x,z,'Wie immer perfekt, Paul! ⭐','#f3cc3b',2.6))}
  if(g.kritiker)kritikFertig(g,g.sitzZ!=null?g.sitzZ-S.zeit:20,false);
@@ -1141,7 +1150,7 @@ function freude(g){const x=g.mesh.position.x,z=g.mesh.position.z,oma=g.art==='om
  if(oma){// 1. Diskokugel + Tanz, 2. Sprechblase, 3. Lob – kein Smiley/Herzen
   g.tanz=3;g.tanz0=3;g.rotY0=g.mesh.rotation.y;g._pose=0;/* 11.12.2026 (Paul): keine Diskokugel mehr */schwung(1.5,1.2);const k=g.bestellung.includes('kuchen')?'kuchen':g.bestellung.includes('avo')&&Math.random()<.6?'avo':'kaffee';
   spaeter(3150,()=>plauder(x,z,wahl(OMA_SPRUCH[k]),'#fff',2.2));return}
- /* 11.12.2026 (Paul): im Casual-Modus kein Smiley und keine Herzen beim Servieren */if(!ruhigCasual()){const sm=sprite(40,40,smileyGross,.62);sm.renderOrder=11;sm.position.set(x,46,z);stapeln(sm);effekte.push({sp:sm,t:0,dauer:1.2,dy:8,kol:true,pop:true,bw:sm.scale.x,bh:sm.scale.y});
+ /* 11.12.2026 (Paul): im Casual-Modus kein Smiley und keine Herzen beim Servieren */if(!ruhigCasual()&&SN){try{formZumZaehler(x,z)}catch(e){}}else if(!ruhigCasual()){const sm=sprite(40,40,smileyGross,.62);sm.renderOrder=11;sm.position.set(x,46,z);stapeln(sm);effekte.push({sp:sm,t:0,dauer:1.2,dy:8,kol:true,pop:true,bw:sm.scale.x,bh:sm.scale.y});
  ['#e5484d','#ff7aa8','#e5484d','#ff9fc0'].forEach((f,i)=>{const h=sprite(20,18,c=>herzMalen(c,f),.5);h.renderOrder=13;h.position.set(x+16+zufall(-2,4),sm.position.y-6,z);effekte.push({sp:h,t:-.15-i*.14,dauer:1.6,dy:20+i*3,sway:3,x0:h.position.x,ph:Math.random()*6})})}
  [988,1175,1319].forEach((f,i)=>setTimeout(()=>ton(f,.16,'sine',.05),i*70));
  schwung(1.5,1.2)}
@@ -1149,7 +1158,7 @@ function freude(g){const x=g.mesh.position.x,z=g.mesh.position.z,oma=g.art==='om
 function blasenVoll(){let n=0;for(const e of effekte)if(e.kol&&e.sp&&e.sp.parent&&e.sp.visible!==false)n++;const tuer=S&&S.npc&&S.npc.some(q=>q.typ==='tuer'&&!q.frei&&!q.raus);return n>=(tuer?4:2)}
 // Servieren (09.12.2026): Gast hüpft kurz, zwei Funken, heller Doppelton
 function servierFx(g){const m=g.mesh;if(!m)return;const t0=performance.now(),y0=m.position.y;const hop=()=>{const k=(performance.now()-t0)/380;if(k>=1){m.position.y=y0;return}m.position.y=y0+Math.sin(k*Math.PI)*5;requestAnimationFrame(hop)};hop();
- if(ruhigCasual()){funkeln3(m.position.x-6,42,m.position.z);setTimeout(()=>funkeln3(m.position.x+6,46,m.position.z-2),120)}else{schweben(m.position.x-6,m.position.z,'✨',42);setTimeout(()=>schweben(m.position.x+6,m.position.z-2,'✨',46),120)}try{ton(1319,.09,'triangle',.045);setTimeout(()=>ton(1760,.13,'triangle',.04),90)}catch(e){}}
+ if(ruhigCasual()||SN){funkeln3(m.position.x-6,42,m.position.z);setTimeout(()=>funkeln3(m.position.x+6,46,m.position.z-2),120)}else{schweben(m.position.x-6,m.position.z,'✨',42);setTimeout(()=>schweben(m.position.x+6,m.position.z-2,'✨',46),120)}try{ton(1319,.09,'triangle',.045);setTimeout(()=>ton(1760,.13,'triangle',.04),90)}catch(e){}}
 function schweben(x,z,emo,y){try{const sp=sprite(18,18,c=>{c.font='14px sans-serif';c.textAlign='center';c.fillText(emo,9,14)},.6);sp.position.set(x,y||40,z);sp.renderOrder=13;effekte.push({sp,t:0,dauer:1.3,dy:12})}catch(e){}}
 // Plauderei
 function plauder(x,z,t,farbe,dauer){if(blasenVoll())return null;const sp=sprechen(x,z,t,farbe,dauer);if(sp)effekte[effekte.length-1].plauder=true;return sp}
