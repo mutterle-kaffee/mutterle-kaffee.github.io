@@ -20,6 +20,10 @@ An diesem Repository arbeiten mehrere Chats parallel (Desktop und Handy). Damit 
 - Verschlossene Räume sind wie in der Demo nur über Nebel + Sperre zu (`ZU_L`, `zuFrei`), die Raum-Schalter (`BACKSTUBE_OFFEN` usw.) bleiben an.
 - Blumen-Oma und Stammgast im neuen Design sind auf der Testseite eingebaut (12.12., 18:05): `storyOma()` liefert jetzt `blumenOmaMesh()` (Story-Szenen, Garten-Szene, Bewohnerin mit Rollator), Stammgast und Feger nutzen `stammMesh()`. Entwürfe aller Figuren: Projekt-Dokument „Figuren – Aussehen“.
 
+## Anfang (seit 13.12.2026, live)
+- Beim allerersten Start: U15 fährt vor dem grünen Klapptisch vorbei → Kamera fährt zu Paul und der Oma beim Tee (kein Intro-Text) → Filmblende → Café mit Vater und Kind. Läuft einmal (`mut_tee_intro`), Code: `teeStart`/`teeTick`/`teeBlende`, `INTRO.tee`. Vorschau auf der Testseite: `?tee=1`.
+- Skizze von Ihr (Kuhweide): Paul schenkt Tee ins Leere (`skizzeMalen`).
+
 ## Außerdem auf der Testseite (für alle, nicht nur Story)
 - Lern-Hinweis im ruhigen Modus: beiger Ring + Punktspur nur beim allerersten Kassieren, Kaffee machen, Geschirr abholen und Spülen (`lernHinweis`, `mut_lern_*`).
 
