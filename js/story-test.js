@@ -209,7 +209,7 @@
     var T = sp.THREE, sc = sp.sc, teile = [], oma = null, sie = null, bl = null, bl2 = null, omaS = null, phase = 'warten', zeit = 0, gesagt = {};
     var O = [TUER[0] + 16, TUER[1] + 6];
     var bx = 120; try { bx = sp.beetX() } catch(e) {}
-    var PF = [bx + 14, -118], OF = [bx + 30, -116], z0 = null;
+    /* 13.12.2026 (Paul): beim Moment mit der Blume stehen beide mit Abstand, die Blume dazwischen und zur Kamera hin */var PF = [128, -112], OF = [170, -112], BP = [149, -99], z0 = null;   // freie Wiese zwischen Beet und Terrassentür
     var BANK = [60, -324];
     var farben = ['#e9a3bb', '#f4f1ea', '#e0533d', '#ffd23a'];
     for (var i = 0; i < 14; i++) {
@@ -261,11 +261,12 @@
       if (phase === 'gehen') {
         var a1 = hin(oma, OF, 30, dt), a2 = paulHin(S, PF, 32, dt);
         S._kamZiel = [(S.px + oma.position.x) / 2, (S.pz + oma.position.z) / 2];
-        if ((a1 && a2) || zeit > 9) { S.px = PF[0]; S.pz = PF[1]; oma.position.set(OF[0], 0, OF[1]); phase = 'zeig'; zeit = 0; var BP = [PF[0] + 7, PF[1] + 8]; schau(oma, BP); try { sp2.paul.rotation.y = Math.atan2(BP[0] - S.px, BP[1] - S.pz) } catch(e) {} bl = blume(sp2); bl.scale.setScalar(.01); bl.position.set(BP[0], 4, BP[1]); sc.add(bl) }
+        if ((a1 && a2) || zeit > 9) { S.px = PF[0]; S.pz = PF[1]; oma.position.set(OF[0], 0, OF[1]); phase = 'zeig'; zeit = 0; schau(oma, BP); try { if (z0 == null) { z0 = sp2.zoom() } } catch(e) {} try { sp2.paul.rotation.y = Math.atan2(BP[0] - S.px, BP[1] - S.pz) } catch(e) {} bl = blume(sp2); bl.scale.setScalar(.01); bl.position.set(BP[0], 4, BP[1]); sc.add(bl) }
         return false;
       }
       if (phase === 'zeig') {
         /* zwischen den anderen geht eine einzelne blaue Blume auf – die Oma zeigt drauf */
+        S._kamZiel = [BP[0], BP[1] - 6]; try { var zq = Math.min(1, zeit / 3); sp2.zoom((z0 || 2.2) + (3.4 - (z0 || 2.2)) * zq * zq * (3 - 2 * zq)) } catch(e) {}
         var gq = Math.min(1, zeit / 1.2), ge = gq * gq * (3 - 2 * gq); bl.scale.setScalar(Math.max(.01, 2.3 * ge * (1 + .12 * Math.sin(zeit * 6) * (1 - gq)))); bl.position.y = 2 + 4 * ge; bl.rotation.y += dt * .6;
         if (zeit > .2 && !gesagt.z0) { gesagt.z0 = 1; try { sp2.ton(1319, .3, 'sine', .04); setTimeout(function(){ sp2.ton(1760, .4, 'sine', .035) }, 160) } catch(e) {} }
         if ((gesagt.zf = (gesagt.zf || 0) - dt) <= 0) { gesagt.zf = .25; try { sp2.funkeln(bl.position.x + (Math.random() - .5) * 6, bl.position.y + Math.random() * 5, bl.position.z + (Math.random() - .5) * 4) } catch(e) {} }
@@ -275,13 +276,19 @@
         return false;
       }
       if (phase === 'pflueck') {
-        pose.kn = Math.min(1, zeit / .3) * (zeit < 1.5 ? 1 : Math.max(0, 1 - (zeit - 1.5) / .3));
-        try { sp2.paul.position.set(S.px, 0, S.pz) } catch(e) {}
-        if (zeit > .9 && bl && bl.parent === sc) { try { sc.remove(bl); sp2.paul.userData.arme[1].add(bl); bl.position.set(0, -9, 1.5); bl.rotation.set(0, 0, 0); bl.scale.setScalar(1.1) } catch(e) {} try { sp2.ton(1319, .15, 'triangle', .05) } catch(e) {} }
-        if (zeit > 1.9) { phase = 'dutt'; zeit = 0; try { sp2.paul.rotation.y = Math.atan2(OF[0] - S.px, OF[1] - S.pz) } catch(e) {} }
+        S._kamZiel = [(S.px + OF[0]) / 2, BP[1] - 6];
+        var PB = [BP[0] - 6, BP[1] - 5];
+        if (zeit < 1.2) { paulHin(S, PB, 24, dt); return false }
+        var zk = zeit - 1.2;
+        pose.kn = Math.min(1, zk / .3) * (zk < 1.5 ? 1 : Math.max(0, 1 - (zk - 1.5) / .3));
+        try { sp2.paul.position.set(S.px, 0, S.pz); sp2.paul.rotation.y = Math.atan2(BP[0] - S.px, BP[1] - S.pz) } catch(e) {}
+        if (zk > .9 && bl && bl.parent === sc) { try { sc.remove(bl); sp2.paul.userData.arme[1].add(bl); bl.position.set(0, -9, 1.5); bl.rotation.set(0, 0, 0); bl.scale.setScalar(1.1) } catch(e) {} try { sp2.ton(1319, .15, 'triangle', .05) } catch(e) {} }
+        if (zk > 1.9) { phase = 'dutt'; zeit = -1.1; try { sp2.paul.rotation.y = Math.atan2(OF[0] - S.px, OF[1] - S.pz) } catch(e) {} }
         return false;
       }
       if (phase === 'dutt') {
+        S._kamZiel = [(S.px + OF[0]) / 2, OF[1] - 2];
+        if (zeit < 0) { paulHin(S, [OF[0] - 10, OF[1] + 1], 24, dt); return false }
         try { sp2.paul.position.set(S.px, 0, S.pz); sp2.paul.rotation.y = Math.atan2(OF[0] - S.px, OF[1] - S.pz) } catch(e) {}
         pose.arm = zeit < 1.1 ? Math.min(1, zeit / .6) : Math.max(0, 1 - (zeit - 1.1) / .4);
         if (zeit > 1.0 && bl && oma && bl.parent !== oma.userData.kopf) {   // Blume wandert in ihren Dutt
