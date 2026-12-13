@@ -22,3 +22,8 @@ An diesem Repository arbeiten mehrere Chats parallel (Desktop und Handy). Damit 
 
 ## Außerdem auf der Testseite (für alle, nicht nur Story)
 - Lern-Hinweis im ruhigen Modus: beiger Ring + Punktspur nur beim allerersten Kassieren, Kaffee machen, Geschirr abholen und Spülen (`lernHinweis`, `mut_lern_*`).
+
+## Schicht neu (seit 13.12.2026, nur Testseite)
+- Schalter: `paul-test.html?schicht=neu` (bleibt gespeichert), zurück mit `?schicht=alt`. Alles hängt an `SN` / `snAn()` in `paul-test.html`.
+- Neu: schlanke Leiste oben (Uhr mit Tagesbalken, glückliche Gäste, 3 Fehler als Logo-Formen), Bestellblasen mit Geduldsrand statt Zahlenring, keine Schilder/Ziel-Marker/Bestellzettel, Hinweistexte nur einmal, keine anhaltenden NEU-Karten, einmalige Karte „So läuft die Schicht“, „Feierabend“ statt „Schicht vorbei!“, Endkarte aufgeräumt.
+- Gäste sprechen höchstens alle ~16 s; Sätze aus der Kommandozentrale (Texte → Sprüche → „Schicht · …“, Schlüssel `spr_s_*`).
