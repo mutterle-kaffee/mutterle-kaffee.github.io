@@ -501,71 +501,83 @@ html:not(.zu) footer.vfuss{text-align:left;border:0;margin:44px 16px 0;padding:2
 }
 
 </style><style id="anim">
-/* Bewegung – nur wenn das Gerät Bewegung erlaubt */
+/* Bewegung v2 – ruhig, eine Kurve (Expo-Out), Masken statt Wackeln */
+.vband{margin:14px 16px 0;background:#1d1d1b;border-radius:22px;overflow:hidden;padding:18px 0;color:#eeebe3}
+.vband .vbl{display:flex;width:max-content;align-items:center}
+.vband .vbg{display:flex;align-items:center;gap:22px;padding-right:22px;font:900 clamp(22px,5.6vw,34px)/1 Archivo,Arial,sans-serif;font-stretch:115%;letter-spacing:-.3px;white-space:nowrap}
+.vband i{display:inline-block;flex:none;width:16px;height:16px}
+.vband .f1{border-radius:50%;background:#f3cc3b}
+.vband .f2{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:16px solid #d95727}
+.vband .f3{background:#4a65b5}
+.vband .f4{border-radius:50%;background:#a0bccf}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+.w>span{display:inline-block}
 @media (prefers-reduced-motion:no-preference){
-:root{--ez:cubic-bezier(.2,.75,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
-html:not(.zu) .vnav{animation:aNav .7s var(--ez) .1s both}
-html:not(.zu) .vnav .vz>*{transform-box:fill-box;transform-origin:center;animation:aPop .6s var(--spring) both}
-html:not(.zu) .vnav .vz>*:nth-child(1){animation-delay:.35s}
-html:not(.zu) .vnav .vz>*:nth-child(2){animation-delay:.45s}
-html:not(.zu) .vnav .vz>*:nth-child(3){animation-delay:.55s}
-html:not(.zu) .vnav .vz>*:nth-child(4){animation-delay:.65s}
-html:not(.zu) .vhero{overflow:hidden}
-html:not(.zu) .vhero>img{animation:aZoom 2.2s var(--ez) both;translate:0 var(--py,0px);will-change:scale,translate}
-html:not(.zu) .vht>*{animation:aAuf .9s var(--ez) both}
-html:not(.zu) .vht>*:nth-child(1){animation-delay:.25s}
-html:not(.zu) .vht>*:nth-child(2){animation-delay:.38s}
-html:not(.zu) .vht>*:nth-child(3){animation-delay:.52s}
-html:not(.zu) .vht>*:nth-child(4){animation-delay:.66s}
-html:not(.zu) .vst{animation:aPop .8s var(--spring) both,aSchweb 6s ease-in-out 1.6s infinite}
-html:not(.zu) .vst.a{animation-delay:.8s,1.6s}
-html:not(.zu) .vst.b{animation-delay:.95s,2.4s}
-/* Beim Scrollen einblenden */
-.rv{opacity:0;translate:0 26px;transition:opacity .8s var(--ez),translate .8s var(--ez);transition-delay:var(--d,0s)}
+:root{--ex:cubic-bezier(.16,1,.3,1);--io:cubic-bezier(.65,0,.35,1)}
+.vband .vbl{animation:aBand 38s linear infinite}
+@keyframes aBand{to{transform:translateX(-50%)}}
+/* Nav: blendet beim Runterscrollen aus, beim Hochscrollen ein */
+html:not(.zu) .vnav{transition:background .3s,box-shadow .3s,translate .5s var(--ex)}
+html:not(.zu) .vnav.weg{translate:0 -110%}
+/* Einstieg: Bild öffnet sich, Wörter steigen aus der Maske */
+html:not(.zu) .vhero{animation:aOeffne 1.5s var(--io) both}
+html:not(.zu) .vhero>img{animation:aZoom 2.4s var(--ex) both;translate:0 var(--py,0px)}
+html:not(.zu) .vht h1 .w>span{translate:0 110%;animation:aWort 1.1s var(--ex) both;animation-delay:calc(.55s + var(--i)*.07s)}
+html:not(.zu) .vht>:not(h1){animation:aAuf 1s var(--ex) both}
+html:not(.zu) .vht>.vstatus{animation-delay:.45s}
+html:not(.zu) .vht>p{animation-delay:.85s}
+html:not(.zu) .vht>.vcta{animation-delay:.95s}
+html:not(.zu) .vst{animation:aForm .9s var(--ex) both}
+html:not(.zu) .vst.a{animation-delay:1.05s}
+html:not(.zu) .vst.b{animation-delay:1.15s}
+html:not(.zu) .vinfo,html:not(.zu) .vband{animation:aAuf 1s var(--ex) both;animation-delay:1.1s}
+html:not(.zu) .vband{animation-delay:1.2s}
+/* Beim Scrollen */
+.rv{opacity:0;translate:0 32px;transition:opacity 1s var(--ex),translate 1.2s var(--ex);transition-delay:var(--d,0s)}
 .rv.da{opacity:1;translate:0 0}
-.rv img{scale:1.06;transition:scale 1.2s var(--ez);transition-delay:var(--d,0s)}
-.rv.da img{scale:1}
-/* Antippen und Hover */
-html:not(.zu) .vb,html:not(.zu) .vzeile,html:not(.zu) .vapp,html:not(.zu) .vreihe figure,html:not(.zu) .vbohnen figure{transition:transform .35s var(--ez),box-shadow .35s var(--ez),opacity .8s var(--ez),translate .8s var(--ez);transition-delay:0s,0s,var(--d,0s),var(--d,0s)}
-html:not(.zu) .vb:active,html:not(.zu) .vzeile:active,html:not(.zu) .vapp:active,html:not(.zu) .vtipp:active{transform:scale(.97);transition-duration:.1s}
-@media (hover:hover){
- html:not(.zu) .vb:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(29,29,27,.14)}
- html:not(.zu) .vreihe figure:hover,html:not(.zu) .vbohnen figure:hover,html:not(.zu) .vapp:hover,html:not(.zu) .vzeile:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(29,29,27,.12)}
- html:not(.zu) .vreihe figure img,html:not(.zu) .vzeile img,html:not(.zu) .vbohnen figure img{transition:scale .7s var(--ez)}
- html:not(.zu) .vreihe figure:hover img,html:not(.zu) .vzeile:hover img,html:not(.zu) .vbohnen figure:hover img{scale:1.05}
- html:not(.zu) .vapp:hover .vz>*{animation:aWipp .6s var(--spring)}
+.rv img{clip-path:inset(100% 0 0 0);scale:1.18;transition:clip-path 1.2s var(--ex),scale 1.6s var(--ex);transition-delay:var(--d,0s)}
+.rv.da img{clip-path:inset(0 0 0 0);scale:1}
+.rvT .w>span{translate:0 110%;transition:translate 1s var(--ex);transition-delay:calc(var(--i)*.06s)}
+.rvT.da .w>span{translate:0 0}
+@supports (animation-timeline:view()){
+ html:not(.zu) .vbar img{animation:aPar linear both;animation-timeline:view()}
+ @keyframes aPar{from{object-position:50% 85%}to{object-position:50% 40%}}
 }
-html:not(.zu) .vapp .vz>*{transform-box:fill-box;transform-origin:center}
+/* Hover/Antippen: nur das Bild bewegt sich, kein Springen */
+@media (hover:hover){
+ html:not(.zu) .rv.da img{transition:clip-path 1.2s var(--ex),scale 1.2s var(--ex)}
+ html:not(.zu) .vreihe figure:hover img,html:not(.zu) .vbohnen figure:hover img,html:not(.zu) .vzeile:hover img{scale:1.05}
+ html:not(.zu) .vb{transition:background-color .3s,color .3s,scale .3s var(--ex)}
+}
+html:not(.zu) .vb:active,html:not(.zu) .vzeile:active,html:not(.zu) .vtipp:active,html:not(.zu) .vapp:active{scale:.97;transition:scale .15s}
 /* Kaffee-Fenster */
-.vsheet .vsh{transform:translateY(48px) scale(.98)!important;opacity:0;transition:transform .5s var(--ez),opacity .3s ease}
+.vsheet .vsh{transform:translateY(60px)!important;opacity:0;transition:transform .7s var(--ex),opacity .35s ease}
 .vsheet.an .vsh{transform:none!important;opacity:1}
-.vsheet .vsh>*{opacity:0;translate:0 14px;transition:opacity .5s var(--ez),translate .5s var(--ez)}
-.vsheet.an .vsh>*{opacity:1;translate:0 0}
-.vsheet.an .vsh>*:nth-child(2){transition-delay:.08s}.vsheet.an .vsh>*:nth-child(3){transition-delay:.14s}
-.vsheet.an .vsh>*:nth-child(4){transition-delay:.2s}.vsheet.an .vsh>*:nth-child(n+5){transition-delay:.26s}
-.vsheet.an .vshbild{animation:aZoom 1.4s var(--ez) both}
-@keyframes aNav{from{translate:0 -100%;opacity:0}}
-@keyframes aZoom{from{scale:1.14}}
-@keyframes aAuf{from{opacity:0;translate:0 22px;filter:blur(6px)}}
-@keyframes aPop{from{opacity:0;scale:0;rotate:-35deg}}
-@keyframes aSchweb{0%,100%{translate:0 0}50%{translate:0 -7px}}
-@keyframes aWipp{40%{rotate:-12deg;scale:1.12}}
+.vsheet .vshbild{scale:1.12;transition:scale 1.4s var(--ex)}
+.vsheet.an .vshbild{scale:1}
+@keyframes aOeffne{from{clip-path:inset(9% 7% 9% 7% round 30px)}to{clip-path:inset(0 0 0 0 round 30px)}}
+@keyframes aZoom{from{scale:1.3}}
+@keyframes aWort{to{translate:0 0}}
+@keyframes aAuf{from{opacity:0;translate:0 18px}}
+@keyframes aForm{from{opacity:0;scale:.2;rotate:-60deg}}
 }
 </style>
 <script id="animjs">
 document.addEventListener('DOMContentLoaded',function(){
+ function teile(el){if(!el||el.dataset.geteilt)return;el.dataset.geteilt=1;var ws=el.textContent.trim().split(/\s+/);el.setAttribute('aria-label',el.textContent.trim());el.innerHTML=ws.map(function(w,i){return '<span class="w" aria-hidden="true"><span style="--i:'+i+'">'+w.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span></span>'}).join(' ')}
+ teile(document.querySelector('#start .vht h1'));
+ var info=document.querySelector('#start .vinfo');
+ if(info&&!document.querySelector('.vband')){var t=['Specialty Coffee','Kuchen','Frühstück','Frische Säfte','Am Bubenbad'],f=['f1','f2','f3','f4','f1'];var g='<div class="vbg">'+t.map(function(x,i){return '<span>'+x+'</span><i class="'+f[i]+'"></i>'}).join('')+'</div>';var b=document.createElement('div');b.className='vband';b.setAttribute('aria-hidden','true');b.innerHTML='<div class="vbl">'+g+g+g+g+'</div>';info.after(b)}
+ var N=document.querySelector('.vnav'),ly=scrollY;
+ addEventListener('scroll',function(){var y=scrollY;if(N&&!document.documentElement.classList.contains('sheet-an'))N.classList.toggle('weg',y>320&&y>ly+4?true:(y<ly-4||y<320?false:N.classList.contains('weg')));ly=y},{passive:true});
  if(!matchMedia('(prefers-reduced-motion:no-preference)').matches||!('IntersectionObserver'in window))return;
- var gruppen=document.querySelectorAll('#start .vinfo,#start .vkopf,#start .vreihe,#start .vliste,#start .vapp,#start .vbohnen,#start .vraumt,#start .vbar,#start ~ footer.vfuss,#start footer.vfuss');
- var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);(e.target._rv||[]).forEach(function(k){k.classList.add('da')})})},{rootMargin:'0px 0px -8% 0px',threshold:.12});
- gruppen.forEach(function(g){
-  var viele=/vinfo|vreihe|vliste|vbohnen|vraumt/.test(g.className);
-  var ks=viele?Array.prototype.slice.call(g.children):[g];
-  ks.forEach(function(k,i){k.classList.add('rv');k.style.setProperty('--d',(g.classList.contains('vinfo')?.7:0)+i*.08+'s')});
-  g._rv=ks;io.observe(g);
- });
- var H=document.querySelector('.vhero>img'),t=false;
- function par(){t=false;var y=Math.min(scrollY,800);if(H)H.style.setProperty('--py',(y*.28).toFixed(1)+'px')}
- addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(par)}},{passive:true});
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);(e.target._rv||[e.target]).forEach(function(k){k.classList.add('da')})})},{rootMargin:'0px 0px -10% 0px',threshold:.15});
+ document.querySelectorAll('#start .vab h2').forEach(function(h){teile(h);h.classList.add('rvT');io.observe(h)});
+ document.querySelectorAll('#start .vkopf a,#start .vreihe,#start .vliste,#start .vapp,#start .vbohnen,#start .vraumt>:not(h2),#start .vbar,#start footer.vfuss').forEach(function(g){
+  var viele=/vreihe|vliste|vbohnen/.test(g.className),ks=viele?Array.prototype.slice.call(g.children):[g];
+  ks.forEach(function(k,i){k.classList.add('rv');k.style.setProperty('--d',i*.09+'s')});g._rv=ks;io.observe(g)});
+ var H=document.querySelector('.vhero>img'),tk=false;
+ addEventListener('scroll',function(){if(tk)return;tk=true;requestAnimationFrame(function(){tk=false;if(H)H.style.setProperty('--py',(Math.min(scrollY,800)*.3).toFixed(1)+'px')})},{passive:true});
 });
 </script>
 </head>
