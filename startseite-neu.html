@@ -469,6 +469,28 @@ html.ablauf-an .vnav{display:none}
 .vrecht{margin:24px 0 0;font:500 13px Archivo,Arial,sans-serif;color:#8a857b}.vrecht a{color:inherit}
 .weich{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}.weich.da{opacity:1;transform:none}
 :focus-visible{outline:3px solid #4a65b5;outline-offset:3px;border-radius:8px}
+.vtipp{cursor:pointer}.vmehrk{display:inline-block;margin-top:8px;font:700 13px Archivo,Arial,sans-serif;background:#f3cc3b;border-radius:99px;padding:6px 12px}
+.vsheet{position:fixed;inset:0;z-index:50;background:rgba(29,29,27,0);display:flex;align-items:flex-end;justify-content:center;transition:background .25s}
+.vsheet.an{background:rgba(29,29,27,.55)}
+.vsh{position:relative;width:100%;max-width:620px;max-height:88vh;overflow-y:auto;background:#eeebe3;border-radius:28px 28px 0 0;transform:translateY(100%);transition:transform .28s ease;-webkit-overflow-scrolling:touch}
+.vsheet.an .vsh{transform:none}
+html.sheet-an,html.sheet-an body{overflow:hidden}
+.vzu{position:absolute;right:14px;top:14px;z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:#fff;font:800 16px Archivo,Arial,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.vshbild{display:block;width:100%;height:200px;object-fit:cover}
+.vshin{padding:20px 18px 34px}
+.vshin h2{font:900 26px Archivo,Arial,sans-serif;font-stretch:112%;margin:0 0 8px}
+.vshin>p{font:500 15px/1.55 Archivo,Arial,sans-serif;color:#3a362f;margin:0 0 16px}
+.vroe{background:#fff;border-radius:22px;padding:16px;margin:0 0 10px}
+.vroek{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}.vroek b{font:800 17px Archivo,Arial,sans-serif}.vroek small{font:600 12.5px Archivo,Arial,sans-serif;color:#8a857b;text-align:right}
+.vroe p{font:500 14px/1.5 Archivo,Arial,sans-serif;color:#3a362f;margin:0 0 12px}
+.vsorte{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #efebe3}
+.vsorte img{width:52px;height:52px;object-fit:contain;flex:none}
+.vsorte b{display:block;font:800 14.5px Archivo,Arial,sans-serif}.vsorte small{display:block;font:500 12.5px/1.35 Archivo,Arial,sans-serif;color:#8a857b}
+.vroe .vb{margin-top:10px;box-shadow:inset 0 0 0 1.5px #1d1d1b;color:#1d1d1b!important;opacity:1}
+.vroe.bald{background:#1d1d1b;color:#fff}.vroe.bald small{color:#f3cc3b}.vroe.bald p{color:#ddd;margin:0}
+.vpunkte{list-style:none;margin:0;padding:0;display:grid;gap:7px}.vpunkte li{display:flex;align-items:center;gap:10px;font:600 13.5px Archivo,Arial,sans-serif}.vpunkte i{flex:none;display:block}.vpunkte .p1{width:12px;height:12px;border-radius:50%;background:#f3cc3b}.vpunkte .p2{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid #d95727}.vpunkte .p3{width:12px;height:12px;background:#4a65b5}
+.vklein{font:500 13px Archivo,Arial,sans-serif!important;color:#8a857b!important;margin-top:14px!important}
+@media(min-width:700px){.vsheet{align-items:center}.vsh{border-radius:28px;max-height:86vh}}
 html:not(.zu) footer.vfuss{text-align:left;border:0;margin:44px 16px 0;padding:26px 20px 34px}html:not(.zu) .vfuss .vfg{justify-items:start}
 @media(min-width:900px){
  .v3{padding-top:80px}.vhero{margin:0 16px;min-height:620px}.vht{padding:40px}
@@ -576,6 +598,49 @@ function zeig(k){k=k||{};try{if(window.lpMalen)lpMalen(k)}catch(e){}var T=Array.
 {const id=(()=>{try{return localStorage.getItem('mut_pass_id')||''}catch(e){return ''}})();if(id)fetch('https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec?format=json&a=pass&id='+encodeURIComponent(id),{credentials:'omit'}).then(r=>r.json()).then(s=>{if(!s.ok)return;const t=s.stempel.length+'/'+s.felder+(s.offen.length?' · '+s.offen.length+' wartet':'');document.querySelectorAll('.passstand').forEach(e=>e.textContent=t)}).catch(()=>{})}
 </script>
 <!-- START -->
+<div class="vsheet" id="kaffee" role="dialog" aria-modal="true" aria-labelledby="kaffeeT" hidden>
+ <div class="vsh">
+  <button class="vzu" type="button" aria-label="Schließen">✕</button>
+  <img class="vshbild" src="img/web/espresso.jpg" alt="Espresso läuft aus der Maschine">
+  <div class="vshin">
+   <h2 id="kaffeeT">Unser Kaffee</h2>
+   <div class="vroe vspec">
+    <div class="vroek"><b>Was ist Specialty Coffee?</b></div>
+    <p>Kaffee, der bei der Verkostung nach den Regeln der Specialty Coffee Association mindestens 80 von 100 Punkten erreicht. Dahinter stecken sorgfältig angebaute, von Hand gepflückte Bohnen, deren Herkunft man bis zur Farm oder Waschstation kennt – und eine Röstung, die den Eigengeschmack zeigt statt ihn zu überdecken. Unser Mbili zum Beispiel hat 86 Punkte.</p>
+    <ul class="vpunkte"><li><i class="p1"></i>Rückverfolgbar bis zum Ursprung</li><li><i class="p2"></i>Frisch und eher hell geröstet</li><li><i class="p3"></i>Fairere Preise für die Bauern</li></ul>
+   </div>
+   <div class="vroe vbarista">
+    <div class="vroek"><b>An der Bar</b></div>
+    <p>Hinter der Bar steht Paul – vom Einstellen der Mühle über den Espresso bis zur Latte Art macht er alles selbst. Wer das auch können will: Im Barista-Kurs zeigt er euch, wie’s geht.</p><button class="vb gelb klein" data-modus="k" data-zu="1">Barista-Kurs anfragen</button>
+   </div>
+   <p>Wir rösten (noch) nicht selbst – die Bohnen kommen von zwei Röstereien, die wir mögen: kleine Betriebe, die ihre Bauern kennen.</p>
+   <article class="vroe" id="sb">
+    <div class="vroek"><b>Stean’s Beans</b><small>Amsterdam</small></div>
+    <p>Spezialisiert auf Kaffee aus Ostafrika. Gegründet von Stean Fasol, der direkt mit kleinen Kaffeebauern in Ruanda, Tansania und Kenia zusammenarbeitet – transparent und über lange Jahre.</p>
+    <div class="vsorte"><img src="img/bohne-mbili.jpg" alt=""><span><b>Mbili</b><small>Ruanda · Kakao, Trockenfrüchte, Honig – kräftig und rund</small></span></div>
+    <a class="vb weiss klein" href="https://steansbeans.com/products/mbili" target="_blank" rel="noopener">Zu Stean’s Beans</a>
+   </article>
+   <article class="vroe" id="bb">
+    <div class="vroek"><b>Blackbird Coffee</b><small>Echterdingen bei Stuttgart</small></div>
+    <p>Eine kleine Specialty-Rösterei auf den Fildern, seit 2014. Mario Vogel und Jasmina Matesa kaufen ihren Kaffee möglichst direkt bei kleinen Farmen ein.</p>
+    <div class="vsorte"><img src="img/bohne-darkchoc.jpg" alt=""><span><b>Dark Chocolate</b><small>Brasilien · dunkle Schokolade, Kakao – voll und samtig, stark in Cappuccino & Co.</small></span></div>
+    <div class="vsorte"><img src="img/bohne-plumberry.jpg" alt=""><span><b>Plum Berry</b><small>Brasilien · reife Pflaume, dunkle Beeren – direkt gehandelt</small></span></div>
+    <a class="vb weiss klein" href="https://blackbirdcoffee.de/" target="_blank" rel="noopener">Zu Blackbird Coffee</a>
+   </article>
+   <div class="vroe bald"><div class="vroek"><b>mutterle Kaffee</b><small>Bald im mutterle</small></div><p>Unser eigener Kaffee ist in Arbeit. Mehr verraten wir noch nicht.</p></div>
+   <p class="vklein">Alle Sorten gibt’s bei uns auch als ganze Bohne für zu Hause.</p>
+  </div>
+ </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ var S=document.getElementById('kaffee'),letzt=null;
+ function auf(z){letzt=document.activeElement;S.hidden=false;document.documentElement.classList.add('sheet-an');requestAnimationFrame(function(){S.classList.add('an')});var b=S.querySelector('.vsh');b.scrollTop=0;if(z){var t=document.getElementById(z);if(t)setTimeout(function(){b.scrollTo({top:t.offsetTop-20,behavior:'smooth'})},280)}S.querySelector('.vzu').focus({preventScroll:true})}
+ function zu(){S.classList.remove('an');document.documentElement.classList.remove('sheet-an');setTimeout(function(){S.hidden=true},250);if(letzt)letzt.focus({preventScroll:true})}
+ document.querySelectorAll('[data-sheet="kaffee"]').forEach(function(el){el.addEventListener('click',function(){auf(el.dataset.ziel)});el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();auf(el.dataset.ziel)}})});
+ S.addEventListener('click',function(e){if(e.target===S)zu()});S.querySelectorAll('[data-zu]').forEach(function(b){b.addEventListener('click',zu)});S.querySelector('.vzu').onclick=zu;addEventListener('keydown',function(e){if(e.key==='Escape'&&!S.hidden)zu()});
+});
+</script>
 <nav class="vnav" aria-label="Navigation"><a class="vlogo" href="#" aria-label="mutterle – nach oben"><svg class="vz" viewBox="14 16 74 68" aria-hidden="true"><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></svg><img src="img/logo.png" alt="mutterle"></a><div class="vnr"><a class="vnk" href="#karte">Karte</a><button class="vnv" data-modus="v">Vorbestellen</button></div></nav>
 <main id="start" class="v3">
  <header class="vhero">
@@ -598,7 +663,7 @@ function zeig(k){k=k||{};try{if(window.lpMalen)lpMalen(k)}catch(e){}var T=Array.
  <section class="vab">
   <div class="vkopf"><h2>Was es bei uns gibt</h2><a href="#karte">Ganze Karte</a></div>
   <div class="vreihe">
-   <figure><img src="img/web/latte.jpg" alt="Zwei Cappuccino mit Latte Art"><figcaption><b>Kaffee</b><small>Specialty Coffee von der Bar</small></figcaption></figure>
+   <figure class="vtipp" data-sheet="kaffee" role="button" tabindex="0"><img src="img/web/latte.jpg" alt="Zwei Cappuccino mit Latte Art"><figcaption><b>Kaffee</b><small>Specialty Coffee von Stean’s Beans & Blackbird</small><span class="vmehrk">Mehr erfahren</span></figcaption></figure>
    <figure><img src="img/web/kuchen.jpg" alt="Selbstgebackener Streuselkuchen"><figcaption><b>Kuchen</b><small>Jeden Tag selbst gebacken</small></figcaption></figure>
    <figure><img src="img/web/avocado.jpg" alt="Brot mit Avocado"><figcaption><b>Frühstück</b><small>Auch vegan & glutenfrei</small></figcaption></figure>
    <figure><img src="img/web/saft.jpg" alt="Frisch gepresster Saft"><figcaption><b>Säfte</b><small>Frisch gepresst</small></figcaption></figure>
@@ -627,9 +692,9 @@ function zeig(k){k=k||{};try{if(window.lpMalen)lpMalen(k)}catch(e){}var T=Array.
   <div class="vkopf"><h2>Ganze Bohnen für zu Hause</h2></div>
   <div class="vbohnen">
    <figure class="bald"><img src="img/bohne-kenia.jpg" alt="mutterle Kaffee"><figcaption><b>mutterle Kaffee</b><small>Bald im mutterle</small></figcaption></figure>
-   <figure><img src="img/bohne-mbili.jpg" alt="Mbili"><figcaption><b>Mbili</b><small>Ruanda · Kakao, Honig</small></figcaption></figure>
-   <figure><img src="img/bohne-darkchoc.jpg" alt="Dark Chocolate"><figcaption><b>Dark Chocolate</b><small>Brasilien · Schokolade, Kakao</small></figcaption></figure>
-   <figure><img src="img/bohne-plumberry.jpg" alt="Plum Berry"><figcaption><b>Plum Berry</b><small>Brasilien · Pflaume, Beeren</small></figcaption></figure>
+   <figure class="vtipp" data-sheet="kaffee" data-ziel="sb" role="button" tabindex="0"><img src="img/bohne-mbili.jpg" alt="Mbili"><figcaption><b>Mbili</b><small>Ruanda · Kakao, Honig</small></figcaption></figure>
+   <figure class="vtipp" data-sheet="kaffee" data-ziel="bb" role="button" tabindex="0"><img src="img/bohne-darkchoc.jpg" alt="Dark Chocolate"><figcaption><b>Dark Chocolate</b><small>Brasilien · Schokolade, Kakao</small></figcaption></figure>
+   <figure class="vtipp" data-sheet="kaffee" data-ziel="bb" role="button" tabindex="0"><img src="img/bohne-plumberry.jpg" alt="Plum Berry"><figcaption><b>Plum Berry</b><small>Brasilien · Pflaume, Beeren</small></figcaption></figure>
   </div>
  </section>
 
