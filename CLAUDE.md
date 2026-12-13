@@ -29,6 +29,9 @@ An diesem Repository arbeiten mehrere Chats parallel (Desktop und Handy). Damit 
 - Neu in story-test.js: Fortschritt als Liste `mut_story_fertig` (alte Nummer wird übernommen). Reihenfolge: Garten-Szene (Oma an der Tür, Kuchen-Frage, Blumen pflücken, Blume in ihren Dutt, Gießkanne, Sie zeichnet auf der Parkbank, Oma vor dem Spiegel ohne Spiegelbild) → Garten-Tag + Schicht → Garderobe (Omas Schlüssel mit Blume steckt in der Tür, Paul dreht ihn) → hinterer Garten → Backstube → Kuhweide → Rösterei → Gestalten → Finale.
 - Vor dem Garten muss man Sie an der Kuhweide getroffen haben (`mut_sie_m1`); der Hund bellt, Kamera schwenkt hin. Zweite Skizze von Ihr hängt einige Minuten nach der Garten-Szene am Rosenbogen (`mut_sie_sk2`).
 - Obstgarten-Oma aus; `omaVor()` zeigt vor dem Aufmachen nie mehr als eine Blumenoma.
+- Garten-Szene (Stand 13.12. abends): Oma steht draußen vor der Terrassentür im Nebel, kein Zoom, Paul steckt ihr die blaue Blume hinters Ohr, Gießkanne, Oma läuft rechts raus, Schwenk zu Ihr auf der Parkbank. Danach steht die Oma still vor dem Spiegel in der Garderobe (`mut_story_spiegelOma`), bis die Garderobe aufgeht.
+- Pflegerin: steht zuerst oben im langen Gang bei der Garderobe (`BV_OBEN`, Vase links), trägt die Vase nach den Blumen zum Aufzug (`mut_bv_umzug`).
+- Idee (noch nicht gebaut): Story nur über die 5 fliegenden Symbole erzählen, Heute-Leiste nur für Tägliches.
 
 ## Außerdem auf der Testseite (für alle, nicht nur Story)
 - Lern-Hinweis im ruhigen Modus: beiger Ring + Punktspur nur beim allerersten Kassieren, Kaffee machen, Geschirr abholen und Spülen (`lernHinweis`, `mut_lern_*`).

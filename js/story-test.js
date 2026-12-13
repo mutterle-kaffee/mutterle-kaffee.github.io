@@ -207,7 +207,7 @@
   }
   function gartenSzene(sp, fertig){
     var T = sp.THREE, sc = sp.sc, teile = [], oma = null, sie = null, bl = null, bl2 = null, omaS = null, phase = 'warten', zeit = 0, gesagt = {};
-    var O = [TUER[0] + 16, TUER[1] + 6];
+    var O = [TUER[0] - 14, TUER[1] + 4];   // 13.12.2026 (Paul): die Oma steht draußen vor der Terrassentür im Nebel
     var bx = 120; try { bx = sp.beetX() } catch(e) {}
     /* 13.12.2026 (Paul): beim Moment mit der Blume stehen beide mit Abstand, die Blume dazwischen und zur Kamera hin */var PF = [128, -112], OF = [170, -112], BP = [149, -99], z0 = null;   // freie Wiese zwischen Beet und Terrassentür
     var BANK = [60, -324];
@@ -216,7 +216,7 @@
       var b = new T.Mesh(new T.CircleGeometry(1.4 + Math.random() * .8, 10),
         new T.MeshBasicMaterial({ color: farben[i % 4], transparent: true, opacity: 0 }));
       b.rotation.x = -Math.PI / 2; b.rotation.z = Math.random() * 6;
-      b.position.set(O[0] + 12 + i * 4.2 + Math.random() * 2, .6, O[1] + (Math.random() - .5) * 10);
+      b.position.set(TUER[0] + 8 + i * 4.2 + Math.random() * 2, .6, TUER[1] + 4 + (Math.random() - .5) * 10);
       b.userData.v = i * .12; sc.add(b); teile.push(b);
     }
     try { oma = sp.storyOma(); oma.userData.szene = 1; oma.position.set(O[0], 0, O[1]); oma.rotation.y = Math.PI / 2; sc.add(oma); if (oma.userData.roll) oma.userData.roll.visible = false } catch(e) { oma = null }
@@ -224,7 +224,7 @@
     schwenk(sp, O);
     var pose = { kn: 0, arm: 0 };
     window.STORY_POSE = function(){ try { var pu = sp.paul.userData; if (pose.kn > 0) pu.koerper.position.y = -3.2 * pose.kn; if (pose.arm > 0) { pu.arme[1].rotation.x = -2.3 * pose.arm; pu.arme[1].rotation.z = -.25 * pose.arm } } catch(e) {} };
-    function sag(t, d){ try { sp.sprechen(oma.position.x, oma.position.z, t, d) } catch(e) {} }
+    function sag(t, d){ try { var bx_ = oma.position.x; if (!istFertig('garten')) bx_ = Math.max(bx_, TUER[0] + 8); sp.sprechen(bx_, oma.position.z, t, d) } catch(e) {} }   // im Nebel: Blase knapp diesseits der Tür, sonst unsichtbar
     function hin(m, Z, v, dt){ var dx = Z[0] - m.position.x, dz = Z[1] - m.position.z, dd = Math.hypot(dx, dz); if (dd < 1.5) return true; var st = Math.min(dd, v * dt); m.position.x += dx / dd * st; m.position.z += dz / dd * st; m.rotation.y = Math.atan2(dx, dz); try { sp.animiere(m, true, dt) } catch(e) {} return false }
     function paulHin(S, Z, v, dt){ var dx = Z[0] - S.px, dz = Z[1] - S.pz, dd = Math.hypot(dx, dz); if (dd < 1.5) return true; var st = Math.min(dd, v * dt); S.px += dx / dd * st; S.pz += dz / dd * st; try { sp.paul.position.set(S.px, 0, S.pz); sp.paul.rotation.y = Math.atan2(dx, dz); sp.animiere(sp.paul, true, dt) } catch(e) {} return false }
     function schau(m, P){ m.rotation.y = Math.atan2(P[0] - m.position.x, P[1] - m.position.z) }
@@ -242,7 +242,7 @@
       if (phase !== 'warten') S.stopp = Math.max(S.stopp || 0, .3);
       if (phase === 'warten') {
         if (oma) schau(oma, [S.px, S.pz]);
-        if (oma && abst(S, O) < 40) { phase = 'rede'; zeit = 0; try { sp2.paul.rotation.y = Math.atan2(O[0] - S.px, O[1] - S.pz) } catch(e) {} }
+        if (oma && abst(S, TUER) < 34) { phase = 'rede'; zeit = 0; try { sp2.paul.rotation.y = Math.atan2(O[0] - S.px, O[1] - S.pz) } catch(e) {} }
         return false;
       }
       if (phase === 'rede') {
@@ -266,7 +266,7 @@
       }
       if (phase === 'zeig') {
         /* zwischen den anderen geht eine einzelne blaue Blume auf – die Oma zeigt drauf */
-        S._kamZiel = [BP[0], BP[1] - 6]; try { var zq = Math.min(1, zeit / 3); sp2.zoom((z0 || 2.2) + (3.4 - (z0 || 2.2)) * zq * zq * (3 - 2 * zq)) } catch(e) {}
+        S._kamZiel = [BP[0], BP[1] - 6];
         var gq = Math.min(1, zeit / 1.2), ge = gq * gq * (3 - 2 * gq); bl.scale.setScalar(Math.max(.01, 2.3 * ge * (1 + .12 * Math.sin(zeit * 6) * (1 - gq)))); bl.position.y = 2 + 4 * ge; bl.rotation.y += dt * .6;
         if (zeit > .2 && !gesagt.z0) { gesagt.z0 = 1; try { sp2.ton(1319, .3, 'sine', .04); setTimeout(function(){ sp2.ton(1760, .4, 'sine', .035) }, 160) } catch(e) {} }
         if ((gesagt.zf = (gesagt.zf || 0) - dt) <= 0) { gesagt.zf = .25; try { sp2.funkeln(bl.position.x + (Math.random() - .5) * 6, bl.position.y + Math.random() * 5, bl.position.z + (Math.random() - .5) * 4) } catch(e) {} }
@@ -292,7 +292,7 @@
         try { sp2.paul.position.set(S.px, 0, S.pz); sp2.paul.rotation.y = Math.atan2(OF[0] - S.px, OF[1] - S.pz) } catch(e) {}
         pose.arm = zeit < 1.1 ? Math.min(1, zeit / .6) : Math.max(0, 1 - (zeit - 1.1) / .4);
         if (zeit > 1.0 && bl && oma && bl.parent !== oma.userData.kopf) {   // Blume wandert in ihren Dutt
-          try { oma.userData.kopf.add(bl); bl.position.set(-2.6, 9.6, -2.4); bl.rotation.set(.3, 0, .5); bl.scale.setScalar(1.05) } catch(e) {}
+          try { oma.userData.kopf.add(bl); bl.position.set(4.6, 4.8, .6); bl.rotation.set(0, 0, -.9); bl.scale.setScalar(.95) } catch(e) {}   // hinters Ohr
           try { sp2.ton(1568, .2, 'sine', .05); for (var q = 0; q < 6; q++) sp2.funkeln(oma.position.x + (Math.random() - .5) * 6, 26 + Math.random() * 6, oma.position.z + (Math.random() - .5) * 6) } catch(e) {}
         }
         // sie lacht (kleiner Hüpfer) und tätschelt seine Wange
@@ -304,7 +304,14 @@
           try { [988, 1319, 1568].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .18, 'triangle', .045) }, i * 110) }) } catch(e) {}
           try { for (var j = 0; j < 4; j++) sp2.schweben(S.px + (Math.random() - .5) * 20, S.pz + (Math.random() - .5) * 14, '💧', 16 + Math.random() * 10) } catch(e) {}
         }
-        if (zeit > 6.8) {
+        if (zeit > 6.4) { phase = 'raus'; zeit = 0; try { oma.userData.arme[0].rotation.x = -.75 } catch(e) {} }
+        return false;
+      }
+      if (phase === 'raus') {
+        /* 13.12.2026 (Paul): die Oma läuft einfach rechts aus dem Bild – kein Zaubern */
+        S._kamZiel = [S.px + 10, S.pz];
+        if (oma && oma.parent) { hin(oma, [TUER[0] + 4, TUER[1] + 2], 30, dt); if (oma.position.x > TUER[0] - 2 || zeit > 4.5) { oma.parent.remove(oma) } }
+        if (zeit > 3.2) {
           phase = 'bank'; zeit = 0;
           try { sie = sp2.sieMesh(); sie.position.set(BANK[0], -3.4, BANK[1] + 1); sie.rotation.y = 0; sc.add(sie); var su = sie.userData; (su.beine || []).forEach(function(bn){ bn.rotation.x = -1.35 }); su.arme[1].rotation.x = -1.1; su.arme[0].rotation.x = -.9; su.kopf.rotation.x = .4 } catch(e) { sie = null }
           bl2 = new T.Mesh(new T.PlaneGeometry(4.5, 5.4), new T.MeshBasicMaterial({ color: '#fbf7ee', side: T.DoubleSide }));
@@ -317,22 +324,13 @@
         S._kamZiel = [BANK[0], BANK[1] + 12];
         if (sie) { var su2 = sie.userData; try { su2.arme[1].rotation.z = Math.sin(zeit * 9) * .15; if (zeit > 1.8) { su2.kopf.rotation.x += (-.12 - su2.kopf.rotation.x) * Math.min(1, dt * 6) } } catch(e) {} }
         if (zeit > 1.8 && !gesagt.d) { gesagt.d = 1; try { sp2.ton(880, .3, 'sine', .04) } catch(e) {} }
-        if (zeit > 3.6) { phase = 'spiegel'; zeit = 0; if (sie && sie.parent) sie.parent.remove(sie); if (bl2 && bl2.parent) bl2.parent.remove(bl2); sie = null; bl2 = null;
-          // die Oma im Garten ist weg – kurz darauf steht sie vor dem Spiegel in der Garderobe
+        if (zeit > 3.6) {
+          if (sie && sie.parent) sie.parent.remove(sie); if (bl2 && bl2.parent) bl2.parent.remove(bl2); sie = null; bl2 = null;
           if (oma && oma.parent) oma.parent.remove(oma);
-          var SP = sp2.SPIEGEL || [364, -228];
-          try { omaS = sp2.storyOma(); omaS.userData.szene = 1; omaS.position.set(SP[0] - 6, 0, SP[1] + 12); omaS.rotation.y = Math.atan2(11, -21); sc.add(omaS); if (omaS.userData.roll) omaS.userData.roll.visible = false; if (bl) { omaS.userData.kopf.add(bl); bl.position.set(-2.6, 9.2, -2.4) } } catch(e) { omaS = null }
-          // im Spiegel: nur die Blume
-          var sb = blume(sp2); sb.scale.setScalar(1.5); sb.position.set(SP[0] + 7.5, 25, SP[1] - 11.5); sb.rotation.x = -.75; sc.add(sb); teile.push(sb);
-          try { sp2.ton(523, .8, 'sine', .03); setTimeout(function(){ sp2.ton(494, 1, 'sine', .028) }, 500) } catch(e) {}
+          S._kamZiel = null; try { if (z0 != null) sp2.zoom(z0) } catch(e) {}
+          aufraeumen(); try { schreib('mut_story_gartenT', Date.now()); schreib('mut_story_spiegelOma', 1) } catch(e) {}
+          return true;
         }
-        return false;
-      }
-      if (phase === 'spiegel') {
-        var SP2 = sp2.SPIEGEL || [364, -228];
-        S._kamZiel = [SP2[0] + 4, SP2[1] + 8];
-        if (zeit > 3.4 && omaS && omaS.parent) { try { for (var q2 = 0; q2 < 10; q2++) sp2.funkeln(omaS.position.x + (Math.random() - .5) * 8, 6 + Math.random() * 20, omaS.position.z + (Math.random() - .5) * 8) } catch(e) {} omaS.parent.remove(omaS); omaS = null }
-        if (zeit > 4.6) { S._kamZiel = null; try { if (z0 != null) sp2.zoom(z0) } catch(e) {} aufraeumen(); try { schreib('mut_story_gartenT', Date.now()) } catch(e) {} return true }
         return false;
       }
       return false;
@@ -377,8 +375,19 @@
   }
 
   /* Was nach einem Kapitel dauerhaft in der Welt bleibt (nach dem Neuladen wieder aufbauen) */
-  var _kr = null;
+  var _kr = null, _spO = null;
+  /* 13.12.2026 (Paul): nach der Garten-Szene steht die Oma still in der Garderobe vor dem Spiegel – im Spiegel nur die blaue Blume. Bis die Garderobe aufgeht. */
+  function spiegelOma(sp){
+    var soll = !!lies('mut_story_spiegelOma', 0) && !offen('garderobe') && !laufend;
+    if (!soll) { if (_spO) { _spO.forEach(function(m){ m.parent && m.parent.remove(m) }); _spO = null } return }
+    if (_spO || !sp.sc || !sp.THREE) return;
+    var SP = sp.SPIEGEL || [364, -228], o = null;
+    try { o = sp.storyOma(); o.userData.spiegel = 1; o.position.set(SP[0] - 6, 0, SP[1] + 12); o.rotation.y = Math.atan2(11, -21); if (o.userData.roll) o.userData.roll.visible = false; sp.sc.add(o); var bo = blume(sp); o.userData.kopf.add(bo); bo.position.set(4.6, 4.8, .6); bo.rotation.set(0, 0, -.9); bo.scale.setScalar(.95) } catch(e) { o = null }
+    var sb = blume(sp); sb.scale.setScalar(1.5); sb.position.set(SP[0] + 7.5, 25, SP[1] - 11.5); sb.rotation.x = -.75; sp.sc.add(sb);
+    _spO = [sb]; if (o) _spO.push(o);
+  }
   function dauerhaft(sp){
+    try { spiegelOma(sp) } catch(e) {}
     if (_kr || !sp.sc || !sp.THREE || !istFertig('garten') || laufend) return;
     _kr = kraenzchen(sp); _kr.position.set(KR_POS[0], KR_POS[1], KR_POS[2]); sp.sc.add(_kr);
   }
