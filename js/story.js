@@ -49,18 +49,23 @@
      Nach dem letzten Kapitel: keine Story mehr – freies Spiel (Farming, Leveln, Sammeln,
      Entdecken, Stempel sammeln). Die Story macht dann nichts mehr. */
   var KAPITEL = [
-    /* 13.12.2026 (Paul): neue Reihenfolge – Garten (gleich mit Gießkanne) → hinterer Garten (erst nur Farbe mischen)
-       → Backstube (ab jetzt Obst ernten) → Kuhweide → Garderobe → Rösterei → Café gestalten → Finale */
+    /* 13.12.2026 (Paul, Test): Garten-Szene (mit Gießkanne) → Garderobe (Omas Schlüssel in der Tür) → hinterer Garten
+       → Backstube → Kuhweide → Rösterei → Café gestalten → Finale. Vor dem Garten: Sie an der Kuhweide. */
     { id: 'garten',       oeffnet: ['garten'],        bedingung: gartenBereit, szene: gartenSzene, live: true },
-    { id: 'giesskanne',   oeffnet: ['giesskanne'],    bedingung: kanneBereit,  szene: kanneSzene,  live: true },
+    { id: 'giesskanne',   oeffnet: ['giesskanne'],    bedingung: kanneBereit,  szene: null,        live: true },
+    { id: 'garderobe',    oeffnet: ['garderobe'],     bedingung: gardBereit,   szene: gardSzene,   live: true },
     { id: 'hintergarten', oeffnet: ['hintergarten'],  bedingung: hgKapBereit,  szene: null,        live: true },
     { id: 'backstube',    oeffnet: ['backstube'],     bedingung: backBereit,   szene: backSzene,   live: true },
     { id: 'kuhweide',     oeffnet: ['kuhweide'],      bedingung: weideBereit,  szene: weideSzene,  live: true },
-    { id: 'garderobe',    oeffnet: ['garderobe'],     bedingung: gardBereit,   szene: gardSzene,   live: true },
     { id: 'roesterei',    oeffnet: ['roesterei'],     bedingung: roestBereit,  szene: roestSzene,  live: true },
     { id: 'gestalten',    oeffnet: ['gestalten'],     bedingung: gestaltBereit, szene: gestaltSzene, live: true },
     { id: 'finale',       oeffnet: [],                bedingung: finaleBereit, szene: finaleSzene, live: true }
   ];
+  /* 13.12.2026: Fortschritt als Liste erledigter Kapitel (statt Nummer) – so kann die Reihenfolge sich ändern, ohne Spielstände kaputt zu machen */
+  var K_FERTIG = 'mut_story_fertig', ALT_REIHE = ['garten','giesskanne','hintergarten','backstube','kuhweide','garderobe','roesterei','gestalten','finale'];
+  function fertigL(){ var d = lies(K_FERTIG, null); if (!Array.isArray(d)) { var n = +lies(K_KAP, 0) || 0; d = ALT_REIHE.slice(0, Math.max(0, Math.min(ALT_REIHE.length, n))); schreib(K_FERTIG, d) } return d }
+  function istFertig(id){ return fertigL().indexOf(id) >= 0 }
+  function naechsteId(){ var n = kapitel(); return n < KAPITEL.length ? KAPITEL[n].id : null }
 
   /* Andenken im Erinnerungsregal – eins pro Kapitel */
   var ANDENKEN = [
@@ -69,15 +74,15 @@
     ['hintergarten','🌹', 'Rosenblüte',     'vom Rosenbogen'],
     ['backstube',  '📜', 'Rezeptkärtchen',  'mit rotem Herz'],
     ['kuhweide',   '🔔', 'Kuhglocke',       'vom ausgebüxten Kälbchen'],
-    ['garderobe',  '🗝️', 'Goldener Schlüssel', 'steckte in der Bar-Vase'],
+    ['garderobe',  '🗝️', 'Omas Schlüssel',  'steckte in der Garderobentür'],
     ['roesterei',  '🫘', 'Jutesäckchen',    'am Ende der Kaffeeduft-Spur'],
     ['gestalten',  '🖌️', 'Farbrolle',       'lehnte an der Staffelei'],
     ['finale',     '🌷', 'Letztes Kränzchen', 'von der Blumenoma']
   ];
   function regalHTML(){
-    var n = kapitel();
+    var n = fertigL().length;
     var k = ANDENKEN.map(function(a, i){
-      var an = i < n;
+      var an = istFertig(a[0]);
       return '<div style="border:2.5px solid ' + (an ? '#1d1d1b' : '#c9bfae') + ';border-radius:12px;padding:7px 6px;text-align:center;background:' + (an ? '#fff' : '#efe7da') + ';min-width:0">'
         + '<div style="font-size:24px;line-height:1.1;' + (an ? '' : 'filter:grayscale(1);opacity:.35') + '">' + (an ? a[1] : '❔') + '</div>'
         + '<div style="font:800 11.5px/1.15 Archivo,sans-serif;color:' + (an ? '#1d1d1b' : '#9a8f80') + ';margin-top:3px">' + (an ? a[2] : '???') + '</div>'
@@ -87,11 +92,11 @@
       + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px">' + k + '</div>';
   }
 
-  function kapitel(){ var n = +lies(K_KAP, 0) || 0; return Math.max(0, Math.min(KAPITEL.length, n)) }
+  function kapitel(){ var d = fertigL(); for (var i = 0; i < KAPITEL.length; i++) if (d.indexOf(KAPITEL[i].id) < 0) return i; return KAPITEL.length }
 
   function offen(id){
-    var n = kapitel();
-    for (var i = 0; i < n; i++) if (KAPITEL[i].oeffnet.indexOf(id) >= 0) return true;
+    var d = fertigL();
+    for (var i = 0; i < KAPITEL.length; i++) if (d.indexOf(KAPITEL[i].id) >= 0 && KAPITEL[i].oeffnet.indexOf(id) >= 0) return true;
     return false;
   }
 
@@ -110,7 +115,7 @@
   function weiter(){
     var n = kapitel();
     if (n >= KAPITEL.length) return false;
-    schreib(K_KAP, n + 1);
+    var d_ = fertigL().slice(); if (d_.indexOf(KAPITEL[n].id) < 0) d_.push(KAPITEL[n].id); schreib(K_FERTIG, d_); schreib(K_KAP, d_.length);
     try { schreib('mut_story_sch', _sp && _sp.schichtenFertig ? _sp.schichtenFertig() : 0) } catch(e) {}
     var L = lies(K_LOG, []); if (!Array.isArray(L)) L = [];
     L.push({ k: KAPITEL[n].id, t: Date.now() }); schreib(K_LOG, L);
@@ -128,6 +133,7 @@
     try { dauerhaft(spiel) } catch(e) {}
     try { besuchTick(spiel, dt) } catch(e) {}
     try { omaWartet(spiel, dt) } catch(e) {}
+    try { if (!laufend) { hundRuf(spiel); skizze2Tick(spiel, dt) } } catch(e) {}
     window.MUT_STORY._lauf = laufend ? (laufend._id || 'ja') : null;   // zum Nachsehen in der Konsole
     if (laufend) {   // Szene läuft
       try { if (laufend(dt, spiel) === true) laufend = null } catch(e) { window.MUT_STORY._fehler = String(e && e.stack || e) }
@@ -179,67 +185,178 @@
     if (!ruhig(sp)) return false;
     var t1 = sp.gLS && sp.gLS('mut_t1', '') === 'fertig';
     var sch = sp.schichtenFertig ? sp.schichtenFertig() >= 1 : false;
-    return t1 && sch;
+    return t1 && sch && !!sp.gLS('mut_sie_m1', 0);   // 13.12.2026 (Paul): erst Sie an der Kuhweide, dann der Garten
+  }
+  /* 13.12.2026 (Paul): neue Garten-Szene. Die Oma wartet an der Terrassentür, Paul bleibt stehen.
+     „Und? Wie hat den Leut dein Kuchen gschmeckt?“ – „Komm, mir pflücket a paar Blumen für deine Tisch. Dann sieht’s glei hübsch aus.“
+     Tür auf, beide gehen ins Beet, Paul pflückt eine Blume und steckt sie ihr in den Dutt. Sie lacht, tätschelt seine Wange,
+     gibt ihm die Gießkanne („Und gieß se, sonst lasset se d’Köpf hänge.“). Schwenk: oben im Park sitzt Sie auf der Bank und zeichnet.
+     Dann geht die Oma – und steht kurz vor dem Spiegel in der Garderobe: im Spiegel schwebt nur die Blume. */
+  function blume(sp){
+    var T = sp.THREE, g = new T.Group();
+    var st = new T.Mesh(new T.CylinderGeometry(.18, .18, 4, 5), mat(sp, '#4f8a3c')); st.position.y = -2; g.add(st);
+    for (var i = 0; i < 6; i++) { var a = i / 6 * 6.283, b = new T.Mesh(new T.SphereGeometry(.9, 7, 5), mat(sp, '#d9352b')); b.position.set(Math.cos(a) * 1, 0, Math.sin(a) * 1); b.scale.y = .5; g.add(b) }
+    var m = new T.Mesh(new T.SphereGeometry(.6, 7, 5), mat(sp, '#ffd23a')); m.position.y = .3; g.add(m);
+    return g;
   }
   function gartenSzene(sp, fertig){
-    var T = sp.THREE, sc = sp.sc, teile = [], oma = null, phase = 'warten', zeit = 0;
-    // Kränzchen an der Tür
-    var kr = kraenzchen(sp); kr.position.set(KR_POS[0], KR_POS[1], KR_POS[2]); sc.add(kr); teile.push(kr);
-    // Blütenblätter auf dem Boden: von der Tür ins Café hinein
+    var T = sp.THREE, sc = sp.sc, teile = [], oma = null, sie = null, bl = null, bl2 = null, omaS = null, phase = 'warten', zeit = 0, gesagt = {};
+    var O = [TUER[0] + 16, TUER[1] + 6];
+    var bx = 120; try { bx = sp.beetX() } catch(e) {}
+    var PF = [bx + 14, -118], OF = [bx + 30, -116], z0 = null;
+    var BANK = [60, -324];
     var farben = ['#e9a3bb', '#f4f1ea', '#e0533d', '#ffd23a'];
     for (var i = 0; i < 14; i++) {
       var b = new T.Mesh(new T.CircleGeometry(1.4 + Math.random() * .8, 10),
         new T.MeshBasicMaterial({ color: farben[i % 4], transparent: true, opacity: 0 }));
       b.rotation.x = -Math.PI / 2; b.rotation.z = Math.random() * 6;
-      b.position.set(TUER[0] + 8 + i * 4.2 + Math.random() * 2, .6, TUER[1] + (Math.random() - .5) * 10);
+      b.position.set(O[0] + 12 + i * 4.2 + Math.random() * 2, .6, O[1] + (Math.random() - .5) * 10);
       b.userData.v = i * .12; sc.add(b); teile.push(b);
     }
-    // Blumenoma hinter der Tür, mit dem Rücken zum Café
-    try { oma = sp.storyOma(); oma.position.set(TUER[0] - 16, 0, TUER[1] + 3); oma.rotation.y = -Math.PI / 2; sc.add(oma) } catch(e) { oma = null }
+    try { oma = sp.storyOma(); oma.userData.szene = 1; oma.position.set(O[0], 0, O[1]); oma.rotation.y = Math.PI / 2; sc.add(oma); if (oma.userData.roll) oma.userData.roll.visible = false } catch(e) { oma = null }
     try { sp.ton(1175, .5, 'sine', .04); setTimeout(function(){ sp.ton(1568, .6, 'sine', .035) }, 220) } catch(e) {}
-    schwenk(sp, TUER);
-
-    function aufraeumen(alles){
-      teile.forEach(function(m){ if (alles || m !== kr) m.parent && m.parent.remove(m) });
-      if (!alles) _kr = kr;   // Kränzchen bleibt an der Tür
-      if (oma && oma.parent) oma.parent.remove(oma);
+    schwenk(sp, O);
+    var pose = { kn: 0, arm: 0 };
+    window.STORY_POSE = function(){ try { var pu = sp.paul.userData; if (pose.kn > 0) pu.koerper.position.y = -3.2 * pose.kn; if (pose.arm > 0) { pu.arme[1].rotation.x = -2.3 * pose.arm; pu.arme[1].rotation.z = -.25 * pose.arm } } catch(e) {} };
+    function sag(t, d){ try { sp.sprechen(oma.position.x, oma.position.z, t, d) } catch(e) {} }
+    function hin(m, Z, v, dt){ var dx = Z[0] - m.position.x, dz = Z[1] - m.position.z, dd = Math.hypot(dx, dz); if (dd < 1.5) return true; var st = Math.min(dd, v * dt); m.position.x += dx / dd * st; m.position.z += dz / dd * st; m.rotation.y = Math.atan2(dx, dz); try { sp.animiere(m, true, dt) } catch(e) {} return false }
+    function paulHin(S, Z, v, dt){ var dx = Z[0] - S.px, dz = Z[1] - S.pz, dd = Math.hypot(dx, dz); if (dd < 1.5) return true; var st = Math.min(dd, v * dt); S.px += dx / dd * st; S.pz += dz / dd * st; try { sp.paul.position.set(S.px, 0, S.pz); sp.paul.rotation.y = Math.atan2(dx, dz); sp.animiere(sp.paul, true, dt) } catch(e) {} return false }
+    function schau(m, P){ m.rotation.y = Math.atan2(P[0] - m.position.x, P[1] - m.position.z) }
+    function aufraeumen(){
+      teile.forEach(function(m){ m.parent && m.parent.remove(m) }); teile = [];
+      [oma, sie, omaS, bl2].forEach(function(m){ if (m && m.parent) m.parent.remove(m) });
+      if (bl && bl.parent && (!oma || bl.parent !== oma.userData.kopf)) bl.parent.remove(bl);
+      window.STORY_POSE = null;
+      try { var pu = sp.paul.userData; pu.koerper.position.y = 0; pu.arme[1].rotation.x = 0; pu.arme[1].rotation.z = 0 } catch(e) {}
     }
     return function(dt, sp2){
       var S = sp2.S; if (!S) return false;
       zeit += dt;
-      // Blätter erscheinen nacheinander
-      teile.forEach(function(m){ if (m.userData.v != null) m.material.opacity = Math.min(.9, Math.max(0, (zeit - m.userData.v) * 2)) });
-      kr.rotation.z = Math.sin(zeit * 1.6) * .1;
-      var d = abst(S, TUER);
-      if (phase === 'warten' && d < 70) phase = 'oma_geht';
-      /* 12.12.2026 (Paul): die Oma zieht quer durch den Garten zum verschlossenen Rosenbogentor (hinterer Obstgarten) und verschwindet dort im Nebel */
-      if ((phase === 'oma_geht' || phase === 'auf') && oma) {
-        if (!oma.userData._weg) oma.userData._weg = [[TUER[0] - 60, TUER[1] + 20], [130, -66], [-14, -66], [-18, -173], [-40, -173]];
-        var W_ = oma.userData._weg, ziel = W_[0], dx = ziel[0] - oma.position.x, dz = ziel[1] - oma.position.z, dd = Math.hypot(dx, dz);
-        if (dd < 2) { W_.shift(); if (!W_.length) { try { for (var q = 0; q < 8; q++) (sp2.funkeln || sp2.ploppen)(oma.position.x + (Math.random() - .5) * 10, 8 + Math.random() * 14, oma.position.z + (Math.random() - .5) * 10) } catch(e) {} oma.parent && oma.parent.remove(oma); oma = null } }
-        else { var s = Math.min(dd, (phase === 'auf' ? 46 : 34) * dt); oma.position.x += dx / dd * s; oma.position.z += dz / dd * s; oma.rotation.y = Math.atan2(dx, dz); try { sp2.animiere(oma, true, dt) } catch(e) {} if (W_.length === 1) oma.scale.setScalar(Math.min(1, Math.max(.05, dd / 22))) }
-        if (phase === 'auf' && oma) { S._kamZiel = [oma.position.x, oma.position.z]; S.stopp = Math.max(S.stopp || 0, .5) }
+      teile.forEach(function(m){ if (m.userData.v != null) m.material.opacity = phase === 'warten' ? Math.min(.9, Math.max(0, (zeit - m.userData.v) * 2)) : Math.max(0, m.material.opacity - dt) });
+      if (phase !== 'warten') S.stopp = Math.max(S.stopp || 0, .3);
+      if (phase === 'warten') {
+        if (oma) schau(oma, [S.px, S.pz]);
+        if (oma && abst(S, O) < 40) { phase = 'rede'; zeit = 0; try { sp2.paul.rotation.y = Math.atan2(O[0] - S.px, O[1] - S.pz) } catch(e) {} }
+        return false;
       }
-      if (phase !== 'auf' && d < 16) {
-        phase = 'auf'; zeit = 0;
-        fertig();                                           // Kapitel 1 gespeichert → gartenOffen() ist jetzt wahr
-        try { sp2.zuFrei(sp2.ZU_ALLE[0]) } catch(e) {}      // Nebel + Sperre über dem Garten weg
-        try { [784, 988, 1175, 1568].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .2, 'triangle', .05) }, i * 110) }) } catch(e) {}
-        try { for (var j = 0; j < 6; j++) sp2.schweben(TUER[0] - 10 - Math.random() * 40, TUER[1] + (Math.random() - .5) * 40, ['🌷', '🌸', '🌼'][j % 3], 20 + Math.random() * 15) } catch(e) {}
+      if (phase === 'rede') {
+        S._kamZiel = [(S.px + O[0]) / 2, (S.pz + O[1]) / 2];
+        if (!gesagt.a) { gesagt.a = 1; sag('Und? Wie hat den Leut dein Kuchen gschmeckt?', 3.4) }
+        if (zeit > 3.6 && !gesagt.b) { gesagt.b = 1; sag('Komm, mir pflücket a paar Blumen für deine Tisch. Dann sieht’s glei hübsch aus.', 4.4) }
+        if (zeit > 8.2) {
+          phase = 'gehen'; zeit = 0;
+          fertig();                                           // Garten gespeichert → gartenOffen()
+          try { sp2.zuFrei(sp2.ZU_ALLE[0]) } catch(e) {}
+          try { [784, 988, 1175, 1568].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .2, 'triangle', .05) }, i * 110) }) } catch(e) {}
+          try { for (var j = 0; j < 6; j++) sp2.funkeln(TUER[0] - 10 - Math.random() * 30, 10 + Math.random() * 14, TUER[1] + (Math.random() - .5) * 30) } catch(e) {}
+        }
+        return false;
       }
-      if (phase === 'auf') {
-        teile.forEach(function(m){ if (m.userData.v != null) m.material.opacity = Math.max(0, .9 - zeit * .6) });
-        if (zeit > 2 && !oma) { S._kamZiel = null; aufraeumen(false); return true }
-        if (zeit > 16) { S._kamZiel = null; aufraeumen(false); return true }
+      if (phase === 'gehen') {
+        var a1 = hin(oma, OF, 30, dt), a2 = paulHin(S, PF, 32, dt);
+        S._kamZiel = [(S.px + oma.position.x) / 2, (S.pz + oma.position.z) / 2];
+        if ((a1 && a2) || zeit > 9) { S.px = PF[0]; S.pz = PF[1]; oma.position.set(OF[0], 0, OF[1]); phase = 'pflueck'; zeit = 0; schau(oma, PF); try { sp2.paul.rotation.y = Math.PI } catch(e) {} }
+        return false;
+      }
+      if (phase === 'pflueck') {
+        pose.kn = Math.min(1, zeit / .3) * (zeit < 1.5 ? 1 : Math.max(0, 1 - (zeit - 1.5) / .3));
+        try { sp2.paul.position.set(S.px, 0, S.pz); sp2.paul.rotation.y = Math.PI } catch(e) {}
+        if (zeit > .9 && !bl) { bl = blume(sp2); bl.scale.setScalar(1.3); try { sp2.paul.userData.arme[1].add(bl); bl.position.set(0, -9, 1.5) } catch(e) {} try { sp2.ton(1319, .15, 'triangle', .05) } catch(e) {} }
+        if (zeit > 1.9) { phase = 'dutt'; zeit = 0; try { sp2.paul.rotation.y = Math.atan2(OF[0] - S.px, OF[1] - S.pz) } catch(e) {} }
+        return false;
+      }
+      if (phase === 'dutt') {
+        try { sp2.paul.position.set(S.px, 0, S.pz); sp2.paul.rotation.y = Math.atan2(OF[0] - S.px, OF[1] - S.pz) } catch(e) {}
+        pose.arm = zeit < 1.1 ? Math.min(1, zeit / .6) : Math.max(0, 1 - (zeit - 1.1) / .4);
+        if (zeit > 1.0 && bl && oma && bl.parent !== oma.userData.kopf) {   // Blume wandert in ihren Dutt
+          try { oma.userData.kopf.add(bl); bl.position.set(-2.6, 9.2, -2.4); bl.rotation.set(.3, 0, .5); bl.scale.setScalar(1.1) } catch(e) {}
+          try { sp2.ton(1568, .2, 'sine', .05); for (var q = 0; q < 6; q++) sp2.funkeln(oma.position.x + (Math.random() - .5) * 6, 26 + Math.random() * 6, oma.position.z + (Math.random() - .5) * 6) } catch(e) {}
+        }
+        // sie lacht (kleiner Hüpfer) und tätschelt seine Wange
+        if (zeit > 1.2 && zeit < 1.8) oma.position.y = Math.abs(Math.sin((zeit - 1.2) / .6 * Math.PI * 2)) * 1.2; else oma.position.y = 0;
+        try { var oa = oma.userData.arme[0]; if (zeit > 1.9 && zeit < 2.9) { oa.rotation.x = -1.9; oa.rotation.z = .2 + Math.sin(zeit * 16) * .12 } else { oa.rotation.x = -.75; oa.rotation.z = 0 } } catch(e) {}
+        if (zeit > 3.1 && !gesagt.c) {
+          gesagt.c = 1; sag('Und gieß se, sonst lasset se d’Köpf hänge.', 3.4);
+          try { if (naechsteId() === 'giesskanne') weiter(); sp2.kanneLos() } catch(e) {}
+          try { [988, 1319, 1568].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .18, 'triangle', .045) }, i * 110) }) } catch(e) {}
+          try { for (var j = 0; j < 4; j++) sp2.schweben(S.px + (Math.random() - .5) * 20, S.pz + (Math.random() - .5) * 14, '💧', 16 + Math.random() * 10) } catch(e) {}
+        }
+        if (zeit > 6.8) {
+          phase = 'bank'; zeit = 0;
+          try { sie = sp2.sieMesh(); sie.position.set(BANK[0], -3.4, BANK[1] + 1); sie.rotation.y = 0; sc.add(sie); var su = sie.userData; (su.beine || []).forEach(function(bn){ bn.rotation.x = -1.35 }); su.arme[1].rotation.x = -1.1; su.arme[0].rotation.x = -.9; su.kopf.rotation.x = .4 } catch(e) { sie = null }
+          bl2 = new T.Mesh(new T.PlaneGeometry(4.5, 5.4), new T.MeshBasicMaterial({ color: '#fbf7ee', side: T.DoubleSide }));
+          if (sie) { bl2.position.set(BANK[0] + .5, 11, BANK[1] + 6); bl2.rotation.x = -1.1; sc.add(bl2) }
+        }
+        return false;
+      }
+      if (phase === 'bank') {
+        if (z0 == null) { try { z0 = sp2.zoom(); sp2.zoom(3.2) } catch(e) {} }
+        S._kamZiel = [BANK[0], BANK[1] + 12];
+        if (sie) { var su2 = sie.userData; try { su2.arme[1].rotation.z = Math.sin(zeit * 9) * .15; if (zeit > 1.8) { su2.kopf.rotation.x += (-.12 - su2.kopf.rotation.x) * Math.min(1, dt * 6) } } catch(e) {} }
+        if (zeit > 1.8 && !gesagt.d) { gesagt.d = 1; try { sp2.ton(880, .3, 'sine', .04) } catch(e) {} }
+        if (zeit > 3.6) { phase = 'spiegel'; zeit = 0; if (sie && sie.parent) sie.parent.remove(sie); if (bl2 && bl2.parent) bl2.parent.remove(bl2); sie = null; bl2 = null;
+          // die Oma im Garten ist weg – kurz darauf steht sie vor dem Spiegel in der Garderobe
+          if (oma && oma.parent) oma.parent.remove(oma);
+          var SP = sp2.SPIEGEL || [364, -228];
+          try { omaS = sp2.storyOma(); omaS.userData.szene = 1; omaS.position.set(SP[0] - 6, 0, SP[1] + 12); omaS.rotation.y = Math.atan2(11, -21); sc.add(omaS); if (omaS.userData.roll) omaS.userData.roll.visible = false; if (bl) { omaS.userData.kopf.add(bl); bl.position.set(-2.6, 9.2, -2.4) } } catch(e) { omaS = null }
+          // im Spiegel: nur die Blume
+          var sb = blume(sp2); sb.scale.setScalar(1.6); sb.position.set(SP[0] + 7.5, 25, SP[1] - 11.5); sb.rotation.x = -.75; sc.add(sb); teile.push(sb);
+          try { sp2.ton(523, .8, 'sine', .03); setTimeout(function(){ sp2.ton(494, 1, 'sine', .028) }, 500) } catch(e) {}
+        }
+        return false;
+      }
+      if (phase === 'spiegel') {
+        var SP2 = sp2.SPIEGEL || [364, -228];
+        S._kamZiel = [SP2[0] + 4, SP2[1] + 8];
+        if (zeit > 3.4 && omaS && omaS.parent) { try { for (var q2 = 0; q2 < 10; q2++) sp2.funkeln(omaS.position.x + (Math.random() - .5) * 8, 6 + Math.random() * 20, omaS.position.z + (Math.random() - .5) * 8) } catch(e) {} omaS.parent.remove(omaS); omaS = null }
+        if (zeit > 4.6) { S._kamZiel = null; try { if (z0 != null) sp2.zoom(z0) } catch(e) {} aufraeumen(); try { schreib('mut_story_gartenT', Date.now()) } catch(e) {} return true }
+        return false;
       }
       return false;
     };
   }
 
+  /* 13.12.2026 (Paul): bevor der Garten kommt, muss man Sie an der Kuhweide kennenlernen – der Hund bellt, die Kamera schwenkt kurz hin */
+  function hundRuf(sp){
+    var S = sp.S; if (!S || S._hundRuf || !ruhig(sp) || naechsteId() !== 'garten') return;
+    if (sp.gLS('mut_t1', '') !== 'fertig' || !((sp.schichtenFertig && sp.schichtenFertig()) >= 1) || sp.gLS('mut_sie_m1', 0)) return;
+    S._hundRuf = 1; var P = sp.SIEW_P || [261, 599];
+    if (abst(S, P) < 110) return;
+    try { [0, 260, 900].forEach(function(t){ setTimeout(function(){ sp.ton(330, .09, 'square', .04); setTimeout(function(){ sp.ton(262, .1, 'square', .035) }, 90) }, t) }) } catch(e) {}
+    schwenk(sp, [P[0] + 30, P[1] - 30]);
+  }
+
+  /* 13.12.2026 (Paul): die zweite Skizze von Ihr hängt irgendwann am Rosenbogen – einige Minuten nach der Garten-Szene, wenn Paul im Garten ist */
+  var _sk2 = null;
+  function skizze2Tick(sp, dt){
+    var S = sp.S; if (!S || !sp.THREE || !istFertig('garten') || sp.gLS('mut_sie_sk2', 0)) { if (_sk2 && sp.gLS('mut_sie_sk2', 0)) { _sk2.m.parent && _sk2.m.parent.remove(_sk2.m); _sk2 = null } return }
+    var ab = +lies('mut_story_sk2ab', 0) || 0;
+    if (!ab) { var gT = +lies('mut_story_gartenT', 0) || Date.now(); ab = gT + (3 + Math.random() * 4) * 60000; schreib('mut_story_sk2ab', ab) }
+    var X = (sp.HG_X != null ? sp.HG_X : -30) + 12, Z = -158;
+    if (!_sk2) {
+      var da = !!lies('mut_story_sk2da', 0);
+      var imGarten = S.px < 222 && S.px > -30 && S.pz > -255 && S.pz < -40;
+      if (!da && !(Date.now() > ab && ruhig(sp) && imGarten)) return;
+      var T = sp.THREE, m = new T.Mesh(new T.PlaneGeometry(9, 10.5), new T.MeshBasicMaterial({ map: sp.skizzeTex(2), side: T.DoubleSide, transparent: true, fog: false }));
+      m.position.set(X, 15, Z); m.rotation.x = -.55; m.rotation.z = .08; sp.sc.add(m);
+      var gl = new T.Sprite(new T.SpriteMaterial({ color: '#ffe9a8', transparent: true, opacity: .35, depthWrite: false, blending: T.AdditiveBlending })); gl.scale.set(22, 22, 1); gl.position.set(X, 14, Z + 2); sp.sc.add(gl);
+      _sk2 = { m: m, gl: gl, t: 0, f: 0 }; schreib('mut_story_sk2da', 1);
+      if (!da) { try { sp.ton(1175, .3, 'sine', .04) } catch(e) {} }
+    }
+    _sk2.t += dt; _sk2.m.rotation.z = .08 + Math.sin(_sk2.t * 1.6) * .04; _sk2.gl.material.opacity = .25 + .15 * Math.sin(_sk2.t * 2.6);
+    if ((_sk2.f -= dt) <= 0) { _sk2.f = .35; try { sp.funkeln(X + (Math.random() - .5) * 8, 10 + Math.random() * 12, Z + (Math.random() - .5) * 4) } catch(e) {} }
+    if (abst(S, [X, Z + 6]) < 14 && ruhig(sp)) {
+      _sk2.m.parent && _sk2.m.parent.remove(_sk2.m); _sk2.gl.parent && _sk2.gl.parent.remove(_sk2.gl); _sk2 = null;
+      sp.gSet('mut_sie_sk2', 1);
+      try { sp.skizzeZeigen(2); sp.kratzen() } catch(e) {}
+      try { for (var i = 0; i < 10; i++) sp.funkeln(S.px + (Math.random() - .5) * 10, 12 + Math.random() * 10, S.pz + (Math.random() - .5) * 10); sp.ton(1175, .2, 'sine', .05); setTimeout(function(){ sp.ton(1568, .3, 'sine', .05) }, 150) } catch(e) {}
+    }
+  }
+
   /* Was nach einem Kapitel dauerhaft in der Welt bleibt (nach dem Neuladen wieder aufbauen) */
   var _kr = null;
   function dauerhaft(sp){
-    if (_kr || !sp.sc || !sp.THREE || kapitel() < 1 || laufend) return;
+    if (_kr || !sp.sc || !sp.THREE || !istFertig('garten') || laufend) return;
     _kr = kraenzchen(sp); _kr.position.set(KR_POS[0], KR_POS[1], KR_POS[2]); sp.sc.add(_kr);
   }
 
@@ -249,9 +366,11 @@
      liegen im Kreis um sie. Hinter dem Beet huscht die Blumenoma davon. Läuft Paul zur Kanne,
      gibt es einen hellen Glockenton und Tropfen steigen auf – die Kanne gehört jetzt ihm,
      das Beet will gegossen werden. */
-  function kanneBereit(sp){ return ruhig(sp) && offen('garten') }   // 13.12.2026 (Paul): gleich wenn der Garten offen ist
+  function kanneBereit(sp){ return offen('garten') }   // 13.12.2026: die Oma gibt Paul die Gießkanne schon in der Garten-Szene   // 13.12.2026 (Paul): gleich wenn der Garten offen ist
   /* Hinterer Garten: das Spiel spielt die Rosenbogen-Szene, sobald die Story es erlaubt (hgDarf) – Kapitel fertig, wenn das Tor offen ist */
-  function hgDarf(){ var sp = _sp; return !!(sp && sp.S && kapitel() === 2 && schichtSeither(sp) && gartenTagSchritt(sp) == null) }
+  function hgDarf(){ var sp = _sp; return !!(sp && sp.S && naechsteId() === 'hintergarten' && schichtSeither(sp) && gardTagSchritt(sp) == null) }
+  /* 13.12.2026: Tag nach der Garderobe – umziehen, 5 Vasen, Garten-Stufe 3 */
+  function gardTagSchritt(sp){ var alt = lies('mut_story_outfit0', null), sm3 = null, G3 = null; try { sm3 = sp.schmuck(); G3 = sp.garten() } catch(e) {} if (alt == null || outfitJetzt() === alt) return ['👕', 'Als Nächstes: Zieh dich in der Garderobe um']; if (sm3 && (sm3.alle || sm3.ges || 0) < 5) return ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(5, sm3.alle || sm3.ges || 0) + '/5)']; if (G3 && (G3.ernte || 0) < 50) return ['🌼', 'Als Nächstes: Pflück Blumen – Garten-Stufe 3 (' + Math.min(50, G3.ernte || 0) + '/50)']; return null }
   function hgKapBereit(sp){ try { return !!sp.gLS('mut_hg_auf', 0) } catch(e) { return false } }
   /* 12.12.2026 (Paul): der Garten-Tag ist gefüllt – erste 10 Blumen pflücken, 3 Vasen, die große Vase für die Bewohner (ohne Text, nur Symbole), dann die Oma an der Staffelei */
   function gartenTagSchritt(sp){
@@ -348,22 +467,24 @@
      Erst die Aufgabe im letzten Raum, dann „Mach auf – eine Schicht“, dann wartet am Morgen die Szene. */
   function naechstes(){
     var sp = _sp; if (!sp || !sp.S) return null;
-    var n = kapitel(); if (n >= KAPITEL.length) return null;          // alles offen → freies Spiel
-    if (laufend && laufend._id === 'backstube') return ['🫧', 'Als Nächstes: Spül das Geschirr in der Küche'];   // 12.12.2026 (Paul): an der Spüle findet Paul das Rezeptkärtchen
+    var id = naechsteId(); if (!id) return null;          // alles offen → freies Spiel
+    if (laufend && laufend._id === 'backstube') return ['🫧', 'Als Nächstes: Spül das Geschirr in der Küche'];
+    if (laufend && laufend._id === 'garderobe') return ['🗝️', 'Als Nächstes: Da steckt ein Schlüssel in der Garderobentür'];
+    if (laufend && laufend._id === 'garten') return ['🌸', 'Als Nächstes: Die Oma wartet an der Terrassentür'];
     if (laufend) return ['✨', 'Da ist etwas passiert – schau dich um'];
-    var aufgabe = null;
+    var aufgabe = null, n0 = id === 'garten';
     try {
-      if (n === 0) { if (sp.gLS('mut_t1', '') !== 'fertig') return null }
-      else if (n === 1) { aufgabe = ['🌱', 'Als Nächstes: Schau dich im Garten um'] }
-      else if (n === 2) { aufgabe = gartenTagSchritt(sp); if (!aufgabe && schichtSeither(sp)) aufgabe = ['🌹', 'Als Nächstes: Schau mal zum Rosenbogen'] }
-      else if (n === 3) { aufgabe = backTagSchritt(sp) }
-      else if (n === 4) { if (!((+lies('mut_story_backT', 0) || 0) > endeVon('backstube'))) aufgabe = ['🍰', 'Als Nächstes: Back in der Backstube einen Kuchen'] }
-      else if (n === 5) { if (hatSchluessel(sp)) aufgabe = ['🗝️', 'Als Nächstes: Der Schlüssel passt zur Garderobe']; else { var mk = +lies('mut_story_melkT', 0) || 0; if (!mk) aufgabe = ['🐄', 'Als Nächstes: Melk eine Kuh auf der Weide']; else if (!((+lies('mut_story_backT', 0) || 0) > mk)) aufgabe = ['🍰', 'Als Nächstes: Back einen Kuchen mit frischer Milch'] } }
-      else if (n === 6) { var alt = lies('mut_story_outfit0', null), sm3 = sp.schmuck(), G3 = sp.garten(); if (alt == null || outfitJetzt() === alt) aufgabe = ['👕', 'Als Nächstes: Zieh dich in der Garderobe um']; else if ((sm3.alle || sm3.ges || 0) < 5) aufgabe = ['💐', 'Als Nächstes: Stell Blumen in Vasen (' + Math.min(5, sm3.alle || sm3.ges || 0) + '/5)']; else if ((G3.ernte || 0) < 50) aufgabe = ['🌼', 'Als Nächstes: Pflück Blumen – Garten-Stufe 3 (' + Math.min(50, G3.ernte || 0) + '/50)'] }
+      if (id === 'garten') { if (sp.gLS('mut_t1', '') !== 'fertig') return null; if ((sp.schichtenFertig && sp.schichtenFertig()) >= 1 && !sp.gLS('mut_sie_m1', 0)) aufgabe = ['🐕', 'Als Nächstes: Schau mal zur Kuhweide'] }
+      else if (id === 'giesskanne') { aufgabe = ['🌱', 'Als Nächstes: Schau dich im Garten um'] }
+      else if (id === 'garderobe') { aufgabe = gartenTagSchritt(sp) }
+      else if (id === 'hintergarten') { aufgabe = gardTagSchritt(sp); if (!aufgabe && schichtSeither(sp)) aufgabe = ['🌹', 'Als Nächstes: Schau mal zum Rosenbogen'] }
+      else if (id === 'backstube') { aufgabe = backTagSchritt(sp) }
+      else if (id === 'kuhweide') { if (!((+lies('mut_story_backT', 0) || 0) > endeVon('backstube'))) aufgabe = ['🍰', 'Als Nächstes: Back in der Backstube einen Kuchen'] }
+      else if (id === 'roesterei') { var mk = +lies('mut_story_melkT', 0) || 0; if (!mk) aufgabe = ['🐄', 'Als Nächstes: Melk eine Kuh auf der Weide']; else if (!((+lies('mut_story_backT', 0) || 0) > mk)) aufgabe = ['🍰', 'Als Nächstes: Back einen Kuchen mit frischer Milch'] }
     } catch(e) {}
     if (aufgabe) return aufgabe;
-    if (n === 0 && lies('mut_story_omaW', 0)) return ['☕', 'Als Nächstes: Mach auf – die Oma wartet'];
-    if (n === 0 ? !((sp.schichtenFertig && sp.schichtenFertig()) >= 1) : !schichtSeither(sp)) return ['☕', n === 0 ? 'Als Nächstes: Mach auf – schaff deine erste Schicht' : 'Als Nächstes: Mach auf – schaff eine Schicht'];
+    if (n0 && lies('mut_story_omaW', 0)) return ['☕', 'Als Nächstes: Mach auf – die Oma wartet'];
+    if (n0 ? !((sp.schichtenFertig && sp.schichtenFertig()) >= 1) : !schichtSeither(sp)) return ['☕', n0 ? 'Als Nächstes: Mach auf – schaff deine erste Schicht' : 'Als Nächstes: Mach auf – schaff eine Schicht'];
     return ['🌙', 'Morgen früh wartet eine Überraschung'];
   }
   /* Hinweis für die Endkarte nach der Schicht */
@@ -373,7 +494,7 @@
     BEREICHE: BEREICHE, KAPITEL: KAPITEL,
     kapitel: kapitel, offen: offen, hgDarf: hgDarf, zu: zu, weiter: weiter, tick: tick, chip: chip, regalHTML: regalHTML, naechstes: naechstes,
     /* zum Ausprobieren in der Konsole: MUT_STORY.setzen(3) → Kapitel 3, Seite lädt neu */
-    setzen: function(n){ schreib(K_KAP, Math.max(0, Math.min(KAPITEL.length, +n || 0))); location.reload() }
+    setzen: function(n){ n = Math.max(0, Math.min(KAPITEL.length, +n || 0)); schreib(K_FERTIG, KAPITEL.slice(0, n).map(function(k){ return k.id })); schreib(K_KAP, n); location.reload() }
   };
 
   /* ---------- Kapitel 3: Garderobe ----------
@@ -392,54 +513,52 @@
     return !!h;
   }
   function gardBereit(sp){
-    if (hatSchluessel(sp)) return true;
-    var melk = +lies('mut_story_melkT', 0) || 0;
-    return ruhig(sp) && schichtSeither(sp) && melk > 0 && (+lies('mut_story_backT', 0) || 0) > melk;   // 13.12.2026: nach der Kuhweide
+    if (lies('mut_story_gschl', 0)) return ruhig(sp);   // Schlüssel steckt schon (nach dem Neuladen)
+    return ruhig(sp) && istFertig('giesskanne') && schichtSeither(sp) && gartenTagSchritt(sp) == null;   // 13.12.2026: Garten-Tag + eine Schicht
   }
+  /* 13.12.2026 (Paul): kein random goldener Schlüssel mehr – in der Garderobentür steckt Omas alter Schlüssel,
+     mit der Blume aus ihrem Dutt und einem rosa Wollfaden dran. Paul geht hin, dreht ihn selbst – klick – Tür auf. */
   function gardSzene(sp, fertig){
-    var T = sp.THREE, sc = sp.sc, B = sp.BAR, V = sp.DEKO_BAR, teile = [], zeit = 0, funkT = 0;
-    var phase = hatSchluessel(sp) ? 'tuer' : 'vase', key = null;
-    if (phase === 'vase') {
-      try { key = sp.schluesselMesh() } catch(e) {}
-      if (!key) {   // Ersatz, falls es das Schlüssel-Modell nicht gibt
-        key = new T.Group();
-        var gold = mat(sp, '#f2c230');
-        var ring = new T.Mesh(new T.TorusGeometry(2.2, .7, 6, 16), gold); ring.position.y = 3; key.add(ring);
-        var st = new T.Mesh(new T.BoxGeometry(.9, 6, .9), gold); key.add(st);
-      }
-      key.scale.setScalar(2.4); key.position.set(V[0], 40, V[1]); sc.add(key); teile.push(key);
-      var glanz = new T.Mesh(new T.CircleGeometry(9, 24), new T.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: .35, depthWrite: false }));
-      glanz.rotation.x = -Math.PI / 2; glanz.position.set(B[0], .7, B[1]); sc.add(glanz); teile.push(glanz);
-      /* 12.12.2026 (Paul): schöner – goldener Lichtstrahl aus der Vase, Funkeln kreist um den Schlüssel (keine grünen Smileys) */
-      var strahl = new T.Mesh(new T.CylinderGeometry(3.2, 5.5, 70, 20, 1, true), new T.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: .16, depthWrite: false, side: T.DoubleSide }));
-      strahl.position.set(V[0], 35 + 18, V[1]); sc.add(strahl); teile.push(strahl);
-      try { sp.ton(1568, .4, 'sine', .035); setTimeout(function(){ sp.ton(2093, .5, 'sine', .03) }, 200) } catch(e) {}
-      schwenk(sp, B);
-    }
+    var T = sp.THREE, sc = sp.sc, D = sp.GARD_TUER || [292, -230], teile = [], zeit = 0, funkT = 0, phase = 'steckt', dreh = 0;
+    schreib('mut_story_gschl', 1);
+    var key = new T.Group(), gold = mat(sp, '#c9a24a');
+    var ring = new T.Mesh(new T.TorusGeometry(2, .55, 6, 16), gold); ring.position.y = 4.2; key.add(ring);
+    var schaft = new T.Mesh(new T.BoxGeometry(.8, 6, .8), gold); schaft.position.y = 0; key.add(schaft);
+    var bart = new T.Mesh(new T.BoxGeometry(1.8, 1, .7), gold); bart.position.set(.9, -2.4, 0); key.add(bart);
+    var fb = blume(sp); fb.scale.setScalar(.9); fb.position.set(0, 7, 1); key.add(fb);
+    var faden = new T.Mesh(new T.CylinderGeometry(.15, .15, 5, 4), mat(sp, '#e48aa6')); faden.position.set(-.8, 5.5, .6); faden.rotation.z = .6; key.add(faden);
+    key.rotation.z = Math.PI / 2; key.rotation.y = .3; key.scale.setScalar(1.6); key.position.set(D[0] - 3, 15, D[1] + 2); sc.add(key); teile.push(key);
+    var gl = new T.Sprite(new T.SpriteMaterial({ color: '#ffe9a8', transparent: true, opacity: .3, depthWrite: false, blending: T.AdditiveBlending })); gl.scale.set(20, 20, 1); gl.position.set(D[0] - 3, 15, D[1] + 3); sc.add(gl); teile.push(gl);
+    try { sp.ton(1568, .4, 'sine', .035); setTimeout(function(){ sp.ton(2093, .5, 'sine', .03) }, 200) } catch(e) {}
+    schwenk(sp, D);
     function aufraeumen(){ teile.forEach(function(m){ m.parent && m.parent.remove(m) }); teile = [] }
     return function(dt, sp2){
       var S = sp2.S; if (!S) return false;
       zeit += dt;
-      if (phase === 'vase') {
-        key.position.y = 40 + Math.sin(zeit * 2.4) * 3; key.rotation.y += dt * 1.8;
-        if (teile[1]) teile[1].material.opacity = .25 + .15 * Math.sin(zeit * 3);
-        if (teile[2]) { teile[2].material.opacity = .1 + .08 * Math.sin(zeit * 2.2); teile[2].rotation.y += dt * .6 }
-        key.scale.setScalar(2.4 * (1 + .06 * Math.sin(zeit * 4)));
-        funkT -= dt; if (funkT <= 0) { funkT = .13; try { var a_ = zeit * 3.1, r_ = 7 + Math.sin(zeit * 1.7) * 2; (sp2.funkeln || sp2.ploppen)(V[0] + Math.cos(a_) * r_, key.position.y - 2 + Math.sin(zeit * 5) * 3, V[1] + Math.sin(a_) * r_) } catch(e) {} }
-        if (abst(S, B) < 22) {
+      if (phase === 'steckt') {
+        gl.material.opacity = .22 + .14 * Math.sin(zeit * 3);
+        fb.rotation.z = Math.sin(zeit * 2) * .15;
+        funkT -= dt; if (funkT <= 0) { funkT = .3; try { sp2.funkeln(D[0] - 3 + (Math.random() - .5) * 6, 12 + Math.random() * 8, D[1] + (Math.random() - .5) * 6) } catch(e) {} }
+        if (abst(S, D) < 20) { phase = 'dreh'; zeit = 0; S.stopp = Math.max(S.stopp || 0, 1.2); try { sp2.paul.rotation.y = Math.atan2(D[0] - S.px, D[1] - S.pz) } catch(e) {} }
+        return false;
+      }
+      if (phase === 'dreh') {
+        S.stopp = Math.max(S.stopp || 0, .2);
+        key.rotation.x = Math.min(1, zeit / .5) * Math.PI / 2;
+        if (zeit > .55 && !dreh) { dreh = 1; try { sp2.ton(1760, .05, 'square', .04); setTimeout(function(){ sp2.ton(1175, .06, 'square', .035) }, 70) } catch(e) {} }
+        if (zeit > .9) {
           aufraeumen();
-          try { sp2.gSet('mut_schluessel', 1) } catch(e) {}   // ab hier übernimmt das Spiel: Schlüssel in der Hand, Funkeln an der Tür
-          try { [784, 988, 1175, 1568].forEach(function(f, i){ setTimeout(function(){ sp2.ton(f, .16, 'triangle', .05) }, i * 90) }) } catch(e) {}
-          try { for (var i = 0; i < 18; i++) { var w_ = i / 18 * 6.283; (sp2.funkeln || sp2.ploppen)(S.px + Math.cos(w_) * (6 + (i % 3) * 4), 30 + (i % 4) * 3, S.pz + Math.sin(w_) * (6 + (i % 3) * 4)) } } catch(e) {}
+          try { sp2.gSet('mut_schluessel', 1) } catch(e) {}   // ab hier wie bisher: Paul steht an der Tür → sie geht auf
+          try { for (var i = 0; i < 12; i++) sp2.funkeln(D[0] + (Math.random() - .5) * 10, 10 + Math.random() * 16, D[1] + (Math.random() - .5) * 14) } catch(e) {}
           phase = 'tuer';
         }
         return false;
       }
-      // phase 'tuer': das Spiel schließt auf, sobald Paul mit dem Schlüssel an der Tür ist
       var auf = false; try { auf = localStorage.getItem('mut_garderobe') === '1' } catch(e) {}
       if (auf) {
-        fertig();                                       // Kapitel 3 gespeichert → gardOffen() ist jetzt wahr
-        try { sp2.zuFrei(sp2.ZU_ALLE[2]) } catch(e) {}  // Nebel + Sperre über der Garderobe weg
+        schreib('mut_story_gschl', 0);
+        fertig();
+        try { sp2.zuFrei(sp2.ZU_ALLE[2]) } catch(e) {}
         return true;
       }
       return false;
@@ -629,9 +748,8 @@
      und rotem Herz. Paul hebt es auf → der Nebel zieht ab, die Rösterei ist offen. */
   function roestBereit(sp){
     if (!ruhig(sp) || !schichtSeither(sp)) return false;
-    var alt = lies('mut_story_outfit0', null);
-    if (alt == null) { schreib('mut_story_outfit0', outfitJetzt()); return false }
-    return outfitJetzt() !== alt && gardTagFertig(sp);   // 13.12.2026: nach der Garderobe
+    var melk = +lies('mut_story_melkT', 0) || 0;
+    return melk > 0 && (+lies('mut_story_backT', 0) || 0) > melk;   // 13.12.2026: nach der Kuhweide (mit frischer Milch gebacken)
   }
   /* 13.12.2026 (Paul): Café gestalten als eigenes Kapitel nach der Rösterei – an der Staffelei lehnt eine Farbrolle */
   function gestaltBereit(sp){ return ruhig(sp) && schichtSeither(sp) }
