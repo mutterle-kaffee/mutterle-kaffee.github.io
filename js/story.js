@@ -372,7 +372,7 @@
       if (!da && !(Date.now() > ab && ruhig(sp) && imGarten)) return;
       var T = sp.THREE, m = new T.Mesh(new T.PlaneGeometry(9, 10.5), new T.MeshBasicMaterial({ map: sp.skizzeTex(2), side: T.DoubleSide, transparent: true, fog: false }));
       m.position.set(X, 15, Z); m.rotation.x = -.55; m.rotation.z = .08; sp.sc.add(m);
-      var gl = new T.Sprite(new T.SpriteMaterial({ color: '#ffe9a8', transparent: true, opacity: .35, depthWrite: false, blending: T.AdditiveBlending })); gl.scale.set(22, 22, 1); gl.position.set(X, 14, Z + 2); sp.sc.add(gl);
+      var gl = new T.Sprite(new T.SpriteMaterial({ color: '#ffe9a8', transparent: true, opacity: .35, depthWrite: false, blending: T.AdditiveBlending })); gl.visible = false; gl.scale.set(22, 22, 1); gl.position.set(X, 14, Z + 2); sp.sc.add(gl);
       _sk2 = { m: m, gl: gl, t: 0, f: 0 }; schreib('mut_story_sk2da', 1);
       if (!da) { try { sp.ton(1175, .3, 'sine', .04) } catch(e) {} }
     }
@@ -585,7 +585,7 @@
           weg(oma); oma = null; teile = [];
           var m = new T.Mesh(new T.PlaneGeometry(8, 9.4), new T.MeshBasicMaterial({ map: sp2.skizzeTex(3), side: T.DoubleSide, transparent: true, fog: false }));
           m.position.set(O.sk[0], 17, O.sk[1]); m.rotation.x = -.55; m.rotation.z = -.06; m.scale.setScalar(.01); sc.add(m); sk = m;
-          gl = new T.Sprite(new T.SpriteMaterial({ color: '#ffe9a8', transparent: true, opacity: .35, depthWrite: false, blending: T.AdditiveBlending })); gl.scale.set(20, 20, 1); gl.position.set(O.sk[0], 16, O.sk[1] + 2); sc.add(gl);
+          gl = new T.Sprite(new T.SpriteMaterial({ color: '#ffe9a8', transparent: true, opacity: .35, depthWrite: false, blending: T.AdditiveBlending })); gl.visible = false; gl.scale.set(20, 20, 1); gl.position.set(O.sk[0], 16, O.sk[1] + 2); sc.add(gl);
           phase = 'skizze'; zeit = 0;
         }
         return false;
@@ -641,7 +641,7 @@
     var fb = blume(sp); fb.scale.setScalar(.9); fb.position.set(0, 7, 1); key.add(fb);
     var faden = new T.Mesh(new T.CylinderGeometry(.15, .15, 5, 4), mat(sp, '#e48aa6')); faden.position.set(-.8, 5.5, .6); faden.rotation.z = .6; key.add(faden);
     key.scale.setScalar(1.6); sc.add(key); teile.push(key);
-    var gl = new T.Sprite(new T.SpriteMaterial({ color: '#ffe9a8', transparent: true, opacity: .3, depthWrite: false, blending: T.AdditiveBlending })); gl.scale.set(20, 20, 1); sc.add(gl); teile.push(gl);
+    var gl = new T.Sprite(new T.SpriteMaterial({ color: '#ffe9a8', transparent: true, opacity: .3, depthWrite: false, blending: T.AdditiveBlending })); gl.visible = false; gl.scale.set(20, 20, 1); sc.add(gl); teile.push(gl);
     /* die Oma steht (wie vorher) am Spiegel – die Szene übernimmt sie */
     var oma = null; try { oma = sp.storyOma(); oma.userData.szene = 1; oma.position.set(SP[0] - 6, 0, SP[1] + 12); oma.rotation.y = Math.atan2(11, -21); if (oma.userData.roll) oma.userData.roll.visible = false; var bo = blume(sp); oma.userData.kopf.add(bo); bo.position.set(4.6, 4.8, .6); bo.rotation.set(0, 0, -.9); bo.scale.setScalar(.95); sc.add(oma); teile.push(oma) } catch(e) { oma = null }
     var WEG = [[SP[0] - 6, SP[1] + 12], [D[0] + 12, D[1] + 2], [D[0] - 10, D[1] + 2], [252, -196], [244, -140], [TUER[0] + 4, TUER[1]], [TUER[0] - 22, TUER[1] + 2], [120, -132], [60, -150], [(sp.HG_X != null ? sp.HG_X : -30) + 12, -158]], wi = 0;
