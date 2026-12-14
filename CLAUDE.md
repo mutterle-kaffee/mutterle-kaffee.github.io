@@ -9,6 +9,7 @@ An diesem Repository arbeiten mehrere Chats parallel (Desktop und Handy). Damit 
 4. Hat ein Chat Sachen gebaut, die noch nicht hochgeladen sind: erst den neuesten Stand holen, dann prüfen, was davon schon da ist, und nur den Rest einbauen.
 
 ## Testseite und Live
+- **Seit 14.12.2026, 18 Uhr: Live-Spiel geschlossen** (Hinweis „Kurz geschlossen“). Schalter `WARTUNG` ganz oben im `<head>` von `paul.html`; wieder öffnen = `false` (nur nach Pauls Ja). Paul kommt mit `paul.html?trotzdem=1` selbst rein.
 - `paul-test.html` = Testseite. Änderungen dort direkt hochladen, ohne zu fragen.
 - `paul.html` = Live-Seite. **Nur mit Pauls ausdrücklichem Ja** für genau diese Änderung.
 - Wenn Paul „antworte“ / „antworte erst“ / „nichts verändern“ sagt: nur antworten, nichts ändern.
