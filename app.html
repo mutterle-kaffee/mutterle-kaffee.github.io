@@ -741,7 +741,13 @@ function testMenue(){if(document.getElementById('testmenue'))return;const an=les
  nb.style.webkitTouchCallout='none';nb.style.userSelect='none';nb.addEventListener('contextmenu',e=>e.preventDefault());
  nb.addEventListener('pointerdown',()=>{lang=false;stop();t1=setTimeout(()=>nb.classList.add('halt'),500);t2=setTimeout(()=>{lang=true;nb.classList.remove('halt');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}location.href='zentrale.html'},2000)});
  ['pointerup','pointerleave','pointercancel'].forEach(n=>nb.addEventListener(n,stop));
- nb.addEventListener('click',e=>{if(lang){e.preventDefault();e.stopImmediatePropagation()}},true)}}$('navspiel').onclick=()=>{impulsWeg();const sp_=document.getElementById('s-spiel');if(sp_&&sp_.classList.contains('an')){spielAuf();return}zeigTab('spiel')};
+ nb.addEventListener('click',e=>{if(lang){e.preventDefault();e.stopImmediatePropagation()}},true)}}/* 14.12.2026 (Paul): 2 Sekunden auf den gelben Spiel-Button halten → Live-Spiel trotz „Kurz geschlossen“ */
+{const sb=$('navspiel');if(sb){let t1=0,t2=0;window._spLang=false;const stop=()=>{clearTimeout(t1);clearTimeout(t2);sb.classList.remove('halt')};
+ sb.style.webkitTouchCallout='none';sb.style.userSelect='none';sb.addEventListener('contextmenu',e=>e.preventDefault());
+ sb.addEventListener('pointerdown',()=>{window._spLang=false;stop();t1=setTimeout(()=>sb.classList.add('halt'),500);t2=setTimeout(()=>{window._spLang=true;sb.classList.remove('halt');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}spielAuf(true)},2000)});
+ ['pointerup','pointerleave','pointercancel'].forEach(n=>sb.addEventListener(n,stop));
+ sb.addEventListener('click',e=>{if(window._spLang){window._spLang=false;e.preventDefault();e.stopImmediatePropagation()}},true)}}
+$('navspiel').onclick=()=>{impulsWeg();const sp_=document.getElementById('s-spiel');if(sp_&&sp_.classList.contains('an')){spielAuf();return}zeigTab('spiel')};
 
 /* ---- App laden: steht im Browser ganz oben ---- */
 function umgebung(){const ua=navigator.userAgent||'';const ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),inapp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly/i.test(ua),safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)&&!inapp;return {ios,inapp,safari,android:/Android/i.test(ua)}}
