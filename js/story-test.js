@@ -400,6 +400,7 @@
   }
   function dauerhaft(sp){
     try { spiegelOma(sp) } catch(e) {}
+    try { mischOma(sp) } catch(e) {}
     if (_kr || !sp.sc || !sp.THREE || !istFertig('garten') || laufend) return;
     _kr = kraenzchen(sp); _kr.position.set(KR_POS[0], KR_POS[1], KR_POS[2]); sp.sc.add(_kr);
   }
@@ -626,27 +627,43 @@
   /* 13.12.2026 (Paul): kein random goldener Schlüssel mehr – in der Garderobentür steckt Omas alter Schlüssel,
      mit der Blume aus ihrem Dutt und einem rosa Wollfaden dran. Paul geht hin, dreht ihn selbst – klick – Tür auf. */
   function gardSzene(sp, fertig){
-    var T = sp.THREE, sc = sp.sc, D = sp.GARD_TUER || [292, -230], teile = [], zeit = 0, funkT = 0, phase = 'steckt', dreh = 0;
+    /* 14.12.2026 (Paul): Omas alter Schlüssel liegt im Beet, genau da, wo die blaue Blume gewachsen ist. Die Symbole verschwinden und kreisen dort – man sucht.
+       Paul hebt ihn auf → die Symbole fliegen zur Garderobentür → Schlüssel ins Schloss, klick, Tür auf.
+       Dann kommt die Oma vom Spiegel heraus, geht ohne ein Wort dicht an Paul vorbei, Paul schaut ihr nach und kratzt sich am Kopf,
+       sie läuft durch den Gang, über die Terrasse in den Garten bis zum Rosenbogen und verschwindet dort im Nebel. */
+    var T = sp.THREE, sc = sp.sc, D = sp.GARD_TUER || [292, -230], SP = sp.SPIEGEL || [364, -228], BP = [149, -99], teile = [], zeit = 0, funkT = 0, dreh = 0, gekratzt = 0;
+    var phase = lies('mut_story_gkey', 0) ? 'trag' : 'liegt';
     schreib('mut_story_gschl', 1);
     var key = new T.Group(), gold = mat(sp, '#c9a24a');
     var ring = new T.Mesh(new T.TorusGeometry(2, .55, 6, 16), gold); ring.position.y = 4.2; key.add(ring);
-    var schaft = new T.Mesh(new T.BoxGeometry(.8, 6, .8), gold); schaft.position.y = 0; key.add(schaft);
+    var schaft = new T.Mesh(new T.BoxGeometry(.8, 6, .8), gold); key.add(schaft);
     var bart = new T.Mesh(new T.BoxGeometry(1.8, 1, .7), gold); bart.position.set(.9, -2.4, 0); key.add(bart);
     var fb = blume(sp); fb.scale.setScalar(.9); fb.position.set(0, 7, 1); key.add(fb);
     var faden = new T.Mesh(new T.CylinderGeometry(.15, .15, 5, 4), mat(sp, '#e48aa6')); faden.position.set(-.8, 5.5, .6); faden.rotation.z = .6; key.add(faden);
-    key.rotation.z = Math.PI / 2; key.rotation.y = .3; key.scale.setScalar(1.6); key.position.set(D[0] - 3, 15, D[1] + 2); sc.add(key); teile.push(key);
-    var gl = new T.Sprite(new T.SpriteMaterial({ color: '#ffe9a8', transparent: true, opacity: .3, depthWrite: false, blending: T.AdditiveBlending })); gl.scale.set(20, 20, 1); gl.position.set(D[0] - 3, 15, D[1] + 3); sc.add(gl); teile.push(gl);
+    key.scale.setScalar(1.6); sc.add(key); teile.push(key);
+    var gl = new T.Sprite(new T.SpriteMaterial({ color: '#ffe9a8', transparent: true, opacity: .3, depthWrite: false, blending: T.AdditiveBlending })); gl.scale.set(20, 20, 1); sc.add(gl); teile.push(gl);
+    /* die Oma steht (wie vorher) am Spiegel – die Szene übernimmt sie */
+    var oma = null; try { oma = sp.storyOma(); oma.userData.szene = 1; oma.position.set(SP[0] - 6, 0, SP[1] + 12); oma.rotation.y = Math.atan2(11, -21); if (oma.userData.roll) oma.userData.roll.visible = false; var bo = blume(sp); oma.userData.kopf.add(bo); bo.position.set(4.6, 4.8, .6); bo.rotation.set(0, 0, -.9); bo.scale.setScalar(.95); sc.add(oma); teile.push(oma) } catch(e) { oma = null }
+    var WEG = [[SP[0] - 6, SP[1] + 12], [D[0] + 12, D[1] + 2], [D[0] - 10, D[1] + 2], [252, -196], [244, -140], [TUER[0] + 4, TUER[1]], [TUER[0] - 22, TUER[1] + 2], [120, -132], [60, -150], [(sp.HG_X != null ? sp.HG_X : -30) + 12, -158]], wi = 0;
+    function legeHin(){ key.rotation.set(-Math.PI / 2, 0, .4); key.position.set(BP[0], 1.2, BP[1]); gl.position.set(BP[0], 4, BP[1]) }
+    function inHand(){ key.rotation.set(0, 0, Math.PI / 2); key.scale.setScalar(1.1) }
+    if (phase === 'liegt') { legeHin(); schwenk(sp, BP) } else { inHand(); schwenk(sp, D) }
     try { sp.ton(1568, .4, 'sine', .035); setTimeout(function(){ sp.ton(2093, .5, 'sine', .03) }, 200) } catch(e) {}
-    schwenk(sp, D);
     function aufraeumen(){ teile.forEach(function(m){ m.parent && m.parent.remove(m) }); teile = [] }
+    function hin(m, Z, v, dt){ var dx = Z[0] - m.position.x, dz = Z[1] - m.position.z, dd = Math.hypot(dx, dz); if (dd < 1.5) return true; var st = Math.min(dd, v * dt); m.position.x += dx / dd * st; m.position.z += dz / dd * st; m.rotation.y = Math.atan2(dx, dz); try { sp.animiere(m, true, dt) } catch(e) {} return false }
     return function(dt, sp2){
       var S = sp2.S; if (!S) return false;
       zeit += dt;
-      if (phase === 'steckt') {
-        gl.material.opacity = .22 + .14 * Math.sin(zeit * 3);
-        fb.rotation.z = Math.sin(zeit * 2) * .15;
-        funkT -= dt; if (funkT <= 0) { funkT = .3; try { sp2.funkeln(D[0] - 3 + (Math.random() - .5) * 6, 12 + Math.random() * 8, D[1] + (Math.random() - .5) * 6) } catch(e) {} }
-        if (abst(S, D) < 20) { phase = 'dreh'; zeit = 0; S._keyZiel = null; S.stopp = Math.max(S.stopp || 0, 1.2); try { sp2.paul.rotation.y = Math.atan2(D[0] - S.px, D[1] - S.pz) } catch(e) {} }
+      if (oma && (phase === 'liegt' || phase === 'trag' || phase === 'dreh')) { try { sp2.animiere(oma, false, dt) } catch(e) {} }
+      if (phase === 'liegt') {
+        gl.material.opacity = .22 + .14 * Math.sin(zeit * 3); key.position.y = 1.2 + Math.abs(Math.sin(zeit * 2)) * .4;
+        funkT -= dt; if (funkT <= 0) { funkT = .4; try { sp2.funkeln(BP[0] + (Math.random() - .5) * 6, 3 + Math.random() * 6, BP[1] + (Math.random() - .5) * 6) } catch(e) {} }
+        if (abst(S, BP) < 16) { phase = 'trag'; zeit = 0; S._keyZiel = null; schreib('mut_story_gkey', 1); inHand(); try { sp2.ton(1319, .2, 'sine', .05); setTimeout(function(){ sp2.ton(1760, .3, 'sine', .045) }, 120); for (var i = 0; i < 10; i++) sp2.funkeln(S.px + (Math.random() - .5) * 8, 12 + Math.random() * 10, S.pz + (Math.random() - .5) * 8) } catch(e) {} schwenk(sp2, D) }
+        return false;
+      }
+      if (phase === 'trag') {
+        /* Paul trägt den Schlüssel vor sich her */try { var ry = sp2.paul.rotation.y; key.position.set(S.px + Math.sin(ry) * 5, 13, S.pz + Math.cos(ry) * 5); gl.position.set(key.position.x, 13, key.position.z); gl.material.opacity = .18 + .1 * Math.sin(zeit * 3) } catch(e) {}
+        if (abst(S, D) < 20) { phase = 'dreh'; zeit = 0; S._keyZiel = null; S.stopp = Math.max(S.stopp || 0, 1.2); key.rotation.set(0, .3, Math.PI / 2); key.scale.setScalar(1.6); key.position.set(D[0] - 3, 15, D[1] + 2); gl.position.set(D[0] - 3, 15, D[1] + 3); try { sp2.paul.rotation.y = Math.atan2(D[0] - S.px, D[1] - S.pz) } catch(e) {} }
         return false;
       }
       if (phase === 'dreh') {
@@ -654,22 +671,51 @@
         key.rotation.x = Math.min(1, zeit / .5) * Math.PI / 2;
         if (zeit > .55 && !dreh) { dreh = 1; try { sp2.ton(1760, .05, 'square', .04); setTimeout(function(){ sp2.ton(1175, .06, 'square', .035) }, 70) } catch(e) {} }
         if (zeit > .9) {
-          aufraeumen();
-          try { sp2.gSet('mut_schluessel', 1) } catch(e) {}   // ab hier wie bisher: Paul steht an der Tür → sie geht auf
+          sc.remove(key); sc.remove(gl);
+          try { sp2.gSet('mut_schluessel', 1) } catch(e) {}
           try { for (var i = 0; i < 12; i++) sp2.funkeln(D[0] + (Math.random() - .5) * 10, 10 + Math.random() * 16, D[1] + (Math.random() - .5) * 14) } catch(e) {}
-          phase = 'tuer';
+          phase = 'tuer'; zeit = 0;
         }
         return false;
       }
-      var auf = false; try { auf = localStorage.getItem('mut_garderobe') === '1' } catch(e) {}
-      if (auf) {
-        schreib('mut_story_gschl', 0);
-        fertig();
-        try { sp2.zuFrei(sp2.ZU_ALLE[2]) } catch(e) {}
-        return true;
+      if (phase === 'tuer') {
+        var auf = false; try { auf = localStorage.getItem('mut_garderobe') === '1' } catch(e) {}
+        if (auf || zeit > 6) { try { sp2.zuFrei(sp2.ZU_ALLE[2]) } catch(e) {} phase = oma ? 'raus' : 'ende'; zeit = 0 }
+        return false;
       }
-      return false;
+      if (phase === 'raus') {
+        if (zeit < .9) { S.stopp = Math.max(S.stopp || 0, .2); return false }   // kurz Stille, dann dreht sie sich um
+        var Z = WEG[Math.min(wi, WEG.length - 1)];
+        if (hin(oma, Z, 26, dt)) wi++;
+        var d = Math.hypot(S.px - oma.position.x, S.pz - oma.position.z);
+        if (d < 70) { S.stopp = Math.max(S.stopp || 0, .2); try { var soll = Math.atan2(oma.position.x - S.px, oma.position.z - S.pz), r0 = sp2.paul.rotation.y, dr = soll - r0; while (dr > Math.PI) dr -= 2 * Math.PI; while (dr < -Math.PI) dr += 2 * Math.PI; sp2.paul.rotation.y = r0 + dr * Math.min(1, dt * 5) } catch(e) {} }
+        if (!gekratzt && wi >= 3) { gekratzt = 1; try { sp2.kratzen() } catch(e) {} }
+        if (wi >= WEG.length) { phase = 'nebel'; zeit = 0 }
+        if (zeit > 40) { phase = 'nebel'; zeit = 0 }
+        return false;
+      }
+      if (phase === 'nebel') {
+        var q = Math.min(1, zeit / 1.2); oma.scale.setScalar(Math.max(.01, 1 - q));
+        if (Math.random() < dt * 8) try { sp2.funkeln(oma.position.x + (Math.random() - .5) * 8, 6 + Math.random() * 18, oma.position.z + (Math.random() - .5) * 8) } catch(e) {}
+        if (q >= 1) { phase = 'ende' }
+        return false;
+      }
+      aufraeumen(); schreib('mut_story_gschl', 0); schreib('mut_story_gkey', 0); schreib('mut_story_omaGarten', 1);
+      fertig();
+      return true;
     };
+  }
+
+  /* 14.12.2026 (Paul): nach der Garderobe arbeitet die Oma im hinteren Garten – sie rührt im Nebel den Farbtopf, und der Topf blubbert. Bis der hintere Garten offen ist. */
+  var _mo = null;
+  function mischOma(sp){
+    var soll = offen('garderobe') && !offen('hintergarten') && !laufend && !!lies('mut_story_omaGarten', 1);
+    if (!soll) { if (_mo) { _mo.m.parent && _mo.m.parent.remove(_mo.m); _mo = null; try { sp.topfFake(false) } catch(e) {} } return }
+    var F = sp.FARBTOPF || [-70, -204];
+    if (!_mo) { try { var o = sp.storyOma(); o.userData.mischt = 1; if (o.userData.roll) o.userData.roll.visible = false; o.position.set(F[0] + 9, 0, F[1] + 9); o.rotation.y = Math.atan2(-9, -9); var bo = blume(sp); o.userData.kopf.add(bo); bo.position.set(4.6, 4.8, .6); bo.rotation.set(0, 0, -.9); bo.scale.setScalar(.95); sp.sc.add(o); _mo = { m: o, t: 0 } } catch(e) { return } }
+    _mo.t += .016; var u = _mo.m.userData;
+    try { u.arme[1].rotation.x = -1.2 + Math.sin(_mo.t * 4) * .35; u.arme[1].rotation.z = Math.cos(_mo.t * 4) * .3; u.arme[0].rotation.x = -.5; u.kopf.rotation.x = .25 + Math.sin(_mo.t * 1.3) * .05 } catch(e) {}
+    try { sp.topfFake(true) } catch(e) {}
   }
 
   /* ---------- Kapitel 4: Backstube + Café gestalten ----------
