@@ -540,7 +540,7 @@
 
   window.MUT_STORY = {
     BEREICHE: BEREICHE, KAPITEL: KAPITEL,
-    kapitel: kapitel, grenze: grenzeId, offen: offen, hgDarf: hgDarf, zu: zu, weiter: weiter, tick: tick, chip: chip, regalHTML: regalHTML, naechstes: naechstes,
+    kapitel: kapitel, grenze: grenzeId, offen: offen, hgDarf: hgDarf, zu: zu, weiter: weiter, tick: tick, chip: chip, regalHTML: regalHTML, naechstes: naechstes, fertig: istFertig,
     /* zum Ausprobieren in der Konsole: MUT_STORY.setzen(3) → Kapitel 3, Seite lädt neu */
     setzen: function(n){ n = Math.max(0, Math.min(KAPITEL.length, +n || 0)); schreib(K_FERTIG, KAPITEL.slice(0, n).map(function(k){ return k.id })); schreib(K_KAP, n); location.reload() }
   };
