@@ -49,6 +49,10 @@ An diesem Repository arbeiten mehrere Chats parallel (Desktop und Handy). Damit 
 - Weggabelung (einmal, `mut_weg`): nach dem Kaffee für den Vater (`mut_t1`→'vitrine') Karte „Schicht spielen“ / „Erst umschauen“ (`weggabelung()`). Schicht → Probeschicht: `S._probe` = Zeit ×4 (~2,5 Min), keine Rush-Phase, `druck()`=0, Geduld ×0,4 Verbrauch, immer nur 1 Gast, Tagesziel 4; wird in `ende()` zurückgesetzt. Danach geht der erste Tag (Vitrine, Putzen, Oma) normal weiter.
 - Story: „Bis morgen“ zählt `mut_tage_beendet` hoch; `STORY_API.schichtenFertig` = Schichten + beendete Tage → Story geht auch ohne Schicht weiter. Text in story-test.js: „Spiel eine Schicht – oder beende den Tag“.
 
+## App laden (14.12.2026 abends, nur `app-test.html`)
+- Schmaler Hinweis „mutterle als App · Kostenlos · ohne App Store · [Laden]“ statt der langen Anleitung (`asBanner`), Fenster von unten im App-Store-Stil (`appSheet`): Symbol, Preis/Konto/Löschen, Satz, echte Bildschirmfotos `img/app-shot-*-k.jpg`. iPhone Safari: ein Satz mit Teilen-Symbol + aufklappbare Schritte + Link kopieren; iPhone anderer Browser/In-App: „nur in Safari“ + Link kopieren; Android: echter Installieren-Knopf. Kommt von selbst nach neuem Stempel oder ab dem 2. Besuchstag, höchstens 1× pro Woche (`asMoment`, `mut_as_*`). Alte Anleitung mit `?altinst`.
+- Für live noch offen: `manifest.webmanifest` um `screenshots` ergänzen (großer Dialog auf Android).
+
 ## Ringe/Uhren (seit 14.12.2026, live)
 - Alles im Stil vom Boden-Ring (`brMalen`): blasse Logo-Form, weicher Rand, Fortschritt als Linie in der Formfarbe – kein Schwarz, keine Ampelfarben. Helfer: `uhrHalb` (wartende Menschen = roter Halbkreis), `formRing` (Form + Linie). Lern-Hinweis ohne dünnen Ring, mit weichem Schein.
 

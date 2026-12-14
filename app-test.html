@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<!-- mutterle-App: Stempelkarte, Neues und Spiel. © 2026 Café mutterle, Gänsheidestraße 49, Stuttgart. -->
+<html lang="de">
+<head><script src="js/vorschau.js"></script><script src="js/frisch.js"></script><script>try{if(localStorage.getItem('mut_reset')!=='2026-12-03h'){Object.keys(localStorage).filter(k=>k.startsWith('mut_')&&k!=='mut_reset').forEach(k=>localStorage.removeItem(k));localStorage.setItem('mut_reset','2026-12-03h')}}catch(e){}</script><script>/* Spiel-Neustart aus der Zentrale (neustart) oder nur auf diesem Handy (mut_neu_lokal): Spielstand weg, Stempelkarte und Tickets bleiben */try{const B=/^mut_(reset|neustart|neu_lokal|pass_id|geraet|testmodus|qual|app_|stempel_test|bar_|konto|stamm$|cafekarten|paul_name|neu_ges|willk|br$|tage$)/,weg=()=>Object.keys(localStorage).filter(k=>k.startsWith('mut_')&&!B.test(k)).forEach(k=>localStorage.removeItem(k));let s=+localStorage.getItem('mut_neustart')||0;if(!s){s=Date.now();localStorage.setItem('mut_neustart',String(s))}const z=+((JSON.parse(localStorage.getItem('mutz_k')||'{}')||{}).neustart)||0;if(z>s){weg();localStorage.setItem('mut_neustart',String(z))}}catch(e){}</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>mutterle</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#eeebe3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/app-192.png?v=2">
+<link rel="apple-touch-icon" href="img/app-180.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="mutterle"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin-standard-normal.woff2) format('woff2-variations')}
+:root{--creme:#eeebe3;--papier:#ffffff;--gelb:#f3cc3b;--blau:#4a65b5;--orange:#d95727;--hell:#a0bccf;--rot:#c93327;--ink:#1d1d1b;--gruen:#3f9a5e;--grau:#6b6257}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;touch-action:manipulation;background:var(--creme);color:var(--ink);font:16px/1.4 Archivo,Arial,sans-serif;overscroll-behavior-y:none}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.seite{display:none;max-width:460px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom))}
+.seite.an{display:block}
+.top{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 12px}
+.top svg{width:36px;height:36px;border-radius:9px;box-shadow:0 0 0 2px var(--ink)}
+.chip{font:800 12px Archivo;border:2px solid var(--ink);border-radius:99px;padding:4px 11px;background:#fffdf6}
+.chip.offen{background:var(--gruen);color:#fff}.chip.zu{background:#fffdf6}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fffdf6;border-top:3px solid var(--ink);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;max-width:160px;height:62px;border:0;background:none;font:800 11.5px Archivo;color:#8a8478;padding:7px 0 0}
+.tabs button i{display:block;font-style:normal;font-size:21px;line-height:1.15}
+.tabs button.an{color:var(--ink)}
+.tabs .mitte{flex:0 0 96px;color:var(--ink);font-weight:900;padding-top:0;position:relative}.tabs .mitte .rund{display:grid;place-items:center;width:54px;height:54px;margin:-24px auto 1px;border-radius:50%;background:#fffdf6;transition:background .25s;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font:normal 20px sans-serif;padding-left:3px}.tabs .mitte.gelb .rund{background:var(--gelb)}.tabs .mitte:active .rund{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.impuls{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:21;max-width:min(300px,84vw);background:#fffdf6;border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:8px 13px;font:800 13px/1.3 Archivo;text-align:center;white-space:nowrap;animation:impein .45s cubic-bezier(.3,1.5,.5,1);cursor:pointer}.impuls::after{content:'';position:absolute;left:50%;bottom:-9px;width:14px;height:14px;margin-left:-7px;background:#fffdf6;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg)}.impuls.weg{opacity:0;transition:opacity .3s}
+@keyframes impein{from{opacity:0;transform:translate(-50%,12px)}}
+.bruecke{display:flex;width:100%;align-items:center;gap:9px;margin:10px 0 2px;padding:9px 12px;background:#e9edf8;border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);font:700 13px/1.3 Archivo;text-align:left;animation:impein2 .5s ease 2.1s backwards}.bruecke i{flex:0 0 28px;height:28px;border-radius:8px;background:var(--blau);border:2px solid var(--ink);display:grid;place-items:center;font:normal 14px sans-serif}.bruecke b{font-weight:900}.bruecke em{margin-left:auto;font:900 18px Archivo;font-style:normal}
+@keyframes impein2{from{opacity:0;transform:translateY(8px)}}
+.st i.sv.zeig{animation:wackel 1.2s ease 1.9s 2}@keyframes wackel{20%{rotate:-9deg;scale:1.12}50%{rotate:7deg;scale:1.12}80%{rotate:-3deg}}
+.formen{display:flex;justify-content:center;gap:11px;margin:22px 0 4px}.formen svg{width:20px;height:20px}
+.spk .sich{font:600 11.5px Archivo;color:#6b675f;margin:9px 0 0;text-align:center}
+.tabs .mitte.an::after{display:none!important}.tabs .mitte.an .rund{background:#fffdf6}
+.tabs button.an::after{content:'';display:block;width:28px;height:4px;border-radius:4px;background:var(--gelb);margin:3px auto 0;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.karte{background:var(--papier);border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:13px 14px 12px;margin-bottom:13px}
+.kk{display:flex;justify-content:space-between;align-items:flex-start}
+.kk img{height:21px;display:block}.kk b{display:block;font:900 11.5px Archivo;letter-spacing:.09em;text-transform:uppercase;margin-top:5px}
+.kk .z{font:900 24px/1 Archivo}.kk .z small{font:800 13px Archivo}
+.st{display:grid;grid-template-columns:repeat(5,1fr);gap:9px 8px;margin-top:12px}
+.st i{aspect-ratio:1;border-radius:14px;border:2.5px dashed #cdbfb2;display:flex;align-items:center;justify-content:center;font:900 14px Archivo;font-style:normal;color:#cdbfb2;position:relative}
+.st i.v{border:2.5px solid var(--ink);background:#fff}.st i.v svg{width:66%;height:66%}
+.st i.sv{border:2.5px solid var(--ink);background:var(--blau);font-size:19px}
+.st i.sp{border:2.5px dashed var(--blau);color:var(--blau);font-size:17px;background:#e9edf8}
+.st i.wa{border:2.5px solid var(--ink);background:var(--gelb);font-size:19px;animation:puls 1.4s ease-in-out infinite}
+.st i.wa u{position:absolute;right:-7px;top:-9px;text-decoration:none;background:var(--rot);color:#fff;border:2px solid var(--ink);border-radius:99px;font:900 9.5px Archivo;padding:1px 5px;white-space:nowrap}
+.st i.pv{opacity:.62}.st i.pv:nth-child(odd){transform:rotate(-4deg)}.st i.pv:nth-child(even){transform:rotate(3deg)}.st i.sp.pv{opacity:1;transform:none}
+.st i.plopp{animation:plopp .5s cubic-bezier(.3,1.7,.5,1) backwards}@keyframes plopp{from{opacity:0;scale:1.9}}
+.kk .z.pv{color:#8a857b}.kk .z.pv em{font:800 9.5px Archivo;font-style:normal;letter-spacing:.08em;text-transform:uppercase;margin-right:6px;vertical-align:3px;border:1.5px solid #8a857b;border-radius:99px;padding:2px 6px}.karte p.kt b{color:var(--ink);font-weight:900}
+.st i.neu{animation:stempel .6s cubic-bezier(.3,1.7,.5,1)}
+@keyframes puls{50%{box-shadow:0 0 0 5px rgba(243,204,59,.5)}}
+@keyframes stempel{0%{transform:scale(2.4) rotate(-30deg);opacity:0}100%{opacity:1}}
+.gratis{margin-top:11px;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--gelb);border-radius:12px;padding:7px 11px;font:900 13px Archivo}
+.gratis.voll{background:var(--gelb);color:var(--ink);border:2.5px solid var(--ink);font-size:16px;padding:11px;justify-content:center;animation:wackel 1.4s ease-in-out infinite}
+@keyframes wackel{50%{transform:rotate(1.2deg) scale(1.02)}}
+.karte p{margin:10px 0 0;font:700 13px/1.3 Archivo;color:#55534d}
+.bonus{border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);background:var(--blau);color:#fff;padding:11px 13px 12px;display:flex;gap:11px;align-items:center;margin-bottom:13px;width:100%;text-align:left}
+.bonus .e{font-size:27px;flex:none}.bonus b{font:900 15.5px/1.15 Archivo;display:block}.bonus small{font:700 12px/1.25 Archivo;opacity:.93;display:block;margin-top:2px}
+.bonus u{margin-left:auto;flex:none;text-decoration:none;background:var(--gelb);color:var(--ink);border:2.5px solid var(--ink);border-radius:99px;padding:7px 12px;font:900 13px Archivo;white-space:nowrap}
+.bonus.rot{background:var(--rot)}.bonus.gelb{background:var(--gelb);color:var(--ink)}.bonus.ruhe{background:#fffdf6;color:var(--ink)}
+.qr{background:var(--ink);color:#fff;border-radius:18px;padding:11px 13px;display:flex;gap:12px;align-items:center;font:800 14px/1.25 Archivo;margin-bottom:11px;width:100%;border:0;text-align:left}
+.qr .c{flex:0 0 62px;height:62px;border-radius:9px;background:#fff;padding:4px}.qr .c svg{display:block;width:100%;height:100%}
+.qr small{display:block;font:700 11.5px Archivo;opacity:.8;margin-top:2px}
+.sicher{font:800 12px/1.35 Archivo;color:#235c37;margin:0 4px 12px}.sicher b{letter-spacing:.05em}
+.sicher button{border:0;background:none;padding:0;font:800 12px Archivo;color:var(--blau);text-decoration:underline}
+h3{margin:16px 4px 8px;font:900 11px Archivo;letter-spacing:.09em;text-transform:uppercase;color:var(--grau)}
+.rk{background:var(--papier);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);overflow:hidden;display:flex;margin-bottom:10px}
+.rk .l{flex:0 0 60px;background:var(--blau);display:flex;align-items:center;justify-content:center;font-size:25px;border-right:3px solid var(--ink)}
+.rk .r{padding:8px 10px;flex:1;min-width:0}.rk small{font:900 10px Archivo;letter-spacing:.08em;text-transform:uppercase;color:var(--blau);display:block}.rk b{font:900 15px/1.15 Archivo;display:block}.rk span{font:700 11.5px Archivo;color:var(--grau)}
+.rk button{align-self:center;margin-right:10px;background:var(--gelb);border:2.5px solid var(--ink);border-radius:99px;padding:6px 11px;font:900 12px Archivo;white-space:nowrap}
+.btn{display:block;width:100%;background:var(--gelb);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);padding:13px;text-align:center;font:900 18px Archivo;margin-bottom:12px}
+.btn.hell{background:#fffdf6;font-size:15px;padding:10px;box-shadow:0 4px 0 var(--ink)}
+input{font:800 17px Archivo;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;width:100%;margin:8px 0;text-transform:uppercase;background:#fff}
+.fehler{color:var(--rot);font:800 13px Archivo;min-height:18px;margin:2px 4px}
+.news{background:#fffdf6;border:2.5px solid var(--ink);border-radius:16px;padding:11px 13px;box-shadow:0 4px 0 rgba(29,29,27,.15);margin-bottom:11px}
+.news small{font:800 11px Archivo;color:#8a8478;letter-spacing:.05em;text-transform:uppercase}.news b{font:900 16px/1.15 Archivo;display:block}.news p{margin:4px 0 0;font:600 13.5px/1.4 Archivo;color:#3a362f}.news a{color:var(--blau);font-weight:800}
+.gross{border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:12px 14px;font:900 19px/1.15 Archivo;margin-bottom:13px;background:#fffdf6}
+.gross.offen{background:var(--gruen);color:#fff}.gross small{display:block;font:700 13px Archivo;margin-top:3px;opacity:.95}
+.spiel{border:3px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:0 5px 0 var(--ink);position:relative;aspect-ratio:1200/630;background:#c9c3b8 url(img/paul-vorschau.jpg) center/cover;margin-bottom:13px}
+.mini{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.mini div{background:#fffdf6;border:2.5px solid var(--ink);border-radius:13px;padding:7px 4px;text-align:center;font:700 11px Archivo;color:var(--grau)}.mini b{display:block;font:900 18px Archivo;color:var(--ink)}
+.dim{position:fixed;inset:0;z-index:20;background:rgba(29,29,27,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+.pop{width:100%;max-width:360px;background:var(--papier);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:18px 16px 16px;text-align:center}
+.pop .f{width:92px;height:92px;border-radius:24px;background:var(--gelb);border:3px solid var(--ink);margin:0 auto;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 8px rgba(243,204,59,.4);font-size:44px}
+.pop b.t{display:block;font:900 21px/1.1 Archivo;margin-top:13px}.pop p{font:700 13.5px/1.4 Archivo;color:#55534d;margin:7px 0 13px}
+.pop .qrg{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px;margin:0 auto 12px;max-width:260px}.pop .qrg svg{display:block;width:100%;height:auto}
+.pop ol{text-align:left;margin:0 0 12px;padding-left:22px;font:700 14.5px/1.6 Archivo}.pop em{font-style:normal;background:var(--creme);border-radius:6px;padding:1px 6px}
+.hin{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:6;max-width:440px;margin:0 auto;background:#fffdf6;border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:10px 12px;display:flex;gap:10px;align-items:center;font:800 13.5px/1.25 Archivo}
+.hin svg{flex:0 0 42px;width:42px;height:42px;border-radius:10px;box-shadow:0 0 0 2px var(--ink)}.hin small{display:block;font:700 11.5px Archivo;color:var(--grau)}
+.hin .ja{margin-left:auto;border:0;background:var(--ink);color:#fff;border-radius:99px;padding:7px 12px;font:900 12px Archivo;white-space:nowrap}.hin .nein{border:0;background:none;font:900 16px Archivo;padding:4px;color:var(--grau)}
+#spielrahmen{position:fixed;inset:0;z-index:30;background:#000;display:none}#spielrahmen.an{display:block}
+#spielrahmen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#spielzu{display:none;position:absolute;z-index:2;top:calc(68px + env(safe-area-inset-top));left:9px;height:26px;padding:0 10px;border:2px solid var(--ink);border-radius:99px;background:#fffdf6;font:900 11px Archivo;opacity:.9}
+.tabs .nkl{display:block;white-space:nowrap;font-size:10.5px;letter-spacing:-.01em}
+.tabs button i{position:relative}.tabs #neupkt{position:absolute;left:calc(50% + 6px);top:-3px;min-width:17px;height:17px;border-radius:99px;background:var(--rot);color:#fff;border:2px solid #fffdf6;font:900 9.5px/13px Archivo;font-style:normal;text-align:center;padding:0 3px}
+.inst{background:#fffdf6;border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:13px 14px 14px;margin-bottom:13px}
+.inst .k{display:flex;gap:12px;align-items:center;margin-bottom:10px}.inst .k svg{flex:0 0 54px;width:54px;height:54px;border-radius:13px;box-shadow:0 0 0 2.5px var(--ink)}.inst .k b{font:900 19px/1.1 Archivo;display:block}.inst .k small{font:700 12.5px/1.25 Archivo;color:var(--grau);display:block;margin-top:2px}
+.inst ol{margin:0 0 4px;padding:0;list-style:none;counter-reset:n}.inst li{counter-increment:n;display:flex;gap:10px;align-items:center;font:800 14.5px/1.25 Archivo;padding:7px 0;border-top:2px dashed #d8cfbd}.inst li::before{content:counter(n);flex:0 0 26px;height:26px;border-radius:50%;background:var(--gelb);border:2px solid var(--ink);font:900 13px/22px Archivo;text-align:center}
+.inst em{font-style:normal;background:var(--creme);border-radius:7px;padding:2px 8px 2px 5px;white-space:nowrap;display:inline-block}.inst em .ic{width:19px;height:19px;vertical-align:-4px}.inst li>span{min-width:0}
+.inst .hw{font:800 12.5px/1.3 Archivo;background:#fdf0c4;border:2px solid var(--ink);border-radius:11px;padding:7px 10px;margin:0 0 4px}.inst .ic{width:22px;height:22px;vertical-align:-5px;margin:0 1px}.inst li small{display:block;font:700 12px/1.3 Archivo;color:var(--grau);margin-top:2px}.inst li small .ic{width:16px;height:16px;vertical-align:-3px}
+.inst .wa{margin:0 0 6px}.inst .wa summary{font:800 12.5px Archivo;color:var(--blau,#4a65b5);text-decoration:underline;cursor:pointer;list-style:none;padding:2px 0}.inst .wa summary::-webkit-details-marker{display:none}.inst .wa summary::before{content:'ⓘ ';text-decoration:none}.inst .wa p{font:600 13px/1.4 Archivo;margin:6px 0 4px;background:var(--creme);border-radius:10px;padding:9px 11px}
+.inst .btn{margin:6px 0 0}.inst .sp{display:block;margin:10px auto 0;border:0;background:none;font:800 12px Archivo;color:var(--grau);text-decoration:underline}
+.karte{position:relative}.karte .bald{position:absolute;right:74px;top:-15px;transform:rotate(-3deg);background:var(--gelb);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);border-radius:10px;font:900 15px Archivo;padding:6px 12px;z-index:2}
+.coupon{background:var(--gelb);border:3px dashed var(--ink);border-radius:18px;padding:12px 13px;display:flex;gap:11px;margin-bottom:13px;position:relative}
+.coupon .ci{flex:0 0 46px;height:46px;border-radius:13px;background:#fffdf6;border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:23px}
+.coupon b{font:900 16px/1.15 Archivo;display:block}.coupon small{display:block;font:700 12.5px/1.3 Archivo;margin-top:2px}
+.coupon .vt{font:800 11.5px Archivo;color:#235c37;margin-top:5px}
+.coupon .cb{display:flex;gap:8px;align-items:center;margin-top:8px}.coupon .cb button{background:var(--ink);color:#fff;border:0;border-radius:99px;padding:8px 14px;font:900 13px Archivo}.coupon .cb button.sp{background:none;color:var(--ink);text-decoration:underline;padding:8px 4px;font-weight:800}
+@keyframes hrein{from{transform:translateY(-150%)}}@keyframes hraus{to{transform:translateY(-150%);opacity:0}}@keyframes winken{50%{transform:rotate(14deg)}}@keyframes hzeit{from{width:100%}to{width:0}}
+.kwrap{position:relative;margin-bottom:13px}.kwrap>.flip{margin-bottom:0}.kwrap>.bald{position:absolute;right:74px;top:-15px;transform:rotate(-3deg);background:var(--gelb);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);border-radius:10px;font:900 15px Archivo;padding:6px 12px;z-index:5;pointer-events:none}
+.spk .los{margin:2px 0 12px}
+.meins{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:2px 0 11px}.meins div{background:#f6f1e8;border:2px solid var(--ink);border-radius:12px;padding:7px 6px;text-align:center;font:700 10.5px/1.2 Archivo;color:#55534d}.meins div{position:relative;overflow:hidden}.meins svg{position:absolute;right:-5px;top:-5px;width:22px;height:22px;opacity:.9}.meins b{display:block;position:relative;font:900 19px/1.1 Archivo;color:var(--ink);margin-bottom:2px}
+.spk .ruf{font:900 14.5px/1.25 Archivo;margin:0 0 9px;color:var(--ink)}
+.kurz{list-style:none;margin:0 0 2px;padding:0;display:grid;gap:6px}.kurz li{display:flex;gap:9px;align-items:flex-start;font:600 13px/1.25 Archivo}.kurz i{flex:0 0 26px;height:26px;border-radius:8px;border:2px solid var(--ink);display:grid;place-items:center;font:normal 13px sans-serif}.kurz b{font-weight:900}.kurz i.fm{border:0;border-radius:0;flex-basis:22px;height:22px;margin-top:1px}.kurz i.fm svg{width:22px;height:22px}
+.lohnt.lohn2{margin:0 0 11px;padding:0;background:#fff3c4;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink)}.lohn2 summary{font-size:13.5px!important}.lohn2 summary{list-style:none;display:flex;gap:9px;align-items:center;min-height:48px;padding:8px 10px;cursor:pointer;font:600 13px/1.25 Archivo}.lohn2 summary::-webkit-details-marker{display:none}.lohn2 summary .g{flex:0 0 28px;height:28px;border-radius:9px;border:2px solid var(--ink);background:var(--blau);transform:rotate(-4deg);display:grid;place-items:center;font:normal 14px sans-serif}.lohn2 summary b{font-weight:900}.lohn2 summary u{text-decoration:none;background:var(--gelb);padding:0 3px;border-radius:4px}
+.lohn2 summary em{margin-left:auto;flex:none;font:800 11.5px Archivo;font-style:normal;border:2px solid var(--ink);border-radius:99px;padding:6px 10px;background:#fffdf6;white-space:nowrap}.lohn2 summary em::after{content:' ▾'}.lohn2[open] summary em::after{content:' ▴'}
+.lohnt.lohn2[open]{padding-bottom:9px}.lohn2[open]>*:not(summary){margin-left:11px;margin-right:11px}.lohn2[open] .wg{margin-top:2px}
+.festlos{display:none;position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:20;font:900 15px Archivo;padding:10px 20px;border:3px solid var(--ink);border-radius:99px;background:var(--gelb);box-shadow:0 4px 0 var(--ink);transition:transform .3s cubic-bezier(.3,1.3,.5,1),opacity .2s;white-space:nowrap}.festlos.da{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.kwrap+.sicher,.flip+.sicher{margin-top:-2px}
+.spk .stat{left:auto!important;right:12px;white-space:nowrap}
+.spk .blase{position:absolute;left:10px;bottom:62px;max-width:66%;background:#fffdf6;border:2.5px solid var(--ink);border-radius:14px;padding:6px 10px;font:800 12px/1.3 Archivo;box-shadow:0 3px 0 var(--ink);z-index:2}
+.spk .blase::after{content:'';position:absolute;left:30px;bottom:-9px;width:14px;height:14px;background:#fffdf6;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg) skew(8deg,8deg)}
+.spk .bild{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.spk .bild video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;pointer-events:none}
+.spk .bild.spielt video{opacity:1}.spk .bild.spielt .blase{opacity:0}.spk .blase{transition:opacity .2s}
+.spk .bild{cursor:pointer}
+.spk .bild.startet video{opacity:1;background:#eeebe3;transition:none}.spk .bild.startet .blase{opacity:0}
+.spk .vplay{position:absolute;right:10px;top:10px;z-index:2;width:30px;height:30px;border-radius:50%;background:rgba(29,29,27,.72);color:#fff;font:normal 12px/30px sans-serif;text-align:center;padding-left:2px;transition:opacity .2s}.spk .bild.spielt .vplay{opacity:0}
+.spk .bild video{transition:opacity .6s}
+.spk .abs{font:900 10.5px Archivo;letter-spacing:.11em;text-transform:uppercase;color:#8a857b;margin:4px 0 4px}
+.spk .pk{border-top:0!important;padding:6px 0}
+.lohnt{margin-top:8px;background:#fff6d6;border:2px solid #ead9a0;border-radius:14px;padding:10px 11px 9px}
+.lk{display:flex;gap:10px;align-items:flex-start;font:600 13px/1.35 Archivo}.lk .ic{flex:0 0 32px;height:32px;border-radius:10px;border:2px solid var(--ink);display:grid;place-items:center;font-size:16px}.lk b{font-weight:900}.lk u{text-decoration:none;font-weight:900;background:var(--gelb);padding:0 3px;border-radius:4px}
+.wg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0 0}.wg div{background:#fffdf6;border:2px solid var(--ink);border-radius:12px;padding:7px 8px;font:600 11px/1.3 Archivo;color:#55534d}.wg span{font-size:17px;display:block}.wg b{display:block;font:900 12.5px/1.2 Archivo;color:var(--ink);margin:2px 0 1px}
+.lohnt .dann{display:flex;gap:9px;align-items:flex-start;margin:9px 0 0;font:600 12.5px/1.38 Archivo}.lohnt .dann b{font-weight:900}.lohnt .mini{margin:0;flex:none;vertical-align:0}
+.lohnt .paket2{margin:8px 0 0;padding-top:8px;border-top:2px dashed #ead9a0;font:700 12.5px/1.38 Archivo;color:#3a3934}
+.lohnt .fuss2{margin:6px 0 0;font:600 11.5px/1.35 Archivo;color:#6b675f}.lohnt .fuss2 a{color:#6b675f}
+.st i.bl{border:2.5px dashed #8fa3d6;background:#e7ecf8;font-size:17px;opacity:.85}
+.st i.bl u{position:absolute;right:-7px;top:-9px;text-decoration:none;background:var(--rot);color:#fff;border:2px solid var(--ink);border-radius:99px;font:900 9.5px Archivo;padding:1px 5px;white-space:nowrap;opacity:1}
+.kfuss{display:flex;justify-content:space-between;align-items:center;margin-top:11px;font:700 12px Archivo;color:#55534d}.kfuss .bar{flex:1;height:9px;border-radius:5px;background:#e8ddd2;margin:0 10px;overflow:hidden;border:1.5px solid var(--ink)}.kfuss .bar i{display:block;height:100%;background:var(--gelb)}
+.karte p.wart{margin:8px 0 0;font:800 12.5px/1.3 Archivo;color:var(--rot)}.karte p.wart.ok{color:#235c37}.karte p.kt{margin:10px 0 0;font:700 13px/1.3 Archivo;color:#55534d}
+.qrstr{margin:11px -14px -12px;width:calc(100% + 28px);background:var(--ink);color:var(--creme);display:flex;align-items:center;gap:11px;padding:10px 14px;border:0;border-radius:0 0 17px 17px;text-align:left}
+.qrstr .qt b{font:900 15px Archivo;color:var(--gelb);display:block}.qrstr .qt small{font:600 11.5px Archivo}.qrstr .pf{margin-left:auto;font:900 22px Archivo;color:var(--gelb)}
+.qrc{flex:0 0 48px;height:48px;border-radius:8px;background:#fff;padding:3px}.qrc svg{width:100%;height:100%;display:block}
+.ttl{font:900 12px Archivo;letter-spacing:.1em;text-transform:uppercase;margin:4px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}.ttl span{font:700 11.5px Archivo;letter-spacing:0;text-transform:none;color:#55534d}
+.tick{display:flex;background:#fffdf6;border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);overflow:hidden;margin:0 0 14px;align-items:stretch}
+.tick .l{flex:0 0 64px;background:var(--gelb);display:grid;place-items:center;font-size:26px;border-right:3px dashed var(--ink);position:relative}
+.tick .r{padding:9px 10px;flex:1;min-width:0}
+.tick.riss{position:relative;overflow:visible;background:none;border-color:transparent;box-shadow:none;transition:height .45s ease,margin .45s ease,opacity .35s ease}
+.tick.riss:before{content:"";position:absolute;left:61px;right:-3px;top:-3px;bottom:-3px;background:#fffdf6;border:3px solid var(--ink);border-left:3px dashed var(--ink);border-radius:0 16px 16px 0;box-shadow:0 4px 0 var(--ink);animation:truck .25s .5s ease-out}
+.tick.riss .r{position:relative;z-index:1;padding-right:104px}
+.tick.riss .l{z-index:2;margin:-3px 0 -3px -3px;flex-basis:67px;border:3px solid var(--ink);border-right:0;border-radius:16px 0 0 16px;box-shadow:0 4px 0 var(--ink);transform-origin:100% 0;animation:tzupf .5s ease-in-out,treiss .9s .5s cubic-bezier(.5,0,.8,.4) forwards}
+.tick .tst{position:absolute;z-index:2;right:12px;top:50%;font:900 13px Archivo;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--rot);border:2.5px solid var(--rot);border-radius:8px;padding:3px 9px;opacity:0;transform:translateY(-50%) rotate(-9deg) scale(2);animation:tstemp .25s 1.05s cubic-bezier(.2,1.6,.4,1) forwards}
+.tick.riss.zu{opacity:0;margin-bottom:0;overflow:hidden}
+@keyframes tzupf{30%{transform:rotate(-3deg)}60%{transform:rotate(1.5deg)}100%{transform:rotate(0)}}
+@keyframes treiss{0%{transform:rotate(0)}25%{transform:translate(-10px,2px) rotate(-12deg)}100%{transform:translate(-70px,150px) rotate(-55deg);opacity:0}}
+@keyframes truck{40%{transform:translateX(4px)}100%{transform:none}}
+@keyframes tstemp{to{opacity:1;transform:translateY(-50%) rotate(-9deg) scale(1)}}
+.tick small{font:800 10px Archivo;letter-spacing:.1em;text-transform:uppercase;color:#a8731a;display:block}.tick b{font:900 15px/1.15 Archivo;display:block;margin:1px 0 2px}.tick span{font:600 11.5px Archivo;color:#55534d}
+.tick button{align-self:center;margin-right:10px;background:#fffdf6;border:2.5px solid var(--ink);border-radius:99px;padding:6px 10px;font:900 12px Archivo;white-space:nowrap}
+.spk{background:#fffdf6;border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);overflow:hidden;margin-top:4px}
+.spk .bild{height:230px}
+.spk .bild{height:200px;background:#c9c3b8 url(img/spiel-karte.jpg) 30% 62%/cover;border-bottom:3px solid var(--ink);position:relative}
+.spk .stat{position:absolute;left:12px;bottom:-16px;z-index:2;background:var(--orange);color:#fff;border:2.5px solid var(--ink);border-radius:20px;font:900 12.5px Archivo;padding:6px 12px;box-shadow:0 3px 0 var(--ink);max-width:calc(100% - 24px)}
+.spk .txt{padding:25px 15px 15px}.spk h2{font:900 22px/1.05 Archivo;font-stretch:112%;margin:0}.spk .unter{font:600 13.5px/1.35 Archivo;color:#55534d;margin:4px 0 12px}
+.pk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:2px dashed #e2d8cb;font:600 13px/1.35 Archivo}.pk:first-of-type{border-top:0}.pk .ic{flex:0 0 32px;height:32px;border-radius:10px;border:2px solid var(--ink);display:grid;place-items:center;font-size:16px}.pk b{font-weight:900}
+.los{display:block;width:100%;margin-top:10px;font:900 19px Archivo;padding:13px;border:3px solid var(--ink);border-radius:16px;background:var(--gelb);box-shadow:0 5px 0 var(--ink)}
+.rg{margin-top:20px;background:#fffdf6;border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);padding:15px 15px 13px}
+.rg h3{font:900 19px Archivo;margin:0 0 4px;letter-spacing:0;text-transform:none;color:var(--ink)}.rg .lead{font:600 13.5px/1.4 Archivo;margin:0 0 12px;color:#3a3934}.rg .lead b{font-weight:900;color:var(--ink);background:#fff3c4;padding:0 3px;border-radius:4px}
+.wege{display:flex;flex-direction:column;gap:7px}.w{display:flex;gap:10px;align-items:center;background:#f6f1e8;border-radius:13px;padding:8px 10px}.w .wi{flex:0 0 34px;height:34px;border-radius:10px;border:2px solid var(--ink);display:grid;place-items:center;font-size:17px}.w b{font:900 14px Archivo;display:block}.w span{font:600 11.5px Archivo;color:#55534d}
+.so{font:900 11.5px Archivo;letter-spacing:.12em;text-transform:uppercase;margin:15px 0 7px;color:#8a857b}
+.schritte{list-style:none;margin:0;padding:0}.schritte li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:2px dashed #e2d8cb;font:600 13px/1.38 Archivo}.schritte li:first-child{border-top:0}.schritte .nr{flex:0 0 24px;height:24px;border-radius:50%;background:var(--ink);color:var(--gelb);font:900 12px/24px Archivo;text-align:center}.schritte b{font-weight:900}
+.mini{display:inline-flex;margin-left:6px;vertical-align:-6px}.mini i{font-style:normal;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px}.mini .bl{background:#e7ecf8;border:2px dashed #8fa3d6;opacity:.75}.mini .vo{background:var(--blau);border:2px solid var(--ink)}
+.rg .fuss{font:600 11.5px/1.35 Archivo;color:#8a857b;margin:9px 0 0;padding-top:9px;border-top:2px solid #ece4d8}.rg .fuss a{color:#8a857b}
+.paket{display:flex;gap:11px;align-items:center;margin-top:14px;padding:0 6px}.paket span{font-size:28px}.paket p{margin:0;font:700 13px/1.38 Archivo;color:#3a3934}
+.newsz{display:flex;width:100%;align-items:center;gap:11px;margin-top:18px;background:#fffdf6;border:2.5px solid var(--ink);border-radius:15px;padding:10px 12px;text-align:left}.newsz .pin{font-size:21px}.newsz b{font:900 14px Archivo;display:block}.newsz small{font:600 11.5px Archivo;color:#55534d}.newsz i{margin-left:auto;font-style:normal;font:900 19px Archivo}
+.baldp{font:800 10.5px Archivo;background:#e2d8cb;color:#55534d;border-radius:99px;padding:2px 7px;margin-left:3px;letter-spacing:0}
+.flip{perspective:1300px;cursor:pointer;user-select:none;-webkit-user-select:none;margin-bottom:13px}
+.flip .inner{position:relative;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.34,1.35,.5,1)}
+.flip.um .inner{transform:rotateY(180deg)}
+.flip.hebt .inner{animation:heben .75s ease}@keyframes heben{50%{scale:1.05}}
+.flip.wink .inner{animation:wink 1.1s ease .8s}@keyframes wink{30%{transform:rotateY(-22deg)}60%{transform:rotateY(8deg)}}
+.flip.wumms .inner{animation:wumms .35s ease .42s}@keyframes wumms{25%{translate:0 5px}55%{translate:0 -2px}80%{translate:0 1px}}
+.flip .karte{margin:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.flip .karte.vorn{overflow:visible}.ecke{border-bottom-right-radius:17px;overflow:hidden}
+.karte.vorn .kfuss,.karte.vorn .gratis{margin-right:42px}.karte.vorn p.wart,.karte.vorn p.kt{padding-right:40px}
+.ecke{position:absolute;right:0;bottom:0;width:52px;height:52px;background:linear-gradient(135deg,transparent 50%,var(--ink) 50%);border-top-left-radius:6px}
+.ecke::before{content:'';position:absolute;left:0;top:0;width:52px;height:52px;background:linear-gradient(135deg,#e8ddd2 0 49%,transparent 50%);box-shadow:-2px -2px 4px rgba(0,0,0,.12);border-bottom-right-radius:8px}
+.ecke span{position:absolute;right:5px;bottom:5px;width:20px;height:20px;background:#fff;border-radius:4px;padding:2px;display:block}.ecke span svg{width:100%;height:100%;display:block}
+.flip:not(.um) .ecke{animation:ecke 3.2s ease-in-out 2s infinite}@keyframes ecke{0%,80%,100%{transform:none}88%{transform:translate(-3px,-3px) scale(1.12)}}
+.karte.rueck{position:absolute;inset:0;transform:rotateY(180deg);background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:14px 16px}
+.qrbig{height:100%;max-height:210px;aspect-ratio:1;background:#fff;border-radius:14px;padding:10px;flex:none;position:relative;overflow:hidden}.qrbig svg{width:100%;height:100%;display:block}
+.qrbig::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-120%)}
+.flip.um .qrbig::after{animation:glanz 1.1s ease .5s}@keyframes glanz{to{transform:translateX(120%)}}
+.rueck .tx{min-width:0}.rueck .tx img{height:19px;filter:invert(1);display:block;margin-bottom:10px}
+.rueck .tx b{display:block;font:900 20px/1.1 Archivo;color:var(--gelb)}.rueck .c{font:800 12px Archivo;color:#cfc9bd;margin-top:8px}.rueck .sp{display:inline-block;margin-top:10px;font:800 11.5px/1.3 Archivo;background:var(--blau);border-radius:10px;padding:5px 8px}
+.ok{position:absolute;inset:0;background:var(--papier);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;pointer-events:none;overflow:hidden}
+.ok.an{opacity:1}
+.ok .stp{width:150px;height:177px;max-height:72%;mix-blend-mode:multiply;opacity:.93;transform:scale(0);overflow:visible}
+.ok.an .stp{animation:knall .5s cubic-bezier(.2,1.6,.4,1) .12s forwards}
+@keyframes knall{0%{transform:scale(2.4) rotate(-30deg);opacity:0}55%{opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+.ok p{margin:8px 0 0;font:800 14px Archivo;opacity:0;transform:translateY(6px);transition:all .4s .75s;text-align:center}.ok p small{display:block;font:800 12px Archivo;color:var(--blau);margin-top:3px}
+.ok.an p{opacity:1;transform:none}
+.fz{position:absolute;left:50%;top:40%;opacity:0}
+.ok.an .fz{animation:flieg 1.9s linear var(--d) forwards}
+@keyframes flieg{0%{opacity:1;transform:translate(-50%,-50%) scale(.2) rotate(0);animation-timing-function:cubic-bezier(.1,.8,.3,1)}35%{opacity:1;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1) rotate(calc(var(--r)*.5));animation-timing-function:cubic-bezier(.5,0,.9,.6)}100%{opacity:0;transform:translate(calc(-50% + var(--x)*1.15),calc(-50% + var(--y) + var(--f))) scale(.9) rotate(var(--r))}}
+.qrbig.zu svg{filter:blur(5px);opacity:.55}.qrbig.zu i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:40px}
+.ecke.zu span svg{filter:blur(1.5px)}
+.rueck .c{line-height:1.35}
+.leer{text-align:center;color:var(--grau);font:700 14px Archivo;padding:18px 0}
+.lst{flex:none;overflow:visible;filter:drop-shadow(0 2.5px 0 rgba(29,29,27,.9))}.lst.blass{opacity:.36;filter:none}
+.rgz{flex:none;padding:3px;border-radius:50%;margin:-3px;display:flex}
+.zw .mi{flex:none;width:36px;height:36px;border-radius:11px;border:2.5px solid var(--ink);background:var(--blau);display:flex;align-items:center;justify-content:center;font-size:17px;transform:rotate(-5deg)}.zw>div>span:nth-child(2) .mi{transform:rotate(5deg)}.zw .mi.fe{background:var(--gruen);color:#fff;font-weight:900}.zw .rgz{border-radius:14px}
+.zzl .zmi{flex:none;width:24px;height:24px;border-radius:8px;border:2px dashed var(--blau);background:#e9edf8;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}.zzl .zmi.fe{border:2px solid var(--ink);background:var(--gruen);color:#fff;font-weight:900}
+.wblase small{display:flex!important;flex-wrap:wrap;gap:4px 12px;align-items:center;font:700 11.5px Archivo;color:#55534d;margin-top:5px}.wblase small span{display:inline-flex;align-items:center;gap:5px}.wblase small i{width:20px;height:20px;border-radius:6px;border:2px solid var(--ink);background:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}.wblase small i svg{width:66%;height:66%}.wblase small i.g{background:var(--blau)}
+.st i svg.hsv,.mini i svg.hsv,.wblase small i svg.hsv,.zzl .zmi svg.hsv{width:82%;height:82%;overflow:visible;display:block}
+.st i.v,.st i.sv,.st i.bl,.st i.sp{border:2.5px dashed #cdbfb2;background:none;font-size:0;opacity:1}
+.st i.bl svg.hsv{opacity:.5}.st i.sp svg.hsv{opacity:.26}
+.mini i.bl,.mini i.vo{background:none!important;border:2px dashed #cdbfb2!important;font-size:0!important}.mini i.bl svg.hsv{opacity:.45}
+.wblase small i{border:0!important;background:none!important;width:24px!important;height:24px!important}
+.zzl .zmi{border:0;background:none;width:26px;height:26px}.zzl .zmi svg.hsv{opacity:.6}.zzl .zmi.fe{border:2px solid var(--ink);background:var(--gruen)}
+.st i.plopp{animation:hsdruck .42s cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes hsdruck{0%{opacity:0;transform:scale(1.55)}55%{opacity:1;transform:scale(.93)}100%{transform:scale(1)}}
+.st i.wkx{transition:opacity .5s}.st i.wkx.wweg{opacity:0}
+.wrg{background:#fffdf6;border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);overflow:hidden;margin:0 0 4px}
+.wkopf{display:flex;align-items:center;gap:6px;padding:7px 8px 7px}.wkopf b{font:900 10px Archivo;letter-spacing:.04em;text-transform:uppercase;color:#6b6257;margin-right:auto}
+.wkopf button{white-space:nowrap;font:900 11.5px Archivo;border:2px solid var(--ink);border-radius:99px;padding:3px 10px;background:#fff;color:var(--ink)}.wkopf button.an{background:var(--ink);color:#fff}
+.wpod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:2px 8px 6px}
+.wpod div{border:2px solid var(--ink);border-radius:10px;padding:5px 4px 4px;text-align:center;font:800 10.5px/1.15 Archivo;color:var(--ink);background:#fff;min-width:0;position:relative}.wpod div:nth-child(1),.wpod div.du{background:#fdf0b5}
+.wpod i{position:absolute;left:-5px;top:-7px;width:19px;height:19px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:900 10px Archivo;font-style:normal;background:var(--gelb)}.wpod div:nth-child(2) i{background:var(--hell,#a0bccf)}.wpod div:nth-child(3) i{background:var(--orange);color:#fff}
+.wpod span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wpod b{display:block;font:900 14px Archivo}.wpod small,.wtop small,.wich small{font:800 9px Archivo;color:#b8861f;letter-spacing:.5px}
+.wich{display:flex;align-items:center;gap:8px;margin:0 8px 8px;padding:6px 9px;background:var(--gelb);border:2.5px solid var(--ink);border-radius:11px;font:900 13px Archivo;color:var(--ink)}.wich.leer{background:#fff;border-style:dashed}
+.wich>i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:900 11px Archivo;flex:none}.wich small{display:block;color:#7a5c12}.wich>span{margin-left:auto;font:800 11px/1.15 Archivo;text-align:right}
+.wtop{padding:0 8px 6px}.wtop p{margin:0;display:flex;align-items:center;gap:6px;font:700 12px/1.2 Archivo;color:#55534d;padding:4px 8px;border-radius:8px;border:2px solid transparent}.wtop p i{font-style:normal;width:18px;flex:none;font-weight:900}.wtop p span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wtop p small,.wtop p b{flex:none;white-space:nowrap}.wtop p span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wtop p b{flex:none;font-weight:900;color:var(--ink)}.wtop p.du{background:var(--gelb);border-color:var(--ink);color:var(--ink);font-weight:900}.wtop em{display:block;text-align:center;font:800 10.5px Archivo;font-style:normal;color:#6b6257;padding:3px 0 1px}
+.wleer{margin:0 10px 9px;font:700 12px/1.3 Archivo;color:#6b6257}
+.wfak{display:flex;background:#f6f1e8;border-top:2.5px solid var(--ink)}.wfak.solo{border-top:0}.wfak div{flex:1;min-width:0;padding:6px 4px 5px;text-align:center;font:700 10px/1.2 Archivo;color:#55534d}.wfak div+div{border-left:2px solid #ddd5c4}.wfak b{display:block;font:900 14px/1.1 Archivo;color:var(--ink);margin-bottom:1px}
+.hz{text-decoration:none;color:#e5484d;display:inline-block;animation:hzs 1.6s ease-in-out infinite;transform-origin:50% 60%}.wkopf button.an .hz{color:#ff8a8d}
+@keyframes hzs{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.32)}24%{transform:scale(1.05)}32%{transform:scale(1.22)}}
+@media (prefers-reduced-motion:reduce){.hz,.poch{animation:none}}
+#spiel .spk.alt .bild{height:120px;aspect-ratio:auto}
+@media (max-height:700px){#spiel .spk.alt .txt h2{font-size:20px}#spiel .spk.alt .unter{display:none}#spiel .spk.alt .zw small{display:none}#spiel .spk.alt .zw{margin-bottom:8px}#spiel .spk.alt .los{padding:11px;margin-bottom:9px}.wpod small{display:none}.wfak div{padding:4px 2px 3px}}
+@media (max-width:350px){.wkopf b{display:none}.wkopf{justify-content:flex-end}}
+@media (max-height:600px){#spiel .spk.alt .bild .blase,#spiel .spk.alt .bild .vplay{display:none}#spiel .spk.alt .wfak{display:none}#spiel .spk.alt .txt h2{font-size:18px}}
+
+.zw{margin:2px 0 12px}.zw u{text-decoration:none;display:flex;align-items:center;gap:7px;font:700 12px/1.2 Archivo;color:#55534d;margin-bottom:9px}
+.zw u b{font:900 10.5px Archivo;letter-spacing:.03em;text-transform:uppercase;background:var(--orange);color:#fff;border:2px solid var(--ink);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.zw u button{margin-left:auto;background:none;border:0;padding:4px 0 4px 8px;font:800 12px Archivo;color:var(--blau);white-space:nowrap}
+.zw>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.zw>div.eins{grid-template-columns:1fr}
+.zw>div>span{display:flex;align-items:center;gap:9px;min-width:0;font:900 13px/1.15 Archivo;color:var(--ink);overflow-wrap:break-word}
+.zw small{display:block;font:700 10.5px/1.2 Archivo;color:#6b6257;margin-top:2px}.zw small.g{color:var(--gruen)}
+.lohn2.klein{border:0;box-shadow:none;background:none;margin:0}.lohn2.klein>summary{display:none}.lohn2.klein[open]{background:#fff3c4;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);margin:0 0 11px;padding:8px 10px}
+.zzl{display:flex;align-items:center;gap:9px;width:100%;margin:-3px 0 12px;padding:6px 4px;background:none;border:0;font:700 12.5px/1.3 Archivo;color:#55534d;text-align:left}
+.zzl>span:first-child{display:flex;flex:none}.zzl>span:first-child svg+svg{margin-left:-8px}.zzl b{color:var(--ink);font-weight:900}.zzl em{margin-left:auto;font-style:normal;font-weight:900;color:var(--ink)}
+.karte .st i{position:relative}.karte .st i>svg.lst{position:absolute;left:50%;top:50%;margin:-22px 0 0 -22px}
+.karte .st i>svg.will{margin:-27px 0 0 -27px;z-index:3;animation:wknall .5s cubic-bezier(.2,1.6,.4,1) .5s both}.karte.wfeder{animation:wfed .28s ease-out 1s}
+@keyframes wknall{0%{transform:scale(2.6) rotate(-30deg);opacity:0}55%{opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}@keyframes wfed{40%{transform:translateY(4px)}}
+.wblase{margin:-2px 0 12px;background:#fffdf6;border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:9px 12px;font:800 13px/1.35 Archivo;position:relative;animation:wbl .4s ease-out 1.3s both}.wblase:before{content:"";position:absolute;left:38px;top:-9px;width:14px;height:14px;background:#fffdf6;border-left:2.5px solid var(--ink);border-top:2.5px solid var(--ink);transform:rotate(45deg)}.wblase small{display:block;font:600 11.5px Archivo;color:#55534d;margin-top:2px}
+@keyframes wbl{from{opacity:0;transform:translateY(8px)}}.wweg{opacity:0!important;transition:opacity .5s}
+@media (prefers-reduced-motion:reduce){.karte .st i>svg.will,.wblase,.karte.wfeder{animation:none}}
+
+/* ===== App im iPhone-Stil (08.12.2026): Rahmen, Leiste, Karte. Das Spiel selbst bleibt unverändert. ===== */
+html,body{background:#eeebe3}
+.seite{padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+.top{padding:2px 2px 4px}.top .toplogo{height:22px;width:auto;display:block}
+.top .chip{border:0;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.1);font:600 12.5px Archivo;padding:6px 11px}.top .chip.offen{background:#e3f8e8;color:#1f8a3b;box-shadow:none}.top .chip.zu{background:#fff1dc;color:#b35f00;box-shadow:none}
+.ititel{font:800 31px/1.08 Archivo;letter-spacing:-.4px;margin:10px 2px 0;color:#000}
+.iunter{font:500 15px/1.35 Archivo;color:#8a8a8e;margin:5px 2px 16px}
+.tabs{left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));border:0;border-radius:99px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 4px 22px rgba(0,0,0,.15);padding:5px;max-width:440px;margin:0 auto}
+.tabs button{height:54px;border-radius:99px;padding:4px 0 0;color:#3a3a3c;font:600 11px Archivo}
+.tabs button.an{background:rgba(0,0,0,.07);color:#000}
+.tabs .mitte{background:none!important;color:#000;font-weight:700}
+.tabs .mitte .rund{margin:-30px auto 1px;width:58px;height:58px}
+#neupkt{top:-4px}.tabs .mitte .rund{background:var(--gelb)!important}.tabs button::after,.tabs button.an::after{display:none!important}
+.st i.v,.st i.sv{border:0!important;background:transparent!important;box-shadow:none!important}
+.st i.v svg,.st i.sv svg{width:86%!important;height:86%!important}
+
+/* ===== App im iPhone-Stil, Schritt 2: ruhige weiße Gruppen statt dicker Ränder ===== */
+.spk,.news,.gross,.newsz,.inst,.wrg,.rg,.lohnt.lohn2{border:0!important;box-shadow:none!important;background:#fff!important;border-radius:22px!important}
+.spk .bild{border-bottom:0!important}
+.spk h2{font:700 22px/1.15 Archivo!important;font-stretch:100%!important}
+.spk .txt{padding:26px 16px 16px}
+.los{border:0!important;box-shadow:none!important;border-radius:99px!important;background:#f3cc3b!important;color:#1d1d1b!important;font:600 17px Archivo!important;padding:14px!important}
+.los:active{transform:scale(.98)}
+.gross{font:700 18px/1.2 Archivo!important;padding:14px 16px!important}
+.gross.offen{background:#e3f8e8!important;color:#11612a}
+.news{padding:13px 16px!important}
+.news small{color:#8a8a8e}
+#neues h3,#spiel h3{font:600 13px Archivo;color:#8a8a8e;text-transform:uppercase;letter-spacing:.03em;margin:22px 16px 7px}
+.newsz{padding:12px 16px!important}
+.inst{padding:16px!important}.inst .k svg{box-shadow:0 1px 4px rgba(0,0,0,.15)!important}.inst li{border-top:1px solid #e3e3e8!important;font-weight:600!important}.inst em{background:#eeebe3!important}
+.inst .hw{border:0!important;background:#fff7df!important;border-radius:12px!important}
+.btn{border:0!important;box-shadow:none!important;border-radius:99px!important;font:600 17px Archivo!important}
+.btn.hell{background:#eeebe3!important;color:#4a65b5!important}
+.pop{border:0!important;box-shadow:0 10px 40px rgba(0,0,0,.25)!important;border-radius:26px!important;background:#fff!important}
+.pop .qrg{border:0!important;background:#eeebe3!important}
+.dim{background:rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.bonus{border:0!important;box-shadow:none!important;border-radius:20px!important}
+.bonus u{border:0!important}
+.wkopf button{border:0!important;background:#eeebe3!important}.wkopf button.an{background:#000!important;color:#fff!important}
+.wpod div{border:0!important;background:#eeebe3!important}.wpod div:nth-child(1),.wpod div.du{background:#fff3c4!important}
+.wich{border:0!important}
+.lohnt.lohn2{margin-top:4px!important}
+.zw u b{border:0!important}
+.zw .mi{border:0!important;transform:none!important;border-radius:9px!important}
+.hin{border:0!important;box-shadow:0 6px 24px rgba(0,0,0,.18)!important;border-radius:20px!important;bottom:calc(92px + env(safe-area-inset-bottom))!important}
+.formen{opacity:.8}
+
+/* Schritt 3: restliche Kacheln und Kleinteile flach */
+.impuls,.bruecke,.rk,.spiel,.mini div,.meins div,.lk .ic,.wg div,.pk .ic,.w .wi,.mini .vo,.lohn2.klein[open],.festlos{border-color:transparent!important;box-shadow:none!important}
+.mini div,.meins div,.wg div,.rk{background:#eeebe3!important;border-radius:16px!important}
+.bruecke,.impuls{background:#fff!important;border-radius:20px!important}
+.lohn2 summary .g,.lohn2 summary em,.kurz i,.zw u b,.wpod i,.spk .stat{box-shadow:none!important}
+.lohn2 summary em{border:0!important;background:#eeebe3!important}
+.rk button,.tick button,.coupon .cb button{border:0!important;box-shadow:none!important;border-radius:99px!important}
+.wblase{border:0!important;box-shadow:0 6px 24px rgba(0,0,0,.18)!important;border-radius:16px!important}
+.pop .f{border:0!important}
+input{border:0!important;background:#eeebe3!important;border-radius:12px!important}
+.seite{overflow-x:clip}
+
+.rueck .cd{display:inline-block;background:#fff;color:var(--ink);border-radius:7px;padding:3px 7px;font:900 12px/1.2 Archivo;letter-spacing:.06em}
+.rueck .rf{display:grid;grid-template-columns:repeat(5,14px);gap:5px 6px;margin-top:12px}
+.rueck .rf svg{width:15px;height:15px}.rueck .rf i{width:14px;height:14px;box-sizing:border-box;border:1.5px dashed #8a857b;border-radius:3px}
+/* Logo-Formen mit Sinn: Karte = Kreis, Spiel = Dreieck, Neues = Quadrat */
+.ititel .fm{width:.5em;height:.5em;margin-left:.2em;vertical-align:.08em}
+h3 .fm{width:13px;height:13px;margin-right:6px;vertical-align:-1px}
+.newsz .pin .fm,#neues .nf .fm{width:20px;height:20px}
+.newsz .pin,#neues .nf{flex:0 0 34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#eeebe3}
+#neues .news{display:flex;gap:12px;align-items:flex-start}
+#neues .news .nt{flex:1;min-width:0}
+#neues .news a{color:inherit;text-decoration:underline;text-decoration-color:#f3cc3b;text-decoration-thickness:3px;text-underline-offset:2px;text-decoration-skip-ink:none}
+#neues .mehr{display:flex;gap:9px;flex-wrap:wrap;margin:0 2px}
+#neues .mehr a{display:inline-flex;align-items:center;gap:7px;background:#fff;border-radius:99px;padding:9px 15px;font:800 14px Archivo;color:var(--ink);text-decoration:none}
+#neues .mehr .fm{width:13px;height:13px}
+
+.fm.sp{transform:scaleX(-1)}
+.poch{text-decoration:none;display:inline-block;animation:hzs 1.6s ease-in-out infinite;transform-origin:50% 60%}
+.wblase{position:absolute!important;left:0;right:0;z-index:6;margin:10px 0 0!important}
+
+.dim.blatt{align-items:flex-end;padding:0}
+.dim.blatt .pop{max-width:460px;border-radius:28px 28px 0 0!important;padding:10px 20px calc(16px + env(safe-area-inset-bottom))!important;animation:blhoch .38s cubic-bezier(.2,.9,.3,1) both}
+@keyframes blhoch{from{transform:translateY(100%)}}
+.dim.blatt .pop:before{content:'';display:block;width:38px;height:5px;border-radius:3px;background:#d1d1d6;margin:0 auto 16px}
+.pop .f.bk{width:62px;height:62px;border-radius:18px;background:#eeebe3;box-shadow:none;font-size:29px}
+.dim.blatt .pop b.t{font:800 23px/1.15 Archivo;margin-top:13px}
+.dim.blatt .pop p{font:500 15px/1.42 Archivo;color:#6c6c70}
+.dim.blatt .pop input{font:700 20px Archivo;letter-spacing:.12em;text-align:center;padding:14px}
+.pop b.t .fm{width:.5em;height:.5em;margin-left:.22em;vertical-align:.06em}
+.dim.blatt .pop input:focus{outline:none;box-shadow:0 0 0 2px #a0bccf!important}
+.pop .lk{display:block;width:100%;border:0;background:none;color:#8a8a8e;font:600 15px Archivo;padding:12px 4px 4px}
+
+
+.topmarke{display:flex;align-items:center;gap:9px}.top .topsig{width:31px;height:29px;display:block;border-radius:0;box-shadow:none}
+
+.tabs .mitte .rund{padding-left:0!important;font-size:0!important;color:#1d1d1b}
+.tabs .mitte .rund .pl{width:21px;height:23px;margin-left:4px;display:block}
+.los .pl{width:15px;height:17px;vertical-align:-2px;margin-right:9px}
+.tabs .mitte .rund{border-width:2px!important;box-shadow:0 4px 14px rgba(0,0,0,.16)!important}
+.tabs .mitte:active .rund{transform:scale(.95);box-shadow:0 2px 8px rgba(0,0,0,.16)!important}
+
+.newsz.angz{margin-top:10px}.newsz.angz .pin{background:#eeebe3}
+.angmini{display:flex;margin-left:auto}.angmini img{width:30px;height:30px;object-fit:cover;border-radius:9px;border:2px solid #fff;margin-left:-8px;background:#fff}
+.newsz.angz i{margin-left:8px!important}
+.ang{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 2px}.ang.wenig{grid-template-columns:repeat(2,1fr)}
+.angk{display:block;background:#fff;border-radius:20px;padding:8px 8px 11px;text-decoration:none;color:var(--ink);text-align:left}
+.angb{display:block;background:#fff;border-radius:14px;aspect-ratio:1;overflow:hidden;margin-bottom:8px}.angb img{width:100%;height:100%;object-fit:contain;display:block}
+.angk b{display:block;font:800 13.5px/1.15 Archivo;padding:0 3px}.angk small{display:block;font:500 11px/1.3 Archivo;color:#8a857b;padding:0 3px;margin-top:2px}
+.anggr{font:700 14px Archivo;margin:0 4px 8px;color:#1d1d1b}
+.anghin{font:500 13px Archivo;color:#8a857b;margin:9px 4px 0}
+
+.tabs button[data-t="neues"] i{position:relative;display:inline-block}
+.tabs button[data-t="neues"].halt i::after{content:'';position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-19px 0 0 -18px;border-radius:50%;background:conic-gradient(#4a65b5 var(--p,0%),transparent 0);-webkit-mask:radial-gradient(circle,transparent 14px,#000 15px);mask:radial-gradient(circle,transparent 14px,#000 15px);animation:griff 1.5s linear forwards}
+@property --p{syntax:'<percentage>';inherits:false;initial-value:0%}
+@keyframes griff{to{--p:100%}}
+.ladekreis{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 0 28px}.ladekreis p{margin:0;font:700 13px Archivo,sans-serif;color:#8a8478}.lkr{display:flex;gap:10px;align-items:center;height:44px}.lkr svg{width:30px;height:30px;opacity:0;transform-origin:50% 80%;animation:lkstempel 2.6s cubic-bezier(.2,.9,.3,1.25) infinite;animation-delay:calc(var(--i)*.22s);filter:drop-shadow(0 2px 0 rgba(29,29,27,.25))}@keyframes lkstempel{0%{opacity:0;transform:translateY(-14px) scale(1.7) rotate(calc(var(--i)*9deg - 18deg))}12%{opacity:1;transform:translateY(0) scale(.86) rotate(calc(var(--i)*5deg - 10deg))}18%{transform:scale(1.06) rotate(calc(var(--i)*4deg - 8deg))}24%,72%{opacity:1;transform:scale(1) rotate(calc(var(--i)*4deg - 8deg))}86%,100%{opacity:0;transform:scale(.6) rotate(calc(var(--i)*4deg - 8deg))}}@media (prefers-reduced-motion:reduce){.lkr svg{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="f" viewBox="0 0 100 100"><rect width="100" height="100" fill="#eeebe3"/><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></symbol>
+<filter id="hand" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="3" result="k"/><feColorMatrix in="k" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>
+<symbol id="s0" viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="18" ry="16" fill="#f3cc3b"/></symbol>
+<symbol id="s1" viewBox="0 0 40 40"><rect x="2" y="10" width="36" height="20" fill="#a0bccf"/></symbol>
+<symbol id="s2" viewBox="0 0 40 40"><path d="M2 8H38L20 34Z" fill="#d95727"/></symbol>
+<symbol id="s3" viewBox="0 0 40 40"><path d="M32 2A18 18 0 0 0 32 38Z" fill="#c93327"/></symbol>
+<filter id="tinte" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".065" numOctaves="2" seed="3" result="w"/>
+<feDisplacementMap in="SourceGraphic" in2="w" scale="3" xChannelSelector="R" yChannelSelector="G" result="rau"/>
+<feTurbulence type="fractalNoise" baseFrequency="1.65" numOctaves="1" seed="9" result="n"/>
+<feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.6 2.95" result="loecher"/>
+<feTurbulence type="fractalNoise" baseFrequency=".027" numOctaves="2" seed="21" result="g"/>
+<feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 2.05" result="flecken"/>
+<feComposite in="rau" in2="loecher" operator="in" result="a"/>
+<feComposite in="a" in2="flecken" operator="in" result="b"/>
+<feMorphology in="rau" operator="erode" radius=".8" result="innen"/>
+<feComposite in="rau" in2="innen" operator="out" result="rand"/>
+<feColorMatrix in="rand" values=".8 0 0 0 0  0 .8 0 0 0  0 0 .8 0 0  0 0 0 .45 0" result="randd"/>
+<feComposite in="randd" in2="loecher" operator="in" result="rand2"/>
+<feMerge><feMergeNode in="b"/><feMergeNode in="rand2"/></feMerge>
+</filter>
+<symbol id="s4" viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="30" fill="#4a65b5"/></symbol>
+</defs></svg>
+
+<main class="seite an" id="s-karte"><div class="top"><span class="topmarke"><svg class="topsig" viewBox="14 16 74 68" aria-hidden="true"><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></svg><img class="toplogo" src="img/logo.png" alt="mutterle"></span><span class="chip" data-offen></span></div><h1 class="ititel" id="kt">Meine Stempelkarte<svg class="fm" aria-hidden="true"><use href="#s1"/></svg></h1><p class="iunter" id="ku">Tipp auf die Karte – hinten ist dein Code für die Bar.</p><div id="karte"><div class="ladekreis" role="status" aria-label="Karte wird geladen"><div class="lkr"><svg viewBox="0 0 20 20" style="--i:0"><circle cx="10" cy="10" r="8" fill="#f3cc3b" stroke="#1d1d1b" stroke-width="1.6"/></svg><svg viewBox="0 0 20 20" style="--i:1"><rect x="1.5" y="5" width="17" height="10" rx="2" fill="#a0bccf" stroke="#1d1d1b" stroke-width="1.6"/></svg><svg viewBox="0 0 20 20" style="--i:2"><path d="M2 4H18L10 17Z" fill="#d95727" stroke="#1d1d1b" stroke-width="1.6" stroke-linejoin="round"/></svg><svg viewBox="0 0 20 20" style="--i:3"><rect x="3" y="3" width="14" height="14" rx="2" fill="#4a65b5" stroke="#1d1d1b" stroke-width="1.6"/></svg><svg viewBox="0 0 20 20" style="--i:4"><path d="M13 2A8 8 0 0 0 13 18Z" fill="#c93327" stroke="#1d1d1b" stroke-width="1.6" stroke-linejoin="round"/></svg></div><p>Lade deine Karte …</p></div></div></main>
+<main class="seite" id="s-neues"><div class="top"><span class="topmarke"><svg class="topsig" viewBox="14 16 74 68" aria-hidden="true"><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></svg><img class="toplogo" src="img/logo.png" alt="mutterle"></span><span class="chip" data-offen></span></div><h1 class="ititel">Neues<svg class="fm" aria-hidden="true"><use href="#s4"/></svg></h1><p class="iunter">Was gerade im mutterle los ist.</p><div id="neues"></div></main>
+<main class="seite" id="s-spiel"><div class="top"><span class="topmarke"><svg class="topsig" viewBox="14 16 74 68" aria-hidden="true"><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></svg><img class="toplogo" src="img/logo.png" alt="mutterle"></span><span class="chip" data-offen></span></div><h1 class="ititel" style="margin-bottom:14px">Spiel<svg class="fm" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 3L37 20L8 37Z" fill="#f3cc3b"/></svg></h1><div id="spiel"></div></main>
+
+<nav class="tabs"><button class="an" data-t="karte"><i><svg viewBox="0 0 32 24" width="30" height="22" aria-hidden="true" style="vertical-align:-3px"><rect x="2.5" y="5.7" width="27" height="12.6" rx="2.2" fill="#a0bccf" stroke="#1d1d1b" stroke-width="1.8"/></svg></i><span class="nkl">Karte</span></button><button class="mitte gelb" id="navspiel" data-t="spiel" aria-label="Spiel ansehen"><span class="rund"><svg class="pl" viewBox="0 0 20 22" aria-hidden="true"><path d="M4 3.2Q4 1.2 5.8 2.2L17.6 9.4Q19.3 10.5 17.6 11.6L5.8 18.8Q4 19.8 4 17.8Z" fill="currentColor"/></svg></span>Spiel</button><button data-t="neues"><i><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" style="vertical-align:-3px"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" fill="#4a65b5" stroke="#1d1d1b" stroke-width="1.8"/></svg><em id="neupkt" hidden></em></i>Neues</button></nav>
+<div id="spielrahmen"><button id="spielzu">‹ Stempelkarte</button></div>
+
+<script src="js/wa.js"></script><script src="js/qrcode.js"></script>
+<script src="js/sicherung.js"></script>
+<script src="js/konto.js"></script>
+<script>
+/* ====== Hier pflegst du die App ====== */
+// Läuft die Stempelkarte schon? false = Karte ist zu sehen, aber es wird noch nicht gestempelt. true = scharf.
+// STEMPEL_AN (Start der Stempelkarte) kommt aus der Zentrale, siehe unten bei ZK.
+// Macht das Café gerade Pause? true = „Bald wieder offen", false = normale Öffnungszeiten (wie CAFE_PAUSE im Spiel).
+const ZK=(()=>{try{const j=JSON.parse(localStorage.getItem('mutz_k')||'{}');return j&&typeof j==='object'?j:{}}catch(e){return {}}})();
+const PAUSE=typeof ZK.pause==='boolean'?ZK.pause:true;
+// Öffnungszeiten: Wochentage (0 = Sonntag … 6 = Samstag) und Stunden.
+const zkZ=(k,std,min,max)=>{const v=ZK[k];return typeof v==='number'&&v>=min&&v<=max?Math.round(v):std};
+// Nachricht an alle (Zentrale): ein Satz beim Öffnen, bis man ihn wegtippt; pro Nachricht einmal.
+(function(){try{const t=ZK.msg_text,wo=ZK.msg_wo||'beide',bis=ZK.msg_bis||'';if(typeof t!=='string'||!t.trim()||t.length>90||/[<>&"]/.test(t))return;if(wo!=='beide'&&wo!=='app')return;
+ const d=new Date(),heute=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(bis&&heute>bis)return;
+ const kenn=t+'|'+bis;if(localStorage.getItem('mutz_msg')===kenn)return;
+ setTimeout(function(){try{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Nachricht schließen');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 24px);z-index:60;width:min(92vw,420px);display:flex;align-items:center;gap:10px;text-align:left;background:#1d1d1b;color:#fff;border:0;border-radius:14px;padding:11px 13px;font:700 13.5px/1.35 Archivo,Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer';
+  const a=document.createElement('span');a.textContent='📣';const s=document.createElement('span');s.style.flex='1';s.textContent=t;const x=document.createElement('span');x.textContent='×';x.style.cssText='opacity:.6;font-size:18px';b.append(a,s,x);
+  b.onclick=function(){try{localStorage.setItem('mutz_msg',kenn)}catch(e){}b.remove()};document.body.appendChild(b)}catch(e){}},900)}catch(e){}})();
+// Stempelkarte: Start und Regeln aus der Zentrale (Bereich „Stempel und Mission“)
+const STEMPEL_AN=ZK.st_start===true,ST_TAGE=[3,7,14].includes(ZK.st_tage)?ZK.st_tage:7,ST_MAX=zkZ('st_max',2,1,4),ST_STERNE=zkZ('st_sterne',5,0,5),WA=(()=>{try{const L=window.mutWA?mutWA.beide(ZK):[];return L.length?L:null}catch(e){return null}})(),WEG_S=false,WEG_G=ZK.wg_stempel===true,TZ_ST=ZK.tz_stempel!==false,WEGE=!!WA||TZ_ST;
+// Stempel 1: Tagesziel (gleiche Rechnung wie im Spiel und im Skript)
+function tzHeute(){const d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();let h=k;h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return zkZ('tz_min',11,5,30)+((h>>>0)%zkZ('tz_spanne',5,1,10))}
+function waBlock(kl){if(!WA)return '';const t=mutWA.restTage();return WA.map(A=>{const st=srvSt(A.slot>1?'aktion'+A.slot:'aktion',A.id,false,mutWA.stand(A)),pz=Math.round(100*st.c/Math.max(1,A.ziel)),nm=WA.length>1?'Spiel-Stempel '+(WA.indexOf(A)+1):'Spiel-Stempel der Woche';return kl?'<div><span>'+A.ic+'</span><b>'+esc(A.titel)+'</b><small>'+nm+' · '+(st.ok?'geschafft ✔':(st.c?st.c+' von '+A.ziel+' · ':'')+'noch '+t+(t===1?' Tag':' Tage'))+'</small></div>':'<div class="w"><span class="wi" style="background:'+(A.slot===3?'#d95727':A.slot===2?'#a0bccf':'#f3cc3b')+'">'+A.ic+'</span><div><b>'+esc(A.titel)+'</b><span>'+nm+'. '+(st.ok?(st.st==='aktiv'?'Geschafft ✔ Stempel eingelöst.':'Geschafft ✔ Dein Stempel wartet an der Bar.'):(st.c?'Dein Stand: '+st.c+' von '+A.ziel+'. ':'')+'Noch '+t+(t===1?' Tag.':' Tage.'))+'</span><i style="display:block;height:7px;border-radius:99px;background:#e9e4d8;margin-top:6px;overflow:hidden"><i style="display:block;height:7px;width:'+pz+'%;background:#3f9a5e"></i></i></div></div>'}).join('')}
+const SCHICHT_TXT='Allein bis 17 Uhr'+(ST_STERNE?' – mit '+ST_STERNE+' ★ vom Kritiker.':' – wie Paul.');
+const TAGE=Array.isArray(ZK.tage)&&ZK.tage.length&&ZK.tage.every(t=>t>=0&&t<=6)?ZK.tage:[3,4,5,6,0],VON=zkZ('von',9,5,14),BIS=Math.max(zkZ('bis',17,12,23),VON+1);
+function tageText(){const WT=['So','Mo','Di','Mi','Do','Fr','Sa'],o=[1,2,3,4,5,6,0].filter(x=>TAGE.includes(x));if(o.length===7)return 'Täglich';const p=o.map(x=>[1,2,3,4,5,6,0].indexOf(x));let lauf=true;for(let i=1;i<p.length;i++)if(p[i]!==p[i-1]+1)lauf=false;return lauf&&o.length>2?WT[o[0]]+'–'+WT[o[o.length-1]]:o.map(x=>WT[x]).join(', ')}
+// Neuigkeiten: oben steht das Neueste. [Zeitangabe, Überschrift, Text]
+const NEUES_STD=[
+ ['Aktuell','Bald wieder offen ☕','Gerade macht das mutterle Pause. Den Neustart verrate ich zuerst auf <a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">Instagram</a>.'],
+ ['Gut zu wissen','Warum manchmal zu?','Im mutterle gibt’s nur mich: vorne Theke, hinten Küche, abends Papierkram. Bin ich krank oder streikt die Kühlung, bleibt die Tür eben zu. Dafür kommt alles mit Herz.']
+];
+// Neuigkeiten aus der Kommandozentrale ersetzen die eingebauten (dort nur Text, deshalb hier sicher gemacht).
+const zEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const AKT=(()=>{try{const L=ZK.aktionen;if(!Array.isArray(L))return [];const d=new Date(),h=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),D=/^\d{4}-\d{2}-\d{2}$/;return L.filter(a=>a&&a.an!==false&&D.test(a.von||'')&&D.test(a.bis||'')&&a.von<=h&&h<=a.bis).slice(0,4)}catch(e){return []}})();
+const NEUES_Z=Array.isArray(ZK.neues)&&ZK.neues.every(n=>Array.isArray(n)&&typeof n[1]==='string')?ZK.neues.slice(0,6).map(n=>[String(n[0]||''),String(n[1]),zEsc(String(n[2]||''))]):NEUES_STD;
+const NEUES=AKT.filter(x=>typeof x.name==='string'&&x.name.trim()).map(x=>['Aktion · bis '+x.bis.slice(8,10)+'.'+x.bis.slice(5,7)+'.','🎉 '+String(x.name).slice(0,30),zEsc(String(x.text||'').slice(0,200))]).concat(NEUES_Z);
+/* ===================================== */
+const API='https://script.google.com/macros/s/AKfycbzRHcOCiOaNsd4HxSnQcgHTMPQeF5cUkjLBkvf5NH3n-FIWAsnU1z8e75mYw9braGl5rg/exec';
+setTimeout(()=>{try{if(navigator.webdriver||navigator.doNotTrack==='1'||localStorage.getItem('mut_testmodus')==='1')return;const d=new Date(),h=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(localStorage.getItem('mutz_za')===h)return;fetch(API,{method:'POST',body:JSON.stringify({aktion:'zaehl',q:'app'}),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow'}).then(r=>r.json()).then(j=>{if(j&&j.ok)localStorage.setItem('mutz_za',h)}).catch(()=>{})}catch(e){}},5000);
+setTimeout(()=>{try{fetch(API+'?format=json&a=konfig',{credentials:'omit',redirect:'follow'}).then(r=>r.json()).then(j=>{if(j&&j.ok&&j.k&&typeof j.k==='object')localStorage.setItem('mutz_k',JSON.stringify(j.k))}).catch(()=>{})}catch(e){}},1500);
+const $=id=>document.getElementById(id);
+const lese=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},schreibe=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsJ=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function geraetId(){let g=lese('mut_geraet');if(!g){g=Math.random().toString(36).slice(2,12)+Date.now().toString(36);schreibe('mut_geraet',g)}return g}
+async function post(d){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({geraet:geraetId()},d)),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow'});return r.json()}
+async function holen(id){const r=await fetch(API+'?format=json&a=pass&id='+encodeURIComponent(id),{credentials:'omit',redirect:'follow'});return r.json()}
+function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}
+function rissTon(){try{const A=window.__ac||(window.__ac=new (window.AudioContext||window.webkitAudioContext)()),n=Math.floor(A.sampleRate*.28),bf=A.createBuffer(1,n,A.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++){const x=i/n;d[i]=(Math.random()*2-1)*(1-x)*(.55+.45*Math.sin(x*70))}const q=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();q.buffer=bf;f.type='bandpass';f.frequency.value=2600;f.Q.value=.7;g.gain.value=.16;q.connect(f);f.connect(g);g.connect(A.destination);q.start()}catch(e){}}
+function ton(f,d){try{const A=window.__ac||(window.__ac=new (window.AudioContext||window.webkitAudioContext)()),o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,A.currentTime);g.gain.exponentialRampToValueAtTime(.08,A.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+d);o.connect(g);g.connect(A.destination);o.start();o.stop(A.currentTime+d+.05)}catch(e){}}
+try{if(/[?&]stempeltest\b/.test(location.search))localStorage.setItem('mut_stempel_test','1')}catch(e){}
+const stempelAn=()=>STEMPEL_AN||lese('mut_stempel_test')==='1';
+let ID=lese('mut_pass_id'),ALT=null,pollBis=0,pollT=null;
+try{const m=location.hash.match(/k=([^&]+)/);if(m&&!ID){ID=decodeURIComponent(m[1]);schreibe('mut_pass_id',ID)}}catch(e){}
+
+/* ---- Öffnungs-Hinweis ---- */
+const ZU_BIS=typeof ZK.zu_bis==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(ZK.zu_bis)?ZK.zu_bis:'',ZU_TEXT=typeof ZK.zu_text==='string'&&ZK.zu_text.trim()&&ZK.zu_text.length<=60&&!/[<>&"]/.test(ZK.zu_text)?ZK.zu_text:'Heute geschlossen';
+function zuAktiv(){return !!ZU_BIS&&heuteIso()<=ZU_BIS}
+function offenInfo(){if(zuAktiv()){const N=['So','Mo','Di','Mi','Do','Fr','Sa'],t=ZU_BIS.split('-').map(Number);let d=new Date(t[0],t[1]-1,t[2]+1);for(let i=0;i<14&&!TAGE.includes(d.getDay());i++)d.setDate(d.getDate()+1);const h=heuteIso().split('-').map(Number),diff=Math.round((d-new Date(h[0],h[1]-1,h[2]))/864e5),wann=diff===1?'Morgen':N[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.';return {an:false,kurz:wann+' wieder offen',lang:ZU_TEXT+' – '+(diff===1?'morgen':'ab '+wann)+' wieder offen',unter:tageText()+' · '+VON+'–'+BIS+' Uhr · Gänsheidestraße 49'}}
+ if(PAUSE)return {an:false,kurz:'Gerade Pause',lang:'Gerade Pause – bald wieder offen',unter:tageText()+' · '+VON+'–'+BIS+' Uhr · Gänsheidestraße 49'};
+ let wt=0,h=0;try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',weekday:'short',hour:'numeric',hour12:false}).formatToParts(new Date());wt=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.find(x=>x.type==='weekday').value);h=+p.find(x=>x.type==='hour').value}catch(e){const d=new Date();wt=d.getDay();h=d.getHours()}
+ const N=['So','Mo','Di','Mi','Do','Fr','Sa'],heute=TAGE.includes(wt),unter=tageText()+' · '+VON+'–'+BIS+' Uhr · Gänsheidestraße 49';
+ if(heute&&h>=VON&&h<BIS)return {an:true,kurz:'Heute offen bis '+BIS+' Uhr',lang:'Heute offen bis '+BIS+' Uhr',unter};
+ if(heute&&h<VON)return {an:false,kurz:'Heute ab '+VON+' Uhr',lang:'Heute ab '+VON+' Uhr offen',unter};
+ let n=wt;for(let i=1;i<=7;i++){n=(wt+i)%7;if(TAGE.includes(n))break}
+ const wann=n===(wt+1)%7?'Morgen':N[n];return {an:false,kurz:wann+' ab '+VON+' Uhr',lang:'Gerade zu – '+wann+' ab '+VON+' Uhr wieder offen',unter}}
+function offenMalen(){const o=offenInfo();document.querySelectorAll('[data-offen]').forEach(e=>{e.textContent=o.kurz;e.className='chip '+(o.an?'offen':'zu')})}
+
+/* ---- Karte ---- */
+const SP_ART={ziel:['🎯','Tagesziel-Stempel'],schicht:['⏰','Ganze-Schicht-Stempel'],geheimnis:['🔓','Wochen-Geheimnis-Stempel'],top10:['🏆','Top-10-Stempel'],aktion:['🎯','Spiel-Stempel der Woche'],aktion2:['🏅','Spiel-Stempel der Woche'],aktion3:['🎖️','Spiel-Stempel der Woche']};
+const CAFEKARTEN=(()=>{const STD=[['hf','🙌','High Five mit Paul'],['hf2','🙌🙌','Doppeltes High Five'],['rezept','🍰','Paul verrät ein Kuchenrezept']];try{const L=ZK.karten;if(Array.isArray(L)&&L.length&&L.every(k=>k&&typeof k.id==='string'&&typeof k.e==='string'&&typeof k.t==='string'))return L.map(k=>[k.id,zEsc(k.e),zEsc(k.t)])}catch(e){}return STD})();
+function cafeKartenHtml(){const K=lsJ('mut_cafekarten',[]).map(k=>CAFEKARTEN.find(c=>c[0]===k.id)).filter(Boolean);if(!K.length)return '';
+ return '<h3><svg class="fm" aria-hidden="true"><use href="#s1"/></svg>Deine Karten fürs Café</h3>'+K.map(c=>'<div class="rk"><div class="l">'+c[1]+'</div><div class="r"><small>Aus dem Spiel</small><b>'+c[2]+'</b><span>Paul an der Bar zeigen</span></div><button data-ck="'+c[0]+'">Eingelöst</button></div>').join('')}
+function bonusHtml(s){const spielFrei=spielZahl(),o=offenInfo();
+ if(s.voll)return '<div class="bonus gelb"><span class="e">🎁</span><div><b>Dein Kaffee ist geschenkt!</b><small>Zeig deinen Code an der Bar'+(o.an?' · '+o.kurz:'')+'</small></div></div>';
+ if(s.offen.length){const t=Math.min(...s.offen.map(x=>x.tage!=null?x.tage:7)),e=s.offen.find(x=>(x.tage!=null?x.tage:7)===t)||s.offen[0];
+  return '<div class="bonus rot"><span class="e">⏳</span><div><b>'+(t<=0?'Heute noch vorbeikommen!':t===1?'Komm bis morgen vorbei':'Komm bis '+esc(e.bis)+' vorbei')+'</b><small>'+(s.offen.length>1?s.offen.length+' Spiel-Stempel warten':'Dein Spiel-Stempel wartet')+' – '+(s.offen.length>1?'sie werden':'er wird')+' mit deinem nächsten Kaffee fest</small></div></div>'}
+ if(spielFrei>0)return '<button class="bonus" data-spielen><span class="e">🎮</span><div><b>'+(spielFrei>1?spielFrei+' Stempel kannst du dir erspielen':'Noch 1 Stempel zum Erspielen')+'</b><small>Aufgaben dieser Woche lösen</small></div><u>Spielen ▶</u></button>';
+ return '<div class="bonus ruhe"><span class="e">☕</span><div><b>Alle Spiel-Stempel dieser Woche geholt</b><small>Montag gibt’s neue Aufgaben. Bis dahin: ein Stempel pro Kaffee.</small></div></div>'}
+/* ---- Kartenseite (Aufbau) ---- */
+const LEER={stempel:[],offen:[],felder:10,karte:1,voll:false};
+function heuteIso(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin'}).format(new Date())}catch(e){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}}
+function spielStatus(){const t=lsJ('mut_tage',{n:0})||{};if(!t.n)return ['✨ Entdecke das Café mutterle','▶ Jetzt spielen','Schaffst du die Schicht bis 17 Uhr? 🏆'];
+ const tg=Math.round((Date.parse(heuteIso())-Date.parse(String(t.d||'').slice(0,10)))/864e5);
+ const garten=lese('mut_garten_offen')==='1',best=Math.max(0,...lsJ('mut_paul_beste',[]).map(e=>+(e.p??e.g??e.gaeste??0)||0));
+ const mein={tage:t.n,best,so:lsJ('mut_sorten',[]).length};
+ if(!(tg>0))return ['☕ Heute schon offen gehabt','▶ Jetzt spielen',mein];
+ if(tg===1)return garten?['🌷 Im Garten ist was gewachsen','▶ Jetzt spielen',mein]:['🧹 Seit gestern niemand da','▶ Jetzt spielen',mein];
+ if(tg<7)return ['🥀 Deine Blumen welken','▶ Jetzt spielen',mein];
+ return ['🧹 Seit '+tg+' Tagen niemand da','▶ Jetzt spielen',mein]}
+// ---- Zusatzstempel sichtbar machen: Zeile im Reiter „Spiel“, blasse Stempel und Zeile auf der Karte, Begrüßung beim ersten Mal ----
+/* 11.12.2026: Stand der Wochen-Liste vom Server (KST.woche), damit Karte und Liste dasselbe zeigen – auch wenn Spiel und App getrennten Speicher haben (iPhone) */
+function srvSt(art,wa,nurHeute,lok){const W=KST&&Array.isArray(KST.woche)?KST.woche:null;if(!W)return lok;const d=new Date(),h=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const L=W.filter(x=>x.art===art&&(!wa||!x.wa||x.wa===wa)&&(!nurHeute||x.tag===h));if(!L.length)return {c:lok.ok?0:(lok.c||0),ok:false};const off=L.some(x=>x.status==='offen');return {c:lok.c||0,ok:true,st:off?'offen':'aktiv'}}
+function zAufgaben(){const zl=TZ_ST?[{id:'ziel',titel:tzHeute()+' Gäste in einer Schicht',sub:'Tagesziel · einmal pro Woche',st:Object.assign(window.mutWA?mutWA.stempel(ZK,'kritiker'):{},{ic:'🎯'}),stand:srvSt('ziel','',false,{c:0,ok:!!(KST&&KST.heuteZiel)}),ziel:1}]:[];try{const gz=WEG_G?[{id:'geheimnis',titel:'Geheimnis der Woche lüften',sub:'einmal pro Woche',st:Object.assign(mutWA.stempel(ZK,'geheimnis'),{ic:'🔍'}),stand:srvSt('geheimnis','',false,{c:0,ok:!!(KST&&KST.wgGeloest)}),ziel:1}]:[];if(WA)return zl.concat(WA.map(A=>({id:A.id,titel:mutWA.kurz(A.id,A.n),sub:'einmal pro Woche',st:mutWA.stempel(ZK,A.id),stand:srvSt(A.slot>1?'aktion'+A.slot:'aktion',A.id,false,mutWA.stand(A)),ziel:A.ziel})),gz);const L=zl.slice();if(WEG_S)L.push({id:'schicht',titel:'Ganze Schicht schaffen',sub:'jeden Tag möglich',st:Object.assign(mutWA.stempel(ZK,'schicht'),{ic:'🏆'}),stand:{c:0,ok:false},ziel:1});return L.concat(gz)}catch(e){return zl}}
+/* 11.12.2026: Regel – wie viele Spiel-Stempel es gibt, stellt Paul pro Woche ein; keine Grenze pro Karte */
+function wochenN(){try{return zAufgaben().length}catch(e){return 0}}
+function spielZahl(){try{return zAufgaben().filter(x=>!x.stand.ok).length}catch(e){return 0}}
+function zwHtml(){const L=zAufgaben();if(!L.length||!window.mutWA)return '';const fertig=L.filter(x=>x.stand.ok).length,dran=L.some(x=>x.stand.c>0&&!x.stand.ok);
+ return '<div class="zw"><u><b>Diese Woche</b>'+(fertig?fertig+' von '+L.length+' geschafft':dran?'Du bist dran!':(()=>{const z=spielZahl(),o=L.filter(x=>!x.stand.ok).length;return z?(z<o?(z===1?'1 Stempel – schaff eine der Aufgaben':z+' Stempel – such dir '+z+' Aufgaben aus'):(z===1?'1 Stempel':z+' Stempel')+' für deine Karte'):'Spiel-Stempel für diese Karte geholt'})())+'<button type="button" id="zwso">So geht’s</button></u><div'+(L.length===1?' class="eins"':'')+'>'+L.map((x,i)=>{let s=x.stand.ok?'<span class="mi fe">✓</span>':'<span class="mi">'+esc(x.st.ic||'🎮')+'</span>';if(!x.stand.ok&&x.ziel>1&&x.stand.c>0)s='<span class="rgz" style="background:conic-gradient(var(--gruen) '+Math.round(100*x.stand.c/x.ziel)+'%,#e2ddd0 0)">'+s+'</span>';
+  return '<span>'+s+'<span>'+esc(x.titel)+'<small'+(x.stand.ok||x.stand.c>0?' class="g"':'')+'>'+(x.stand.ok?(x.stand.st==='aktiv'?'eingelöst ✔':'wartet an der Bar'):x.ziel>1&&x.stand.c>0?x.stand.c+' von '+x.ziel+(x.stand.c/x.ziel>=.5?' · fast!':''):esc(x.sub))+'</small></span></span>'}).join('')+'</div></div>'}
+let KST=null,KMOD='';
+const WK={bis:0};
+function karteExtra(){try{const s=KST,k=document.querySelector('#karte .karte.echt');if(!s||!k)return;document.querySelectorAll('#karte .zzl,#karte .wblase,#karte .wplatz:not(.geht)').forEach(e=>e.remove());k.querySelectorAll('.st i.ke').forEach(e=>{e.className='';e.innerHTML=''});
+  const st=(s.stempel||[]).length,of=(s.offen||[]).length,g=k.querySelector('.st'),anker=$('flip')||k;
+  // Begrüßung: einmal, solange die Karte noch leer ist – so füllt sich die Karte
+  const erst=!st&&!of&&lese('mut_willk')!=='1';
+  if(g&&!st&&!of&&(erst||Date.now()<WK.bis)){let n=0;
+   const wz=Math.min(2,zAufgaben().length);g.innerHTML=['v0','v1',wz>=1?'sv':'v4','v2','v3',wz>=2?'sv':'','v4','','',''].map((a,i)=>{const d=erst&&a?' plopp" style="animation-delay:'+(.5+n++*.3).toFixed(2)+'s"':'"';return a==='sv'?'<i class="sv wkx'+d+'>'+hsSpiel(i)+'</i>':a?'<i class="v wkx'+d+'>'+hsKaffee(+a[1],i)+'</i>':'<i></i>'}).join('');
+   (()=>{const pa=anker.parentElement;if(pa&&getComputedStyle(pa).position==='static')pa.style.position='relative'})();anker.insertAdjacentHTML('afterend','<div class="wblase"'+(erst?'':' style="animation:none"')+'>Willkommen! So füllt sich deine Karte.<small><span><i>'+hsKaffee(0,4)+'</i>Kaffee an der Bar</span>'+(wz?'<span><i>'+hsSpiel(1)+'</i>im Spiel verdient</span>':'')+'</small></div>');{const wb=document.querySelector('#karte .wblase');if(wb)wb.insertAdjacentHTML('afterend','<div class="wplatz" aria-hidden="true" style="height:'+(wb.offsetHeight+16)+'px"></div>')}
+   if(erst){schreibe('mut_willk','1');WK.bis=Date.now()+7600;setTimeout(()=>{try{ton(660,.1);setTimeout(()=>ton(990,.16),110)}catch(e){}},2000);
+    setTimeout(()=>{document.querySelectorAll('#karte .st i.wkx,#karte .wblase').forEach(e=>e.classList.add('wweg'));setTimeout(()=>{WK.bis=0;const pl=document.querySelector('#karte .wplatz');if(pl)pl.classList.add('geht');const k2=document.querySelector('#karte .karte.echt'),g2=k2&&k2.querySelector('.st');if(g2&&KST)g2.innerHTML=gitter(KST);karteExtra();if(pl){const z=document.querySelector('#karte .zzl'),cs=z&&getComputedStyle(z),H=z?z.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom):0;pl.style.height=Math.max(0,pl.offsetHeight-H)+'px';void pl.offsetHeight;pl.style.transition='height .45s ease';pl.style.height='0px';setTimeout(()=>pl.remove(),520)}},600)},7000)}
+   return}
+  if(s.voll)return;const L=zAufgaben();if(!L.length)return;const offenA=L.filter(x=>!x.stand.ok),n=offenA.length;
+  const F=[...k.querySelectorAll('.st i')].filter(e=>!e.className&&!e.children.length&&!e.textContent);for(let i=0;i<n;i++)if(F[i]){F[i].className='sp ke';F[i].innerHTML=hsSpiel(i+3)}
+  if(!n&&!of)return;const fast=offenA.some(x=>x.ziel>1&&x.stand.c/x.ziel>=.5);
+  const txt=of?('<b>'+(of===1?'1 Spiel-Stempel wird':of+' Spiel-Stempel werden')+' mit deinem nächsten Kaffee fest.</b>'+(n?(n===1?' Diese Woche gibt’s noch einen.':' Diese Woche gibt’s noch '+n+'.'):'')):('<b>'+(n===1?'1 Stempel':n+' Stempel')+' diese Woche im Spiel zu holen</b>'+(fast?' · einer ist fast geschafft':''));
+  anker.insertAdjacentHTML('afterend','<button type="button" class="zzl"><i class="zmi'+(of?' fe':'')+'">'+(of?'✓':hsSpiel(1))+'</i><span>'+txt+'</span><em>›</em></button>');const z=document.querySelector('#karte .zzl');if(z){z.onclick=()=>zeigTab('spiel');const ks=document.querySelector('#karte .sicher');if(ks&&ks.compareDocumentPosition(z)&Node.DOCUMENT_POSITION_PRECEDING)ks.after(z)}}catch(e){}}
+/* ---- Wochenrang: eine Anzeige für Schicht, Kritiker und gute Taten ---- */
+let RANG=lsJ('mut_rang',null);
+let RUF=null,RTAB='s',ROFF=false;
+function rangFakten(){const F=[];if(RUF){const t=lsJ('mut_tage',{})||{};F.push(t.f>=2?['<u class="poch">📅</u> '+t.f,'Tage in Folge']:['<u class="poch">📅</u> '+RUF.tage,RUF.tage===1?'Tag dabei':'Tage dabei']);F.push([RUF.best?RUF.best+' <u class="poch">😊</u>':'–','beste Schicht']);const hz=Math.max(+lese('mut_taten')||0,+lese('mut_herzen')||0);F.push(['<u class="hz">♥</u> '+hz,'gute Taten'])}
+ return F}
+function rangHtml(){const r=RANG&&RANG.r,ich=(lese('mut_paul_name')||'').toLowerCase(),da=r&&r.s&&r.h&&r.s.top&&((r.s.top.length||0)+(r.h.top.length||0))>0,F=rangFakten();if(!da&&!F.length)return '';
+ let h='<div class="wrg" id="wrg">';
+ if(da){const x=RTAB==='h'?r.h:r.s,ein=RTAB==='h'?'<u class="hz">♥</u>':'😊',T=x.top||[],du=e=>ich&&e.name.toLowerCase()===ich,st=k=>k?'<small>'+'★'.repeat(Math.min(5,k))+'</small>':'';
+  h+='<div class="wkopf"><b>Diese Woche</b><button type="button" data-rt="s"'+(RTAB==='s'?' class="an"':'')+'>🏆 Schicht</button><button type="button" data-rt="h"'+(RTAB==='h'?' class="an"':'')+'><u class="hz">♥</u> Herzen</button></div>';
+  if(!T.length)h+='<p class="wleer">'+(RTAB==='h'?'Noch keine Herzen diese Woche. Gute Taten im Café zählen!':'Diese Woche hat noch niemand eine Schicht eingetragen.')+'</p>';
+  else if(ROFF)h+='<div class="wtop" data-ro>'+T.map(e=>'<p'+(du(e)?' class="du"':'')+'><i>'+e.n+'</i><span>'+(du(e)?'Du':esc(e.name))+'</span>'+st(e.k)+'<b>'+e.w+' '+ein+'</b></p>').join('')+(x.platz>10?'<p class="du"><i>'+x.platz+'</i><span>Du</span>'+st(x.k)+'<b>'+x.w+' '+ein+'</b></p>':'')+'<em>zuklappen ⌃</em></div>';
+  else{h+='<div class="wpod" data-ro>'+T.slice(0,3).map(e=>'<div'+(du(e)?' class="du"':'')+'><i>'+e.n+'</i><span>'+(du(e)?'Du':esc(e.name))+'</span><b>'+e.w+' '+ein+'</b>'+st(e.k)+'</div>').join('')+'</div>';
+   if(x.platz>3)h+='<div class="wich" data-ro><i>'+x.platz+'</i><div>Du · '+x.w+' '+ein+st(x.k)+'</div><span>noch '+x.bis+' '+ein+'<br>bis Platz '+(x.platz-1)+'</span></div>';
+   else if(!x.platz)h+='<div class="wich leer" data-ro><i>?</i><div>'+(RTAB==='h'?'Sammle Herzen im Café':'Schaff eine Schicht')+'</div><span>dann stehst<br>du hier</span></div>';
+   else h+='<div class="wich" data-ro><i>'+x.platz+'</i><div>'+(x.platz===1?'Du führst 👑':'Du bist auf dem Podium')+'</div><span>'+(x.platz===1?'ganze Liste ›':'noch '+x.bis+' '+ein+'<br>bis Platz '+(x.platz-1))+'</span></div>'}}
+ if(F.length)h+='<div class="wfak'+(da?'':' solo')+'">'+F.map(f=>'<div><b>'+f[0]+'</b>'+f[1]+'</div>').join('')+'</div>';
+ return h+'</div>'}
+function rangBinden(){const e=$('wrg');if(!e)return;e.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{RTAB=b.dataset.rt;ROFF=false;rangNeu()});e.querySelectorAll('[data-ro]').forEach(b=>b.onclick=()=>{ROFF=!ROFF;rangNeu()})}
+function rangNeu(){const e=$('wrg'),h=rangHtml();if(e)e.outerHTML=h||'<i id="wrg" hidden></i>';rangBinden();bildPassen()}
+function bildPassen(){try{const k=document.querySelector('#spiel .spk.alt'),b=k&&k.querySelector('.bild'),n=document.querySelector('.tabs');if(!b||!n||!$('s-spiel').classList.contains('an'))return;const mn=innerHeight<600?44:84;b.style.height=mn+'px';const frei=n.getBoundingClientRect().top-12-k.getBoundingClientRect().bottom-window.scrollY;b.style.height=Math.max(mn,Math.min(ROFF?mn:230,mn+frei))+'px'}catch(e){}}
+window.addEventListener('resize',()=>bildPassen());
+async function rangLaden(){try{if(RANG&&Date.now()-RANG.t<60000&&RANG.n===lese('mut_paul_name'))return;const n=lese('mut_paul_name'),r=await fetch(API+'?format=json&a=paul&name='+encodeURIComponent(n),{credentials:'omit'}).then(x=>x.json());if(!r||!r.ok)return;RANG={t:Date.now(),n:n,r:r.rang||null};schreibe('mut_rang',JSON.stringify(RANG));rangNeu()}catch(e){}}
+function halloHtml(){return ''}
+/* ---- Handgestempelt: Kaffee-Stempel = die fünf Logo-Formen, Spiel-Stempel = grünes Gamepad ---- */
+const HS_F=[['#f3cc3b','<circle cx="24" cy="24" r="17"/>'],['#a0bccf','<rect x="5" y="13" width="38" height="22" rx="2"/>'],['#d95727','<path d="M6 9H42L24 41Z"/>'],['#c93327','<path d="M17 6A18 18 0 0 1 17 42Z"/>'],['#4a65b5','<rect x="8" y="8" width="32" height="32" rx="2"/>']];
+const HS_P=[[-8,1,-1],[5,-1,1],[-4,1,1],[9,0,-1],[-6,-1,0],[6,1,1],[-3,0,-1],[8,-1,0],[-7,1,0],[4,0,1]];
+function hsSvg(inner,i){const q=HS_P[((i||0)%10+10)%10];return '<svg class="hsv" viewBox="0 0 48 48" style="transform:translate('+q[1]+'px,'+q[2]+'px) rotate('+q[0]+'deg)" aria-hidden="true"><g filter="url(#hand)">'+inner+'</g></svg>'}
+const hsKaffee=(k,i)=>hsSvg('<g fill="'+HS_F[k%5][0]+'">'+HS_F[k%5][1]+'</g>',i);
+const HS_PAD='<g transform="translate(-2.4,-2.6) scale(1.1)"><path d="M14 15H34C40 15 43 21 44 29C45 36 42 39 39 38C36 37 34.5 32 31 32H17C13.5 32 12 37 9 38C6 39 3 36 4 29C5 21 8 15 14 15Z" fill="#3f9a5e"/><path d="M12 23.5H19M15.5 20V27" stroke="#fbf1ea" stroke-width="2.8" stroke-linecap="round"/><circle cx="31" cy="21.5" r="2.3" fill="#fbf1ea"/><circle cx="35.5" cy="26" r="2.3" fill="#fbf1ea"/></g>';
+const hsSpiel=i=>hsSvg(HS_PAD,i);
+function gitter(s,neu){let f='',k=0;const st=s.stempel||[],of=s.offen||[];
+ for(let i=0;i<s.felder;i++){const a=st[i],oi=i-st.length,n=neu&&i===st.length-1?' neu':'';
+  if(a==='kaffee')f+='<i class="v'+n+'">'+hsKaffee(k++,i)+'</i>';
+  else if(a)f+='<i class="sv'+n+'">'+hsSpiel(i)+'</i>';
+  else if(oi>=0&&oi<of.length){const t=of[oi].tage!=null?of[oi].tage:7;f+='<i class="bl">'+hsSpiel(i)+'<u>'+(t<=0?'heute':t+' T')+'</u></i>'}
+  else f+='<i></i>'}return f}
+function gitterVorschau(){const erst=lese('mut_pv')!=='1';if(erst)schreibe('mut_pv','1');
+ const sz=Math.min(2,zAufgaben().length),F=['v0','v1',sz>=1?'sv':'v4','v2','v3','',sz>=2?'sp':'','','',''];let k=0;
+ return F.map((a,i)=>{const st=erst&&a&&a!=='sp'?' style="animation-delay:'+(.5+k++*.22).toFixed(2)+'s"':'',kl=erst&&a&&a!=='sp'?' plopp':'';
+  return a==='sv'?'<i class="sv pv zeig'+kl+'"'+st+'>'+hsSpiel(i)+'</i>':a==='sp'?'<i class="sp pv">'+hsSpiel(i)+'</i>':a?'<i class="v pv'+kl+'"'+st+'>'+hsKaffee(+a[1],i)+'</i>':'<i></i>'}).join('')}
+function qrUrl(){return 'https://www.mutterle-kaffee.de/bar.html?pass='+ID}
+function karteHtml(s,modus,neu){if(modus!=='vorschau'){KST=s;KMOD=modus}const n=s.stempel.length,rest=s.felder-n,live=modus==='live',dreh=live||modus==='vorschau';
+ let h='<div class="karte'+(dreh?' vorn':'')+(modus!=='vorschau'?' echt':'')+'">'+(modus==='vorschau'&&!dreh?'<div class="bald">Startet bald</div>':'')+'<div class="kk"><div><img src="img/logo.png" alt="mutterle"><b>Stempelkarte'+(s.karte>1?' '+s.karte:'')+'</b></div>'+(modus==='vorschau'?'<div class="z pv"><em>Beispiel</em>5<small> / '+s.felder+'</small></div>':'<div class="z">'+n+'<small> / '+s.felder+'</small></div>')+'</div><div class="st">'+(modus==='vorschau'?gitterVorschau():gitter(s,neu))+'</div>';
+ h+=s.voll?'<div class="gratis voll">🎁 Volle Karte – dein Kaffee ist geschenkt!</div>':'<div class="kfuss"><span>'+(modus==='vorschau'?'10 Stempel':'Noch '+rest+' Kaffee')+'</span><div class="bar"><i style="width:'+(modus==='vorschau'?50:Math.round(n/s.felder*100))+'%"></i></div><span>☕ geschenkt</span></div>';
+ if(s.offen.length){const t=Math.min(...s.offen.map(x=>x.tage!=null?x.tage:7)),e=s.offen.find(x=>(x.tage!=null?x.tage:7)===t)||s.offen[0];
+  h+='<p class="wart">⏳ '+(s.offen.length>1?s.offen.length+' Spiel-Stempel warten':'Dein Spiel-Stempel wartet')+' – '+(t<=0?'heute noch':'bis '+esc(e.bis))+' einen Kaffee holen, dann '+(s.offen.length>1?'werden sie':'wird er')+' fest</p>'}
+ else if(s.kaffeeHeute&&!s.voll)h+='<p class="wart ok">✓ Heute schon gestempelt</p>';
+ if(live){const q=qrSvg(qrUrl());
+  h+='<div class="ecke" aria-hidden="true"><span>'+q+'</span></div></div>'+
+   '<div class="karte rueck"><div class="qrbig">'+q+'</div><div class="tx"><img src="img/logo.png" alt=""><b>An der Bar zeigen</b><div class="c"><span class="cd">'+esc(s.code||'')+'</span></div><div class="rf" aria-label="'+(s.stempel||[]).length+' von 10 Stempeln">'+(()=>{let k=0;return Array.from({length:10},(x,i)=>{const a=(s.stempel||[])[i];return a==='kaffee'?'<svg viewBox="0 0 48 48"><g fill="'+HS_F[k%5][0]+'">'+HS_F[k++%5][1]+'</g></svg>':a?'<svg viewBox="0 0 48 48">'+HS_PAD+'</svg>':'<i></i>'}).join('')})()+'</div>'+
+   (s.offen.length?'<span class="sp">🎮 '+(s.offen.length>1?s.offen.length+' Spiel-Stempel werden':'Spiel-Stempel wird')+' mit dem Kaffee fest</span>':'')+'</div><div class="ok" id="ok"></div>';
+  return '<div class="flip" id="flip" role="button" aria-label="Karte umdrehen und an der Bar zeigen"><div class="inner">'+h+'</div></div></div>'}
+ else if(modus==='vorschau'){const q=qrSvg('https://www.mutterle-kaffee.de/');
+  h+='<p class="kt"><b>So sieht’s bald aus:</b> 10 Stempel, 1 Kaffee geschenkt.'+(WEGE?' Extra-Stempel kannst du dir auch erspielen 🎮':'')+'</p><div class="ecke zu" aria-hidden="true"><span>'+q+'</span></div></div>'+
+   '<div class="karte rueck"><div class="qrbig zu">'+q+'<i>🔒</i></div><div class="tx"><img src="img/logo.png" alt=""><b>Startet bald</b><div class="c">Dann zeigst du hier deinen Code an der Bar – ein Scan, und dein Stempel ist drauf.</div></div>';
+  return '<div class="kwrap"><div class="bald">Startet bald</div><div class="flip" id="flip" role="button" aria-label="Karte umdrehen"><div class="inner">'+h+'</div></div></div></div>'}
+ else h+='<p class="kt">Dein erster Stempel wartet an der Bar.</p>';
+ return h+'</div>'}
+function ticketsHtml(){const K=lsJ('mut_cafekarten',[]).map(k=>CAFEKARTEN.find(c=>c[0]===k.id)).filter(Boolean);if(!K.length)return '';
+ return '<div class="ttl">Im Spiel gewonnen <span>an der Bar zeigen</span></div>'+K.map(c=>'<div class="tick"><div class="l">'+c[1]+'</div><div class="r"><small>Aus dem Spiel</small><b>'+c[2]+'</b><span>Einfach an der Bar zeigen</span></div><button data-ck="'+c[0]+'">Eingelöst</button></div>').join('')}
+const KURZ_HTML='<ul class="kurz"><li><i class="fm"><svg><use href="#s0"/></svg></i><span><b>Wie in echt</b> – Bar, Gastraum, Klavier. Findest du deinen Lieblingsplatz?</span></li><li><i class="fm"><svg><use href="#s2"/></svg></i><span><b>Du wirst gebraucht</b> – Gäste, Krümel, Papierkram</span></li><li><i class="fm"><svg><use href="#s1"/></svg></i><span><b>Läuft weiter</b>, auch wenn du weg bist</span></li></ul>';
+function spielKarteHtml(){const [st,knopf,ruf]=spielStatus(),alt=typeof ruf==='object';
+ return '<div class="spk'+(alt?' alt':'')+'"><div class="bild" id="spbild"><video id="spvid" muted playsinline preload="none" aria-hidden="true"></video><i class="vplay" aria-hidden="true">▶</i><span class="blase">Ich hab gehört, hier gibt’s richtig guten Kaffee! ☕</span><div class="stat">'+esc(st)+'</div></div><div class="txt"><h2>Paul allein im mutterle</h2>'+(alt?'<p class="unter">Schön, dass du wieder da bist.</p>':'<p class="unter">Unser Café im Kleinformat – und du schmeißt den Laden.</p>')+zwHtml()+
+  '<button class="los" id="loshaupt" data-spielen><svg class="pl" viewBox="0 0 20 22" aria-hidden="true"><path d="M4 3.2Q4 1.2 5.8 2.2L17.6 9.4Q19.3 10.5 17.6 11.6L5.8 18.8Q4 19.8 4 17.8Z" fill="currentColor"/></svg>'+esc(String(knopf).replace(/^▶\s*/,''))+'</button>'+(alt?((RUF=ruf),rangHtml()||'<i id="wrg" hidden></i>'):'')+
+  '<details class="lohnt lohn2 klein"'+(WEGE?'':' hidden')+'><summary><i class="g">🎮</i><span><b>'+(wochenN()===1?'<u>1 Stempel</u>':'<u>'+wochenN()+' Stempel</u>')+'</b> diese Woche zum Erspielen</span><em>So geht’s</em></summary>'+(alt?'<p class="so" style="margin-top:2px">Darum geht’s</p>'+KURZ_HTML:'')+
+  '<div class="wg">'+waBlock(1)+(WEG_S?'<div><span>🏆</span><b>Schaff eine ganze Schicht</b><small>'+SCHICHT_TXT+'</small></div>':'')+(WEG_G?'<div><span>🔍</span><b>Lüfte das Wochen-Geheimnis</b><small>Was es ist? Verraten wir nicht.</small></div>':'')+'</div>'+
+  '<p class="dann"><span class="mini"><i class="bl">'+hsSpiel(1)+'</i></span><span><b>Gewonnen?</b> Dein Stempel landet blass auf der Karte. Hol dir innerhalb von '+ST_TAGE+' Tagen einen Kaffee bei uns – dann wird er fest.</span></p>'+
+  '<p class="paket2">📦 Und manchmal bringt der Paketbote etwas mit, das du nur bei Paul einlösen kannst. 🤫</p>'+
+  '<p class="fuss2">Sonst verfällt der Stempel. Spielen kannst du immer. <a href="teilnahme.html">Alle Regeln</a></p></details>'+
+  (alt?'':  KURZ_HTML)+
+  (alt?'':'<p class="sich">Dein Spielstand wird automatisch gesichert.</p>')+'</div></div>'}
+function regelnHtml(){return '<div class="rg"><h3><svg class="fm" aria-hidden="true"><use href="#s0"/></svg>Stempel aus dem Spiel</h3><p class="lead">'+(WEGE?'<b>Jede Woche gibt’s Extra-Stempel zum Erspielen</b>'+(wochenN()?' – diese Woche '+(wochenN()===1?'einen':wochenN())+'.':'.')+' Dazu bekommst du für jeden Kaffee einen.':'Gerade gibt es keine Stempel aus dem Spiel. Alle 10 gibt’s für echten Kaffee.')+'</p>'+
+ '<div class="wege">'+waBlock(0)+(WEG_S?'<div class="w"><span class="wi" style="background:#f3cc3b">🏆</span><div><b>Schaff eine ganze Schicht</b><span>'+SCHICHT_TXT+'</span></div></div>':'')+(WEG_G?'<div class="w"><span class="wi" style="background:#a0bccf">🔍</span><div><b>Lüfte das Wochen-Geheimnis</b><span>Was es ist? Verraten wir nicht.</span></div></div>':'')+'</div>'+
+ '<p class="so">Und dann?</p><ol class="schritte"><li><span class="nr">1</span><div><b>Gewonnen?</b> Dein Stempel landet auf der Karte – noch ein bisschen blass.<span class="mini"><i class="bl">'+hsSpiel(1)+'</i></span></div></li><li><span class="nr">2</span><div><b>Innerhalb von '+ST_TAGE+' Tagen einen Kaffee bei uns holen.</b> Beim Scan wird er fest.<span class="mini"><i class="vo">'+hsSpiel(2)+'</i></span></div></li></ol>'+
+ '<p class="fuss">Sonst verfällt er. Spielen kannst du immer. <a href="teilnahme.html">Alle Regeln</a></p></div>'+
+ '<div class="paket"><span>📦</span><p>Und manchmal bringt der Paketbote etwas mit, das du nur bei Paul einlösen kannst. 🤫</p></div>'}
+
+/* ---- Angebot: Kaffee aus dem Bohnenschrank (Zentrale: ang_an, nz_an) ---- */
+const BOHNEN_STD=[{id:'mbili',name:'Mbili',land:'Ruanda',roesterei:'Stean’s Beans',link:'https://steansbeans.com/products/mbili',bild:'img/bohne-mbili',an:true},{id:'darkchoc',name:'Dark Chocolate',land:'Brasilien',roesterei:'Blackbird Coffee',link:'https://blackbirdcoffee.de/products/dark-chocolate',bild:'img/bohne-darkchoc',an:true},{id:'plumberry',name:'Plum Berry',land:'',roesterei:'Blackbird Coffee',link:'https://blackbirdcoffee.de/products/plum-berry',bild:'img/bohne-plumberry',an:true}];
+function angBohnen(){try{const L=Array.isArray(ZK.bohnen)&&ZK.bohnen.length?ZK.bohnen:BOHNEN_STD;return L.filter(b=>b&&b.an!==false&&!b.bald&&b.bild&&/^img\//.test(b.bild)).slice(0,4)}catch(e){return []}}
+function angAn(){return ZK.ang_an!==false&&angBohnen().length>0}
+function angZeile(){if(!angAn())return '';const B=angBohnen();return '<button class="newsz angz" data-tab="neues" data-ang="1"><span class="pin"><svg class="fm" aria-hidden="true"><use href="#s0"/></svg></span><span><b>Angebot</b><small>Kaffee zum Mitnehmen · '+B.length+(B.length===1?' Sorte':' Sorten')+'</small></span><span class="angmini">'+B.slice(0,3).map(b=>'<img src="'+esc(b.bild)+'-k.jpg" alt="">').join('')+'</span><i>›</i></button>'}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ang]');if(b)setTimeout(()=>{const a=$('angebot');if(a)a.scrollIntoView({behavior:'smooth',block:'start'})},350)});
+function angHtml(){if(!angAn())return '';const B=angBohnen();return '<h3 id="angebot"><svg class="fm" aria-hidden="true"><use href="#s0"/></svg>Angebot</h3><p class="anggr">Kaffee zum Mitnehmen</p><div class="ang'+(B.length<3?' wenig':'')+'">'+B.map(b=>{const l=String(b.link||'');const tag=/^https:\/\//.test(l)?'a href="'+esc(l)+'" target="_blank" rel="noopener"':'div';return '<'+tag+' class="angk"><span class="angb"><img src="'+esc(b.bild)+'-k.jpg" alt="'+esc(b.name)+'" loading="lazy"></span><b>'+esc(b.name)+'</b><small>'+esc([b.land,b.roesterei].filter(Boolean).join(' · '))+'</small></'+tag.split(' ')[0]+'>'}).join('')+'</div><p class="anghin">Im Café erhältlich – frag einfach an der Theke.</p>'}
+function newsHtml(){const n=NEUES[0];return n&&ZK.nz_an!==false?'<button class="newsz" data-tab="neues"><span class="pin"><svg class="fm" aria-hidden="true"><use href="#s4"/></svg></span><span><b>'+esc(n[1])+'</b><small>Neu im mutterle</small></span><i>›</i></button>':''}
+function seiteUnten(){return ticketsHtml()+newsHtml()+angZeile()}
+/* ---- Drehbare Karte + Stempel-Moment ---- */
+let UM=false,ALTSIG='';
+function flipBinden(){const f=$('flip');if(!f)return;if(UM)f.classList.add('um');
+ if(!window._gewinkt){window._gewinkt=1;f.classList.add('wink')}
+ f.onclick=()=>{f.classList.remove('wink','hebt');void f.offsetWidth;f.classList.add('hebt');UM=f.classList.toggle('um');try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+  if(UM){pollBis=Date.now()+180000;planen()}}}
+function heuteDe(){try{return new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}catch(e){return ''}}
+const FORMEN=['<ellipse cx="8" cy="8" rx="8" ry="7" fill="#f3cc3b"/>','<rect y="4" width="16" height="8" fill="#a0bccf"/>','<path d="M0 2H16L8 15Z" fill="#d95727"/>','<path d="M14 0A8 8 0 0 0 14 16Z" fill="#c93327"/>','<rect x="1" y="1" width="14" height="14" fill="#4a65b5"/>'];
+function konfetti(){let h='';for(let i=0;i<30;i++){const a=Math.random()*6.283,d=90+Math.random()*120,sz=[12,14,16,18,20][i%5];
+ h+='<svg class="fz" viewBox="0 0 16 16" style="width:'+sz+'px;height:'+sz+'px;--x:'+Math.round(Math.cos(a)*d)+'px;--y:'+(Math.round(Math.sin(a)*d*.6)-30)+'px;--f:'+(70+Math.round(Math.random()*70))+'px;--r:'+Math.round(Math.random()*800-400)+'deg;--d:'+(.45+Math.random()*.17).toFixed(2)+'s">'+FORMEN[i%5]+'</svg>'}return h}
+function stempelSvg(){return '<svg class="stp" viewBox="0 0 100 118"><g filter="url(#tinte)"><g transform="translate(-6 -10)"><ellipse cx="33" cy="33" rx="17" ry="15" fill="#f3cc3b"/><rect x="56" y="19" width="30" height="14" fill="#a0bccf"/><path d="M38 51H72L55 68Z" fill="#d95727"/><rect x="18" y="60" width="24" height="22" fill="#4a65b5"/><path d="M86 53A15 15 0 0 0 86 83Z" fill="#c93327"/></g>'+
+ '<text x="50" y="108" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="10.5" letter-spacing="2.6" fill="#1d1d1b">'+heuteDe()+'</text></g></svg>'}
+function stempelMoment(text,dann){const f=$('flip'),ok=$('ok');if(!f||!ok){dann();return}
+ f.classList.remove('wink');f.classList.add('um');UM=true;ok.innerHTML=konfetti()+stempelSvg()+'<p>'+text+'</p>';
+ requestAnimationFrame(()=>{ok.classList.add('an');f.classList.remove('wumms');void f.offsetWidth;f.classList.add('wumms')});
+ setTimeout(()=>{ton(660,.12);setTimeout(()=>ton(880,.16),110);setTimeout(()=>ton(1319,.3),230);try{navigator.vibrate&&navigator.vibrate([30,30,90])}catch(e){}},420);
+ setTimeout(()=>{f.classList.remove('hebt');void f.offsetWidth;f.classList.add('hebt');f.classList.remove('um');UM=false;setTimeout(dann,650)},2900)}
+const FM0='<svg class="fm" aria-hidden="true"><use href="#s1"/></svg>';function zeigen(s){try{$('kt').innerHTML='Meine Stempelkarte'+FM0;$('ku').textContent='Tipp auf die Karte – hinten ist dein Code für die Bar.'}catch(e){}
+ if(s.id&&s.id!==ID){ID=s.id;schreibe('mut_pass_id',ID)}
+ if('mail' in s)schreibe('mut_konto',s.mail||'');
+ const sig=JSON.stringify([s.stempel,s.offen,s.karte,s.voll,s.kaffeeHeute,s.code,s.mail]);
+ if(ALT&&sig===ALTSIG&&$('flip'))return;   // nichts Neues: Karte bleibt, wie sie ist (auch umgedreht)
+ const neu=ALT&&s.stempel.length>ALT.stempel.length&&s.karte===ALT.karte,neueKarte=ALT&&s.karte>ALT.karte,verdient=ALT&&s.offen.length>ALT.offen.length;
+ const malen=()=>{hashSetzen();if(neu)asMoment('stempel');$('karte').innerHTML=instHtml(true)+halloHtml(s)+karteHtml(s,'live',neu)+kontoZeile(s.code)+kontoCoupon(s)+seiteUnten();
+  bindKarte();instBinden();flipBinden();
+  if(verdient){const o=offenInfo();popup('<div class="f">🎮</div><b class="t">Spiel-Stempel gewonnen!</b><p>Er liegt noch blass auf deiner Karte. Hol dir in den nächsten '+ST_TAGE+' Tagen einen Kaffee bei uns – dann wird er fest.</p><button class="btn" data-zu>Zur Karte</button><p style="margin:0;color:#235c37">'+esc(o.lang)+'</p>');zeigTab('karte')}};
+ if((neu||neueKarte)&&$('flip')){const rest=s.felder-s.stempel.length,spiel=ALT&&(s.spielAufKarte||0)>(ALT.spielAufKarte||0);
+  const t=neueKarte?'Lass ihn dir schmecken! ☕<small style="color:#55534d">Neue Karte – auf ein Neues</small>':s.voll?'Geschafft! Der nächste Kaffee geht aufs Haus 🎁':'Danke! Noch '+rest+' bis zum Gratis-Kaffee'+(spiel?'<small>🎮 Spiel-Stempel zählt jetzt</small>':'');
+  ALT=s;ALTSIG=sig;zeigTab('karte');stempelMoment(t,malen)}
+ else{malen();ALT=s;ALTSIG=sig}
+ installHinweis(s)}
+/* ---- Karte sichern / Anmelden (E-Mail-Code) ---- */
+function kontoZeile(code){const m=window.mutKonto?mutKonto.mail():'';
+ if(m)return '<p class="sicher">🔒 Gesichert mit <b style="letter-spacing:0">'+esc(m)+'</b>'+(code?'<br><span style="color:var(--grau)">Notfall-Code '+esc(code)+'</span>':'')+'</p>';
+ const bald=window.mutKonto&&!mutKonto.an;
+ return '<p class="sicher" style="color:var(--grau)">🔒 <button data-konto="sichern">Karte sichern</button> · '+(bald?'':'Schon eine Karte? ')+'<button data-konto="anmelden">Anmelden</button>'+(bald?' <span class="baldp">bald</span>':'')+(code?'<br>Notfall-Code '+esc(code):'')+'</p>'}
+function kontoCoupon(s){if(!window.mutKonto||!mutKonto.an||mutKonto.mail())return '';const n=s.stempel.length+(s.karte-1)*s.felder+s.offen.length,sp=+lese('mut_konto_spaeter')||0;
+ if(n<1||(sp&&!(n>=5&&sp<5)))return '';const funf=n>=5&&sp;
+ return '<div class="coupon"><div class="ci">🔒</div><div><b>'+(funf?'Schon '+n+' Stempel! 🎉':'Verlier deine Stempel nicht')+'</b><small>'+(funf?'Sicher sie mit deiner E-Mail – dauert nur einen Moment.':'Mit deiner E-Mail ist die Karte sicher – auch bei neuem Handy.')+'</small><div class="vt">✓ Kein Passwort · ✓ Keine Werbung</div><div class="cb"><button data-konto="sichern">Karte sichern</button><button class="sp" data-spaeter="'+n+'">Später</button></div></div></div>'}
+function bindKonto(){document.querySelectorAll('[data-konto]').forEach(b=>b.onclick=()=>{if(!window.mutKonto)return;mutKonto.oeffnen({art:b.dataset.konto,notfall:codePopup,fertig:()=>{if(!$('spielrahmen').classList.contains('an')){ID=lese('mut_pass_id');laden(false);spielMalen()}}})});
+ document.querySelectorAll('[data-spaeter]').forEach(b=>b.onclick=()=>{schreibe('mut_konto_spaeter',String(Math.max(1,+b.dataset.spaeter||1)));const c=b.closest('.coupon');if(c)c.remove()})}
+function vorschauBinden(){const b=$('spbild'),v=$('spvid');if(!b||!v||b._vb)return;b._vb=1;
+ // Video läuft einmal, danach wieder das Anfangsbild. Antippen: läuft es, zurück zum Bild – sonst noch mal abspielen.
+ const aus=()=>{b.classList.remove('spielt','startet');try{v.pause();v.currentTime=0}catch(x){}};
+ const an=()=>{if(!v.src)v.src='img/teaser-2.mp4';try{v.currentTime=.9}catch(x){}const p=v.play();if(p&&p.then)p.then(()=>b.classList.add('spielt')).catch(()=>b.classList.remove('startet'));else b.classList.add('spielt')};
+ v.addEventListener('ended',aus);window._vaus=aus;
+ b.addEventListener('click',()=>{clearTimeout(b._t);b.classList.contains('spielt')?aus():an()});b.addEventListener('contextmenu',e=>e.preventDefault());
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)aus()});
+ const still=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData)}catch(e){return false}})();
+ // Auf der Spiel-Seite startet das Video sofort; das Bild mit dem Vater kommt erst danach (09.12.2026)
+ {const sp_=$('s-spiel');if(!still&&sp_&&sp_.classList.contains('an')&&sp_.contains(b)){b._einmal=1;b.classList.add('startet');v.preload='auto';an()}}
+ if(!('IntersectionObserver' in window))return;
+ // Von selbst startet das Video erst, wenn jemand zur Spielkarte gescrollt hat und das Bild ganz zu sehen ist.
+ const sicht=()=>{const r=b.getBoundingClientRect(),h=innerHeight-70;return r.height?Math.max(0,Math.min(r.bottom,h)-Math.max(r.top,0))/r.height:0};
+ const pruef=()=>{const a=sicht();if(a>=.95){if(!still&&!b._einmal){b._einmal=1;b._t=setTimeout(an,400)}}else if(a<.5){clearTimeout(b._t);if(b.classList.contains('spielt'))aus()}};
+ if(window._vp)removeEventListener('scroll',_vp);window._vp=pruef;addEventListener('scroll',pruef,{passive:true})}
+function festBinden(){}
+function impulsWeg(){const i=$('impuls');if(i){i.classList.add('weg');setTimeout(()=>i.remove(),300)}}
+function impuls(){if(window._imp)return;window._imp=1;const t=lsJ('mut_tage',{n:0})||{};
+ const wartet=document.querySelector('.karte p.wart:not(.ok)')||document.querySelector('.tick');
+ if(wartet||!t.n)return; // 1) Etwas wartet an der Bar – das steht schon oben. 3) Neue bekommen die Brücke unter der Karte.
+ const [st]=spielStatus(),kurz=st.startsWith('🌷')?'🌷 Im Garten ist was los':st.startsWith('🥀')?'🥀 Deine Blumen brauchen dich':st.startsWith('🧹')?'🧹 Es gibt zu tun':'';if(!kurz)return;setTimeout(()=>{const sch=document.querySelector('.spk .stat'),sr=sch&&sch.getBoundingClientRect();if($('spielrahmen').classList.contains('an')||(sr&&sr.height&&sr.top<innerHeight-80))return;const d=document.createElement('div');d.id='impuls';d.className='impuls';d.textContent=kurz;d.onclick=()=>{impulsWeg();zeigTab('spiel')};document.body.appendChild(d);setTimeout(impulsWeg,5000)},1200)}
+function brueckeHtml(){const t=lsJ('mut_tage',{n:0})||{};let n=+lese('mut_br')||0;if(!window._brz){window._brz=1;n++;schreibe('mut_br',String(n))}return t.n||n>4?'':'<button class="bruecke" id="bruecke"><i>🎮</i><span><b>Den grünen Stempel gibt’s ohne Kaffee</b> – erspiel ihn dir</span><em>›</em></button>'}
+function bindKarte(){impuls();karteExtra();{const zs=$('zwso');if(zs)zs.onclick=()=>{const d=document.querySelector('#spiel details.lohn2');if(d){d.open=!d.open;if(d.open)d.scrollIntoView({block:'nearest',behavior:'smooth'})}}}{const b=$('bruecke');if(b)b.onclick=()=>{schreibe('mut_br','99');zeigTab('spiel')}}bindKonto();vorschauBinden();festBinden();document.querySelectorAll('[data-spielen]').forEach(b=>b.onclick=()=>spielAuf());
+ document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Wirklich?';b.style.background='#c93327';b.style.color='#fff';return}schreibe('mut_cafekarten',JSON.stringify(lsJ('mut_cafekarten',[]).filter(k=>k.id!==b.dataset.ck)));const z=b.closest('.rk,.tick');if(z){const weg=()=>{const t=z.previousElementSibling;z.remove();if(t&&t.classList.contains('ttl')&&!(t.nextElementSibling&&t.nextElementSibling.classList.contains('tick')))t.remove()};
+   if(!z.classList.contains('tick')||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){weg();return}
+   b.remove();z.insertAdjacentHTML('beforeend','<em class="tst">Eingelöst</em>');z.classList.add('riss');setTimeout(()=>{rissTon();try{navigator.vibrate&&navigator.vibrate([25,40,60])}catch(e){}},480);setTimeout(()=>{try{ton(784,.12)}catch(e){}},1080);setTimeout(()=>{z.style.height=z.offsetHeight+'px';z.classList.add('zu');requestAnimationFrame(()=>{z.style.height='0px'});setTimeout(weg,520)},2700)}})
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>zeigTab(b.dataset.tab))}
+function ohnePass(){try{$('kt').innerHTML='Willkommen im mutterle'+FM0;$('ku').textContent='Sammle Stempel für Kaffee – und erspiel dir Extra-Stempel.'}catch(e){}const app=istApp(),ohne=lese('mut_app_ohne')==='1',karte=halloHtml(null)+karteHtml(LEER,'ohne');
+ if(app){$('karte').innerHTML=karte+'<p class="leer" id="nf">Deine Karte wird angelegt …</p><button class="btn hell" id="neu" hidden>Nochmal versuchen</button><p class="sicher" style="color:var(--grau)">Schon eine Karte? <button data-konto="anmelden">Anmelden</button></p>'+seiteUnten();bindKarte();
+  $('neu').onclick=()=>{$('neu').hidden=true;$('nf').textContent='Deine Karte wird angelegt …';karteStarten().then(()=>{if(!ID)$('neu').hidden=false})};karteStarten().then(()=>{if(!ID){const n=$('neu');if(n)n.hidden=false}});return}
+ $('karte').innerHTML=(ohne?'':instHtml(false))+karte+(ohne?'<button class="btn" id="neu">Meine Karte starten ▶</button><div class="fehler" id="nf"></div>':'')+
+  '<p class="sicher" style="color:var(--grau)">Ohne Passwort, ohne Werbung. Schon eine Karte? <button data-konto="anmelden">Anmelden</button></p>'+seiteUnten();
+ const n=$('neu');if(n)n.onclick=()=>{n.disabled=true;n.textContent='Einen Moment …';karteStarten()};
+ bindKarte();instBinden()}
+function nummerFrueh(){if(window._nrFrueh||!window.mutSicherung)return;window._nrFrueh=1;setTimeout(()=>mutSicherung.passSicher().then(id=>{if(id){ID=id;hashSetzen()}}),istApp()?300:2500)}
+function vorschau(){
+ $('karte').innerHTML=instHtml(true).replace('Damit deine Stempel immer dabei sind','Spielen geht schon – Stempel bald')+halloHtml(null)+karteHtml(LEER,'vorschau')+brueckeHtml()+kontoZeile('')+seiteUnten();
+ bindKarte();instBinden();flipBinden();nummerFrueh()}
+function codePopup(){popup('<div class="f bk">📲</div><b class="t">Karte holen<svg class="fm" aria-hidden="true"><use href="#s1"/></svg></b><p>Gib den Notfall-Code deiner Karte ein. Er steht auf dem anderen Handy unter der Karte.</p><input id="cin" placeholder="MUT-XXXX" maxlength="8" autocomplete="off"><div class="fehler" id="cf"></div><button class="btn" id="cok">Karte holen</button><button class="lk" data-zu>Abbrechen</button>',1);
+ $('cok').onclick=async()=>{const c=$('cin').value.trim();$('cf').textContent='';try{const r=await post({aktion:'pass_code',code:c});if(!r.ok){$('cf').textContent=r.fehler||'Hat nicht geklappt.';return}ID=r.id;schreibe('mut_pass_id',ID);ALT=null;popupZu();hashSetzen();laden(true);if(window.mutSicherung&&mutSicherung.neuPruefen)mutSicherung.neuPruefen().then(n=>{if(n)location.reload()})}catch(e){$('cf').textContent='Keine Verbindung – bitte nochmal.'}}}
+async function laden(poll){if(!stempelAn()){vorschau();return}if(!ID){ohnePass();return}try{const s=await holen(ID);if(!s.ok){if(s.fehler==='Pass nicht gefunden.'){ID='';schreibe('mut_pass_id','');ohnePass();return}throw 0}schreibe('mut_app_karte',JSON.stringify(s));zeigen(s)}catch(e){if(!ALT){const alt=lsJ('mut_app_karte',null);if(alt&&alt.id===ID){zeigen(alt);const p=document.createElement('p');p.className='leer';p.textContent='Ohne Verbindung – Stand vom letzten Mal.';$('karte').prepend(p)}else $('karte').innerHTML='<p class="leer">Keine Verbindung.</p><button class="btn hell" onclick="laden(true)">Nochmal versuchen</button>'}}
+ if(poll){pollBis=Date.now()+120000;planen()}}
+function planen(){clearTimeout(pollT);if(stempelAn()&&Date.now()<pollBis&&!document.hidden&&ID&&!$('spielrahmen').classList.contains('an'))pollT=setTimeout(()=>laden(false).then(planen),3000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){offenMalen();if(ID){pollBis=Date.now()+120000;laden(false).then(planen)}}});
+
+/* ---- Fenster ---- */
+function popup(html,blatt){popupZu();const d=document.createElement('div');d.className='dim'+(blatt?' blatt':'');d.id='pop';d.innerHTML='<div class="pop">'+html+'</div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-zu]'))popupZu()})}
+function popupZu(){const p=$('pop');if(p)p.remove()}
+
+/* ---- Neues ---- */
+const neuKey=n=>String(n[1]).slice(0,60);function neuPunkt(){try{const g=lsJ('mut_neu_ges',[]),n=NEUES.filter(x=>g.indexOf(neuKey(x))<0).length,e=$('neupkt');if(e){e.hidden=!n;e.textContent=n?String(n):''}}catch(e){}}
+function neuForm(t){t=String(t||'').toLowerCase();return /aktuell/.test(t)?[2,'#eeebe3','#d95727']:/gut zu wissen/.test(t)?[1,'#eeebe3','#4a6f8c']:/aktion/.test(t)?[0,'#eeebe3','#9a7a0c']:/^neu/.test(t)?[4,'#eeebe3','#4a65b5']:[3,'#eeebe3','#c93327']}
+function neuesMalen(){try{schreibe('mut_neu_ges',JSON.stringify(NEUES.map(neuKey)));neuPunkt()}catch(e){}const o=offenInfo();$('neues').innerHTML='<div class="gross'+(o.an?' offen':'')+'">'+esc(o.lang)+'<small>'+esc(o.unter)+'</small></div><h3><svg class="fm" aria-hidden="true"><use href="#s4"/></svg>Neuigkeiten</h3>'+NEUES.map((n,j)=>{const [k,c,f]=neuForm(n[0]);return '<div class="news"><span class="nf" style="background:'+c+'"><svg class="fm'+(k===3?' sp':'')+'" aria-hidden="true"><use href="#s'+k+'"/></svg></span><div class="nt"><small style="color:'+f+'">'+esc(n[0])+'</small><b>'+esc(n[1])+'</b><p>'+n[2]+'</p></div></div>'}).join('')+
+ angHtml()+'<h3><svg class="fm sp" aria-hidden="true"><use href="#s3"/></svg>Mehr vom mutterle</h3><div class="mehr"><a href="https://www.instagram.com/mutterle.kaffee/" target="_blank" rel="noopener">📷 Instagram</a><a href="https://share.google/NFK3jtCnnoibREGKk" target="_blank" rel="noopener">🕘 Zeiten bei Google</a></div>'+
+ '<p class="leer" id="version" style="font-size:12px;padding:22px 0 6px;user-select:none;-webkit-user-select:none">mutterle-App · <a href="impressum.html" style="color:inherit">Impressum &amp; Datenschutz</a></p>';neuBinden()}
+
+/* ---- Spiel ---- */
+function spielMalen(){$('spiel').innerHTML=spielKarteHtml();bindKarte();rangBinden();bildPassen();setTimeout(bildPassen,400);rangLaden();setTimeout(()=>window._vp&&_vp(),350)}
+function spielAuf(trotz){trotz=trotz===true;if(window.__vorschau){try{parent.ZVspiel&&parent.ZVspiel()}catch(e){}return}if(window.mutSicherung&&!window._sichOk){window._sichOk=1;const t=setTimeout(()=>spielAuf(trotz),2500);mutSicherung.bereit.then(()=>{clearTimeout(t);spielAuf(trotz)});return}const r=$('spielrahmen');if(trotz){const alt=r.querySelector('iframe');if(alt)alt.remove()}if(!r.querySelector('iframe')){const f=document.createElement('iframe');f.src=lese('mut_app_testseite')==='1'?'paul-test.html':(trotz?'paul.html?trotzdem=1':'paul.html');f.allow='autoplay; fullscreen';f.title='Paul allein im mutterle';r.appendChild(f)}r.classList.add('an');clearTimeout(pollT)}
+$('spielzu').onclick=()=>{ID=lese('mut_pass_id')||ID;const r=$('spielrahmen'),f=r.querySelector('iframe');if(f)f.remove();r.classList.remove('an');spielMalen();ALT&&laden(true);if(!ALT)laden(true)};
+
+/* ---- Reiter ---- */
+function zeigTab(t){document.querySelectorAll('.seite').forEach(s=>s.classList.toggle('an',s.id==='s-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('an',b.dataset.t===t));if(t==='spiel')spielMalen();if(t==='neues')neuesMalen();window.scrollTo(0,0);if(t!=='spiel'&&window._vaus)_vaus();}
+document.querySelectorAll('.tabs button[data-t]').forEach(b=>b.onclick=()=>{if(b.dataset.t==='spiel'){const sp_=document.getElementById('s-spiel');if(sp_&&sp_.classList.contains('an')){spielAuf();return}}zeigTab(b.dataset.t)});
+/* 11.12.2026 (Paul): Test-Griff – 2 Sekunden auf „Karte“ (unten links) halten → kleines Menü: Spielstand neu (Stempel bleiben) oder immer die Testseite öffnen */
+{const kb=document.querySelector('.tabs button[data-t="karte"]');if(kb){let t1=0,lang=false;const stop=()=>{clearTimeout(t1)};
+ kb.style.webkitTouchCallout='none';kb.style.userSelect='none';kb.addEventListener('contextmenu',e=>e.preventDefault());
+ kb.addEventListener('pointerdown',()=>{lang=false;stop();t1=setTimeout(()=>{lang=true;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}testMenue()},2000)});
+ ['pointerup','pointerleave','pointercancel'].forEach(n=>kb.addEventListener(n,stop));
+ kb.addEventListener('click',e=>{if(lang){e.preventDefault();e.stopImmediatePropagation()}},true)}}
+function testMenue(){if(document.getElementById('testmenue'))return;const an=lese('mut_app_testseite')==='1';const d=document.createElement('div');d.id='testmenue';d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(29,29,27,.45);display:flex;align-items:flex-end;justify-content:center;font-family:Archivo,sans-serif';
+ const k='display:block;width:100%;margin:8px 0 0;border:2.5px solid #1d1d1b;border-radius:14px;padding:12px;font:900 15px Archivo;cursor:pointer;box-shadow:0 3px 0 #1d1d1b';
+ d.innerHTML='<div style="width:100%;max-width:420px;background:#fffdf6;border:3px solid #1d1d1b;border-bottom:0;border-radius:20px 20px 0 0;padding:16px 16px 28px;box-sizing:border-box"><div style="font:900 17px Archivo">🧪 Test</div><div style="font:600 12.5px Archivo;color:#6b6257;margin-top:3px">Nur auf diesem Handy. Stempelkarte und Tickets bleiben.</div>'
+  +'<button data-live style="'+k+';background:#4a65b5;color:#fffdf6">▶ Spiel öffnen (für alle noch geschlossen)</button>'+'<button data-neu style="'+k+';background:#d9352b;color:#fff">Spielstand neu starten</button>'
+  +'<button data-ts style="'+k+';background:'+(an?'#3fae4f':'#f3cc3b')+';color:#1d1d1b">'+(an?'✓ Testseite ist an – ausschalten':'Immer die Testseite öffnen')+'</button>'
+  +'<button data-zu style="'+k+';background:#fff;color:#1d1d1b">Abbrechen</button></div>';
+ document.body.appendChild(d);const zu=()=>d.remove();d.querySelector('[data-zu]').onclick=zu;d.addEventListener('click',e=>{if(e.target===d)zu()});
+ /* 14.12.2026 (Paul): Spiel ist für alle „Kurz geschlossen“ – hier kommt Paul trotzdem rein */d.querySelector('[data-live]').onclick=()=>{zu();spielAuf(true)};
+ d.querySelector('[data-ts]').onclick=()=>{schreibe('mut_app_testseite',an?'0':'1');location.reload()};
+ d.querySelector('[data-neu]').onclick=()=>{if(!confirm('Spielstand auf diesem Handy neu starten?\n\nStempelkarte und Tickets bleiben.'))return;try{const B=/^mut_(reset|neustart|neu_lokal|pass_id|geraet|testmodus|qual|app_|stempel_test|bar_|konto|stamm$|cafekarten|paul_name|neu_ges|willk|br$|tage$)/;Object.keys(localStorage).filter(x=>(x.startsWith('mut_')&&!B.test(x))||x.startsWith('mutT_')).forEach(x=>localStorage.removeItem(x));localStorage.setItem('mut_neu_lokal',String(Date.now()));localStorage.setItem('mut_neustart',String(Date.now()));sessionStorage.clear()}catch(e){}location.reload()}}
+/* Geheimer Griff für Paul: 2 Sekunden auf „Neues“ (unten rechts) halten → Kommandozentrale */
+{const nb=document.querySelector('.tabs button[data-t="neues"]');if(nb){let t1=0,t2=0,lang=false;const stop=()=>{clearTimeout(t1);clearTimeout(t2);nb.classList.remove('halt')};
+ nb.style.webkitTouchCallout='none';nb.style.userSelect='none';nb.addEventListener('contextmenu',e=>e.preventDefault());
+ nb.addEventListener('pointerdown',()=>{lang=false;stop();t1=setTimeout(()=>nb.classList.add('halt'),500);t2=setTimeout(()=>{lang=true;nb.classList.remove('halt');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}location.href='zentrale.html'},2000)});
+ ['pointerup','pointerleave','pointercancel'].forEach(n=>nb.addEventListener(n,stop));
+ nb.addEventListener('click',e=>{if(lang){e.preventDefault();e.stopImmediatePropagation()}},true)}}/* 14.12.2026 (Paul): 2 Sekunden auf den gelben Spiel-Button halten → Live-Spiel trotz „Kurz geschlossen“ */
+{const sb=$('navspiel');if(sb){let t1=0,t2=0;window._spLang=false;const stop=()=>{clearTimeout(t1);clearTimeout(t2);sb.classList.remove('halt')};
+ sb.style.webkitTouchCallout='none';sb.style.userSelect='none';sb.addEventListener('contextmenu',e=>e.preventDefault());
+ sb.addEventListener('pointerdown',()=>{window._spLang=false;stop();t1=setTimeout(()=>sb.classList.add('halt'),500);t2=setTimeout(()=>{window._spLang=true;sb.classList.remove('halt');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}spielAuf(true)},2000)});
+ ['pointerup','pointerleave','pointercancel'].forEach(n=>sb.addEventListener(n,stop));
+ sb.addEventListener('click',e=>{if(window._spLang){window._spLang=false;e.preventDefault();e.stopImmediatePropagation()}},true)}}
+$('navspiel').onclick=()=>{impulsWeg();const sp_=document.getElementById('s-spiel');if(sp_&&sp_.classList.contains('an')){spielAuf();return}zeigTab('spiel')};
+
+/* ---- App laden: steht im Browser ganz oben ---- */
+function umgebung(){const ua=navigator.userAgent||'';const ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),inapp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|GSA\/|Snapchat|LinkedInApp|Pinterest|Twitter|WhatsApp/i.test(ua),safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)&&!inapp;return {ios,inapp,safari,android:/Android/i.test(ua)}}
+function hashSetzen(){try{if(ID&&!istApp())history.replaceState(null,'','#k='+encodeURIComponent(ID))}catch(e){}}
+const IC={pkt:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="7" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="17" cy="12" r="1.6"/></g></svg>',
+ teil:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.2 12 2.8l4.5 4.4M7 10.5H5.5v10.5h13V10.5H17"/></svg>',
+ plus:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M12 8v8M8 12h8"/></svg>'};
+const WARUM='<p class="hw">Am iPhone lädst du die App direkt hier in Safari – ganz ohne App Store.</p><details class="wa"><summary>Warum nicht über den App Store?</summary><p>mutterle ist eine Web-App. Apple lässt Web-Apps nur über das Teilen-Menü von Safari auf den Home-Bildschirm – das ist Apples offizieller Weg dafür. Du brauchst kein Konto, es kostet nichts, und du kannst die App jederzeit wieder löschen wie jede andere.</p></details>';
+/* ===== 14.12.2026 (Paul): App laden im App-Store-Stil – schmaler Hinweis oben, Fenster von unten mit Symbol, Beschreibung, echten Bildschirmfotos; iPhone: ein Satz mit dem Teilen-Symbol; anderer Browser/In-App: in Safari öffnen; Android: echter Installieren-Knopf ===== */
+const AS_SH='<svg class="as-si" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v10M6.5 6 10 2.5 13.5 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 9H5.5a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+const AS_MORE='<svg class="as-si" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6.3" cy="10" r="1.2" fill="currentColor"/><circle cx="10" cy="10" r="1.2" fill="currentColor"/><circle cx="13.7" cy="10" r="1.2" fill="currentColor"/></svg>';
+function asCss(){if($('asCss'))return;const st=document.createElement('style');st.id='asCss';st.textContent=
+ '.as-ban{display:flex;align-items:center;gap:11px;background:#fffdf6;border-radius:18px;padding:10px 12px;margin:0 0 12px;box-shadow:0 1px 3px rgba(29,29,27,.08)}'
++'.as-ban img{width:42px;height:42px;border-radius:10px;box-shadow:0 0 0 .5px rgba(0,0,0,.12);flex:none}.as-ban b{display:block;font:800 14.5px Archivo,sans-serif}.as-ban small{display:block;font:600 12px Archivo,sans-serif;color:#6b6257}'
++'.as-ban .as-laden{margin-left:auto;border:0;background:#1d1d1b;color:#fff;border-radius:99px;padding:8px 16px;font:800 13.5px Archivo,sans-serif;flex:none}.as-ban .as-zu{border:0;background:none;color:#a39c90;font-size:18px;padding:4px 2px 4px 6px;flex:none}'
++'.as-bg{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,0);transition:background .3s;display:flex;align-items:flex-end;justify-content:center}.as-bg.an{background:rgba(0,0,0,.32)}'
++'.as{position:relative;width:100%;max-width:460px;background:#fff;border-radius:22px 22px 0 0;padding:8px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.9,.25,1);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:#000;max-height:92vh;overflow:auto}.as-bg.an .as{transform:none}'
++'.as-grab{width:36px;height:5px;border-radius:3px;background:#d1d1d6;margin:0 auto 14px}.as-x{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:0;background:#eeeef0;display:flex;align-items:center;justify-content:center;padding:0}'
++'.as-top{display:flex;gap:14px;align-items:center}.as-top img{width:68px;height:68px;border-radius:16px;box-shadow:0 0 0 .5px rgba(0,0,0,.14);flex:none}.as-nm{font-weight:700;font-size:20px;margin:0}.as-sub{font-size:13.5px;color:#8e8e93;margin:2px 0 0}'
++'.as-meta{display:flex;margin:14px 0 12px;border-top:.5px solid #e5e5ea;border-bottom:.5px solid #e5e5ea}.as-meta div{flex:1;text-align:center;padding:8px 0;font-weight:600;font-size:13px;color:#3c3c43}.as-meta div+div{border-left:.5px solid #e5e5ea}.as-meta small{display:block;font-weight:400;font-size:10.5px;color:#8e8e93;margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em}'
++'.as-desc{font-size:14px;line-height:1.4;color:#3c3c43;margin:0 0 12px}.as-shots{display:flex;gap:9px;overflow-x:auto;margin:0 -18px 14px;padding:0 18px;scrollbar-width:none}.as-shots::-webkit-scrollbar{display:none}.as-shots img{width:31%;min-width:104px;aspect-ratio:240/520;border-radius:14px;box-shadow:0 0 0 .5px rgba(0,0,0,.12);object-fit:cover;flex:none}'
++'.as-how{font-size:15px;line-height:1.45;background:#f2f2f7;border-radius:14px;padding:12px 14px}.as-si{width:19px;height:19px;vertical-align:-4px;color:#007aff;display:inline-block}'
++'.as details{margin-top:10px;font-size:13.5px;color:#3c3c43}.as summary{color:#007aff;cursor:pointer;list-style:none;font-weight:500}.as summary::-webkit-details-marker{display:none}.as details ol{margin:8px 0 0;padding-left:20px;line-height:1.6}.as details p{margin:6px 0 0;color:#8e8e93}'
++'.as-btn{display:block;width:100%;border:0;border-radius:14px;background:#007aff;color:#fff;font-weight:600;font-size:16px;padding:14px;margin-top:4px}.as-btn.h{background:#f2f2f7;color:#007aff;margin-top:8px}';
+ document.head.appendChild(st)}
+function asBanner(hatKarte){asCss();return '<div class="as-ban" id="inst"><img src="img/app-180.png" alt=""><div><b>mutterle als App</b><small>Kostenlos · ohne App Store</small></div><button class="as-laden" id="asLaden" type="button">Laden</button>'+(hatKarte?'<button class="as-zu" id="instweg" type="button" aria-label="Ausblenden">×</button>':'')+'</div>'+(hatKarte?'':'<button class="sp" id="ohneapp">Ohne App weitermachen</button>')}
+function appSheet(){if($('asBg')||istApp())return;asCss();const u=umgebung();let how;
+ if(u.ios&&u.safari)how='<div class="as-how">Tippe unten auf '+AS_SH+' und dann auf <b>Zum Home-Bildschirm</b>.</div><details><summary>So geht’s Schritt für Schritt</summary><ol><li>Unten auf '+AS_SH+' <b>Teilen</b> tippen. Nicht zu sehen? Erst auf '+AS_MORE+' tippen.</li><li>Etwas nach unten wischen und <b>Zum Home-Bildschirm</b> wählen.</li><li>Oben rechts auf <b>Hinzufügen</b> tippen.</li></ol><p>Kein „Zum Home-Bildschirm“ zu sehen? Dann ist die Seite nicht in Safari geöffnet – Link kopieren und in Safari einfügen.</p></details><button class="as-btn h" data-kopie type="button">Link kopieren</button>';
+ else if(u.ios)how='<div class="as-how">Am iPhone geht das nur in <b>Safari</b>. '+(u.inapp?'Tippe oben auf '+AS_MORE+' und wähle <b>In Safari öffnen</b> – oder kopiere den Link.':'Kopiere den Link und öffne ihn in Safari.')+'</div><button class="as-btn" data-kopie type="button">Link kopieren</button>';
+ else if(INST)how='<button class="as-btn" data-inst type="button">Installieren</button>';
+ else how='<div class="as-how">Tippe oben rechts auf <b>⋮</b> und dann auf <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>.</div>';
+ const bg=document.createElement('div');bg.className='as-bg';bg.id='asBg';bg.innerHTML='<div class="as" role="dialog" aria-label="mutterle als App laden"><div class="as-grab"></div><button class="as-x" type="button" aria-label="Schließen"><svg width="11" height="11" viewBox="0 0 10 10"><path d="M1 1l8 8M9 1 1 9" stroke="#8e8e93" stroke-width="1.7" stroke-linecap="round"/></svg></button>'
+  +'<div class="as-top"><img src="img/app-180.png" alt=""><div><p class="as-nm">mutterle</p><p class="as-sub">Café mutterle · Stuttgart</p></div></div>'
+  +'<div class="as-meta"><div><small>Preis</small>Kostenlos</div><div><small>Konto</small>Nicht nötig</div><div><small>Löschen</small>Jederzeit</div></div>'
+  +'<p class="as-desc">Deine Stempelkarte, Neuigkeiten aus dem Café und das Spiel – immer dabei, direkt vom Home-Bildschirm.</p>'
+  +'<div class="as-shots"><img src="img/app-shot-karte-k.jpg" alt="Stempelkarte"><img src="img/app-shot-spiel-k.jpg" alt="Spiel"><img src="img/app-shot-neues-k.jpg" alt="Neues"></div>'+how+'</div>';
+ document.body.appendChild(bg);requestAnimationFrame(()=>requestAnimationFrame(()=>bg.classList.add('an')));schreibe('mut_as_zeit',String(Date.now()));
+ const zu=()=>{bg.classList.remove('an');setTimeout(()=>bg.remove(),380)};bg.addEventListener('click',e=>{if(e.target===bg)zu()});bg.querySelector('.as-x').onclick=zu;
+ /* nach unten ziehen schließt */{const sh=bg.querySelector('.as');let y0=null;sh.addEventListener('touchstart',e=>{if(sh.scrollTop<=0)y0=e.touches[0].clientY},{passive:true});sh.addEventListener('touchmove',e=>{if(y0==null)return;const d=e.touches[0].clientY-y0;if(d>0)sh.style.transform='translateY('+d+'px)'},{passive:true});sh.addEventListener('touchend',e=>{if(y0==null)return;const d=(e.changedTouches[0].clientY-y0);y0=null;sh.style.transform='';if(d>90)zu()})}
+ const k=bg.querySelector('[data-kopie]');if(k)k.onclick=async()=>{const url=location.href.split('#')[0];try{await navigator.clipboard.writeText(url)}catch(e){try{const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}catch(x){}}k.textContent='Link kopiert ✓'};
+ const i=bg.querySelector('[data-inst]');if(i)i.onclick=async()=>{if(!INST)return;INST.prompt();try{await INST.userChoice}catch(e){}INST=null;zu();laden(false)}}
+/* der richtige Moment: nach einem neuen Stempel oder beim zweiten Besuch – höchstens einmal pro Woche von selbst */
+function asMoment(grund){try{if(istApp()||$('asBg')||lese('mut_app_ohne')==='1')return;const z=+lese('mut_as_zeit')||0;if(Date.now()-z<7*864e5)return;if(grund==='besuch'){const b=+lese('mut_as_besuche')||0;if(b<2)return}setTimeout(appSheet,grund==='stempel'?2200:1500)}catch(e){}}
+try{const h=new Date().toDateString();if(lese('mut_as_tag')!==h){schreibe('mut_as_tag',h);schreibe('mut_as_besuche',String((+lese('mut_as_besuche')||0)+1))}}catch(e){}
+setTimeout(()=>{try{if(!window.__vorschau)asMoment('besuch')}catch(e){}},3000);
+function instHtml(hatKarte){if(istApp()||lese('mut_app_ohne')==='1'&&hatKarte)return '';if(!/[?&]altinst/.test(location.search))return asBanner(hatKarte);const u=umgebung();
+ const kopf='<div class="k"><svg><use href="#f"/></svg><div><b>mutterle-App laden</b><small>'+(hatKarte?'Damit deine Stempel immer dabei sind':'Hier sammelst du deine Stempel')+'</small></div></div>';let m;
+ if(u.inapp)m='<ol><li><span>Oben rechts auf <em>···</em> tippen</span></li><li><span><em>'+(u.ios?'In Safari öffnen':'Im Browser öffnen')+'</em> wählen</span></li><li><span>Dort die App laden</span></li></ol>';
+ else if(u.ios&&!u.safari)m=WARUM+'<ol><li><span>Diese Seite in <em>Safari</em> öffnen</span></li><li><span>Dort geht es in 3 kurzen Schritten weiter</span></li></ol>';
+ else if(u.ios){const neu26=(+((navigator.userAgent.match(/Version\/(\d+)/)||[])[1]||0))>=26;
+  m=WARUM+'<ol>'+(neu26?'<li><span>Unten rechts auf '+IC.pkt+' tippen<small>Die drei Punkte neben der Adresszeile</small></span></li><li><span><em>'+IC.teil+' Teilen</em> wählen</span></li>':'<li><span>Unten in der Leiste auf <em>'+IC.teil+' Teilen</em> tippen<small>Das Viereck mit dem Pfeil nach oben. Nicht zu sehen? Dann erst auf '+IC.pkt+'</small></span></li>')+
+   '<li><span><em>'+IC.plus+' Zum Home-Bildschirm</em> wählen<small>Nicht zu sehen? Erst auf <em>Mehr anzeigen</em> tippen – oder nach unten wischen.</small></span></li><li><span>Oben rechts auf <em>Hinzufügen</em> tippen<small>Fertig – mutterle liegt jetzt bei deinen Apps</small></span></li></ol>'}
+ else m='<button class="btn" id="instja">App installieren</button><ol id="instalt" hidden><li><span>Oben rechts auf <em>⋮</em> tippen</span></li><li><span><em>App installieren</em> oder <em>Zum Startbildschirm</em> wählen</span></li></ol>';
+ return '<div class="inst" id="inst">'+kopf+m+(hatKarte?'<button class="sp" id="instweg">Ausblenden</button>':'<button class="sp" id="ohneapp">Ohne App weitermachen</button>')+'</div>'}
+function instBinden(){{const l_=$('asLaden');if(l_)l_.onclick=()=>appSheet()}const j=$('instja');if(j)j.onclick=async()=>{if(!INST){const a=$('instalt');if(a)a.hidden=false;return}INST.prompt();try{await INST.userChoice}catch(e){}INST=null;laden(false)};
+ const w=$('instweg');if(w)w.onclick=()=>{schreibe('mut_app_ohne','1');const i=$('inst');if(i)i.remove()};
+ const o=$('ohneapp');if(o)o.onclick=()=>{schreibe('mut_app_ohne','1');if(stempelAn())karteStarten();else laden(false)}}
+async function karteStarten(){try{const r=await post({aktion:'pass_neu'});if(!r.ok)throw 0;ID=r.id;schreibe('mut_pass_id',ID);hashSetzen();laden(true)}catch(e){const f=$('nf');if(f)f.textContent='Keine Verbindung – bitte nochmal.';const n=$('neu');if(n){n.disabled=false;n.textContent='Meine Karte starten ▶'}}}
+window.addEventListener('appinstalled',()=>{const i=$('inst');if(i)i.innerHTML='<div class="k" style="margin:0"><svg><use href="#f"/></svg><div><b>Fertig!</b><small>Öffne jetzt „mutterle“ auf deinem Startbildschirm.</small></div></div>'});
+
+/* ---- Als App speichern ---- */
+let INST=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;try{if(!istApp()&&$('inst'))laden(false)}catch(x){}});
+const istApp=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function installHinweis(s){return;if(istApp()||$('hin')||lese('mut_app_hin')==='nein')return;const n=(+lese('mut_app_n')||0);if(!(s.stempel.length||s.offen.length||n>=2))return;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(!ios&&!INST)return;
+ const h=document.createElement('div');h.className='hin';h.id='hin';h.innerHTML='<svg><use href="#f"/></svg><div>Als App speichern<small>Dann ist deine Karte immer dabei</small></div><button class="ja">'+(ios?'So geht’s':'Installieren')+'</button><button class="nein" aria-label="Schließen">✕</button>';document.body.appendChild(h);
+ h.querySelector('.nein').onclick=()=>{schreibe('mut_app_hin','nein');h.remove()};
+ h.querySelector('.ja').onclick=async()=>{if(ios){popup('<div style="display:flex;gap:12px;align-items:center;justify-content:center;margin-bottom:10px"><svg width="52" height="52" style="border-radius:12px;box-shadow:0 0 0 2px #1d1d1b"><use href="#f"/></svg><b class="t" style="margin:0;text-align:left">mutterle als App speichern</b></div><ol><li>Unten auf <em>Teilen</em> tippen (Viereck mit Pfeil)</li><li><em>Zum Home-Bildschirm</em> wählen</li><li><em>Hinzufügen</em> – fertig</li></ol><button class="btn" data-zu>Alles klar</button>')}else if(INST){INST.prompt();try{await INST.userChoice}catch(e){}INST=null;h.remove()}}}
+
+schreibe('mut_app_n',String((+lese('mut_app_n')||0)+1));
+/* ---- Alles auf neu (nur dieses Handy): im Reiter „Neues“ ganz unten 7× schnell auf „mutterle-App“ tippen ---- */
+function allesNeu(){try{Object.keys(localStorage).filter(k=>(k.startsWith('mut_')&&k!=='mut_reset')||k.startsWith('mutbak_')).forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}location.reload()}
+let _nn=0,_nt=0;function neuBinden(){const l=$('version');if(!l)return;{let t=0;const aus=()=>{clearTimeout(t);t=0};l.style.webkitTouchCallout='none';l.addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;aus();t=0});['pointerup','pointerleave','pointercancel','pointermove'].forEach(n=>l.addEventListener(n,e=>{if(n!=='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>6)aus()}));l.addEventListener('contextmenu',e=>{if(!e.target.closest('a'))e.preventDefault()})}l.onclick=e=>{if(e.target.closest('a'))return;const j=Date.now();_nn=j-_nt<800?_nn+1:1;_nt=j;if(_nn<7)return;_nn=0;
+ popup('<div class="f">🔄</div><b class="t">Alles auf neu?</b><p>Karte, Spielstand und Einstellungen werden <b style="color:#1d1d1b">auf diesem Handy</b> gelöscht. Die App startet wie beim ersten Mal.</p><button class="btn" id="neuja" style="background:var(--rot);color:#fff">Ja, alles auf neu</button><button class="btn hell" data-zu>Abbrechen</button>');$('neuja').onclick=allesNeu}}
+offenMalen();neuesMalen();laden(true);
+try{if(new URLSearchParams(location.search).get('tab')==='spiel')zeigTab('spiel')}catch(e){}
+/* Vorschau aus der Zentrale (?vorschau=…): zeigt eine bestimmte Ansicht. js/vorschau.js sorgt dafür, dass nichts gespeichert oder gesendet wird. */
+if(window.__vorschau){const V=window.__vorschau,sp=(f,ms)=>setTimeout(()=>{try{f()}catch(e){console.warn('vorschau',e)}},ms),neuLaden=()=>{ALT=null;ALTSIG='';laden()},
+ nach=(f)=>{const vor=window.__vorschauPass();f(vor);window.__vpass=vor.stempel;window.__voff=vor.offen;window.__vkarte=vor.karte},
+ auf=sel=>{const e=document.querySelector(sel);if(e){if(e.tagName==='DETAILS')e.open=true;const r=e.getBoundingClientRect();window.scrollBy(0,r.top-innerHeight/2+Math.min(r.height,innerHeight*.6)/2)}};
+ const A={
+  a_spiel:()=>zeigTab('spiel'),
+  a_rang:()=>{zeigTab('spiel');ROFF=true;try{rangNeu()}catch(e){}sp(()=>auf('#wrg'),400)},
+  a_sogehts:()=>{zeigTab('spiel');sp(()=>auf('#spiel details.lohn2'),300)},
+  a_woche:()=>{zeigTab('spiel');sp(()=>auf('#spiel .zw,#spiel details.lohn2'),300)},
+  a_neues:()=>zeigTab('neues'),
+  a_holen:()=>codePopup(),
+  a_install:()=>sp(()=>auf('#karte details.wa'),200),
+  a_sichern:()=>sp(()=>auf('#karte .coupon'),200),
+  a_stempel:()=>{const echt=window.__vorschauPass();nach(v=>{v.stempel=v.stempel.slice(0,-1)});neuLaden();sp(()=>{window.__vpass=echt.stempel;window.__voff=echt.offen;window.__vkarte=1;laden()},1400)},
+  a_spielakt:()=>{const echt=window.__vorschauPass();window.__voff=[{art:'schicht',bis:'',tage:5}];window.__vpass=echt.stempel.filter((x,i)=>i!==echt.stempel.lastIndexOf('schicht'));neuLaden();sp(()=>{window.__voff=[];window.__vpass=echt.stempel;laden()},1400)},
+  a_gewonnen:()=>{window.__voff=[];neuLaden();sp(()=>{const d=new Date(Date.now()+6*864e5);window.__voff=[{art:'schicht',bis:String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.',tage:6}];laden()},1400)},
+  a_neuekarte:()=>{sp(()=>{window.__vpass=[];window.__vkarte=2;laden()},1400)},
+  a_ticket:()=>{try{schreibe('mut_cafekarten',JSON.stringify([{id:CAFEKARTEN[0][0]}]))}catch(e){}neuLaden();sp(()=>{auf('#karte .tick');const b=document.querySelector('#karte [data-ck]');if(b){b.click();sp(()=>b.click(),900)}},1400)}
+ };
+ if(A[V])sp(A[V],1200)}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body></html>
