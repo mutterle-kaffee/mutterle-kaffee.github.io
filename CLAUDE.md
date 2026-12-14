@@ -40,6 +40,11 @@ An diesem Repository arbeiten mehrere Chats parallel (Desktop und Handy). Damit 
 - Heute-Anzeige (14.12.2026, 19:45, seit 19:50 auch live): sitzt nicht mehr in der Kopfleiste, sondern links unter der Leiste im Spielbild (`heuteLinks`); `#vsp` (rechts) wird dabei nicht verschoben – sonst hüpft das Gieß-Icon. Mühle am ersten Tag in zwei Schritten: „Bohnen aus dem Schrank holen“ → mit Tüte „Bohnen in die Mühle schütten“.
 - Lern-Hinweis im ruhigen Modus: beiger Ring + Punktspur nur beim allerersten Kassieren, Kaffee machen, Geschirr abholen und Spülen (`lernHinweis`, `mut_lern_*`).
 
+## Tagesrhythmus (14.12.2026 abends, nur Testseite)
+- Morgens (ab Tag 2, erster Tag fertig, 1× pro Tag `mut_morgen_tag`): Karte „Guten Morgen!“ mit „Schicht starten“ (`oeffnen()`) oder „Ins Café“ (`morgenKarte`, `tagKartenTick` in `hausTick`).
+- Alle Heute-Aufgaben erledigt → Kopfleiste „✓ Für heute geschafft · Tag beenden“ → `feierabendKarte()` → „Bis morgen“ → `tschuess()`: Abschiedsbild mit Mond, nach ~3,8 s schließt es das Spiel in der App (`parent #spielzu`); „Doch noch weiterspielen“ möglich. `mut_tag_ende` = Tag beendet, `mut_schicht_tag` = heute eine Schicht gespielt.
+- Noch offen (besprochen): Weggabelung beim ersten Start + kurze Probeschicht; Story-Kapitel sollen statt einer Schicht auch mit „Tag beenden“ weitergehen.
+
 ## Ringe/Uhren (seit 14.12.2026, live)
 - Alles im Stil vom Boden-Ring (`brMalen`): blasse Logo-Form, weicher Rand, Fortschritt als Linie in der Formfarbe – kein Schwarz, keine Ampelfarben. Helfer: `uhrHalb` (wartende Menschen = roter Halbkreis), `formRing` (Form + Linie). Lern-Hinweis ohne dünnen Ring, mit weichem Schein.
 
