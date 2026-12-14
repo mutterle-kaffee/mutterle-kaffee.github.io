@@ -532,7 +532,7 @@
     } catch(e) {}
     if (aufgabe) return aufgabe;
     if (n0 && lies('mut_story_omaW', 0)) return ['☕', 'Als Nächstes: Mach auf – die Oma wartet'];
-    if (n0 ? !((sp.schichtenFertig && sp.schichtenFertig()) >= 1) : !schichtSeither(sp)) return ['☕', n0 ? 'Als Nächstes: Mach auf – schaff deine erste Schicht' : 'Als Nächstes: Mach auf – schaff eine Schicht'];
+    if (n0 ? !((sp.schichtenFertig && sp.schichtenFertig()) >= 1) : !schichtSeither(sp)) return ['☕', n0 ? 'Als Nächstes: Mach auf – schaff deine erste Schicht' : 'Als Nächstes: Spiel eine Schicht – oder beende den Tag'];
     return ['🌙', 'Morgen früh wartet eine Überraschung'];
   }
   /* Hinweis für die Endkarte nach der Schicht */
