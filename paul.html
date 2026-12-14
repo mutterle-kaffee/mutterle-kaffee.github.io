@@ -1726,11 +1726,11 @@ let FEE=null;function feeTick(dt){if(!S||!S.laeuft||typeof LEG==='undefined'||!L
  /* 14.12.2026 (Paul): weich und jedes Mal – nicht erst an der Absperrung kleben und stillstehen. Läuft Paul unten bei der Haltestelle Richtung Parkplatz (zu Ihr)
     und ist kurz vor ihm die Absperrung, fangen ihn die Formen schon vorher ab: er wird sanft langsamer, sie packen ihn am Pulli, heben ihn hoch,
     tragen ihn immer ein gutes Stück weg vom Parkplatz und setzen ihn weich ab. Kurze Pause, dann klappt es beim nächsten Versuch wieder. */
- if(!FEE){if((S._feCD=(S._feCD||0)-dt)>0)return;const imZone=S.px<40&&S.px>-150&&S.pz>540&&S.pz<680;if(!imZone||S.dialog||S.szene||S._fin||(window.MUT_STORY&&MUT_STORY._lauf))return;
+ if(!FEE){if((S._feCD=(S._feCD||0)-dt)>0)return;/* 14.12.2026 (Paul): nur auf dem Gehweg unter der Haltestelle (links vom Weg zum Café), nicht im Spalt daneben */const imZone=S.px<-2&&S.px>-72&&S.pz>594&&S.pz<628;if(!imZone||S.dialog||S.szene||S._fin||(window.MUT_STORY&&MUT_STORY._lauf))return;
   let ix=joy.an?joy.dx:0,iz=joy.an?joy.dy:0;try{if(keys.ArrowLeft||keys.a)ix=-1;if(keys.ArrowRight||keys.d)ix=1;if(keys.ArrowUp||keys.w)iz=-1;if(keys.ArrowDown||keys.s)iz=1}catch(e){}const im=Math.hypot(ix,iz);if(im<.3)return;ix/=im;iz/=im;
   const PK=[-84,497],px_=PK[0]-S.px,pz_=PK[1]-S.pz,pl=Math.hypot(px_,pz_)||1;if((ix*px_+iz*pz_)/pl<.7)return;
   let wand=false;for(const L_ of [5,10,15]){try{if(!frei(S.px+ix*L_,S.pz+iz*L_)){wand=true;break}}catch(e){}}if(!wand)return;
-  /* Ziel: ein sicherer Punkt auf dem Gehweg/Gang, möglichst weit weg vom Parkplatz, nicht zu nah */let ziel=null,best=-1e9;for(const c of [[10,610],[30,610],[48,610],[14,575],[14,545],[-20,610]]){let ok=false;try{ok=frei(c[0],c[1])}catch(e){}const dP=Math.hypot(c[0]-S.px,c[1]-S.pz);if(!ok||dP<22)continue;const sc_=Math.hypot(c[0]-PK[0],c[1]-PK[1])-.9*dP;if(sc_>best){best=sc_;ziel=c}}if(!ziel)ziel=[30,610];
+  /* Ziel: ein sicherer Punkt auf dem Gehweg/Gang, möglichst weit weg vom Parkplatz, nicht zu nah */let ziel=null,best=-1e9;for(const c of [[10,610],[30,610],[48,610]]){let ok=false;try{ok=frei(c[0],c[1])}catch(e){}const dP=Math.hypot(c[0]-S.px,c[1]-S.pz);if(!ok||dP<22)continue;const sc_=Math.hypot(c[0]-PK[0],c[1]-PK[1])-.9*dP;if(sc_>best){best=sc_;ziel=c}}if(!ziel)ziel=[30,610];
   const d=Math.hypot(ziel[0]-S.px,ziel[1]-S.pz);FEE={t:0,a:[S.px,S.pz],b:ziel,rot:paul.rotation.y,ix,iz,T1:.42,T2:.42+Math.max(1.05,Math.min(2,.7+d/70)),T3:0};FEE.T3=FEE.T2+.5;
   try{ton(1319,.2,'sine',.05);setTimeout(()=>ton(1760,.25,'sine',.045),120)}catch(e){}frei_.forEach(o=>{o.bote=null;o.heim=null});return}
  const F=FEE;F.t+=dt;const T1=F.T1,T2=F.T2,T3=F.T3;S.stopp=Math.max(S.stopp||0,.2);joy.dx=0;joy.dy=0;
