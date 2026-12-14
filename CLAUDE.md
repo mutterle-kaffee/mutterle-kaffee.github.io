@@ -36,7 +36,7 @@ An diesem Repository arbeiten mehrere Chats parallel (Desktop und Handy). Damit 
 - Idee (noch nicht gebaut): Story nur über die 5 fliegenden Symbole erzählen, Heute-Leiste nur für Tägliches.
 
 ## Außerdem auf der Testseite (für alle, nicht nur Story)
-- Erster Tag (14.12.2026 abends): kurze Heute-Texte in `t1Liste` (Verb vorne, Fortschritt als Punkte über `t1Punkte`, „Latte Art üben ●○○“ statt Milchherzen). Nach der Oma-Szene zeigt die Kopfleiste nur „Aufsteller rausstellen“ (`heuteDezent`, `mut_story_omaW`). Geht Paul ~8 s nicht Richtung Aufsteller, holen ihn die 2 Symbole ab und fliegen zurück (`S._aufZiel`, `S._abh` in `storySchwarmTick`).
+- Erster Tag (14.12.2026 abends, seit 19:35 auch live): kurze Heute-Texte in `t1Liste` (Verb vorne, Fortschritt als Punkte über `t1Punkte`, „Latte Art üben ●○○“ statt Milchherzen). Nach der Oma-Szene zeigt die Kopfleiste nur „Aufsteller rausstellen“ (`heuteDezent`, `mut_story_omaW`). Geht Paul ~8 s nicht Richtung Aufsteller, holen ihn die 2 Symbole ab und fliegen zurück (`S._aufZiel`, `S._abh` in `storySchwarmTick`).
 - Lern-Hinweis im ruhigen Modus: beiger Ring + Punktspur nur beim allerersten Kassieren, Kaffee machen, Geschirr abholen und Spülen (`lernHinweis`, `mut_lern_*`).
 
 ## Ringe/Uhren (seit 14.12.2026, live)
