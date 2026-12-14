@@ -40,6 +40,10 @@ An diesem Repository arbeiten mehrere Chats parallel (Desktop und Handy). Damit 
 ## Ringe/Uhren (seit 14.12.2026, live)
 - Alles im Stil vom Boden-Ring (`brMalen`): blasse Logo-Form, weicher Rand, Fortschritt als Linie in der Formfarbe – kein Schwarz, keine Ampelfarben. Helfer: `uhrHalb` (wartende Menschen = roter Halbkreis), `formRing` (Form + Linie). Lern-Hinweis ohne dünnen Ring, mit weichem Schein.
 
+## Dampflanzen-Fäustlinge (seit 14.12.2026, live)
+- Garderoben-Fach `haende`, Teil `dampflanze` (q:'dl' → nie Zufallsgeschenk). Kommt im ersten Überraschungspaket (bzw. nächsten, `mut_dl_paket`), Paul zieht sie direkt an.
+- Zisch-Wisch: schneller Daumen-Wisch (Joystick-Pointer >34px in ≤110ms) oder Leertaste = Dampfstoß in Wischrichtung (`DL`, `dlLos`, `dlTick`, `dlPose`). Nur vor dem Aufmachen. Druck lädt in ~2,6 s, Hände voll = schwach.
+
 ## Schicht neu (seit 13.12.2026, live für alle)
 - Standard an (Test und Live). `?schicht=alt` schaltet auf dem Gerät zurück, `?schicht=neu` wieder an. Alles hängt an `SN` / `snAn()` in `paul-test.html`.
 - Neu: schlanke Leiste oben (Uhr mit Tagesbalken, glückliche Gäste, 3 Fehler als Logo-Formen), Bestellblasen mit Geduldsrand statt Zahlenring, keine Schilder/Ziel-Marker/Bestellzettel, Hinweistexte nur einmal, keine anhaltenden NEU-Karten, einmalige Karte „So läuft die Schicht“, „Feierabend“ statt „Schicht vorbei!“, Endkarte aufgeräumt.
