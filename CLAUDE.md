@@ -43,7 +43,8 @@ An diesem Repository arbeiten mehrere Chats parallel (Desktop und Handy). Damit 
 ## Tagesrhythmus (14.12.2026 abends, seit 21 Uhr auch live)
 - Morgens (ab Tag 2, erster Tag fertig, 1× pro Tag `mut_morgen_tag`): Karte „Guten Morgen!“ mit „Schicht starten“ (`oeffnen()`) oder „Ins Café“ (`morgenKarte`, `tagKartenTick` in `hausTick`).
 - Alle Heute-Aufgaben erledigt → Kopfleiste „✓ Für heute geschafft · Tag beenden“ → `feierabendKarte()` → „Bis morgen“ → `tschuess()`: Abschiedsbild mit Mond, nach ~3,8 s schließt es das Spiel in der App (`parent #spielzu`); „Doch noch weiterspielen“ möglich. `mut_tag_ende` = Tag beendet, `mut_schicht_tag` = heute eine Schicht gespielt.
-- Schicht jederzeit (14.12., 21:10): Aufsteller funktioniert auch am ersten Tag nach dem Vater (`t1Phase()==='vitrine'`); die allererste Schicht ist immer die Probeschicht (`mut_probe` in `oeffnen()`), Frage am Aufsteller: „Deine erste Schicht?“.
+- Lupe „näher“ unten rechts ist weg (`#zoom{display:none}`, 14.12. 21:15, Test + live) – Zoomen nur noch mit zwei Fingern.
+- Schicht jederzeit (14.12., 21:10, seit 21:15 live): Aufsteller funktioniert auch am ersten Tag nach dem Vater (`t1Phase()==='vitrine'`); die allererste Schicht ist immer die Probeschicht (`mut_probe` in `oeffnen()`), Frage am Aufsteller: „Deine erste Schicht?“.
 - Weggabelung (einmal, `mut_weg`): nach dem Kaffee für den Vater (`mut_t1`→'vitrine') Karte „Schicht spielen“ / „Erst umschauen“ (`weggabelung()`). Schicht → Probeschicht: `S._probe` = Zeit ×4 (~2,5 Min), keine Rush-Phase, `druck()`=0, Geduld ×0,4 Verbrauch, immer nur 1 Gast, Tagesziel 4; wird in `ende()` zurückgesetzt. Danach geht der erste Tag (Vitrine, Putzen, Oma) normal weiter.
 - Story: „Bis morgen“ zählt `mut_tage_beendet` hoch; `STORY_API.schichtenFertig` = Schichten + beendete Tage → Story geht auch ohne Schicht weiter. Text in story-test.js: „Spiel eine Schicht – oder beende den Tag“.
 
