@@ -523,7 +523,7 @@
     try {
       if (id === 'garten') { if (sp.gLS('mut_t1', '') !== 'fertig') return null; }
       else if (id === 'giesskanne') { aufgabe = ['🌱', 'Als Nächstes: Schau dich im Garten um'] }
-      else if (id === 'garderobe') { aufgabe = gartenTagSchritt(sp) }
+      else if (id === 'garderobe') { aufgabe = gartenTagSchritt(sp); /* 14.12.2026 (Paul): nach dem Garten-Tag – falls man Sie noch nicht kennt – führen 2 Symbole zu ihr an die Kuhweide */if (!aufgabe && !sp.gLS('mut_sie_m1', 0)) aufgabe = ['🐕', 'Als Nächstes: Schau mal zur Kuhweide'] }
       else if (id === 'hintergarten') { aufgabe = gardTagSchritt(sp); if (!aufgabe && schichtSeither(sp)) aufgabe = ['🌹', 'Als Nächstes: Schau mal zum Rosenbogen'] }
       else if (id === 'backstube') { aufgabe = backTagSchritt(sp) }
       else if (id === 'kuhweide') { if (!((+lies('mut_story_backT', 0) || 0) > endeVon('backstube'))) aufgabe = ['🍰', 'Als Nächstes: Back in der Backstube einen Kuchen'] }
@@ -621,7 +621,7 @@
   }
   function gardBereit(sp){
     if (lies('mut_story_gschl', 0)) return ruhig(sp);   // Schlüssel steckt schon (nach dem Neuladen)
-    return ruhig(sp) && istFertig('giesskanne') && schichtSeither(sp) && gartenTagSchritt(sp) == null;   // 13.12.2026: Garten-Tag + eine Schicht
+    return ruhig(sp) && istFertig('giesskanne') && schichtSeither(sp) && gartenTagSchritt(sp) == null && !!sp.gLS('mut_sie_m1', 0);   // 13.12.2026: Garten-Tag + eine Schicht; 14.12.: und Sie getroffen
   }
   /* 13.12.2026 (Paul): kein random goldener Schlüssel mehr – in der Garderobentür steckt Omas alter Schlüssel,
      mit der Blume aus ihrem Dutt und einem rosa Wollfaden dran. Paul geht hin, dreht ihn selbst – klick – Tür auf. */
