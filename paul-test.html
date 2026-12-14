@@ -418,7 +418,7 @@ body #vsp .vp.wart{background:#f4f1ea!important;color:#6b665c!important}
 </style>
 <style id="sn-css">
 /* 13.12.2026 Schicht neu (nur mit Schalter) */
-html.sn #hud:not(.vor)+#zettel{display:none!important}
+html.sn #hud:not(.vor)+#zettel{display:none!important} /* 14.12.2026 (Paul): auch vor dem Aufmachen keine Bestellzettel mehr – die Blasen über den Gästen reichen */ #hud.vor+#zettel{display:none!important}
 html.sn .eroeff{top:96px;background:#fff;border:0;border-radius:99px;padding:8px 16px;box-shadow:0 4px 14px rgba(29,29,27,.15)}html.sn .eroeff b{display:none}html.sn .eroeff span{margin:0;font:800 14px Archivo}
 html.sn .hplus,html.sn .hflug{display:none!important}
 html.sn #hud .froh.snziel{color:#3fae4f!important}
@@ -770,7 +770,7 @@ function saisonBauen(){if(SAISON)return;const name=saisonJetzt();SAISON={name,ti
  SAISON.beet=()=>{if(!BEET3G)return;if(SAISON.bg)G.remove(SAISON.bg);SAISON.bg=new THREE.Group();G.add(SAISON.bg);buschTun(BEET3G,SAISON.bg,true)};try{SAISON.beet()}catch(e){}
  const aussen=(n,f,x0,x1,z0,z1)=>{const L=[];let k=0;while(L.length<n&&k++<n*8){const x=x0+rnd()*(x1-x0),z=z0+rnd()*(z1-z0);if(innen(x,z))continue;if(z>612&&z<668)continue;L.push(f(x,z))}return L};
  const wetter=(n,farben,gr,fall,weh,form)=>{n=Math.round(n*NF);const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.fillStyle='#fff';if(form==='blatt'){g.beginPath();g.ellipse(16,16,13,7,.6,0,7);g.fill()}else{const q=g.createRadialGradient(16,16,1,16,16,15);q.addColorStop(0,'#fff');q.addColorStop(.6,'rgba(255,255,255,.9)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,32,32)}
-  const L=aussen(n*2,(x,z)=>[x,z],-470,820,-330,780).filter(o=>!innen(o[0],o[1]-20)&&!innen(o[0],o[1]-42));if(!L.length)return;
+  /* 14.12.2026 (Paul): Schnee darf nicht über dem Gastraum zu sehen sein – breiterer Abstand nach allen Seiten (auch wegen der schrägen Kamera) */const L=aussen(n*2,(x,z)=>[x,z],-470,820,-330,780).filter(o=>![0,-15,-30,-45,-60,-75].some(dz=>innen(o[0],o[1]+dz)||innen(o[0]-12,o[1]+dz)||innen(o[0]+12,o[1]+dz))&&!innen(o[0],o[1]+12));if(!L.length)return;
   const geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3),col=new Float32Array(n*3),ph=[],cc=new THREE.Color();for(let i=0;i<n;i++){const o=L[i%L.length];pos[i*3]=o[0];pos[i*3+1]=2+rnd()*46;pos[i*3+2]=o[1];cc.set(pick(farben));col[i*3]=cc.r;col[i*3+1]=cc.g;col[i*3+2]=cc.b;ph.push(rnd()*6.3)}
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:gr,map:new THREE.CanvasTexture(c),transparent:true,vertexColors:true,depthWrite:false,sizeAttenuation:true,alphaTest:.05}));pts.frustumCulled=false;G.add(pts);let T=0;SAISON.teilchen=n;
   SAISON.tick=dt=>{T+=dt;for(let i=0;i<n;i++){pos[i*3+1]-=fall*dt*(.7+(i%5)*.12);pos[i*3]+=Math.sin(T*1.3+ph[i])*weh*dt;if(pos[i*3+1]<1)pos[i*3+1]=48}geo.attributes.position.needsUpdate=true}};
