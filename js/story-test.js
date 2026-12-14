@@ -688,7 +688,8 @@
         var Z = WEG[Math.min(wi, WEG.length - 1)];
         if (hin(oma, Z, 26, dt)) wi++;
         var d = Math.hypot(S.px - oma.position.x, S.pz - oma.position.z);
-        if (d < 70) { S.stopp = Math.max(S.stopp || 0, .2); try { var soll = Math.atan2(oma.position.x - S.px, oma.position.z - S.pz), r0 = sp2.paul.rotation.y, dr = soll - r0; while (dr > Math.PI) dr -= 2 * Math.PI; while (dr < -Math.PI) dr += 2 * Math.PI; sp2.paul.rotation.y = r0 + dr * Math.min(1, dt * 5) } catch(e) {} }
+        /* 14.12.2026 (Paul): keine unsichtbare Wand mehr – Paul hält nur kurz an, solange sie dicht an ihm vorbeigeht (dann schaut er ihr nach und kratzt sich am Kopf), danach kann er ihr frei hinterherlaufen */
+        if (d < 70 && wi < 3) { S.stopp = Math.max(S.stopp || 0, .2); try { var soll = Math.atan2(oma.position.x - S.px, oma.position.z - S.pz), r0 = sp2.paul.rotation.y, dr = soll - r0; while (dr > Math.PI) dr -= 2 * Math.PI; while (dr < -Math.PI) dr += 2 * Math.PI; sp2.paul.rotation.y = r0 + dr * Math.min(1, dt * 5) } catch(e) {} }
         if (!gekratzt && wi >= 3) { gekratzt = 1; try { sp2.kratzen() } catch(e) {} }
         if (wi >= WEG.length) { phase = 'nebel'; zeit = 0 }
         if (zeit > 40) { phase = 'nebel'; zeit = 0 }
