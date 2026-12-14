@@ -37,7 +37,7 @@ An diesem Repository arbeiten mehrere Chats parallel (Desktop und Handy). Damit 
 
 ## Außerdem auf der Testseite (für alle, nicht nur Story)
 - Erster Tag (14.12.2026 abends, seit 19:35 auch live): kurze Heute-Texte in `t1Liste` (Verb vorne, Fortschritt als Punkte über `t1Punkte`, „Latte Art üben ●○○“ statt Milchherzen). Nach der Oma-Szene zeigt die Kopfleiste nur „Aufsteller rausstellen“ (`heuteDezent`, `mut_story_omaW`). Geht Paul ~8 s nicht Richtung Aufsteller (Symbole fliegen bei „Mach auf – die Oma wartet“ jetzt überhaupt erst los, vorher blockiert), holen ihn die 2 Symbole ab und fliegen zurück (`S._aufZiel`, `S._abh` in `storySchwarmTick`).
-- Heute-Anzeige (14.12.2026, 19:45, seit 19:50 auch live): sitzt nicht mehr in der Kopfleiste, sondern links unter der Leiste im Spielbild (`heuteLinks`); `#vsp` rückt darunter. Mühle am ersten Tag in zwei Schritten: „Bohnen aus dem Schrank holen“ → mit Tüte „Bohnen in die Mühle schütten“.
+- Heute-Anzeige (14.12.2026, 19:45, seit 19:50 auch live): sitzt nicht mehr in der Kopfleiste, sondern links unter der Leiste im Spielbild (`heuteLinks`); `#vsp` (rechts) wird dabei nicht verschoben – sonst hüpft das Gieß-Icon. Mühle am ersten Tag in zwei Schritten: „Bohnen aus dem Schrank holen“ → mit Tüte „Bohnen in die Mühle schütten“.
 - Lern-Hinweis im ruhigen Modus: beiger Ring + Punktspur nur beim allerersten Kassieren, Kaffee machen, Geschirr abholen und Spülen (`lernHinweis`, `mut_lern_*`).
 
 ## Ringe/Uhren (seit 14.12.2026, live)
