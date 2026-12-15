@@ -193,11 +193,16 @@
      an die Gartenstufe gebunden. */
   var TUER = [222, -119];          // Terrassentür (Schild „Terrasse“)
   var KR_POS = [TUER[0] + 10, 30, TUER[1]];   // Kränzchen über der Tür, Café-Seite
+  /* 15.12.2026 (Paul): nach der Probeschicht ging der Garten schon auf, während die Oma noch am Aufsteller wartete.
+     Der Garten kommt erst, wenn die Schicht mit der Oma als erster Kundin geschafft ist. */
+  function omaSchichtDurch(sp){                               // die Schicht zählt schon beim Aufmachen – sobald sie mit der Oma läuft, ist danach der Garten dran
+    return !lies('mut_story_omaW', 0);
+  }
   function gartenBereit(sp){
     if (!ruhig(sp)) return false;
     var t1 = sp.gLS && sp.gLS('mut_t1', '') === 'fertig';
     var sch = sp.schichtenFertig ? sp.schichtenFertig() >= 1 : false;
-    return t1 && sch;   // 13.12.2026 abends (Paul): Sie an der Kuhweide ist nur Nebenentdeckung – nach der ersten Schicht ist der Garten das Ziel
+    return t1 && sch && omaSchichtDurch(sp);   // 13.12.2026 abends (Paul): Sie an der Kuhweide ist nur Nebenentdeckung – nach der ersten Schicht ist der Garten das Ziel
   }
   /* 13.12.2026 (Paul): neue Garten-Szene. Die Oma wartet an der Terrassentür, Paul bleibt stehen.
      „Und? Wie hat den Leut dein Kuchen gschmeckt?“ – „Komm, mir pflücket a paar Blumen für deine Tisch. Dann sieht’s glei hübsch aus.“
@@ -352,7 +357,7 @@
   /* 13.12.2026 (Paul): bevor der Garten kommt, muss man Sie an der Kuhweide kennenlernen – der Hund bellt, die Kamera schwenkt kurz hin */
   function hundRuf(sp){
     var S = sp.S; if (!S || S._hundRuf || !ruhig(sp) || naechsteId() !== 'garten') return;
-    if (sp.gLS('mut_t1', '') !== 'fertig' || !((sp.schichtenFertig && sp.schichtenFertig()) >= 1) || sp.gLS('mut_sie_m1', 0)) return;
+    if (sp.gLS('mut_t1', '') !== 'fertig' || !((sp.schichtenFertig && sp.schichtenFertig()) >= 1) || !omaSchichtDurch(sp) || sp.gLS('mut_sie_m1', 0)) return;
     S._hundRuf = 1; var P = sp.SIEW_P || [261, 599];
     if (abst(S, P) < 110) return;
     try { [0, 260, 900].forEach(function(t){ setTimeout(function(){ sp.ton(330, .09, 'square', .04); setTimeout(function(){ sp.ton(262, .1, 'square', .035) }, 90) }, t) }) } catch(e) {}
