@@ -154,6 +154,7 @@
     var n = kapitel(); if (n >= KAPITEL.length) return;   // alles offen → freies Spiel
     if (hinterGrenze(n)) { if (lies('mut_story_schluss', '') !== grenzeId() && schlussBereit(spiel)) { laufend = schlussSzene(spiel); if (laufend) laufend._id = 'schluss' } return }   // Story bis hier – Schlussmoment, dann freies Spiel
     var k = KAPITEL[n];
+    if (spiel.S && spiel.S._fin) return;   // 16.12.2026 (Paul): eine Oma, ein Ort – während des Aufsteller-Moments startet keine Story-Szene
     if (typeof k.bedingung === 'function' && k.bedingung(spiel)) {
       if (typeof k.szene === 'function') { laufend = k.szene(spiel, weiter); if (laufend) laufend._id = k.id } else weiter();
     }
@@ -196,7 +197,8 @@
   /* 15.12.2026 (Paul): nach der Probeschicht ging der Garten schon auf, während die Oma noch am Aufsteller wartete.
      Der Garten kommt erst, wenn die Schicht mit der Oma als erster Kundin geschafft ist. */
   function omaSchichtDurch(sp){                               // die Schicht zählt schon beim Aufmachen – sobald sie mit der Oma läuft, ist danach der Garten dran
-    return !lies('mut_story_omaW', 0);
+    /* 16.12.2026 (Paul): erst wenn der Aufsteller-Moment ganz durch ist (Pulli da, Oma nicht mehr wartend, nichts mehr fällig) */
+    return !lies('mut_story_omaW', 0) && !lies('mut_story_omaFaellig', 0) && !!(sp.gLS && sp.gLS('mut_legende', 0)) && !(sp.S && sp.S._fin);
   }
   function gartenBereit(sp){
     if (!ruhig(sp)) return false;
