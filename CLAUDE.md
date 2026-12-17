@@ -64,3 +64,9 @@ An diesem Repository arbeiten mehrere Chats parallel (Desktop und Handy). Damit 
 - Standard an (Test und Live). `?schicht=alt` schaltet auf dem Gerät zurück, `?schicht=neu` wieder an. Alles hängt an `SN` / `snAn()` in `paul-test.html`.
 - Neu: schlanke Leiste oben (Uhr mit Tagesbalken, glückliche Gäste, 3 Fehler als Logo-Formen), Bestellblasen mit Geduldsrand statt Zahlenring, keine Schilder/Ziel-Marker/Bestellzettel, Hinweistexte nur einmal, keine anhaltenden NEU-Karten, einmalige Karte „So läuft die Schicht“, „Feierabend“ statt „Schicht vorbei!“, Endkarte aufgeräumt.
 - Gäste sprechen höchstens alle ~16 s; Sätze aus der Kommandozentrale (Texte → Sprüche → „Schicht · …“, Schlüssel `spr_s_*`).
+
+## Zugangscode + Startkarte (17.12.2026, nur Testseite)
+- `js/zugang.js`: „Kurz geschlossen“ mit Codefeld („Du hast einen Code von Paul?“). Codewort kennt nur Paul, im Code steht nur ein Hash (Groß/klein, Leerzeichen, Punkte egal). Einladungslink `?code=…` (paul.html oder app-test.html). Zugang pro Gerät in `mutzugang` (ohne mut_-Vorsilbe → übersteht Spiel-Neustart). Schalter `WARTUNG` in zugang.js. Testseite zeigt die Sperre nur mit `?wartung=1`.
+- Beim Live-Stellen: paul.html per sed aus paul-test.html erzeugen – der alte Inline-WARTUNG-Block entfällt, die Sperre kommt aus zugang.js. app.html bekommt `<script src="js/zugang.js">` wie app-test.html.
+- Startkarte bei jedem Start (`START_K`, einmal pro Laden), sobald die Weggabelung durch ist (`mut_weg`), außer `mut_story_omaW`: `morgenKarte(true)` → „Schön, dass du da bist“ bzw. am neuen Tag „Guten Morgen!“. Schicht-Knopf ohne Kuchen → `aufFrage()`.
+- Endkarte ab 3 Schichten: „Nochmal“ startet gleich die nächste Schicht (`NOCHMAL_AUF`), neuer Knopf „🌷 Café entdecken“ (`#ekcafe`) geht ruhig ins Café.
