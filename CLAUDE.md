@@ -9,7 +9,7 @@ An diesem Repository arbeiten mehrere Chats parallel (Desktop und Handy). Damit 
 4. Hat ein Chat Sachen gebaut, die noch nicht hochgeladen sind: erst den neuesten Stand holen, dann prüfen, was davon schon da ist, und nur den Rest einbauen.
 
 ## Testseite und Live
-- **Seit 14.12.2026, 18 Uhr: Live-Spiel geschlossen** (Hinweis „Kurz geschlossen“). Schalter `WARTUNG` ganz oben im `<head>` von `paul.html`; wieder öffnen = `false` (nur nach Pauls Ja). Paul kommt mit `paul.html?trotzdem=1` selbst rein. In der App: 2 Sek. auf „Karte“ halten → Test-Menü → „▶ Spiel öffnen (für alle noch geschlossen)“ (`spielAuf(true)` in `app.html`) – oder 2 Sek. auf den gelben „Spiel“-Button halten.
+- **Seit 14.12.2026, 18 Uhr: Live-Spiel geschlossen** (Hinweis „Kurz geschlossen“). Schalter `WARTUNG` seit 17.12. in `js/zugang.js` (mit Codefeld); wieder öffnen = `false` (nur nach Pauls Ja). Paul kommt mit `paul.html?trotzdem=1` selbst rein. In der App: 2 Sek. auf „Karte“ halten → Test-Menü → „▶ Spiel öffnen (für alle noch geschlossen)“ (`spielAuf(true)` in `app.html`) – oder 2 Sek. auf den gelben „Spiel“-Button halten.
 - `paul-test.html` = Testseite. Änderungen dort direkt hochladen, ohne zu fragen.
 - `paul.html` = Live-Seite. **Nur mit Pauls ausdrücklichem Ja** für genau diese Änderung.
 - Wenn Paul „antworte“ / „antworte erst“ / „nichts verändern“ sagt: nur antworten, nichts ändern.
@@ -65,8 +65,8 @@ An diesem Repository arbeiten mehrere Chats parallel (Desktop und Handy). Damit 
 - Neu: schlanke Leiste oben (Uhr mit Tagesbalken, glückliche Gäste, 3 Fehler als Logo-Formen), Bestellblasen mit Geduldsrand statt Zahlenring, keine Schilder/Ziel-Marker/Bestellzettel, Hinweistexte nur einmal, keine anhaltenden NEU-Karten, einmalige Karte „So läuft die Schicht“, „Feierabend“ statt „Schicht vorbei!“, Endkarte aufgeräumt.
 - Gäste sprechen höchstens alle ~16 s; Sätze aus der Kommandozentrale (Texte → Sprüche → „Schicht · …“, Schlüssel `spr_s_*`).
 
-## Zugangscode + Startkarte (17.12.2026, nur Testseite)
+## Zugangscode + Startkarte (17.12.2026, seit 22:20 live)
 - `js/zugang.js`: „Kurz geschlossen“ mit Codefeld („Du hast einen Code von Paul?“). Codewort kennt nur Paul, im Code steht nur ein Hash (Groß/klein, Leerzeichen, Punkte egal). Einladungslink `?code=…` (paul.html oder app-test.html). Zugang pro Gerät in `mutzugang` (ohne mut_-Vorsilbe → übersteht Spiel-Neustart). Schalter `WARTUNG` in zugang.js. Testseite zeigt die Sperre nur mit `?wartung=1`.
-- Beim Live-Stellen: paul.html per sed aus paul-test.html erzeugen – der alte Inline-WARTUNG-Block entfällt, die Sperre kommt aus zugang.js. app.html bekommt `<script src="js/zugang.js">` wie app-test.html.
+- Live: alte Inline-Sperre in paul.html ersetzt – die Sperre kommt jetzt aus zugang.js (Wieder-Öffnen für alle = `WARTUNG=false` in zugang.js, nur nach Pauls Ja). app.html lädt zugang.js (Einladungslink `app.html?code=…`). Achtung: paul.html ist nicht mehr 1:1 per sed aus paul-test.html erzeugbar (Story-Zeilen: live story.js für alle) – Änderungen gezielt übertragen.
 - Startkarte bei jedem Start (`START_K`, einmal pro Laden), sobald die Weggabelung durch ist (`mut_weg`), außer `mut_story_omaW`: `morgenKarte(true)` → „Schön, dass du da bist“ bzw. am neuen Tag „Guten Morgen!“. Schicht-Knopf ohne Kuchen → `aufFrage()`.
 - Endkarte ab 3 Schichten: „Nochmal“ startet gleich die nächste Schicht (`NOCHMAL_AUF`), neuer Knopf „🌷 Café entdecken“ (`#ekcafe`) geht ruhig ins Café.
