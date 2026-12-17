@@ -8,7 +8,7 @@
    - Neues Codewort = alle alten Zugänge sind weg: einfach die Liste H austauschen. */
 (function(){
   var WARTUNG=true;
-  var H=['136fyx1wlmx','i4sgq5do9t'];
+  var H=['15m1ohndsro','1qswxtqdss7'];
   function norm(t){return String(t||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'')}
   function hash(str){var h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
   function codeOk(t){return H.indexOf(hash(norm(t)))>=0}
